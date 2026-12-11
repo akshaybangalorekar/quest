@@ -2,19 +2,20 @@
 //
 // Providers (Dec 2026):
 //   Claude — https://platform.claude.com  secret ANTHROPIC_API_KEY  paid per use; API data is not used for training
+//   Sarvam — https://dashboard.sarvam.ai  secret SARVAM_API_KEY     paid per use in rupees; large requests and photos
 //   Groq   — https://console.groq.com     secret GROQ_API_KEY       free; does not train on what we send
 //   Gemini — https://aistudio.google.com  secret GEMINI_API_KEY     free tier MAY TRAIN ON WHAT WE SEND
 //
 // When ANTHROPIC_API_KEY is set, Claude is used first for everything; the free ones are only a fallback.
 //
 // Who may see what (Part A4 of the instructions):
-//   "child"  — anything Atharv typed, said or photographed. Claude, then Groq. Never Gemini.
-//   "vision" — exam pages and figures, no child data. Claude, then Gemini, then Groq.
-//   "text"   — answering, checking, writing questions, dates. Claude, then Groq, then Gemini.
+//   "child"  — anything Atharv typed, said or photographed. Claude, then Sarvam, then Groq. Never Gemini.
+//   "vision" — exam pages and figures, no child data. Claude, then Sarvam, then Gemini, then Groq.
+//   "text"   — answering, checking, writing questions, dates. Claude, then Sarvam, then Groq, then Gemini.
 //
 // Models are settings, not code, so each one can be overridden by a secret without a deploy:
 //   CLAUDE_CHILD_MODEL (default claude-sonnet-5-5), CLAUDE_VISION_MODEL (claude-sonnet-5-5),
-//   CLAUDE_TEXT_MODEL (claude-haiku-5-5), GROQ_TEXT_MODEL, GROQ_TEXT_MODEL_2, GROQ_VISION_MODEL, GEMINI_MODEL.
+//   CLAUDE_TEXT_MODEL (claude-haiku-5-5), SARVAM_MODEL (glm5.3-flash, reads photos too), GROQ_TEXT_MODEL, GROQ_TEXT_MODEL_2, GROQ_VISION_MODEL, GEMINI_MODEL.
 //
 // When every provider says "limit reached" (429) or "bad key" (401/403), the app records it in
 // app_config.credits_empty_at with a reason, so screens say "stopped" instead of "idle", and
@@ -24,14 +25,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 export type Purpose = "child" | "vision" | "text";
 
-type Provider = { name: string; url: string; key: string | undefined; model: string; vision: boolean; kind?: "anthropic" };
+type Provider = { name: string; url: string; key: string | undefined; model: string; vision: boolean; kind?: "anthropic" | "sarvam" };
 
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 
 function providers(purpose: Purpose, hasImage: boolean): Provider[] {
   const groqText: Provider = { name: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
     key: env("GROQ_API_KEY"), model: env("GROQ_TEXT_MODEL", "openai/gpt-oss-120b"), vision: false };
-  const groqText2: Provider = { ...groqText, name: "groq-2", model: env("GROQ_TEXT_MODEL_2", "llama-3.3-70b-versatile") };
+  const groqText2: Provider = { ...groqText, name: "groq-2", model: env("GROQ_TEXT_MODEL_2", "openai/gpt-oss-20b") };
+  const sarvam: Provider = { name: "sarvam", kind: "sarvam", url: "https://api.sarvam.ai/v2/chat/completions",
+    key: env("SARVAM_API_KEY"), model: env("SARVAM_MODEL", "glm5.3-flash"), vision: true };
   const groqVision: Provider = { ...groqText, name: "groq-vision",
     model: env("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"), vision: true };
   const gemini: Provider = { name: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
@@ -44,9 +47,9 @@ function providers(purpose: Purpose, hasImage: boolean): Provider[] {
   const claudeText = claude("claude", env("CLAUDE_TEXT_MODEL", "claude-haiku-5-5"));
 
   let list: Provider[];
-  if (purpose === "child") list = hasImage ? [claudeChild, groqVision] : [claudeChild, groqText, groqText2];
-  else if (purpose === "vision" || hasImage) list = [claudeVision, gemini, groqVision];
-  else list = [claudeText, groqText, gemini, groqText2];
+  if (purpose === "child") list = hasImage ? [claudeChild, sarvam, groqVision] : [claudeChild, sarvam, groqText, groqText2];
+  else if (purpose === "vision" || hasImage) list = [claudeVision, sarvam, gemini, groqVision];
+  else list = [claudeText, sarvam, groqText, gemini, groqText2];
   return list.filter((p) => !!p.key && (!hasImage || p.vision));
 }
 
@@ -158,7 +161,9 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
       r = await fetch(p.url, { method: "POST",
         headers: isClaude
           ? { "content-type": "application/json", "x-api-key": String(p.key), "anthropic-version": "2023-06-01" }
-          : { "content-type": "application/json", authorization: `Bearer ${p.key}` },
+          : p.kind === "sarvam"
+            ? { "content-type": "application/json", "api-subscription-key": String(p.key), authorization: `Bearer ${p.key}` }
+            : { "content-type": "application/json", authorization: `Bearer ${p.key}` },
         body: JSON.stringify(sendBody) });
     } catch (e) { lastText = String((e as Error)?.message ?? e); continue; }
 
@@ -170,7 +175,7 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
       return new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
     }
     lastText = `${p.name} ${r.status}: ${(await r.text()).slice(0, 200)}`;
-    if (r.status === 429 || (isClaude && r.status === 402)) limited++;   // Claude: 402 = no credit left
+    if (r.status === 429 || r.status === 402) limited++;   // 402 = no credit left (Claude, Sarvam)
     else if (r.status === 401 || r.status === 403) keyBad++;
     console.warn("model call failed:", lastText);
   }
