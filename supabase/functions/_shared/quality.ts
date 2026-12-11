@@ -26,16 +26,18 @@ export type Verdict = { ok: boolean; why: string; retry?: boolean; answer?: stri
 /** "B) 18 cm", "18cm", "18" and " 18 " are the same answer */
 export function sameAnswer(a: unknown, b: unknown): boolean {
   const norm = (x: unknown) => String(x ?? "").toLowerCase()
-    .replace(/^\s*\(?[a-e][).:]\s+/i, "")          // a leading option letter
-    .replace(/[\s,$]/g, "")
-    .replace(/(cm|mm|km|kg|ml|m|g|l|s|min|hours?|h|°|degrees?|%)$/i, "")
+    .replace(/^\s*\(?[a-e][).:]\s+/i, "")                      // a leading option letter
+    .replace(/[−–—]/g, "-").replace(/×/g, "*").replace(/²/g, "^2").replace(/³/g, "^3")
+    .replace(/\^/g, "")                                          // x^2 and x2 are the same here
+    .replace(/(km\/h|m\/s|cm\^?2|m\^?2|cm\^?3|cm|mm|km|kg|ml|litres?|l|g|seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|h|°|degrees?|%|dollars?)\b/g, "")
+    .replace(/[\s,$°%()]/g, "")
     .replace(/\.0+$/, "");
   const x = norm(a), y = norm(b);
   if (!x || !y) return false;
   if (x === y) return true;
-  const nx = Number(x), ny = Number(y);                // 0.5 vs .50, 3/4 vs 0.75
   const frac = (t: string) => { const m = t.match(/^(-?\d+)\/(\d+)$/); return m ? Number(m[1]) / Number(m[2]) : NaN; };
-  const vx = Number.isFinite(nx) ? nx : frac(x), vy = Number.isFinite(ny) ? ny : frac(y);
+  const val = (t: string) => Number.isFinite(Number(t)) ? Number(t) : frac(t);
+  const vx = val(x), vy = val(y);
   return Number.isFinite(vx) && Number.isFinite(vy) && Math.abs(vx - vy) < 1e-9;
 }
 

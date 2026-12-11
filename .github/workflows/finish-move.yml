@@ -33,7 +33,7 @@ jobs:
 
       - name: 5. Put the server code (edge functions) into the new project
         run: |
-          open="check-figure cron-jobs draw-figure login make-questions parse-page notify"
+          open="check-figure cron-jobs draw-figure login make-questions parse-page read-paper"
           for d in supabase/functions/*/; do
             fn=$(basename "$d"); [ "$fn" = "_shared" ] && continue
             [ -f "$d/index.ts" ] || continue

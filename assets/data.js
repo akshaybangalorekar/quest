@@ -117,6 +117,8 @@ export const wipe_questions = (args) => call((a) => sb.rpc("wipe_questions", a),
 export const credits_state = (args) => call((a) => sb.rpc("credits_state", a), args);
 export const attention = (args) => call((a) => sb.rpc("attention", a), args);
 export const approve_question = (args) => call((a) => sb.rpc("approve_question", a), args);
+export const papers_list = (args) => call((a) => sb.rpc("papers_list", a), args);
+export const paper_status = (args) => call((a) => sb.rpc("paper_status", a), args);
 export const clear_credits_flag = (args) => call((a) => sb.rpc("clear_credits_flag", a), args);
 
 export const print_rows = (args) => call((a) => sb.rpc("print_rows", a), args);
