@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.102.1">
+<link rel="stylesheet" href="./assets/app.css?v=3.103.0">
 </head>
 <body>
 
@@ -252,75 +252,45 @@
 
 <!-- the question bank: what is in it, what waits for review, the files it came from -->
 <main id="bank" class="hidden">
-  <div class="card" id="reviewCard">
-    <div class="illo illoSide" data-illo="review"></div>
-    <div class="k">Waiting for your review</div>
-    <div class="sub" style="margin-bottom:8px">Held back and never shown to him. Read each one: use it, ask Ananya to fix it,
-      or drop it.</div>
-    <div id="ambiguousBox"><div class="sub">Loading…</div></div>
+  <div class="card"><div class="illo illoSide" data-illo="review"></div>
+    <div class="big" style="font-size:22px">Exams and questions</div>
+    <div class="sub" id="pExamSum">Loading…</div>
   </div>
 
-  <div class="card"><details open>
-    <summary class="foldHead">Exams and what is in the bank</summary>
-    <div id="pExamSum" class="chipRow" style="margin:8px 0 4px"></div>
-    <div style="margin-top:10px">
-    <div id="pExams" class="exList"></div>
-    </div>
+  <div class="card"><details id="reviewFold">
+    <summary class="foldHead">Waiting for your review <span class="chip amber" id="reviewCount" style="display:none"></span></summary>
+    <div class="sub" style="margin:6px 0 8px">Never shown to him until you decide: use it, ask Ananya to fix it, or drop it.</div>
+    <div id="ambiguousBox"><div class="sub">Loading…</div></div>
+  </details></div>
+
+  <div class="card"><details id="examsFold">
+    <summary class="foldHead">Exams — dates, how each works, the plan</summary>
+    <div id="bankExams" style="margin-top:10px"><div class="sub">Loading…</div></div>
   </details></div>
 
   <div class="card"><details id="papersDetails">
-    <summary class="foldHead">Question bank</summary>
+    <summary class="foldHead">Files you uploaded</summary>
     <div style="margin-top:10px">
       <div id="pPapers"><div class="sub">No files yet.</div></div>
       <div class="bar" style="margin-top:10px"><button class="go small" data-action="openUpload">＋ Add a file</button></div>
+      <div id="upHost"></div>
     </div>
   </details></div>
 
-  <div id="upHost"></div>
-
   <div class="card" id="trainCard"><details id="trainFold">
-    <summary class="foldHead">Where Ananya learns from</summary>
-    <div class="sub" style="margin-top:6px">She is not trained on the open internet. She works from these sources and
-      from whatever has been uploaded — nothing else.</div>
-    <details style="margin-top:10px"><summary style="list-style:none;cursor:pointer">
-      <span class="chip blue" title="Every site she reads. Open to see them, add one, or check when each was last read.">
-        Sources — open the list</span></summary>
-      <div id="trainList" style="margin-top:8px"></div>
-
-    </details>
-    <div id="trainUploads" style="margin-top:10px"></div>
-    <div id="trainStore" style="margin-top:10px"></div>
-    <div id="trainJobs"></div>
-    <div class="bar" style="margin-top:10px">
-
-      <button class="ghost small" data-action="findSources">Find new sources</button>
-
-    </div>
-    <div class="err" id="trainMsg"></div>
-    <div id="trainAdd" style="margin-top:12px;display:none">
+    <summary class="foldHead">Websites she reads</summary>
+    <div class="sub" style="margin-top:6px">Besides your files, Ananya learns only from these sites.</div>
+    <div id="trainList" style="margin-top:8px"></div>
+    <div id="trainAdd" style="margin-top:10px;display:none">
       <div class="bar">
-        <input id="trName" placeholder="Name, e.g. AMC 2019 paper" style="max-width:220px">
+        <input id="trName" placeholder="Name, e.g. AMC past papers" style="max-width:220px">
         <input id="trUrl" placeholder="https://…" style="max-width:220px">
-        <button class="ghost small" data-action="addTrainingSource">Add a source</button>
+        <button class="ghost small" data-action="addTrainingSource">Add a site</button>
       </div>
       <div class="err" id="trMsg"></div>
     </div>
-  </details>
-  </div>
-
-
-
-  <div class="card"><details><summary style="cursor:pointer;font-weight:600">The coach checking its own content</summary>
-        <div style="margin-top:10px">
-          <div class="sub">It reworks the questions most likely to be wrong — blanks, answers it wrote itself, and questions that mention a diagram — and proposes corrections. Nothing changes until you tick and apply.</div>
-          <div class="bar"><button class="ghost small" id="scanBtn" data-action="scanContent">Check the content</button></div>
-          <div id="contentList" style="margin-top:12px"></div>
-          <div class="bar" id="applyBar" style="display:none">
-            <button class="go small" data-action="applyContent">Apply the ticked ones</button>
-          </div>
-          <div class="err" id="contentMsg"></div>
-        </div>
-      </details></div>
+    <div class="err" id="trainMsg"></div>
+  </details></div>
 </main>
 
 <!-- settings: one place for every setting -->
@@ -333,12 +303,6 @@
     <div id="spendCard" style="margin-top:10px"></div>
   </details>
 
-  <div class="card">
-    <div class="foldHead">Exams</div>
-    <div class="sub" style="margin:6px 0 10px">Dates, how each paper works, and the plan all live on the Exams page.
-      Change a date there.</div>
-    <button class="ghost small" data-action="openTimetable">Open Exams →</button>
-  </div>
 
   <div class="card" style="display:grid;gap:12px">
 <details><summary style="cursor:pointer;font-weight:600">Your account</summary>
@@ -637,6 +601,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.102.1"></script>
+<script type="module" src="./assets/app.js?v=3.103.0"></script>
 </body>
 </html>
