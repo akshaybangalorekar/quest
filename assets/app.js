@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.100.2";
+import * as data from "./data.js?v=3.101.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -52,6 +52,11 @@ async function paintWalletBanner() {
       if (n) {
         parts.push(`<b>${qs}</b> ${n === 1 ? "is" : "are"} waiting for your review.`);
         if (!button) button = `<button class="mini" data-action="openReview">Review now</button>`;
+      }
+      const changed = a.exam_changes ?? [];
+      if (changed.length) {
+        parts.push(`<b>${esc(changed.join(", "))}</b>: the official site changed — have a look.`);
+        if (!button) button = `<button class="mini" data-action="openFormats">See the change</button>`;
       }
       const spent = Number(a.month_spent_inr ?? 0), cap = Number(a.month_cap_inr ?? 1000);
       if (cap && spent >= 0.8 * cap) parts.push(`AI this month: ₹${spent} of ₹${cap}.`);
@@ -420,7 +425,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.100.2";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.101.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1010,8 +1015,51 @@ async function openBank() {
   await goParent({ quiet: true });      // paints the exam counts and the files from the one read
   show("bank");
   renderAmbiguous();
+  renderFormats();
   loadTraining();
   loadPapersToRead();
+}
+
+/* what each exam looks like: one card per exam, where each fact came from, and any site change waiting for a yes */
+async function renderFormats() {
+  const box = $("formatsBox");
+  if (!box) return;
+  const rows = await ensureExamProfiles(true);
+  if (!rows.length) { box.innerHTML = `<div class="sub">Not set up yet.</div>`; return; }
+  const when = (t) => t ? new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "not yet";
+  const from = (x) => x.from && x.from !== "official"
+    ? `<span class="chip amber">${x.from === "tutor" ? "from his tutor's paper" : "estimate"}</span>`
+    : x.count_from ? `<span class="chip amber">question count is an estimate</span>` : `<span class="chip green">official</span>`;
+  const sizeOf = (x) => [x.questions ? `${x.questions} question${x.questions === 1 ? "" : "s"}` : "questions not published",
+    x.minutes ? `${x.minutes} minutes` : "time not published"].join(", ");
+  const summarise = (c) => c.field === "sections"
+    ? (c.value ?? []).map((x) => `${x.part}: ${sizeOf(x)}`).join(" · ")
+    : Array.isArray(c.value) ? c.value.join(", ") : String(c.value ?? "");
+  box.innerHTML = rows.map((p) => `
+    <div class="reviewRow" style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div><b>${esc(p.name)}</b> <span class="sub">${esc(p.paper ?? "")}</span></div>
+      ${(p.sections ?? []).map((x) => `
+        <div class="chipRow" style="margin-top:4px">
+          <span style="min-width:170px">${esc(x.part)}${x.practised === false ? ' <span class="sub">(not practised here)</span>' : ""}</span>
+          <span class="sub">${esc(sizeOf(x))} · ${esc(x.answers ?? "")}${x.calculator === false ? " · no calculator" : x.calculator === true ? " · calculator allowed" : ""}</span>
+          ${from(x)}
+        </div>`).join("")}
+      ${p.style ? `<div class="sub" style="margin-top:6px">${esc(p.style)}</div>` : ""}
+      <div class="sub" style="margin-top:6px">Source: ${(p.sources ?? []).map((u) =>
+        `<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.title ?? u.url)}</a>`).join(" · ")}
+        · checked ${esc(when(p.checked_at))}${p.last_note ? ` — ${esc(p.last_note)}` : ""}</div>
+      ${p.pending ? `
+        <div style="background:#F6EBDD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px">
+          <b>The official site now says something different.</b>
+          ${(p.pending.changes ?? []).map((c) => `
+            <div style="margin-top:6px"><b>${esc(c.field)}</b>: ${esc(summarise(c))}
+              <div class="sub">“${esc(c.quote)}” — <a href="${esc(c.url)}" target="_blank" rel="noopener">see the page</a></div></div>`).join("")}
+          <div class="bar" style="margin-top:8px">
+            <button class="mini" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="yes">Use it</button>
+            <button class="ghost small" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="no">Keep ours</button>
+          </div>
+        </div>` : ""}
+    </div>`).join("");
 }
 
 /* Settings: the only place a setting lives */
@@ -1064,10 +1112,10 @@ const S = {
    whether or not it is listed here — this only supplies the friendly words. */
 const TRACK_LOOK = {
   olympiad: { name: "Olympiad", school: "Chosen by his school", note: "The book's topics, then the contests" },
-  amc:      { name: "AMC", school: "Australian Maths Competition · August 2027", note: "Thirty questions, sixty minutes" },
+  amc:      { name: "AMC", school: "Australian Maths Competition · August 2027", note: "Australian Maths Competition" },
   aas:      { name: "AAS", school: "Camberwell Grammar · Sat 6 Feb 2027", note: "Scholarship test — the first one" },
   edutest:  { name: "Edutest", school: "Kilvington Grammar · Sat 13 Feb 2027", note: "Scholarship test — a week after Camberwell" },
-  icas:     { name: "ICAS", school: "ICAS Mathematics · August 2027", note: "Paper D · 40 questions, 60 minutes" },
+  icas:     { name: "ICAS", school: "ICAS Mathematics · August 2027", note: "ICAS Mathematics" },
   elms:     { name: "ELMS", school: "Edutest · McKinnon Secondary College", note: "Enhanced Learning in Maths · September 2027" },
 };
 
@@ -1089,7 +1137,9 @@ function buildTracks(banks) {
   });
 
   Object.entries(byFamily).forEach(([fam, members]) => {
-    const look = TRACK_LOOK[fam] ?? { name: fam, school: "", note: "" };
+    const look = { ...(TRACK_LOOK[fam] ?? { name: fam, school: "", note: "" }) };
+    const shape = examShape(fam);
+    if (shape) look.note = `${look.note} · ${shape.line}`;
     const schools = members.map((m) => m.school).filter(Boolean);
     out.push({
       id: fam,
@@ -2109,6 +2159,7 @@ async function loadBanks() {
   const byKind = {};
   (counts ?? []).forEach((c) => { byKind[c.source] = (byKind[c.source] ?? 0) + (c.practice ?? 0); });
   const data = (banks ?? []).map((b) => ({ ...b, count: byKind[b.kind] ?? 0 }));
+  await ensureExamProfiles();
   buildTracks(data);
 }
 
@@ -2641,6 +2692,26 @@ async function loadSync() {
 function syncCount(key, field) {
   const ex = (S.sync?.exams ?? []).find((x) => String(x.key).toLowerCase() === String(key).toLowerCase());
   return ex ? Number(ex[field] ?? 0) : -1;
+}
+
+/* what each exam looks like — ONE source: exam_profiles, kept true to each exam's official site */
+async function ensureExamProfiles(force) {
+  const fresh = S.examProfilesAt && (Date.now() - S.examProfilesAt) < 300000;
+  if (!force && (S.examProfiles ?? []).length && fresh) return S.examProfiles;
+  try { const { data } = await sb.rpc("exam_profiles_view"); S.examProfiles = data ?? []; S.examProfilesAt = Date.now(); }
+  catch (e) { S.examProfiles = S.examProfiles ?? []; console.error("exam_profiles_view failed:", e); }
+  return S.examProfiles;
+}
+
+/* the paper he practises for an exam: its first practised section with a size, straight from the profile */
+function examShape(fam) {
+  const p = (S.examProfiles ?? []).find((x) => x.family === fam);
+  if (!p) return null;
+  const sec = (p.sections ?? []).find((x) => x.practised !== false && x.questions && x.minutes);
+  if (!sec) return null;
+  const estimate = (sec.from && sec.from !== "official") || sec.count_from;
+  return { name: p.name, part: sec.part, questions: Number(sec.questions), minutes: Number(sec.minutes), estimate: !!estimate,
+           line: `${sec.questions} questions, ${sec.minutes} minutes${estimate ? " (estimate)" : ""}` };
 }
 
 async function ensureExamCounts(force) {
@@ -3915,41 +3986,32 @@ async function quizReady(chapter) {
 
 async function startMock() {
   const id = S.track;
-  let body;
+  await ensureExamProfiles();
+  const shape = examShape(id);
+  if (!shape) { alert("This exam's format is not known yet — a parent can check it in Bank → What each exam looks like."); return; }
+  let chs = [];
   if (id === "olympiad") {
     const { data } = await sb.from("chapters").select("n").eq("source", "apsmo");
-    const chs = (data ?? []).map((c) => c.n);
+    chs = (data ?? []).map((c) => c.n);
     if (!chs.length) { alert("No contest questions loaded yet."); return; }
-    body = { p_kind: "mock", p_chapters: chs, p_count: 5, p_minutes: 30, p_pass: 60 };
-  } else if (id === "amc") {
-    const { data } = await sb.from("chapters").select("n").eq("source", "amc");
-    const chs = (data ?? []).map((c) => c.n);
-    if (!chs.length) {
-      // no AMC papers yet: build the paper from the coach's own questions, and say so plainly
-      body = { p_kind: "mock", p_chapters: Array.from({ length: 24 }, (_, i) => i + 1), p_count: 30, p_minutes: 60, p_pass: 60 };
-      await runExam(body, "AMC-style paper · 30 questions, 60 minutes · written by the coach");
-      return;
-    }
-    body = { p_kind: "mock", p_chapters: chs, p_count: 30, p_minutes: 60, p_pass: 60 };
   } else {
     const { data: shared } = await sb.rpc("chapters_for_exam", { p_exam: id });
-    let chs = (shared ?? []).filter((n) => typeof n === "number");
+    chs = (shared ?? []).filter((n) => typeof n === "number");
     if (!chs.length) {
       const { data } = await sb.from("chapters").select("n").eq("source", id);
       chs = (data ?? []).map((c) => c.n);
     }
-    if (!chs.length) { alert("Nothing uploaded for this exam yet — add questions first."); return; }
-    const shape = id === "icas" ? { p_count: 40, p_minutes: 60 }
-                : id === "elms" ? { p_count: 30, p_minutes: 45 }
-                : { p_count: Math.min(30, chs.length * 5), p_minutes: 45 };
-    body = { p_kind: "mock", p_chapters: chs, p_pass: 60, ...shape };
+    if (!chs.length && id === "amc") {
+      // no AMC papers yet: the paper is built from the coach's own questions, and says so plainly
+      chs = Array.from({ length: 24 }, (_, i) => i + 1);
+      const body = { p_kind: "mock", p_chapters: chs, p_count: shape.questions, p_minutes: shape.minutes, p_pass: 60 };
+      await runExam(body, `${shape.name}-style paper · ${shape.line} · written by the coach`);
+      return;
+    }
+    if (!chs.length) { alert("Nothing ready for this exam yet — add questions first."); return; }
   }
-  const label = id === "olympiad" ? "Olympiad contest mock · 5 questions, 30 minutes"
-    : id === "amc" ? "AMC paper · 30 questions, 60 minutes"
-    : id === "icas" ? "ICAS paper · 40 questions, 60 minutes"
-    : id === "elms" ? "ELMS paper · 30 questions, 45 minutes"
-    : "Mock test";
-  await runExam(body, label);
+  const body = { p_kind: "mock", p_chapters: chs, p_count: shape.questions, p_minutes: shape.minutes, p_pass: 60 };
+  await runExam(body, `${shape.name} · ${shape.part} · ${shape.line}`);
 }
 
 
@@ -5434,6 +5496,30 @@ registerActions({
   renderHard();
   },
 
+  checkExamSites: async (el) => {
+    const msg = $("formatsMsg");
+    el.disabled = true; if (msg) msg.textContent = "Reading the official sites…";
+    try {
+      const { data, error } = await sb.functions.invoke("learn-exams", { body: {} });
+      if (error) throw error;
+      const found = (data?.report ?? []).reduce((n, r) => n + (r.changes ?? 0), 0);
+      if (msg) msg.textContent = found ? `${found} change${found === 1 ? "" : "s"} found — see below.` : "Checked. Nothing has changed.";
+    } catch (e) { if (msg) msg.textContent = "Could not check: " + (e?.message ?? e); }
+    el.disabled = false;
+    await renderFormats();
+    paintWalletBanner();
+  },
+  decideFormat: async (el) => {
+    el.disabled = true;
+    const { error } = await sb.rpc("exam_profile_decide", { p_family: el.dataset.a0, p_use: el.dataset.a1 === "yes" });
+    if (error) { el.disabled = false; alert("Could not save that: " + error.message); return; }
+    await renderFormats();
+    paintWalletBanner();
+  },
+  openFormats: async () => {
+    await openBank();
+    const f = $("formatsFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  },
   approveAmbiguous: async (el) => {
     const chapter = Number(el.dataset.a0), idx = Number(el.dataset.a1);
     el.disabled = true;

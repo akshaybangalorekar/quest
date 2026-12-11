@@ -192,17 +192,29 @@ Deno.serve(async (req) => {
     }
     if (!ch) return json({ error: "no chapter and no exam I can write for" }, 404);
 
-    const scope = exam
-      ? ({
-          "AAS numerical reasoning": "Camberwell Grammar's AAS scholarship mathematics: number, percentages, ratios and rates, algebra and sequences, geometry and measurement (including Pythagoras and surface area), data, probability and logic — non-calculator, multi-step, Year 7–8 stretch",
-          "Edutest numerical reasoning": "Edutest as Kilvington sits it: numerical reasoning — series, matrices, arithmetic word problems, quick two-step reasoning",
-          "ELMS": "Edutest as McKinnon's ELMS sits it: Year 6 mathematics — number, fractions, measurement, geometry, data",
-          "APSMO Division J": "APSMO Division J: five hard olympiad questions, insight over arithmetic, no calculus, no algebra beyond a simple unknown",
-          "Olympiad book": "the book's olympiad chapters: counting, logic, number patterns, geometry insight",
-          "ICAS Maths": "ICAS Mathematics Paper D: number, measurement, geometry, statistics, straightforward competition style",
-          "AMC Upper Primary": "AMC Upper Primary: thirty questions in sixty minutes, 3 to 5 marks, Australian competition style",
-        } as Record<string, string>)[exam] ?? ""
-      : "";
+    // the exam's own shape and topics come from exam_profiles — learnt from the official sites, one place for all
+    const FAMILY: Record<string, string> = { aas: "aas", edutest: "edutest", elms: "elms", book: "olympiad",
+      apsmo: "olympiad", olympiad: "olympiad", icas: "icas", amc: "amc" };
+    const fam = FAMILY[String(ch.source ?? "")] ?? null;
+    let scope = "", formatRule = "";
+    if (fam) {
+      const { data: prof } = await admin.from("exam_profiles").select("name, paper, topics, sections").eq("family", fam).maybeSingle();
+      const { data: fmt } = await admin.rpc("exam_format_lines", { p_family: fam });
+      if (prof) {
+        scope = `${prof.name}, ${prof.paper ?? ""} — topics: ${(prof.topics ?? []).join(", ")}`;
+        const answers = ((prof.sections ?? []) as any[]).filter((x) => x.practised !== false)
+          .map((x) => String(x.answers ?? "")).join("; ");
+        formatRule = `\n\nTHIS EXAM'S OWN FORMAT (from its official site — it overrides the general rules above):\n${fmt ?? ""}\n` +
+          (/^\s*written|whole-number answers in boxes/i.test(answers) && !/multiple/i.test(answers)
+            ? `Write every question with a written whole-number answer — no "options" at all.`
+            : /5 whole-number|A–E/i.test(answers)
+            ? `Most questions multiple choice with FIVE options (A–E); about one in six with a whole-number answer from 0 to 999 and no options.`
+            : /multiple choice/i.test(answers)
+            ? `Every question is multiple choice: give "options" for all of them${/edutest|elms/.test(fam) ? " (five choices)" : " (four or five choices)"}.`
+            : "") +
+          ((prof.topics ?? []).some((t: string) => /algebra/i.test(t)) ? `\nSimple algebra (one unknown, expressions, sequences) is in scope for this exam.` : "");
+      }
+    }
 
     // style seeds: real papers uploaded for this exam first (a tutor's or the board's), preferring the ones he has
     // already got right — new questions should sit a step above what he can do; then whatever is in the strand
@@ -255,7 +267,7 @@ Deno.serve(async (req) => {
         temperature: 0.85,
         max_tokens: 3600,
         messages: [
-          { role: "system", content: PROMPT(String(focus ?? ch.title ?? "this topic"), difficulty, seeds, scope, ch.subject ?? "maths") + materialNote },
+          { role: "system", content: PROMPT(String(focus ?? ch.title ?? "this topic"), difficulty, seeds, scope, ch.subject ?? "maths") + formatRule + materialNote },
           { role: "user", content:
             `Topic: ${String(ch.title).split(" · ").pop()} (${ch.title}). ` +
             `This is one of the official topics for this exam. Write ${n} questions inside it.` },

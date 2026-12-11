@@ -205,6 +205,7 @@ Deno.serve(async (req) => {
     // the standing brief, rebuilt every night: where he is, what he has done,
     // what is weak. This is what stops the coach starting from day one again.
     const { data: brief } = await asUser.rpc("current_coach_brief");
+    const { data: formats } = await asUser.rpc("exam_format_lines", { p_family: null });
 
     // the chapter actually being taught — from the book, or an uploaded bank
     const effChapter = chapter ?? c.chapter ?? null;
@@ -279,6 +280,8 @@ Deno.serve(async (req) => {
       `Still missing from his formula board: ${JSON.stringify(boardPending ?? [])}`,
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
       `Exam note: ELMS at McKinnon is an Edutest paper, the same family as Kilvington — preparation for one counts for the other.`,
+      `OFFICIAL EXAM FORMATS — learnt from each exam's own website (a figure marked estimate is not official; say so if
+       asked). Practice, timed checks and mock papers follow these, and so does exam technique:\n${formats ?? "not loaded"}`,
       `Placement needed: ${c.placement_due ? "yes — he has never been placed, or a parent reset the app" : "no"}`,
       `A PAPER HE STARTED AND NEVER FINISHED: ${c.open_paper && (c.open_paper.items ?? []).length
         ? `${c.open_paper.kind} with ${(c.open_paper.items ?? []).length} questions, started ${c.open_paper.started_at}. He stopped in the middle — offer to resume it, and do not start anything else first.`

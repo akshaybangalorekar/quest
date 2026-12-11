@@ -118,6 +118,9 @@ export const credits_state = (args) => call((a) => sb.rpc("credits_state", a), a
 export const attention = (args) => call((a) => sb.rpc("attention", a), args);
 export const approve_question = (args) => call((a) => sb.rpc("approve_question", a), args);
 export const papers_list = (args) => call((a) => sb.rpc("papers_list", a), args);
+export const exam_profiles_view = (args) => call((a) => sb.rpc("exam_profiles_view", a), args);
+export const exam_profile_decide = (args) => call((a) => sb.rpc("exam_profile_decide", a), args);
+export const exam_format_lines = (args) => call((a) => sb.rpc("exam_format_lines", a), args);
 export const paper_status = (args) => call((a) => sb.rpc("paper_status", a), args);
 export const clear_credits_flag = (args) => call((a) => sb.rpc("clear_credits_flag", a), args);
 
