@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.97.0";
+import * as data from "./data.js?v=3.97.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -312,7 +312,7 @@ document.addEventListener("click", (e) => {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.97.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.97.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -646,30 +646,35 @@ async function loadTraining() {
     const { data: limits } = await sb.rpc("usage_limits");
     S.limits = limits ?? {};
     if (bal && $("spendCard")) {
-      const rupee = (n) => "₹" + Number(n ?? 0).toFixed(2);
+      const rupee = (n) => "₹" + Math.round(Number(n ?? 0)).toLocaleString("en-IN");
       const perFn = Object.entries(bal.calls_by_function ?? {})
         .map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "no calls today";
-      // free AI: the only limit that matters is calls a day; nothing is charged
-      const capCalls = Number(S.limits?.daily_call_cap ?? 1500);
+      const capCalls = Number(S.limits?.daily_call_cap ?? 400);
+      const monthSpent = Number(bal.month?.inr ?? 0) * 1.18;
+      const monthCap = Number(bal.month_cap_inr ?? 1000);
+      const entered = Number(bal.balance_inr ?? 0);
+      const setOn = bal.balance_set_at ? new Date(bal.balance_set_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
       $("spendCard").innerHTML = `
-        <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:14px">
-          <span><b style="font-size:19px">${bal.today?.calls ?? 0}</b> <span class="sub">of ${capCalls} AI calls today</span></span>
-          <span style="margin-left:auto"><span class="sub">cost</span> <b>free</b></span>
+        <div class="k" style="margin-bottom:6px">Sarvam balance</div>
+        <div class="bar" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="sub">₹</span>
+          <input id="balIn" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 850"
+            value="${entered ? esc(String(Math.round(entered))) : ""}" style="width:120px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+          <button class="mini" data-action="saveBalance">Save</button>
+          <span class="sub">Copy it from dashboard.sarvam.ai → Billing whenever you top up.</span>
         </div>
-        <details style="margin-top:10px"><summary style="list-style:none;cursor:pointer">
-          <span class="sub">Details and limits</span></summary>
-          <div class="sub" style="margin-top:8px">The coach runs on free AI: Groq for anything Atharv writes or photographs,
-            Google Gemini for reading exam pages, and both for checking the bank. Each has a daily free allowance;
-            when both are used up, the AI pauses for an hour and tries again by itself. Today by task: ${perFn}.</div>
-          <div class="bar" style="gap:8px;flex-wrap:wrap;margin-top:10px">
-            <label class="sub">AI calls a day <input id="capCalls" type="number" min="0" step="50"
-              value="${esc(String(capCalls))}" style="width:90px"></label>
-            <label class="sub">Alert at % <input id="capPct" type="number" min="1" max="100" step="5"
-              value="${esc(String(S.limits?.alert_at_percent ?? 80))}" style="width:70px"></label>
-            <input id="capSpend" type="hidden" value="${esc(String(S.limits?.daily_spend_cap_inr ?? 99999))}">
-            <input id="capBelow" type="hidden" value="${esc(String(S.limits?.alert_below_inr ?? 0))}">
-            <button class="mini" data-action="saveLimits">Save</button>
-          </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px">
+          <span><b style="font-size:19px">${entered ? rupee(bal.estimated_left_inr) : "—"}</b>
+            <span class="sub">${entered ? `estimated left (you entered ${rupee(entered)} on ${esc(setOn)}, about ${rupee(bal.spent_since_inr)} used since)` : "enter your balance to see what is left"}</span></span>
+          <span><b style="font-size:19px">${rupee(monthSpent)}</b> <span class="sub">of ${rupee(monthCap)} this month</span></span>
+          <span><b style="font-size:19px">${bal.today?.calls ?? 0}</b> <span class="sub">of ${capCalls} AI calls today</span></span>
+        </div>
+        <details style="margin-top:10px"><summary style="cursor:pointer"><span class="sub">How this is worked out</span></summary>
+          <div class="sub" style="margin-top:8px">Sarvam does not let apps read your balance, so the app estimates it: the
+            figure you enter, minus what it has counted since (Sarvam's published prices plus 18% GST). If Sarvam ever
+            says the credit has run out, Ananya pauses and the strip at the top tells you. The monthly limit is
+            ${rupee(monthCap)}; one day can use at most ${rupee(S.limits?.daily_spend_cap_inr ?? 150)}.
+            Today by task: ${perFn}.</div>
         </details>`;
     }
   } catch (_) {}
@@ -5343,14 +5348,9 @@ registerActions({
     try { await sb.rpc("clear_credits_flag"); } catch (_) {}
     $("dateBanner") && ($("dateBanner").className = "hidden");
     const msg = $("trainMsg");
-    if (msg) msg.textContent = "Balance saved. Testing the model and restarting the queue…";
+    if (msg) msg.textContent = "Balance saved.";
     await loadTraining();
-    // one real call proves it; if the wallet is still empty the flag comes straight back
-    try {
-      await sb.functions.invoke("run-jobs", { body: { mode: "check", limit: 3, lanes: 1, depth: 0 } });
-    } catch (_) {}
-    setTimeout(() => { if ($("trainList")) loadTraining(); }, 6000);
-    setTimeout(() => { if ($("trainList")) loadTraining(); }, 15000);
+    paintWalletBanner();
   },
   dismissJobBanner: () => { const el = $("dateBanner"); if (el) el.className = "hidden"; },
   addAlertTo: (el) => addAlertTo(el),
