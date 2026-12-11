@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.99.4";
+import * as data from "./data.js?v=3.100.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -420,7 +420,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.99.4";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.100.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2348,55 +2348,36 @@ async function loadPapersToRead() {
   if (papersPoll) { clearTimeout(papersPoll); papersPoll = null; }
   const box = $("pPapers");
   if (!box) return;
-  const { data } = (S.TR?.uploads ? { data: S.TR.uploads } : await sb.rpc("papers_to_read"));
+  const { data } = await sb.rpc("papers_list");
   const rows = data ?? [];
-  if (!rows.length) {
-    box.innerHTML = `<div class="sub">No files yet. Add a PDF, a photo or a page of questions and it will
-      be saved first, then read page by page.</div>`;
-    return;
-  }
-  if (rows.some((r) => r.status === "failed" || (r.pages_total ?? 0) > (r.pages_done ?? 0))) {
-    /* folded by default: a parent opens it when they want it */
-  }
+  if (!rows.length) { box.innerHTML = `<div class="sub">No papers yet.</div>`; return; }
+  const words = { waiting: "not read yet", reading: "reading the questions", answers: "reading the answer key",
+                  saving: "saving", checking: "checking every answer", done: "read", stopped: "stopped" };
+  const titleOf = Object.fromEntries(rows.map((r) => [r.id, r.title]));
   box.innerHTML = rows.map((r) => {
-    const left = (r.pages_total ?? 0) - (r.pages_done ?? 0);
-    const total = r.pages_total ?? 0;
-    const done = r.pages_done ?? 0;
-    const finished = total > 0 && left === 0 && r.status !== "failed";
-    const state = r.status === "failed" ? "stopped" : finished ? "read" : total === 0 ? "not read" : "reading";
-
-    // one tick per page: read, reading, or waiting. No sentences.
-    const ticks = total
-      ? Array.from({ length: total }, (_, i) =>
-          `<i class="${i < done ? "on" : i === done && state === "reading" ? "now" : ""}"></i>`).join("")
-      : `<i class="now"></i>`;
-    const inFile = Number(r.figures_in_file ?? 0);
-    const attached = Number(r.diagrams ?? 0);
-    const facts = [
-      r.questions ? `${r.questions} questions` : null,
-      attached ? (inFile > attached ? `${attached} of ${inFile} figures` : `${attached} figures`) : (inFile ? `0 of ${inFile} figures` : null),
-      (r.questions ?? 0) > (r.answers ?? 0) ? `${r.questions - r.answers} unanswered` : null,
-    ].filter(Boolean).join(" · ");
-
+    if (r.role === "answers") {
+      return `<div class="fileRow"><div class="fileTop"><span class="fileDot read"></span>
+        <span class="fileName">${esc(r.title)}</span></div>
+        <div class="fileFacts">Answer key for ${esc(titleOf[r.answers_for] ?? "a paper")}</div></div>`;
+    }
+    const busy = ["reading", "answers", "saving", "checking"].includes(r.stage);
+    const facts = r.questions
+      ? `${r.questions} questions · ${r.ready} ready${r.to_review ? ` · ${r.to_review} for you to review` : ""}`
+      : "";
     return `<div class="fileRow">
-      <div class="fileTop">
-        <span class="fileDot ${state}"></span>
+      <div class="fileTop"><span class="fileDot ${r.stage === "done" ? "read" : busy ? "reading" : r.stage === "stopped" ? "stopped" : ""}"></span>
         <span class="fileName">${esc(r.title)}</span>
-        <span class="filePages">${total ? `${done}/${total}` : "—"}</span>
-      </div>
-      <div class="ticks">${ticks}</div>
-      ${facts ? `<div class="fileFacts">${facts}</div>` : ""}
+        <span class="filePages">${esc(words[r.stage] ?? r.stage)}</span></div>
+      ${r.detail ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
+      ${facts ? `<div class="fileFacts">${esc(facts)}${r.key_title ? " · answer key attached" : ""}</div>` : ""}
       <div class="bar" style="gap:6px;margin-top:10px">
-        <button class="ghost small" style="border-color:#f2c9c9;color:#b8383d" data-action="deletePaper" data-a0="${r.id}">Delete</button>
-      </div>
-    </div>`;
+        ${r.stage === "stopped" || r.stage === "waiting" ? `<button class="mini" data-action="readAgain" data-a0="${r.id}">Read it</button>` : ""}
+        ${r.to_review ? `<button class="ghost small" data-action="openReview">Review</button>` : ""}
+        <button class="ghost small dangerText" data-action="deletePaper" data-a0="${r.id}">Delete</button>
+      </div></div>`;
   }).join("");
-
-  // if anything is still being read, look again shortly so the row moves
-  if (rows.some((r) => (r.pages_total ?? 0) > (r.pages_done ?? 0) || r.status === "running")) {
-    papersPoll = setTimeout(loadPapersToRead, 4000);
-    paintScanBanner();   // the top bar follows the reading, not just the job queue
-  }
+  // only while something is being read: a quiet database look every 5 seconds, no AI
+  if (rows.some((r) => ["reading", "answers", "saving", "checking"].includes(r.stage))) papersPoll = setTimeout(loadPapersToRead, 5000);
 }
 
 /* read the rest of a paper, or all of it, from the parent view */
@@ -2865,22 +2846,8 @@ function strandMode() {
 }
 
 async function strandModeChanged() {
-  const mode = strandMode();
-  const pick = $("upStrandPick"), name = $("upStrand"), hint = $("upStrandHint");
-  pick.classList.toggle("hidden", mode !== "existing");
-  name.classList.toggle("hidden", mode !== "new");
-  if (mode === "auto") hint.textContent = "The reader will name the tab from what it finds.";
-  if (mode === "existing") hint.textContent = "Pick the tab these questions belong in.";
-  if (mode === "new") hint.textContent = "This becomes a new tab under the exam you chose.";
-
-  if (mode === "existing" && !pick.options.length) {
-    const exam = $("upBank").value;
-    const { data: bank } = await sb.from("exam_banks").select("kind").eq("exam", exam).maybeSingle();
-    const { data } = await sb.from("chapters").select("n, title").eq("source", bank?.kind ?? "").order("n");
-    pick.innerHTML = (data ?? []).map((c) => `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join("")
-      || `<option value="">No tabs yet — make a new one</option>`;
-  }
-  updateDest();
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 function openUpload() {
@@ -2888,24 +2855,110 @@ function openUpload() {
   if (!panel || !host) return;
   host.appendChild(panel);
   panel.classList.remove("hidden");
-  // one option per exam family, not per bank: the book's topics and Division J are one Olympiad
+  // one option per exam family
   const FAMILIES = [
-    { exam: "Olympiad book", label: "Olympiad — book topics and Division J" },
-    { exam: "ELMS", label: "Edutest — Kilvington and McKinnon" },
     { exam: "AAS numerical reasoning", label: "AAS — Camberwell Grammar" },
+    { exam: "ELMS", label: "Edutest — Kilvington (and McKinnon)" },
+    { exam: "Olympiad book", label: "Olympiad" },
     { exam: "ICAS Maths", label: "ICAS Mathematics" },
-    { exam: "AMC Upper Primary", label: "AMC Upper Primary" },
+    { exam: "AMC Upper Primary", label: "AMC" },
   ];
   const sel = $("upBank");
   if (sel && sel.options.length <= 1) {
     sel.innerHTML = `<option value="">Choose an exam…</option>` +
       FAMILIES.map((f) => `<option value="${esc(f.exam)}">${esc(f.label)}</option>`).join("");
-    sel.value = "";
   }
-  strandModeChanged();
-  updateDest();
-  $("upFiles").innerHTML = "";
+  if ($("upMsg")) $("upMsg").textContent = "";
   panel.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/* one paper (and its answer key): saved, turned into pages with their text, then read on the server */
+async function uploadPaper() {
+  const exam = $("upBank")?.value, qf = $("upQ")?.files?.[0], af = $("upA")?.files?.[0];
+  const msg = $("upMsg"), btn = $("uploadBtn");
+  if (!exam) { msg.textContent = "Choose the exam first."; return; }
+  if (!qf) { msg.textContent = "Choose the question paper."; return; }
+  const official = !!$("upOfficial")?.checked;
+  const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
+    : /amc/i.test(exam) ? "amc" : "olympiad";
+  btn.disabled = true;
+  try {
+    msg.textContent = `Saving ${qf.name}…`;
+    const qId = await savePaperFile(qf, exam, { role: "questions",
+      strand_hint: qf.name.replace(/\.[a-z0-9]+$/i, "").trim(),
+      authority: official ? `official_${examKey}` : null });
+    let aId = null;
+    if (af) {
+      msg.textContent = `Saving the answer key ${af.name}…`;
+      aId = await savePaperFile(af, exam, { role: "answers", answers_for: qId });
+    }
+    msg.textContent = "Preparing the pages…";
+    await preparePaperPages(qId, qf, (i, n) => { msg.textContent = `Preparing page ${i} of ${n}…`; });
+    if (aId) await preparePaperPages(aId, af, (i, n) => { msg.textContent = `Preparing answer-key page ${i} of ${n}…`; });
+    const { error } = await sb.functions.invoke("read-paper", { body: { paper_id: qId } });
+    if (error) throw error;
+    msg.textContent = "Reading on the server — you can close this. Each question is checked against the answer key; anything that does not match goes to your review list.";
+    $("upQ").value = ""; if ($("upA")) $("upA").value = "";
+    loadPapersToRead();
+  } catch (e) {
+    msg.textContent = "That did not work: " + (e?.message ?? e);
+  } finally { btn.disabled = false; }
+}
+
+async function savePaperFile(file, exam, extra) {
+  const b64 = await fileToBase64(file);
+  const { data: id, error } = await sb.rpc("save_upload", {
+    p_exam: exam, p_name: file.name, p_mime: file.type || "application/octet-stream", p_b64: b64, p_path: "" });
+  if (error || !id) throw new Error(`${file.name} could not be saved: ${error?.message ?? "no id"}`);
+  const patch = { role: extra.role };
+  if (extra.strand_hint) patch.strand_hint = extra.strand_hint;
+  if (extra.authority) patch.authority = extra.authority;
+  if (extra.answers_for) patch.answers_for = extra.answers_for;
+  const { error: e2 } = await sb.from("papers").update(patch).eq("id", id);
+  if (e2) throw new Error(e2.message);
+  return id;
+}
+
+/* a PDF becomes page pictures plus each page's own text; a photo is one page; a text file is one page of text */
+async function preparePaperPages(paperId, file, onPage) {
+  const { data: owner } = await sb.rpc("my_student_id");
+  const put = async (no, blob, text, ext, type) => {
+    const path = `${owner}/page-${paperId}-${no}.${ext}`;
+    const up = await sb.storage.from("papers").upload(path, blob, { upsert: true, contentType: type });
+    if (up.error) throw new Error(`page ${no} could not be stored: ${up.error.message}`);
+    const rec = await sb.from("paper_pages").upsert({ paper_id: paperId, page_no: no, path, text: text || null, done: false },
+      { onConflict: "paper_id,page_no" });
+    if (rec.error) throw new Error(`page ${no} could not be recorded: ${rec.error.message}`);
+  };
+  if (fileKind(file) === "pdf") {
+    const pages = await pdfToPages(file, 40);
+    for (let i = 0; i < pages.length; i++) { onPage?.(i + 1, pages.length); await put(i + 1, pages[i].blob, pages[i].text, "jpg", "image/jpeg"); }
+  } else if ((file.type || "").startsWith("image/")) {
+    onPage?.(1, 1); await put(1, file, "", "jpg", file.type || "image/jpeg");
+  } else {
+    const text = await file.text();
+    onPage?.(1, 1); await put(1, new Blob([text], { type: "text/plain" }), text.replace(/<[^>]+>/g, " "), "txt", "text/plain");
+  }
+}
+
+/* each page: a picture for layout and figures, and its own text so nothing is mis-read */
+async function pdfToPages(file, maxPages) {
+  const pdfjs = await import("https://esm.sh/pdfjs-dist@4.6.82/build/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "https://esm.sh/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
+  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const out = [];
+  for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
+    const page = await doc.getPage(i);
+    const tc = await page.getTextContent();
+    const text = tc.items.map((it) => (it.str ?? "") + (it.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " ").trim();
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(2.5, 1400 / base.width) });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+    out.push({ blob: await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.82)), text });
+  }
+  return out;
 }
 
 function closeUpload() {
@@ -2986,176 +3039,19 @@ function askPhotoReason() {
 /* choosing a file is not uploading it: show what was chosen, then let them press Upload */
 let stagedFiles = [];
 function stageFiles(input) {
-  stagedFiles = [...(input.files ?? [])];
-  input.value = "";
-  const box = $("upStaged"), btn = $("uploadBtn");
-  if (box) {
-    box.innerHTML = stagedFiles.length
-      ? `<div class="chipRow">${stagedFiles.map((f) =>
-          `<span class="chip blue" title="${esc(f.name)}"><b>${Math.max(1, Math.round(f.size / 1024))} KB</b> ${esc(f.name.slice(0, 40))}</span>`).join("")}</div>
-         <div class="sub" style="margin-top:6px">${stagedFiles.length} file${stagedFiles.length === 1 ? "" : "s"} chosen — not uploaded yet.</div>`
-      : "";
-  }
-  if (btn) {
-    btn.disabled = !stagedFiles.length;
-    btn.textContent = stagedFiles.length ? `Upload ${stagedFiles.length} file${stagedFiles.length === 1 ? "" : "s"}` : "Upload";
-    btn.title = stagedFiles.length ? "Send them to the bank and read them." : "Nothing chosen yet.";
-  }
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 async function uploadAndRead(input) {
-  const files = [...(input.files ?? [])];
-  input.value = "";
-  if (!files.length) return;
-
-  // official material is the final authority for the exam selected above — and only that exam
-  const official = document.querySelector('input[name="authMode"]:checked')?.value === "official";
-  const examKey = (() => {
-    const e = String($("upBank")?.value ?? "").toLowerCase();
-    if (e.includes("edutest") || e.includes("elms")) return "edutest";
-    if (e.includes("aas")) return "aas";
-    if (e.includes("olympiad") || e.includes("apsmo") || e.includes("book")) return "olympiad";
-    if (e.includes("icas")) return "icas";
-    if (e.includes("amc")) return "amc";
-    return null;
-  })();
-  S.uploadAuthority = official && examKey ? `official_${examKey}` : null;
-  S.uploadAuthorityExam = official ? examKey : null;
-
-  const { data: { user } } = await sb.auth.getUser();
-  const exam = $("upBank")?.value || "ELMS";
-  const mode = strandMode();
-  const strandChoice = mode === "existing" ? ($("upStrandPick")?.value ?? "")
-    : mode === "new" ? ($("upStrand")?.value.trim() ?? "") : "";
-  const wrap = $("upProgWrap"), bar = $("upProgBar"), txt = $("upProgText");
-  wrap.classList.remove("hidden");
-  $("upErr").textContent = "";
-
-  const saved = [];
-  const list = $("upFiles");
-  const lineFor = (name) => {
-    const row = document.createElement("div");
-    row.className = "upRow";
-    row.innerHTML = `<span class="upName">${esc(name)}</span><span class="upState">Saving…</span>`;
-    list.appendChild(row);
-    return row.querySelector(".upState");
-  };
-
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    const state = lineFor(file.name);
-    txt.textContent = `Saving ${i + 1} of ${files.length}: ${file.name}…`;
-    bar.style.width = String(Math.round(((i + 0.1) / files.length) * 100)) + "%";
-
-    const b64 = await fileToBase64(file).catch(() => "");
-    bar.style.width = "45%";
-    if (!b64) { txt.textContent = `Could not read ${file.name}.`; continue; }
-
-    let paperId = null, saveNote = "";
-    state.textContent = "Saving to the database…";
-    const { data: savedId, error } = await sb.rpc("save_upload", {
-      p_exam: exam, p_name: file.name, p_mime: file.type || "application/octet-stream",
-      p_b64: b64, p_path: "",
-    });
-    paperId = savedId ?? null;
-    if (paperId && S.uploadAuthority) {
-      await sb.from("papers").update({ authority: S.uploadAuthority }).eq("id", paperId);
-      // every existing question for that exam is reviewed against it
-      await sb.rpc("enqueue_job", { p_kind: `align:${S.uploadAuthorityExam}`, p_payload: { paper_id: paperId } });
-    }
-    bar.style.width = "75%";
-    if (!error && paperId) state.textContent = `Saved to the database · file ${paperId}`;
-    if (error || !paperId) {
-      // too big for the database in one statement: keep the file in storage and go on
-      saveNote = " (kept in storage only — too large for the database copy)";
-      const { data: made } = await sb.from("papers").insert({
-        student_id: (await sb.rpc("my_student_id")).data,
-        uploaded_by: user.id, exam, title: file.name,
-        mime: file.type || null, size_bytes: file.size || null, path: "",
-      }).select("id").single();
-      paperId = made?.id ?? null;
-      if (!paperId) {
-        state.textContent = `Not saved: ${error?.message ?? "unknown"}`;
-        state.classList.add("bad");
-        continue;
-      }
-      state.textContent = `Saved in storage only · file ${paperId}`;
-    }
-
-    // where the parent said these belong, if they said
-    if (strandChoice) await sb.from("papers").update({ strand_hint: strandChoice }).eq("id", paperId);
-
-    // a copy in storage too, so pages can be shown without decoding the database
-    const path = `${user.id}/${Date.now()}-${safeName(file.name)}`;
-    await sb.storage.from("papers").upload(path, file, { upsert: true, contentType: file.type });
-    await sb.from("papers").update({ path, size_bytes: file.size || null, mime: file.type || null }).eq("id", paperId);
-
-    bar.style.width = String(Math.round(((i + 0.9) / files.length) * 100)) + "%";
-    state.textContent = `Saved · file ${paperId} · queued for reading`;
-    saved.push({ file, paperId });
-  }
-
-  bar.style.width = "100%";
-  txt.textContent = saved.length === 1
-    ? "Saved. Reading it now — you can carry on."
-    : `Saved ${saved.length} files. Reading them one after another — you can carry on.`;
-  setTimeout(() => { bar.style.width = "0"; wrap.classList.add("hidden"); }, 1200);
-
-  // the reading runs behind all of them, page by page
-  for (const { file, paperId } of saved) {
-    await readInBackground(file, user.id, exam, paperId, strandChoice);
-  }
-  S.readingStarted = true; queueFails = 0;
-  runServerQueue();
-  loadPapersToRead();
-  if (saved.length) {
-    $("upProgText").textContent = saved.length === 1
-      ? "Saved. Reading it now — the list below shows how far it has got."
-      : `Saved ${saved.length} files. Reading them one after another — the list below shows how far they have got.`;
-  }
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 /* the reading is the server's job now; this just keeps asking it for the next page */
 async function readInBackground(file, userId, exam, paperId, strand = "") {
-  const { data: jobId } = await sb.rpc("start_parse_job", { p_paper: paperId, p_exam: exam, p_pages: 0 });
-  paintTopProgress(0, 1, "Preparing…");
-
-  try {
-    if (fileKind(file) === "pdf") {
-      const pages = await pdfToImages(file, 40);
-      await sb.rpc("set_job_total", { p_id: jobId, p_total: pages.length });
-      const { data: owner } = await sb.rpc("my_student_id");
-
-      // the pages go into storage once; after this the browser is not needed
-      for (let i = 0; i < pages.length; i++) {
-        const path = `${owner ?? userId}/page-${paperId}-${i + 1}.jpg`;
-        const up = await sb.storage.from("papers").upload(path, pages[i], { upsert: true, contentType: "image/jpeg" });
-        if (up.error) throw new Error(`page ${i + 1} could not be stored: ${up.error.message}`);
-        const rec = await sb.from("paper_pages").upsert({ paper_id: paperId, page_no: i + 1, path }, { onConflict: "paper_id,page_no" });
-        if (rec.error) throw new Error(`page ${i + 1} could not be recorded: ${rec.error.message}`);
-        paintTopProgress(i + 1, pages.length, `Saving page ${i + 1} of ${pages.length}`);
-      }
-    } else {
-      // a picture stays a picture; anything else is kept as text and read as text
-      const isPic = (file.type || "").startsWith("image/");
-      const path = `${userId}/page-${paperId}-1.${isPic ? "jpg" : "txt"}`;
-      const body = isPic ? file : new Blob([await file.text()], { type: "text/plain" });
-      await sb.storage.from("papers").upload(path, body, {
-        upsert: true, contentType: isPic ? (file.type || "image/jpeg") : "text/plain",
-      });
-      await sb.from("paper_pages").upsert({ paper_id: paperId, page_no: 1, path }, { onConflict: "paper_id,page_no" });
-      await sb.rpc("set_job_total", { p_id: jobId, p_total: 1 });
-    }
-  } catch (e) {
-    S.lastReadError = e.message;
-    await sb.rpc("finish_parse_job", { p_id: jobId, p_added: 0, p_unanswered: 0, p_strand: "", p_pages_done: 0, p_failed: true });
-    loadPapersToRead();
-    return;
-  }
-
-  paintTopProgress(0, 1, "Reading…");
-  S.readingStarted = true; queueFails = 0;
-  runServerQueue();
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 /* ask the server to read page after page; never call it done while pages remain */
@@ -3255,67 +3151,8 @@ async function cropDiagram(pageBlob, box, userId) {
 
 
 async function readPaper(input) {
-  const files = [...(input.files ?? [])];
-  if (!files.length) return;
-  const { data: { user } } = await sb.auth.getUser();
-  const exam = $("upBank")?.value || "ELMS";
-  const mode = strandMode();
-  const strandChoice = mode === "existing" ? ($("upStrandPick")?.value ?? "")
-    : mode === "new" ? ($("upStrand")?.value.trim() ?? "") : "";
-  const note = $("upProgText");
-  $("upErr").textContent = "";
-  let added = 0, suggested = "";
-
-  for (const file of files) {
-    try {
-      const kind = fileKind(file);
-      note.textContent = `Saving ${file.name}…`;
-      const savedId = await saveOriginal(file, user.id, exam);
-      note.textContent = `Reading ${file.name}…`;
-
-      if (kind === "image") {
-        added += await extractOne(file, user.id, `${Date.now()}-${safeName(file.name)}`, (st) => { suggested = suggested || st; });
-        await keepPaper(file, user.id, exam, 1, 1, savedId);
-      } else if (kind === "pdf") {
-        const pages = await pdfToImages(file, 40);
-        const before = added;
-        S.pendingPages = [];
-        S.pendingPaperTitle = file.name;
-        for (let i = 0; i < pages.length; i++) {
-          note.textContent = `Reading ${file.name}, page ${i + 1} of ${pages.length}…`;
-          S.pendingPage = i + 1;
-          added += await extractOne(pages[i], user.id, `${Date.now()}-p${i + 1}.jpg`, (st) => { suggested = suggested || st; });
-        }
-        S.pendingPaper = await keepPaper(file, user.id, exam, pages.length, added - before, savedId);
-      } else if (kind === "text") {
-        await keepPaper(file, user.id, exam, 1, 0, savedId);
-        const text = await file.text();
-        added += await extractText(text, (st) => { suggested = suggested || st; });
-      } else if (kind === "html") {
-        await keepPaper(file, user.id, exam, 1, 0, savedId);
-        const html = await file.text();
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        doc.querySelectorAll("script,style").forEach((n) => n.remove());
-        added += await extractText(doc.body?.innerText ?? "", (st) => { suggested = suggested || st; });
-      } else if (kind === "docx") {
-        const mammoth = await import("https://esm.sh/mammoth@1.8.0/mammoth.browser.js");
-        const buf = await file.arrayBuffer();
-        const out = await mammoth.extractRawText({ arrayBuffer: buf });
-        added += await extractText(out.value, (st) => { suggested = suggested || st; });
-      } else {
-        throw new Error("that file type is not readable — try pdf, an image, or text");
-      }
-    } catch (e) {
-      $("upErr").textContent = `${file.name}: ${e.message}`;
-    }
-  }
-
-  if (suggested && !$("upStrand").value.trim()) $("upStrand").value = suggested;
-  updateDest();
-  note.textContent = added
-    ? `${added} question${added === 1 ? "" : "s"} read. Check them above, then press Add.`
-    : "Nothing was read from those files.";
-  input.value = "";
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 function safeName(n) { return n.replace(/[^a-z0-9.]/gi, "").slice(-40) || "file"; }
@@ -3337,36 +3174,8 @@ document.addEventListener("change", (e) => {
 });
 
 function updateDest() {
-  const exam = $("upBank")?.value ?? "";
-  const mode = document.querySelector('input[name="strandMode"]:checked')?.value ?? "";
-  const picked = mode === "existing" ? ($("upStrandPick")?.value ?? "") : "";
-  const typed = mode === "new" ? ($("upStrand")?.value.trim() ?? "") : "";
-  const auth = document.querySelector('input[name="authMode"]:checked')?.value ?? "";
-
-  // three questions must be answered before a file can go in
-  const strandOk = mode === "existing" ? !!picked : mode === "new" ? !!typed : false;
-  const ready = !!exam && strandOk && !!auth;
-
-  const btn = $("pickBtn");
-  if (btn) {
-    btn.disabled = !ready;
-    btn.title = !exam ? "Choose an exam first."
-      : !mode ? "Say whether these questions join a tab or start a new one."
-      : !strandOk ? (mode === "existing" ? "Choose which tab these questions go into."
-                                         : "Name the new tab.")
-      : !auth ? "Say whether the file is official or unofficial."
-      : "Choose the files to add.";
-  }
-
-  const dest = $("upDest");
-  if (dest) {
-    const where = mode === "existing" ? (picked || "a tab not chosen yet")
-      : (typed || "a tab not named yet");
-    dest.textContent = `Going into: ${BANK_LABEL[exam] ?? (exam || "no exam chosen")} · ${where}` +
-      (auth ? ` · ${auth}` : "");
-  }
-  const hint = $("authHint");
-  if (hint) hint.style.opacity = auth ? "0.55" : "1";
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 async function extractOne(blob, uid, name, onStrand) {
@@ -3382,26 +3191,8 @@ async function extractText(text, onStrand) {
 }
 
 async function callExtract(body, onStrand) {
-  // retired: reading a page is ingest's job now, so this hands over instead of duplicating it
-  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: "ingest", p_payload: {} })).catch((e) => console.error("queue failed", e));
-  const data = { retired: true }, error = null;
-  if (error) throw new Error(error.message);
-  if (data?.error) throw new Error(data.error);
-  const rows = data?.rows ?? [];
-  if (data?.strand) onStrand(data.strand);
-  // keep the page this page's rows came from, so the question can show it later
-  if (rows.length && S.pendingPage != null) {
-    for (let i = 0; i < rows.length; i++) S.pendingPages.push(S.pendingPage);
-  }
-  if (rows.length) {
-    const box = $("upRows");
-    box.value = (box.value ? box.value.trim() + "\n" : "") +
-      rows.map((r) => `${r.q} | ${r.a ?? ""}`).join("\n");
-    // multiple choice options travel beside the text, not inside it
-    S.pendingOptions = S.pendingOptions ?? [];
-    for (const r of rows) S.pendingOptions.push(Array.isArray(r.options) ? r.options : null);
-  }
-  return rows.length;
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 async function pdfToImages(file, maxPages) {
@@ -3427,71 +3218,19 @@ async function pdfToImages(file, maxPages) {
 }
 
 async function solveBlanks() {
-  const exam = $("upBank").value;
-  $("upErr").textContent = "Working them out…";
-  // retired: the gate owns this now
-  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} }))
-    .catch((e) => console.error("queue failed", e));
-  const data = { retired: true }, error = null;
-  if (error || data?.error) {
-    $("upErr").textContent = "The solver could not run: " + (error?.message || data?.error);
-    return;
-  }
-  const n = (data.solved ?? []).length;
-  $("upErr").textContent = "";
-  $("upDone").className = "fb right";
-  $("upDone").innerHTML = n
-    ? `<b>${n} answer${n === 1 ? "" : "s"} worked out</b>
-       <div class="m">${data.solved.map((x) => `Ch${x.chapter} Q${x.idx}: ${esc(x.answer)}${x.confident ? "" : " (unsure)"}`).join("<br>")}</div>
-       <div class="m" style="margin-top:8px">These were written by the coach, so they are marked unverified.</div>`
-    : `<b>Nothing left to solve</b><div class="m">Every question in this exam already has an answer.</div>`;
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 async function submitUpload() {
-  const rows = $("upRows").value.split("\n").map((line) => {
-    const [q, ...rest] = line.split("|");
-    return { q: (q ?? "").trim(), a: rest.join("|").trim() };
-  }).filter((r) => r.q);
-  if (!rows.length) { $("upErr").textContent = "Nothing to add — put one question per line."; return; }
-
-  $("upErr").textContent = "";
-  // what he pasted is an upload as well, so keep it as it was typed
-  if (!$("upRows").dataset.savedFor) {
-    try {
-      const pasted = new File([$("upRows").value], `pasted-${Date.now()}.txt`, { type: "text/plain" });
-      const savedId = await saveOriginal(pasted, (await sb.auth.getUser()).data.user.id, $("upBank").value);
-      if (savedId) $("upRows").dataset.savedFor = String(savedId);
-    } catch (_) {}
-  }
-
-  // attach any options the reader found, in the same order as the rows
-  const opts = S.pendingOptions ?? [];
-  const rowsWithOptions = rows.map((r, i) => (opts[i]?.length >= 2 ? { ...r, options: opts[i] } : r));
-
-  const { data, error } = await sb.rpc("add_questions", {
-    p_exam: $("upBank").value, p_strand: $("upStrand").value.trim() || "General", p_rows: rowsWithOptions,
-    p_paper: S.pendingPaper ?? null,
-    p_pages: (S.pendingPages ?? []).length === rows.length ? S.pendingPages : null,
-  });
-  S.pendingPaper = null; S.pendingPages = []; S.pendingPage = null; S.pendingOptions = [];
-  if (error) { $("upErr").textContent = error.message; return; }
-  $("upDone").className = "fb right";
-  const dupes = data.skipped_duplicates ?? 0;
-  const fixed = data.improved ?? 0;
-  $("upDone").innerHTML = `<b>${data.added} question${data.added === 1 ? "" : "s"} added</b>` +
-    (dupes ? ` · <b>${dupes} already there${fixed ? `, ${fixed} improved with their options and page` : ", skipped"}</b>` : "") +
-    `<div class="m">into ${esc(data.strand)}. The readiness panel has already updated.</div>
-     <div class="bar"><button class="ghost small" data-action="solveBlanks">Work out the missing answers</button></div>`;
-  $("upRows").value = "";
-  delete $("upRows").dataset.savedFor;
-  loadPapersToRead();
+  // retired Dec 2026: the upload is one form now (openUpload → uploadPaper → read-paper on the server)
+  return openUpload();
 }
 
 /* from the chat, a parent can drop in a paper or a photo of one */
-function addFromChat() {
-  const f = $("upFile");
-  if (f) { f.click(); return; }
-  openHelp();
+async function addFromChat() {
+  await openBank();
+  openUpload();
 }
 
 function parentDictate() {
@@ -5545,6 +5284,12 @@ registerActions({
   openJournal: (el) => openJournal(el),
   openParentChat: (el) => openParentChat(el),
   openBank: () => openBank(),
+  uploadPaper: () => uploadPaper(),
+  readAgain: async (el) => {
+    const { error } = await sb.functions.invoke("read-paper", { body: { paper_id: Number(el.dataset.a0) } });
+    if (error) throw error;
+    loadPapersToRead();
+  },
   openSettings: () => openSettings(),
   openTimetable: (el) => openTimetable(el),
   openUpload: (el) => openUpload(el),
@@ -5577,24 +5322,9 @@ registerActions({
 
   writeMoreQuestions: (el) => writeMoreQuestions(el),
 
-  pickFile: () => { const f = $("upFile"); if (f) f.click(); },
+  pickFile: () => openUpload(),
 
-  uploadStaged: async () => {
-    const btn = $("uploadBtn");
-    if (!stagedFiles.length) { alert("Choose a file first."); return; }
-    const fake = { files: stagedFiles, value: "" };
-    if (btn) { btn.disabled = true; btn.textContent = "Uploading…"; }
-    const box = $("upStaged");
-    if (box) box.innerHTML = `<div class="chipRow"><span class="chip amber"><b>uploading</b> ${stagedFiles.length} file${stagedFiles.length === 1 ? "" : "s"}…</span></div>`;
-    try {
-      await uploadAndRead(fake);
-      if (box) box.innerHTML = `<div class="chipRow"><span class="chip green"><b>uploaded</b> and being read</span></div>`;
-    } catch (e) {
-      if (box) box.innerHTML = `<div class="chipRow"><span class="chip red"><b>upload failed</b> ${esc(String(e.message ?? e))}</span></div>`;
-    }
-    stagedFiles = [];
-    if (btn) { btn.textContent = "Upload"; btn.disabled = true; }
-  },
+  uploadStaged: () => uploadPaper(),
   toggleOpen: (el) => {
     const box = el.closest(".ex") ?? el;
     box.classList.toggle("open");
