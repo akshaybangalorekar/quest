@@ -596,9 +596,9 @@ main#session, main#pchat{
 .chip[title]{cursor:help}
 .barTrack{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#eef1f5;margin-top:8px}
 
-#walletBanner{position:sticky;top:0;z-index:70;background:#ff7a18;color:#2a1400;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:13.5px;border-bottom:1px solid #e06a10}
+#walletBanner{position:sticky;top:0;z-index:70;background:#F6EBDD;color:var(--ink,#1F1E1D);padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;border-bottom:1px solid var(--line,#E6E1D6)}
 #walletBanner.hidden{display:none}
-#walletBanner .mini{background:#2a1400;color:#fff;border:0;border-radius:999px;padding:6px 12px;margin-left:auto}
+#walletBanner .mini{background:var(--accent,#C96442);color:#fff;border:0;border-radius:999px;padding:6px 12px;margin-left:auto;white-space:nowrap}
 
 /* ---------- v3.48 design pass: quieter, roomier, one accent ----------
    Rules: one accent colour, three text sizes in play, numbers only where a

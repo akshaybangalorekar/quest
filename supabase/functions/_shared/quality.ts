@@ -5,36 +5,68 @@
 
 import { ask, jsonIn } from "./mod.ts";
 
-export const SOLVE = `You check whether a question can be answered at all, before it is given to a child.
+export const SOLVE = `You check a maths question before it is given to an 11-year-old. Work it out yourself.
 
 Read it on its own, with no extra information. Then answer:
 - "solvable": YES only if it states everything needed and leads to exactly one answer. NO if a quantity is
   mentioned without saying which object it belongs to, if a drawing or table is referred to but not shown,
   if two answers are possible, or if the numbers contradict each other.
+- "answer": your own final answer, worked out step by step in your head — just the value (with its unit if any).
+  If there are options, give the text of the one correct option. Empty when NO.
 - "why": one short sentence naming the gap. Empty when YES.
 
-Be strict. A question that cannot be answered is worse than no question.
-Reply with JSON only: {"solvable":"YES","why":""}`;
+Be strict. A question that cannot be answered, or whose stored answer is wrong, is worse than no question.
+Reply with JSON only: {"solvable":"YES","answer":"","why":""}`;
 
 const FIG_WORD = /\b(picture|diagram|figure|table|chart|graph|drawing|image|shown|below)\b/i;
 
-export type Verdict = { ok: boolean; why: string };
+/** ok: may be shown. retry: the checker did not answer — NOT a rejection (shell §6.3), try again later */
+export type Verdict = { ok: boolean; why: string; retry?: boolean; answer?: string };
 
-/** may this question be shown? text alone decides, unless it carries its own figure */
-export async function checkQuestion(text: string, hasFigure: boolean): Promise<Verdict> {
+/** "B) 18 cm", "18cm", "18" and " 18 " are the same answer */
+export function sameAnswer(a: unknown, b: unknown): boolean {
+  const norm = (x: unknown) => String(x ?? "").toLowerCase()
+    .replace(/^\s*\(?[a-e][).:]\s+/i, "")          // a leading option letter
+    .replace(/[\s,$]/g, "")
+    .replace(/(cm|mm|km|kg|ml|m|g|l|s|min|hours?|h|°|degrees?|%)$/i, "")
+    .replace(/\.0+$/, "");
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const nx = Number(x), ny = Number(y);                // 0.5 vs .50, 3/4 vs 0.75
+  const frac = (t: string) => { const m = t.match(/^(-?\d+)\/(\d+)$/); return m ? Number(m[1]) / Number(m[2]) : NaN; };
+  const vx = Number.isFinite(nx) ? nx : frac(x), vy = Number.isFinite(ny) ? ny : frac(y);
+  return Number.isFinite(vx) && Number.isFinite(vy) && Math.abs(vx - vy) < 1e-9;
+}
+
+/**
+ * May this question be shown? It must be answerable from its words alone, and — when a stored answer is given —
+ * an independent solve must reach that same answer. The checker never sees the stored answer.
+ */
+export async function checkQuestion(text: string, hasFigure: boolean, expected?: string, options?: string[]): Promise<Verdict> {
   const q = String(text ?? "").trim();
   if (!q) return { ok: false, why: "empty question" };
 
   // it points at a drawing, and no drawing came with it
   if (FIG_WORD.test(q) && !hasFigure) return { ok: false, why: "it refers to a drawing that is not there" };
 
+  const opts = Array.isArray(options) && options.length ? `\nOptions: ${options.join(" | ")}` : "";
   try {
-    const v = jsonIn(await ask(SOLVE, `Question: ${q}`));
-    if (!v) return { ok: false, why: "it could not be checked" };
-    const ok = String(v.solvable).toUpperCase() === "YES";
-    return { ok, why: ok ? "" : String(v.why ?? "it cannot be answered as written") };
+    const v = jsonIn(await ask(SOLVE, `Question: ${q}${opts}`, 0, 1200));
+    if (!v) return { ok: false, retry: true, why: "the checker did not answer — it will be tried again" };
+    if (String(v.solvable).toUpperCase() !== "YES") {
+      return { ok: false, why: String(v.why ?? "it cannot be answered as written") };
+    }
+    const mine = String(v.answer ?? "").trim();
+    if (expected !== undefined && String(expected).trim()) {
+      if (!mine) return { ok: false, retry: true, why: "the checker gave no answer — it will be tried again" };
+      if (!sameAnswer(mine, expected)) {
+        return { ok: false, answer: mine, why: `an independent solve gave ${mine.slice(0, 60)}, but the stored answer is ${String(expected).slice(0, 60)}` };
+      }
+    }
+    return { ok: true, why: "", answer: mine };
   } catch (_) {
-    return { ok: false, why: "it could not be checked" };
+    return { ok: false, retry: true, why: "the checker did not answer — it will be tried again" };
   }
 }
 
@@ -51,7 +83,8 @@ export async function checkBatch(rows: Array<{ q: string; hasFigure?: boolean }>
 
 /** the one status a question can carry, and the note that explains it */
 export function verdictColumns(v: Verdict, clearedAgainstOfficial = false) {
-  const status = !v.ok ? "failed" : clearedAgainstOfficial ? "cleared" : "provisional";
+  // a non-answer is not a rejection: it goes back to draft and is tried again
+  const status = v.retry ? "draft" : !v.ok ? "failed" : clearedAgainstOfficial ? "cleared" : "provisional";
   return { status, status_note: v.ok ? null : v.why, status_at: new Date().toISOString() };
 }
 

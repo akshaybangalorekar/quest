@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.96.0";
+import * as data from "./data.js?v=3.97.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -31,21 +31,38 @@ async function checkExamDates() {
   } catch (_) {}
 }
 
-/* when every free AI provider refuses, model calls pause for an hour: say so at the top, in orange */
+/* the one "needs attention" strip, at the top of every screen (no emails — the app says it itself).
+   Parent: questions waiting for review, a pause, and this month's AI spend when it matters.
+   Child: only the reminder to ask a parent to check the waiting questions. Never money. */
 async function paintWalletBanner() {
   const el = $("walletBanner");
   if (!el) return;
   try {
-    const { data } = await sb.rpc("credits_state");
-    if (data?.empty) {
-      el.className = "";
-      el.innerHTML = `<span><b>The free AI has paused</b> — ${esc(data.reason || "the free limit is used up for now")}.
-        Practice still works; reading, checking and writing new questions wait. It tries again by itself within the hour.</span>
-        <button class="mini" data-action="walletRefilled">Try again now</button>`;
-      return;
+    const { data: a } = await sb.rpc("attention");
+    if (!a) { el.className = "hidden"; return; }
+    const n = Number(a.review_waiting ?? 0);
+    const qs = `${n} question${n === 1 ? "" : "s"}`;
+    const parts = [];
+    let button = "";
+    if (a.parent) {
+      if (a.paused) {
+        parts.push(`<b>Ananya is paused</b> — ${esc(a.paused_reason || "the AI limit is reached")}.`);
+        button = `<button class="mini" data-action="walletRefilled">Try again now</button>`;
+      }
+      if (n) {
+        parts.push(`<b>${qs}</b> ${n === 1 ? "is" : "are"} waiting for your review.`);
+        if (!button) button = `<button class="mini" data-action="openReview">Review now</button>`;
+      }
+      const spent = Number(a.month_spent_inr ?? 0), cap = Number(a.month_cap_inr ?? 1000);
+      if (cap && spent >= 0.8 * cap) parts.push(`AI this month: ₹${spent} of ₹${cap}.`);
+      if (a.balance_entered && a.low) parts.push(`Sarvam balance is low — about ₹${Math.round(a.estimated_left_inr)} left.`);
+    } else if (n) {
+      parts.push(`Tell Mum or Dad: <b>${qs}</b> in Quest ${n === 1 ? "is" : "are"} waiting for them to check.`);
     }
-    el.className = "hidden";
-  } catch (e) { console.error("wallet check failed:", e); }
+    if (!parts.length) { el.className = "hidden"; return; }
+    el.className = "";
+    el.innerHTML = `<span>${parts.join(" ")}</span>${button}`;
+  } catch (e) { console.error("attention check failed:", e); }
 }
 
 /* tell her what is hard: one line and one exam, then she teaches, writes and tests it */
@@ -295,7 +312,7 @@ document.addEventListener("click", (e) => {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.96.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.97.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -429,7 +446,8 @@ async function paintNote() {
   paintWalletBanner();
   paintScanBanner();
   paintJobBanner();
-  autoTrain();
+  // no autoTrain() here any more: it started a daily paid "read sources and write questions" job just by
+  // opening the app. Training now runs only when a parent presses the button in Help.
 }
 
 async function dismissNote(id) {
@@ -5267,6 +5285,11 @@ const CALL = (el, fn) => {
 };
 
 registerActions({
+  openReview: async () => {
+    await openHelp();
+    const box = $("ambiguousBox");
+    if (box) { box.closest("details")?.setAttribute("open", ""); box.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  },
   walletRefilled: async () => {
     await sb.rpc("clear_credits_flag");
     const el = $("walletBanner");

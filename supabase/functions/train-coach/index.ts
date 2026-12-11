@@ -168,7 +168,11 @@ async function handle(req: Request) {
       const pointsAtFigure = /\b(picture|diagram|figure|table|chart|graph|drawing|shown|below)\b/i.test(q);
       const hasFigure = !!r.diagram_svg;
 
-      const v = await checkQuestion(q, hasFigure);
+      const { data: key } = await supa.from("problem_answers").select("answer_key")
+        .eq("chapter", r.chapter).eq("idx", r.idx).maybeSingle();
+      const v = await checkQuestion(q, hasFigure, key?.answer_key ?? undefined,
+        Array.isArray(r.options) ? r.options : undefined);
+      if (v.retry) { checked.push({ chapter: r.chapter, idx: r.idx, ok: false, why: v.why }); continue; }  // stays draft
       await supa.rpc("set_question_status", {
         p_chapter: r.chapter, p_idx: r.idx,
         p_status: v.ok ? "provisional" : "failed", p_note: v.ok ? null : v.why,

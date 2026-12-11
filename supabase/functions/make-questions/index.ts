@@ -13,6 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch } from "./_shared/llm.ts";
+import { checkQuestion } from "./_shared/quality.ts";
 
 const MODEL = "glm5.3-flash";
 
@@ -284,17 +285,10 @@ Deno.serve(async (req) => {
       const hasFig = !!(row as any)?.fig?.what;
       if (FIG_WORD.test(q) && !hasFig) continue;          // points at a drawing that does not exist
 
-      try {
-        const verdict = await ask([
-          { role: "system", content: SOLVE },
-          { role: "user", content: `Question: ${q}` },
-        ], 0.0, 200);
-        const m = verdict.match(/\{[\s\S]*\}/);
-        const v = m ? JSON.parse(m[0]) : null;
-        if (!v || String(v.solvable).toUpperCase() !== "YES") continue;
-      } catch (_) {
-        continue;                                          // unverified is not good enough
-      }
+      // solved independently; kept only if that solve reaches the same answer we are about to store
+      const v = await checkQuestion(q, hasFig, String((row as any).a ?? ""),
+        Array.isArray((row as any).options) ? (row as any).options : undefined);
+      if (!v.ok) continue;                                 // unverified is not good enough
       survivors.push(row);
     }
     rows.length = 0;
@@ -325,6 +319,7 @@ Deno.serve(async (req) => {
         difficulty: Number(row.d) || difficulty,
         technique_tags: [ch.title.split("·").pop()?.trim() ?? ch.title],
         source: ch.source ?? "book",
+        status: "provisional", status_note: null,             // passed: answerable + independent solve agrees
       });
       if (error) { idx -= 1; continue; }
 
@@ -333,7 +328,7 @@ Deno.serve(async (req) => {
         answer: `${row.a} — ${row.m ?? ""}`.trim(),
         method: String(row.m ?? "").slice(0, 500),
         answer_key: String(row.a).trim(),
-        mark_mode: "auto", solved_by: "llm", verified: false,
+        mark_mode: "llm", solved_by: "llm", verified: false,   // the coach wrote it: say so (shell §7)
       });
 
       const { data: bank } = await admin.from("exam_banks").select("exam").eq("kind", ch.source ?? "book").maybeSingle();
