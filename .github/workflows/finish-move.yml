@@ -1,0 +1,68 @@
+name: Finish the move (server code and app address)
+
+# Run from GitHub: Actions -> "Finish the move" -> Run workflow.
+# Safe to run more than once: it only re-uploads the server code and re-points the app.
+
+on:
+  workflow_dispatch:
+
+concurrency: move-project
+
+env:
+  NEW_REF: xvfiakmsspnkxhsvctbm
+
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Install jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: 5. Put the server code (edge functions) into the new project
+        run: |
+          open="check-figure cron-jobs draw-figure login make-questions parse-page"
+          for d in supabase/functions/*/; do
+            fn=$(basename "$d"); [ "$fn" = "_shared" ] && continue
+            [ -f "$d/index.ts" ] || continue
+            flag=""; case " $open " in *" $fn "*) flag="--no-verify-jwt";; esac
+            echo "Deploying $fn $flag"
+            supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api --yes $flag
+          done
+
+      - name: 6. Point the app at the new project and publish it
+        run: |
+          key=$(supabase projects api-keys --project-ref "$NEW_REF" -o json \
+                | jq -r '([.[] | select(.type=="publishable")] + [.[] | select(.name=="anon")])[0].api_key')
+          if [ -z "$key" ] || [ "$key" = "null" ]; then echo "::error::Could not read the new project's publishable key"; exit 1; fi
+          for f in index.html quest_board.html; do
+            sed -i -E "s#https://qjynqcbhyctisptciblp\.supabase\.co#https://xvfiakmsspnkxhsvctbm.supabase.co#g; s#(const SUPABASE_KEY = \")[^\"]*(\")#\1$key\2#" "$f"
+            grep -n "SUPABASE_URL =\|SUPABASE_KEY =" "$f"
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add index.html quest_board.html
+          git commit -m "Point the app at the new Supabase project" || true
+          git push origin HEAD:main
+          # publish the app files to the live site (gh-pages)
+          mkdir -p /tmp/site
+          cp -r index.html quest_board.html assets sw.js manifest.webmanifest supabase.js icon-*.png /tmp/site/ 2>/dev/null || true
+          mkdir -p /tmp/site/bank && cp -r bank/figures /tmp/site/bank/figures
+          git checkout gh-pages
+          cp -r /tmp/site/. .
+          git add -A index.html quest_board.html assets sw.js manifest.webmanifest supabase.js bank
+          git commit -m "Publish the app on the new Supabase project" || true
+          git push origin gh-pages
+          echo "Done. Open https://akshaybangalorekar.github.io/quest/"

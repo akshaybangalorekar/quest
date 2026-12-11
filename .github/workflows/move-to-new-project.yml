@@ -100,7 +100,7 @@ jobs:
             [ -f "$d/index.ts" ] || continue
             flag=""; case " $open " in *" $fn "*) flag="--no-verify-jwt";; esac
             echo "Deploying $fn $flag"
-            supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api $flag
+            supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api --yes $flag
           done
 
       - name: 6. Point the app at the new project and publish it
