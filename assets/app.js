@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.99.2";
+import * as data from "./data.js?v=3.99.3";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -420,7 +420,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.99.2";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.99.3";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -434,11 +434,11 @@ const ROUTE_KEY = "quest.route";
 function saveSession() {
   if (!S.script || !S.script.length) return;
   // the server keeps the real place: a lost tab or a different device still resumes correctly
-  sb.rpc("save_session", {
+  Promise.resolve(sb.rpc("save_session", {
     p_chapter: S.chapter, p_si: S.si, p_script: S.script,
     p_started: S.startedAt ? new Date(S.startedAt).toISOString() : null,
     p_paused: !!S.paused,
-  }).catch(() => {});
+  })).catch(() => {});
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify({
       at: Date.now(), chapter: S.chapter, workMode: S.workMode, si: S.si,
@@ -4341,7 +4341,10 @@ function stickBottom() {
 
 /* a coach message with "- " lines becomes a proper list, with room between points */
 function formatCoachHtml(text) {
-  const lines = String(text ?? "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  // the model sometimes writes a list on one line ("quarter. - 36 × 100 = 3600"): a dash after a sentence end or a
+  // colon starts a new point. A minus sign inside a sum ("12 - 5") is left alone.
+  const tidy = String(text ?? "").replace(/([.:!?])[ \t]+[-•][ \t]+(?=\S)/g, "$1\n- ");
+  const lines = tidy.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return "";
   const out = [];
   let list = [];

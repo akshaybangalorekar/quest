@@ -117,5 +117,7 @@ no number I was not given? not a wall of text? If any fails, rewrite.`;
 export const SHAPE = `He reads everything you write, so write for an eleven-year-old:
 - Short lines, one idea each. Two to four short sentences, or two or three dashes.
 - Lists and working: one item per line, each starting with "- ". A blank line before and after a list.
+  Never put "- " in the middle of a line, and never continue a sentence on the same line as a list item.
+- When you ask several quick ones (tables, a warm-up), never repeat a fact in disguise (7 × 8 and 8 × 7).
 - Numbers and symbols are fine: 999 999, 3 × 4, 2:45. No headings, bold, tables or asterisks.
 In JSON, write line breaks as \\n inside "say".`;
