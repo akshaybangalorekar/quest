@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.94.0";
+import * as data from "./data.js?v=3.95.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -295,7 +295,7 @@ document.addEventListener("click", (e) => {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.94.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.95.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -3549,6 +3549,17 @@ async function refreshVisible() {
 }
 
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshVisible(); });
+// Help → "What the coach is told": read from the coach's own instructions (one source), never a copy in the page
+document.addEventListener("toggle", async (e) => {
+  if (e.target?.id !== "rulesFold" || !e.target.open) return;
+  const box = $("rulesText");
+  box.textContent = "Loading…";
+  const { data, error } = await sb.functions.invoke("coach-chat", { body: { mode: "rules" } });
+  box.textContent = error || !data?.child
+    ? "Could not load the instructions just now."
+    : `WITH ATHARV\n\n${data.child}\n\n\nWITH YOU\n\n${data.parent}\n\n\n${data.manual}`;
+}, true);
+
 window.addEventListener("focus", refreshVisible);
 
 function goLanding() {
