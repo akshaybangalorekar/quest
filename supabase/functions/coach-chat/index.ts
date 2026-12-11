@@ -316,6 +316,17 @@ Deno.serve(async (req) => {
       }
     } catch (e) { console.error("notebook read failed:", e); }
 
+    const lastHis = [...(messages as Array<{ role: string; content: string }>)].reverse()
+      .find((m) => m.role === "atharv" || m.role === "user")?.content ?? "";
+    const YES_WORDS = new RegExp("^\\s*(o" + "k(ay)?|yes|yeah|yep|sure|ready|let'?s (go|start|do it)|go|start|just start|fine|sounds good)\\b", "i");
+    const saidYes = YES_WORDS.test(lastHis)
+      || /\b(let'?s go|i'?m ready|start now|let'?s start)\b/i.test(lastHis);
+    const fallbackStart = () => (mode === "reply" && saidYes && !onScreen?.prompt)
+      ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
+         : c.placement_due ? { action: "placement", chapter: null }
+         : { action: "quest", chapter: effChapter })
+      : null;
+
     const history = (messages as Array<{ role: string; content: string }>)
       .slice(-10)
       .map((m) => ({ role: m.role === "atharv" ? "user" : "assistant", content: m.content }));
@@ -410,7 +421,7 @@ Deno.serve(async (req) => {
           await admin.from("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
-          const start = j.start && typeof j.start === "object" && j.start.action ? j.start : null;
+          const start = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
           return json({ reply: String(j.say), logged: !!j.log, start });
         }
       }
@@ -464,7 +475,7 @@ Deno.serve(async (req) => {
       const j = looseParse(reply);
       if (j.title) title = String(j.title).slice(0, 80);
     }
-    return json({ reply, title });
+    return json({ reply, title, start: fallbackStart() });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
