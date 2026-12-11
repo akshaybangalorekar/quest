@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.97.1">
+<link rel="stylesheet" href="./assets/app.css?v=3.98.0">
 </head>
 <body>
 
@@ -35,10 +35,16 @@
       <div class="topProgText" id="topProgText">Reading…</div>
       <div class="topProgTrack"><span id="topProgBar"></span></div>
     </div>
-    <button class="out hidden" id="homeBtn" data-action="goHome">Home</button>
-    <button class="out hidden" id="parentBtn" data-action="goParent">Parent view</button>
-    <button class="out" data-action="openTimetable">Timetable</button>
-    <button class="out" id="helpBtn" data-action="openHelp">Help</button>
+    <nav class="nav" id="navChild" style="display:none">
+      <button class="out" data-nav="landing" data-action="goHome">Home</button>
+      <button class="out" data-nav="dash" data-action="openDash">Progress</button>
+      <button class="out" data-nav="help" data-action="openHelp">Help</button>
+    </nav>
+    <nav class="nav" id="navParent" style="display:none">
+      <button class="out" data-nav="parent" data-action="goParent">Today</button>
+      <button class="out" data-nav="bank" data-action="openBank">Bank</button>
+      <button class="out" data-nav="settings" data-action="openSettings">Settings</button>
+    </nav>
     <button class="out" id="signOut" data-action="signOut" style="display:none">Sign out</button>
   </div>
 </div>
@@ -104,6 +110,7 @@
 <!-- landing: pick the exam -->
 <main id="landing" class="hidden">
   <div class="card" style="padding:16px 20px">
+    <div class="illo illoSide" data-illo="today"></div>
     <div class="big" style="font-size:22px" id="hello">Hello</div>
     <div class="sub" id="todayLine"></div>
     <div class="sub" id="focusLine" style="margin-top:6px"></div>
@@ -122,9 +129,9 @@
   <div class="card" style="padding:14px 20px">
     <div class="k">Look back</div>
     <div class="row3">
-      <button class="ghost small" data-action="openDash">Progress</button>
       <button class="ghost small" data-action="openJournal">Journal</button>
       <button class="ghost small" data-action="openFormula">Formula board</button>
+      <button class="ghost small" data-action="openTimetable">Exam plan</button>
     </div>
   </div>
 </main>
@@ -211,39 +218,54 @@
 <!-- parent landing -->
 <main id="parent" class="hidden">
   <div class="card">
-    <div class="k">The flight</div>
-    <div id="pFlight"><div class="sub">Loading…</div></div>
-  </div>
-
-  <div class="card">
+    <div class="illo illoSide" data-illo="today"></div>
     <div class="k" id="pWho">Parent view</div>
     <div class="big" style="font-size:22px" id="pChild">—</div>
     <div class="sub" id="pSummary"></div>
     <div class="bar">
       <button class="go small" data-action="openParentChat">Ask the coach →</button>
-      <button class="ghost small" data-action="openDash">Progress</button>
       <button class="ghost small" data-action="parentWeekly">This week's summary</button>
-      <button class="ghost small" data-action="askForEarlyMock">Bring the next mock forward</button>
       <button class="ghost small" data-action="goLanding">Go to his screen →</button>
     </div>
   </div>
 
-  <div class="card"><details>
+  <div class="card">
+    <div class="k">The flight</div>
+    <div id="pFlight"><div class="sub">Loading…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="k">What he finds hard</div>
+    <div class="sub" style="margin-bottom:8px">Tell Ananya a kind of question he struggles with. She teaches it, writes
+      questions of that kind for that exam, then tests it in a mock.</div>
+    <div id="hardBox"></div>
+  </div>
+  <div class="card" id="reqCard" style="display:none"><details>
+    <summary class="foldHead">Questions he asked for</summary>
+    <div id="pRequests" style="margin-top:10px"></div>
+  </details></div>
+  <div class="card" id="toughCard" style="display:none"><details>
+    <summary class="foldHead">What he finds hard</summary>
+    <div id="pTough" style="margin-top:10px"></div>
+  </details></div>
+</main>
+
+<!-- the question bank: what is in it, what waits for review, the files it came from -->
+<main id="bank" class="hidden">
+  <div class="card" id="reviewCard">
+    <div class="illo illoSide" data-illo="review"></div>
+    <div class="k">Waiting for your review</div>
+    <div class="sub" style="margin-bottom:8px">Held back and never shown to him. Read each one: use it, ask Ananya to fix it,
+      or drop it.</div>
+    <div id="ambiguousBox"><div class="sub">Loading…</div></div>
+  </div>
+
+  <div class="card"><details open>
     <summary class="foldHead">Exams and what is in the bank</summary>
     <div id="pExamSum" class="chipRow" style="margin:8px 0 4px"></div>
     <div style="margin-top:10px">
     <div id="pExams" class="exList"></div>
     </div>
-  </details></div>
-
-  <div class="card" id="toughCard" style="display:none"><details>
-    <summary class="foldHead">What he finds hard</summary>
-    <div id="pTough" style="margin-top:10px"></div>
-  </details></div>
-
-  <div class="card" id="reqCard" style="display:none"><details>
-    <summary class="foldHead">Questions he asked for</summary>
-    <div id="pRequests" style="margin-top:10px"></div>
   </details></div>
 
   <div class="card"><details id="papersDetails">
@@ -256,30 +278,70 @@
 
   <div id="upHost"></div>
 
-  <div class="card"><details>
-    <summary class="foldHead">Admin</summary>
-    <div style="margin-top:10px;display:grid;gap:10px">
+  <div class="card" id="trainCard"><details id="trainFold">
+    <summary class="foldHead">Where Ananya learns from</summary>
+    <div class="sub" style="margin-top:6px">She is not trained on the open internet. She works from these sources and
+      from whatever has been uploaded — nothing else.</div>
+    <details style="margin-top:10px"><summary style="list-style:none;cursor:pointer">
+      <span class="chip blue" title="Every site she reads. Open to see them, add one, or check when each was last read.">
+        Sources — open the list</span></summary>
+      <div id="trainList" style="margin-top:8px"></div>
 
-      <details id="rulesFold"><summary style="cursor:pointer;font-weight:600">What the coach is told</summary>
-        <div class="sub" style="margin-top:10px">This is read from the coach's own instructions each time you open it, word for word.</div>
-        <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
-      </details>
+    </details>
+    <div id="trainUploads" style="margin-top:10px"></div>
+    <div id="trainStore" style="margin-top:10px"></div>
+    <div id="trainJobs"></div>
+    <div class="bar" style="margin-top:10px">
 
-      <details><summary style="cursor:pointer;font-weight:600">Exam updates by email</summary>
+      <button class="ghost small" data-action="findSources">Find new sources</button>
+
+    </div>
+    <div class="err" id="trainMsg"></div>
+    <div id="trainAdd" style="margin-top:12px;display:none">
+      <div class="bar">
+        <input id="trName" placeholder="Name, e.g. AMC 2019 paper" style="max-width:220px">
+        <input id="trUrl" placeholder="https://…" style="max-width:220px">
+        <button class="ghost small" data-action="addTrainingSource">Add a source</button>
+      </div>
+      <div class="err" id="trMsg"></div>
+    </div>
+  </details>
+  </div>
+
+
+
+  <div class="card"><details><summary style="cursor:pointer;font-weight:600">The coach checking its own content</summary>
         <div style="margin-top:10px">
-          <div class="sub">Anything found about these exams — dates, format, timings, topics, news — is written to the
-            banner at the top and emailed to these addresses.</div>
-          <div id="alertToList" style="margin:8px 0"></div>
-          <div class="bar">
-            <input id="alertTo" placeholder="name@example.com" style="max-width:240px">
-            <button class="ghost small" data-action="addAlertTo">Add</button>
-            <button class="ghost small" data-action="testAlertEmail">Send a test email</button>
+          <div class="sub">It reworks the questions most likely to be wrong — blanks, answers it wrote itself, and questions that mention a diagram — and proposes corrections. Nothing changes until you tick and apply.</div>
+          <div class="bar"><button class="ghost small" id="scanBtn" data-action="scanContent">Check the content</button></div>
+          <div id="contentList" style="margin-top:12px"></div>
+          <div class="bar" id="applyBar" style="display:none">
+            <button class="go small" data-action="applyContent">Apply the ticked ones</button>
           </div>
-          <div class="err" id="alertToMsg"></div>
+          <div class="err" id="contentMsg"></div>
         </div>
-      </details>
+      </details></div>
+</main>
 
-      <details><summary style="cursor:pointer;font-weight:600">Your account</summary>
+<!-- settings: one place for every setting -->
+<main id="settings" class="hidden">
+  <div class="card"><div class="illo illoSide" data-illo="settings"></div>
+    <div class="big" style="font-size:22px">Settings</div>
+    <div class="sub">Every setting lives here, and only here.</div></div>
+  <details class="card" id="spendWrap" open>
+    <summary class="foldHead">AI balance and spending</summary>
+    <div id="spendCard" style="margin-top:10px"></div>
+  </details>
+
+  <div class="card">
+    <div class="foldHead">Exam dates and the plan</div>
+    <div class="sub" style="margin:6px 0 10px">Every exam, its date, and each topic spread between today and the day.
+      Change a date with the pencil.</div>
+    <button class="ghost small" data-action="openTimetable">Open the exam plan →</button>
+  </div>
+
+  <div class="card" style="display:grid;gap:12px">
+<details><summary style="cursor:pointer;font-weight:600">Your account</summary>
         <div style="margin-top:10px">
           <label class="k">The name you sign in with</label>
           <div class="bar"><input id="accName" placeholder="name" style="flex:1 1 160px">
@@ -296,8 +358,7 @@
           </div>
         </div>
       </details>
-
-      <details><summary style="cursor:pointer;font-weight:600">Children</summary>
+<details><summary style="cursor:pointer;font-weight:600">Children</summary>
         <div style="margin-top:10px">
           <div class="sub" id="kidList">—</div>
           <label class="k" style="margin-top:14px">Add a child</label>
@@ -317,20 +378,11 @@
 
         </div>
       </details>
-
-      <details><summary style="cursor:pointer;font-weight:600">The coach checking its own content</summary>
-        <div style="margin-top:10px">
-          <div class="sub">It reworks the questions most likely to be wrong — blanks, answers it wrote itself, and questions that mention a diagram — and proposes corrections. Nothing changes until you tick and apply.</div>
-          <div class="bar"><button class="ghost small" id="scanBtn" data-action="scanContent">Check the content</button></div>
-          <div id="contentList" style="margin-top:12px"></div>
-          <div class="bar" id="applyBar" style="display:none">
-            <button class="go small" data-action="applyContent">Apply the ticked ones</button>
-          </div>
-          <div class="err" id="contentMsg"></div>
-        </div>
+<details id="rulesFold"><summary style="cursor:pointer;font-weight:600">What the coach is told</summary>
+        <div class="sub" style="margin-top:10px">This is read from the coach's own instructions each time you open it, word for word.</div>
+        <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
       </details>
-
-      <details><summary style="cursor:pointer;font-weight:600;color:var(--red)">Start again</summary>
+<details><summary style="cursor:pointer;font-weight:600;color:var(--red)">Start again</summary>
         <div style="margin-top:10px;display:grid;gap:14px">
 
           <div>
@@ -377,9 +429,27 @@
           <div class="err" id="resetMsg"></div>
         </div>
       </details>
+  </div>
 
+  <div class="card">
+    <div class="bar" style="justify-content:space-between;align-items:center">
+      <span class="sub" id="helpVer">—</span>
+      <button class="ghost small" data-action="freshCopy">Refresh the app</button>
     </div>
-  </details></div>
+  </div>
+  <div id="emailHidden" class="hidden"><details><summary style="cursor:pointer;font-weight:600">Exam updates by email</summary>
+        <div style="margin-top:10px">
+          <div class="sub">Anything found about these exams — dates, format, timings, topics, news — is written to the
+            banner at the top and emailed to these addresses.</div>
+          <div id="alertToList" style="margin:8px 0"></div>
+          <div class="bar">
+            <input id="alertTo" placeholder="name@example.com" style="max-width:240px">
+            <button class="ghost small" data-action="addAlertTo">Add</button>
+            <button class="ghost small" data-action="testAlertEmail">Send a test email</button>
+          </div>
+          <div class="err" id="alertToMsg"></div>
+        </div>
+      </details></div>
 </main>
 
 <!-- upload questions -->
@@ -465,7 +535,7 @@
 <!-- logging work done away from the app -->
 <!-- timetable -->
 <main id="timetable" class="hidden">
-  <div class="card">
+  <div class="card"><div class="illo illoSide" data-illo="countdown"></div>
     <div class="k">The plan</div>
     <div class="sub">Each exam's topics, spread evenly between today and the day it is sat.
       A topic counts as done when his work in it reaches 60 per cent.</div>
@@ -478,53 +548,6 @@
 
 <!-- help -->
 <main id="help" class="hidden">
-  <div class="card" id="trainCard"><details id="trainFold">
-    <summary class="foldHead">Where the coach learns from</summary>
-    <div class="sub" style="margin-top:6px">She is not trained on the open internet. She works from these sources and
-      from whatever has been uploaded — nothing else.</div>
-    <details style="margin-top:10px"><summary style="list-style:none;cursor:pointer">
-      <span class="chip blue" title="Every site she reads. Open to see them, add one, or check when each was last read.">
-        Sources — open the list</span></summary>
-      <div id="trainList" style="margin-top:8px"></div>
-      <div class="k" style="margin:14px 0 6px">What he finds hard</div>
-      <div class="sub" style="margin-bottom:8px">Tell her a kind of question he struggles with. She will teach it,
-        write questions of that kind into that exam, then test it in a mock.</div>
-      <div id="hardBox"></div>
-
-      <div class="k" style="margin:14px 0 6px">Questions she set aside</div>
-      <div class="sub" style="margin-bottom:8px">Each one was held back because it could not be trusted. Fix it,
-        or drop it — nothing here has ever been shown to him.</div>
-      <div id="ambiguousBox"></div>
-    </details>
-    <div id="trainUploads" style="margin-top:10px"></div>
-    <div id="trainStore" style="margin-top:10px"></div>
-    <div id="trainJobs"></div>
-    <div class="bar" style="margin-top:10px">
-
-      <button class="ghost small" data-action="findSources">Find new sources</button>
-
-    </div>
-    <div class="err" id="trainMsg"></div>
-    <div id="trainAdd" style="margin-top:12px;display:none">
-      <div class="bar">
-        <input id="trName" placeholder="Name, e.g. AMC 2019 paper" style="max-width:220px">
-        <input id="trUrl" placeholder="https://…" style="max-width:220px">
-        <button class="ghost small" data-action="addTrainingSource">Add a source</button>
-      </div>
-      <div class="err" id="trMsg"></div>
-    </div>
-  </details>
-  </div>
-
-  <details class="card" id="spendWrap">
-    <summary class="foldHead">AI balance and spending</summary>
-    <div class="sub" style="margin-top:8px">Every question she writes, every check, and every reply she sends is
-      a paid call to the model. This counts them, in rupees, for today and the last seven days — so a runaway
-      loop shows up as money rather than as a mystery.</div>
-    <div id="spendCard" style="margin-top:10px"></div>
-  </details>
-</div>
-
   <div class="card">
     <div class="k">Help</div>
     <div class="big" style="font-size:20px">Talking to Ananya</div>
@@ -541,13 +564,6 @@
     <div class="keyrow"><b>3/4</b><span>“three over four”</span><b>2.5</b><span>“two point five”</span>
       <b>7²</b><span>“seven squared”</span><b>15%</b><span>“fifteen per cent”</span></div>
     <div class="keyrow"><b>$</b><span>“dollars”</span><b>cm²</b><span>“square centimetres”</span><b>1:3</b><span>“one to three”</span></div>
-  </div>
-
-  <div class="card">
-    <div class="bar" style="justify-content:space-between;align-items:center">
-      <span class="sub" id="helpVer">—</span>
-      <div class="bar"><button class="ghost small" data-action="freshCopy">Refresh the app</button>
-    </div>
   </div>
 </main>
 
@@ -662,6 +678,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.97.1"></script>
+<script type="module" src="./assets/app.js?v=3.98.0"></script>
 </body>
 </html>

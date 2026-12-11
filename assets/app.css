@@ -892,3 +892,20 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--acc-soft);border
 .bar2{background:#EDE9DF}
 a{color:var(--acc)}
 ::selection{background:#F3D9CF}
+
+/* illustrations: one flat line style, parent and child alike */
+.illo .illoSvg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 10px}
+.illoSide{float:right;width:150px;margin:-6px -6px 6px 12px}
+.illoSide .illoSvg{max-width:150px;margin:0}
+.card::after{content:"";display:block;clear:both}
+@media (max-width:560px){.illoSide{width:110px}.illoSide .illoSvg{max-width:110px}}
+
+/* the top bar: the place you are on is underlined */
+.nav{display:flex;gap:6px}
+.nav .out.on{border-color:var(--accent,#C96442);color:var(--accent,#C96442);font-weight:600}
+
+/* the review list */
+.reviewRow{padding:12px 0;border-bottom:1px solid var(--line)}
+.reviewRow:last-child{border-bottom:0}
+.dangerText{border-color:#f2c9c9 !important;color:#A94A38 !important}
+.chip.amber{background:#F6EBDD;color:#7A5418}
