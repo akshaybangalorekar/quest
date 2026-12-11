@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.98.0";
+import * as data from "./data.js?v=3.99.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -400,7 +400,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.98.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.99.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -3785,24 +3785,10 @@ async function askCoachWhatNow() {
   }
 
   $("coachLabel").textContent = `Your coach, ${COACH}`;
-  say.textContent = "Thinking about today…";
-  go.disabled = true;
-  const { data, error } = await sb.functions.invoke("coach-chat", { body: { mode: "decide", track: S.track } });
-  if (error || data?.error || !data?.plan) {
-    // fall back to the timetable rather than leaving him with nothing
-    const lane = (S.plan ?? []).find((p) => p.lane !== "R");
-    S.planAction = lane
-      ? { action: lane.lane === "M" ? (lane.chapter ? "quiz" : "paper") : lane.lane === "D" ? "drill" : "quest",
-          chapter: lane.chapter ?? null, minutes: lane.minutes ?? 30 }
-      : { action: "quest", chapter: null, minutes: 30 };   // no rest days: an unplanned day is still a day to work
-    say.textContent = lane
-      ? `Today is ${S.planAction.action === "quest" ? "a quest on chapter " + lane.chapter : S.planAction.action}. Ready?`
-      : "Nothing is scheduled today. Say the word and we start — a chapter, a drill, or a paper.";
-  } else {
-    S.planAction = data.plan;
-    say.textContent = data.reply;
-  }
-  $("coachWhy").textContent = `${S.planAction.action === "paper" ? "A full paper" : S.planAction.action === "quiz" ? "A chapter quiz" : S.planAction.action === "drill" ? "Drill on what you got wrong" : "Chapter " + S.planAction.chapter} · about ${S.planAction.minutes} minutes`;
+  // no model call here: she says hello herself when he opens the conversation
+  say.textContent = `${COACH} is ready. Open the chat and tell her what you have been up to — she will take it from there.`;
+  $("coachWhy").textContent = "";
+  S.planAction = null;
   go.disabled = false;
   const { data: openP } = await sb.rpc("open_paper").catch(() => ({ data: null }));
   if (openP && (openP.items ?? []).length) {
@@ -3815,9 +3801,8 @@ async function askCoachWhatNow() {
   }
 
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = half ? "Resume where you left off →"
-    : S.planAction.action === "rest" ? "Nothing to start" : "Start →";
-  go.dataset.mode = half ? "resume" : "plan";
+  go.textContent = half ? "Resume where you left off →" : `Talk to ${COACH} →`;
+  go.dataset.mode = half ? "resume" : "talk";
 }
 
 async function checkReset() {
@@ -3837,7 +3822,7 @@ function runCoachPlan() {
   if (S.openPaper) { S.openPaper = null; return resumePaper(); }   // a stopped paper comes first
   if (restorableSession()) return resumeSession();     // never throw away a half-finished session
   const p = S.planAction;
-  if (!p) return;
+  if (!p) return startSession();          // the conversation decides what today is
   if (p.action === "mock") return startMock();
   if (p.action === "placement") return startPlacement();
   if (p.action === "paper") return startTest(null, 60);
@@ -4375,6 +4360,7 @@ async function callCoach({ mode, note }) {
   if (data?.error) return null;
   replySpoken = data?.speak ?? "";
   window.__lastTitle = data?.title ?? "";
+  S.coachStart = data?.start ?? null;
   return data?.reply ?? null;
 }
 
@@ -4391,27 +4377,6 @@ async function startSession(chapterOverride, forceMode, mode) {
   S.chat = []; S.qs = []; S.i = 0; S.nudged = 0;
   $("chatWrap").innerHTML = "";
   show("session");
-
-  // a check-in is not a lesson: on that day we do one thing, and it is the check-in
-  if (S.ctx?.placement_due && !chapterOverride) {
-    bubble("me", "hi");
-    S.chat.push({ role: "atharv", text: "hi" });
-    const th = bubble("think", "…");
-    const hello = await callCoach({ mode: "greet", note: "He has just said hi. Today is his first day: greet him and say we will find out where he is. Do not set a question." });
-    th.remove();
-    bubble("coach", hello ?? `Hi Atharv, it's ${COACH}. Today we find out where you are.`);
-    if (hello) S.chat.push({ role: "coach", text: hello });
-    const card = document.createElement("div");
-    card.className = "qcard";
-    card.innerHTML = `<div class="q" style="font-size:16px">Ready for the check-in?</div>
-      <div class="sub" style="margin:2px 0 8px">It shows me where to start you. Nothing to worry about.</div>
-      <div class="bar"><button class="go small" data-action="startPlacement">Check where I am</button>
-      <button class="ghost small" data-action="goLanding">Not now</button></div>`;
-    $("chatWrap").appendChild(card);
-    S.chapter = null; S.script = null;
-    paintActions();
-    return;
-  }
 
   const planned = S.planAction?.minutes ?? (S.plan.find((p) => p.lane !== "R")?.minutes) ?? 60;
   const mins = Math.max(60, planned);        // a sitting is an hour unless the plan asks for more
@@ -4436,35 +4401,56 @@ async function startSession(chapterOverride, forceMode, mode) {
     }
   } catch (_) {}
 
-  // the tap itself says hi, and that is what makes her start talking
-  bubble("me", "hi");
-  S.chat.push({ role: "atharv", text: "hi" });
-
+  // she opens the conversation and then waits for him. No "hi" is typed on his behalf and no button appears
+  // until she has said, in words, what today is and he has agreed.
+  S.coachStart = null;
   const think = bubble("think", "…");
   const greet = await callCoach({
     mode: "greet",
-    note: mode === "solo"
-      ? "He has just said hi, and he chose this chapter himself rather than following the plan. Acknowledge that and open the session."
-      : "He has just said hi, and you have your history with him in the facts. Pick up where you left off: if a chapter or paper was finished last time, say what was done and what is next; if he stopped partway, say you can see that. Never open as if you had never met him.",
+    note: chapterOverride
+      ? `He picked chapter ${chapterOverride} himself. Greet him, say you saw his pick, ask one warm check-in question, and wait.`
+      : "He has just opened the chat. Greet him by name, pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.",
   });
   think.remove();
-  bubble(
-    "coach",
-    greet ?? `Hi Atharv, it's ${COACH}. Today we are on chapter ${S.chapter}. Ready?`,
-    replySpoken
-  );
-  if (greet) S.chat.push({ role: "coach", text: greet });
-
-  // the clock belongs to the chapter: it starts when he starts, not when the screen opens
+  const hello = greet ?? `Hi Atharv, it's ${COACH}. What have you been doing in maths since we last met?`;
+  bubble("coach", hello, replySpoken);
+  S.chat.push({ role: "coach", text: hello });
   $("budgetBar")?.classList.add("hidden");
+  paintActions();
+  $("say")?.focus();
+}
+
+/* she has said what today is and he agreed: one button, under her words, that does exactly that */
+function offerStart(start) {
+  document.getElementById("startBar")?.remove();
+  const a = String(start?.action ?? "quest");
+  if (Number.isFinite(Number(start?.chapter)) && Number(start.chapter) > 0) S.chapter = Number(start.chapter);
+  S.planAction = { action: a, chapter: S.chapter, minutes: Number(start?.minutes) || S.sitting?.minutes || 30 };
+  const label = a === "placement" ? "Start the check-in →"
+    : a === "drill" ? "Start the practice →"
+    : a === "quiz" ? `Start the chapter ${S.chapter} quiz →`
+    : a === "paper" || a === "mock" ? "Start the paper →"
+    : a === "resume" ? "Carry on where we stopped →"
+    : `Start chapter ${S.chapter} →`;
   const card = document.createElement("div");
   card.className = "qcard";
   card.id = "startBar";
-  card.innerHTML = `<div class="q" style="font-size:16px">Chapter ${S.chapter ?? ""} — shall we start?</div>
-    <div class="sub" style="margin:2px 0 8px">Your ${S.sitting?.minutes ?? mins} minutes start when you tap.</div>
-    <div class="bar"><button class="go small" data-action="beginNow">Start this →</button></div>`;
+  card.innerHTML = `<div class="bar"><button class="go small" data-action="beginPlanned">${esc(label)}</button></div>
+    <div class="sub" style="margin-top:4px">Or keep talking — nothing starts until you tap.</div>`;
   $("chatWrap").appendChild(card);
-  paintActions();
+  stickBottom?.();
+}
+
+async function beginPlanned() {
+  document.getElementById("startBar")?.remove();
+  const p = S.planAction ?? { action: "quest" };
+  if (p.action === "placement") return startPlacement();
+  if (p.action === "mock") return startMock();
+  if (p.action === "paper") return startTest(null, 60);
+  if (p.action === "quiz") return startTest(p.chapter || currentChapter(), 20);
+  if (p.action === "resume" && restorableSession()) return resumeSession();
+  S.pendingStart = p.action === "drill" ? { lane: (S.plan ?? []).find((x) => x.lane !== "R"), forceMode: "drill" } : null;
+  return beginNow();
 }
 
 /* he said go: the clock starts here, and so does the work */
@@ -4876,9 +4862,10 @@ async function sendMe() {
   if (reply) {
     bubble("coach", reply, replySpoken);
     S.chat.push({ role: "coach", text: reply });
-    keepChat("coach", reply, "child");
+    // (the server keeps her reply; saving it here as well made every message appear twice in the history)
+    if (S.coachStart && !S.script?.length) offerStart(S.coachStart);
   } else bubble("coach", "I could not reach the coach just then. Try again in a moment.");
-  if (S.pendingStart) await beginWork();
+  if (S.pendingStart && S.script?.length) await beginWork();
 }
 
 /* "can I have more questions?" — she writes them, and the parent can see he asked */
@@ -5506,6 +5493,7 @@ registerActions({
   parentWeekly: (el) => parentWeekly(el),
   returnToSession: (el) => returnToSession(el),
   runCoachPlan: (el) => runCoachPlan(el),
+  beginPlanned: () => beginPlanned(),
   saveChildPassword: (el) => saveChildPassword(el),
   saveName: (el) => saveName(el),
   saveNewPassword: (el) => saveNewPassword(el),

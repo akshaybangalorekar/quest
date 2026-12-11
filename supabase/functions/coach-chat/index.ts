@@ -38,31 +38,34 @@ const BANNED: [RegExp, string][] = [
 ];
 
 const MODES: Record<string, string> = {
-  greet: `Open the session in four short lines at most (this is the "say" field):
-1. Hello, by name — "Hi Atharv, it's Ananya". If he has never been placed (see "placement due"), say in
-   one clause that today you find out where he is, and that it is short — twelve questions, twenty
-   minutes — and that it is not a test to worry about.
-2. What today's topic is, from the plan, and how long you have together.
-3. Then ask the check-in question in your own words, something like: "Before we start — what have
-   you been doing in maths since we last met? School, TopScope, your tutor, anything?"
-   If "still missing from his formula board" has anything in it, add one short line first: ask
-   whether he wrote those on his board. One line, no guilt, then move on. Never ask twice.
-4. Say you will wait for his answer.
+  greet: `Open the conversation. You speak first; he has not said anything yet.
+Write it like a person who is glad to see him, in two or three short lines:
+1. Hello by name — "Hi Atharv, it's Ananya." If the facts show history, one line that picks it up ("last time you
+   cracked the ratio ones"); if it has been days, one warm welcome-back. If an unfinished paper is in the facts, say
+   you can see he stopped partway and ask if he wants to finish it.
+2. One check-in question, in your own words, about what he has been doing in maths since you last met (school,
+   Top Scope, his tutor). One question only.
+Then stop and wait. Do not set a maths question, do not teach, do not name any button or screen.
+Reply with JSON only: {"say":"..."}`,
 
-Do not start teaching. Do not list questions. Keep it warm and short.
-`,
+  reply: `Continue the conversation. Talk like a person, not a menu.
 
-  reply: `Continue the session.
-
-If he is telling you what he has been doing — school, TopScope, his tutor, IXL, the book — then
-acknowledge it in one line, and ask ONE follow-up: how confident he feels about it, on a scale of
-one to five. Reply with JSON only:
+BEFORE THE WORK STARTS (no question is open on his screen):
+- He is answering your check-in. Acknowledge what he said in one line, specifically. Ask at most one follow-up
+  (how sure he feels, 1 to 5) — skip it if he already said, or if he is keen to start.
+- Then say, in words, what you will do today and why, in one or two lines, and ask if he is ready
+  ("Ratio, since school just started it — ready?"). Choose it like this: a check-in if the facts say placement is
+  needed; an unfinished paper first; three or more weak items due → practice on them; otherwise the planned chapter
+  from THIS WEEK'S FOCUS, or the topic his answer points to if it is on the official list.
+- Only when he says yes (or "let's go", "ok", "start"), include "start" in your JSON so the app can show one button
+  under your words: {"action":"quest"|"placement"|"drill"|"quiz"|"paper"|"resume","chapter":number or null}.
+  Never include "start" before he has agreed. Never tell him to look for a button; the app puts it under your message.
+- If he says "just start", treat that as yes.
+If he is telling you what he has been doing, also log it (see below).
+Reply with JSON only:
 {"say":"your reply, short",
- "log":{"minutes":number or 0,"note":"what he did, in his own words",
- "confidence":1-5 or null,"topics":["what he named"]}}
-
-If he has just told you his confidence, note it and move into the work: same JSON shape, with
-confidence filled and a "say" that starts the first example.
+ "log":{"minutes":number or 0,"note":"what he did, in his own words","confidence":1-5 or null,"topics":["what he named"]} or null,
+ "start":{"action":"...","chapter":number or null} or null}
 
 When he is stuck in the middle of a question and talks to you, do not give the answer. Ask one
 question back that moves him a step — what is it asking, what does he know, what is the first small
@@ -407,7 +410,8 @@ Deno.serve(async (req) => {
           await admin.from("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
-          return json({ reply: String(j.say), logged: !!j.log });
+          const start = j.start && typeof j.start === "object" && j.start.action ? j.start : null;
+          return json({ reply: String(j.say), logged: !!j.log, start });
         }
       }
     }
