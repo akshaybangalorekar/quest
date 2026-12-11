@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.102.1";
+import * as data from "./data.js?v=3.103.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -107,12 +107,13 @@ async function renderAmbiguous() {
   const { data, error } = await sb.rpc("ambiguous_questions", { p_limit: 200 });
   if (error) { box.innerHTML = `<div class="sub">Could not load them: ${esc(error.message)}</div>`; return; }
   const rows = data ?? [];
+  const badge = $("reviewCount");
+  if (badge) { badge.textContent = rows.length ? String(rows.length) : ""; badge.style.display = rows.length ? "" : "none"; }
   if (!rows.length) {
     box.innerHTML = `${illo("done")}<div class="sub" style="text-align:center">Nothing is waiting for you. Every question in the bank is ready.</div>`;
     return;
   }
-  box.innerHTML = `<div class="chipRow" style="margin-bottom:8px"><span class="chip amber"><b>${rows.length}</b> waiting</span></div>` +
-    rows.map((r) => {
+  box.innerHTML = rows.map((r) => {
       const opts = Array.isArray(r.options) && r.options.length
         ? `<div class="sub" style="margin-top:4px">${r.options.map((o) => esc(String(o))).join(" · ")}</div>` : "";
       const ans = r.answer_key ? `<span>Stored answer: <b>${esc(String(r.answer_key))}</b></span>`
@@ -425,7 +426,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.102.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.103.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -572,10 +573,20 @@ async function dismissNote(id) {
    official site, via exam_profiles), and where he is in its topics. A parent also sees where each fact came from,
    any site change waiting for a yes, and can ask for the sites to be checked now. Nothing else repeats this. */
 async function openTimetable() {
+  // a parent's one place is the Bank screen, with Exams folded open; he has his own Exams page
+  if (S.isParent) {
+    await openBank();
+    const f = $("examsFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    return;
+  }
+  show("timetable");
+  await renderExams($("ttBody"));
+}
+
+async function renderExams(box) {
+  if (!box) return;
   await ensureExamCounts(true);   // totals, freshly read, never the fallback
   await loadSync();
-  show("timetable");
-  const box = $("ttBody");
   box.innerHTML = `<div class="card"><div class="sub">Working out where you are…</div></div>`;
   const [{ data: trTT }, profiles, cal] = await Promise.all([sb.rpc("truth"), ensureExamProfiles(true),
     S.isParent ? Promise.resolve(sb.from("exam_calendar").select("exam, sits_on").order("sits_on")).then((r) => r.data ?? [], () => [])
@@ -689,8 +700,13 @@ async function openTimetable() {
       ${mine.map(howItWorks).join("")}
       <details class="ttMore"><summary>Topics and the plan</summary>
         <div style="margin-top:6px">${topics.length ? topics.map(topicRow).join("") : `<div class="sub">No topics yet.</div>`}</div></details>
+      ${S.isParent ? `<div class="bar" style="margin-top:10px">
+        <button class="mini" data-gen="${esc(x.label)}">Write 20 more</button>
+        <button class="mini" data-print="${esc(x.label)}">Print</button></div>` : ""}
     </div>`;
   }).join("");
+  box.querySelectorAll("[data-gen]").forEach((b) => { b.onclick = () => generateFor(b.dataset.gen, 20, b); });
+  box.querySelectorAll("[data-print]").forEach((b) => { b.onclick = () => printQuestions(b.dataset.print); });
 }
 
 async function loadTraining() {
@@ -700,7 +716,6 @@ async function loadTraining() {
   const v = data ?? {};
   const list = $("trainList"), ups = $("trainUploads");
   if (!list) return;
-
   const KIND = { official: "Official", popular: "Popular", uploaded: "Uploaded" };
   const rows = v.sources ?? [];
   const when = (d) => {
@@ -718,7 +733,7 @@ async function loadTraining() {
           data-action="toggleTrainingSource" data-id="${x.id}" data-on="${x.active ? "1" : ""}">${x.active ? "Pause" : "Resume"}</button>` : ""}
     </div>`).join("") : `<div class="sub">No sources yet.</div>`;
 
-  ups.innerHTML = "";   // the Question bank lists the files; Help does not repeat them
+  if (ups) ups.innerHTML = "";
 
   $("trainAdd").style.display = S.isParent ? "" : "none";
 
@@ -788,7 +803,7 @@ async function loadTraining() {
       <span class="sub" style="flex:1">${esc(String(j.kind).replace("train:", ""))}</span>
       <span class="sub">${what}</span></div>`;
   }).join("");
-  $("trainJobs").innerHTML = "";   // no run log: the bar below is the status
+  // no run log and no status box on the Bank screen any more
 
   // the same shape of card everywhere: a heading, then chips, then one bar
   const chip = (n, label, tone, tip) =>
@@ -829,7 +844,7 @@ async function loadTraining() {
   const byCoach = Number(k.llm_answers ?? 0);
   const answerFromFiles = Math.max(0, answersTotal - byCoach);
 
-  $("trainStore").innerHTML = `
+  if ($("trainStore")) $("trainStore").innerHTML = `
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
       <span style="font-size:22px;font-weight:650">${written.toLocaleString()}</span>
       <span class="sub">questions · <b>${fromFilesCount}</b> from your files · <b>${fromWeb}</b> she found or wrote</span>
@@ -986,6 +1001,7 @@ async function openBank() {
   await goParent({ quiet: true });      // paints the exam counts and the files from the one read
   show("bank");
   renderAmbiguous();
+  renderExams($("bankExams"));
   loadTraining();
   loadPapersToRead();
 }
@@ -2335,7 +2351,8 @@ async function loadPapersToRead() {
   box.innerHTML = rows.map((r) => {
     if (r.role === "answers") {
       return `<div class="fileRow"><div class="fileTop"><span class="fileDot read"></span>
-        <span class="fileName">${esc(r.title)}</span></div>
+        <span class="fileName">${esc(r.title)}</span>
+        <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))}` : ""}</span></div>
         <div class="fileFacts">Answer key for ${esc(titleOf[r.answers_for] ?? "a paper")}</div></div>`;
     }
     const busy = ["reading", "answers", "saving", "checking"].includes(r.stage);
@@ -2345,7 +2362,7 @@ async function loadPapersToRead() {
     return `<div class="fileRow">
       <div class="fileTop"><span class="fileDot ${r.stage === "done" ? "read" : busy ? "reading" : r.stage === "stopped" ? "stopped" : ""}"></span>
         <span class="fileName">${esc(r.title)}</span>
-        <span class="filePages">${esc(words[r.stage] ?? r.stage)}</span></div>
+        <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))} · ` : ""}${esc(words[r.stage] ?? r.stage)}</span></div>
       ${r.detail && r.stage !== "done" ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
       ${facts ? `<div class="fileFacts">${esc(facts)} · ${r.key_title ? "answer key attached" : "no answer key — Ananya worked out the answers"}</div>` : ""}
       <div class="bar" style="gap:6px;margin-top:10px">
@@ -2716,6 +2733,16 @@ async function goParent(opts) {
     catch (e) { TR.exam_counts = []; console.error("exam_counts failed:", e); }
   }
   S.examCounts = TR.exam_counts ?? [];
+  // the Bank screen's one summary line; the per-exam cards now live in its Exams fold
+  if (!$("pExams")) {
+    const sl = $("pExamSum");
+    if (sl) {
+      const t = (S.examCounts ?? []).reduce((x, r) => x + Number(r.total ?? 0), 0);
+      const rd = (S.examCounts ?? []).reduce((x, r) => x + Number(r.ready ?? 0), 0);
+      sl.textContent = `${t.toLocaleString()} questions · ${rd.toLocaleString()} ready for him.`;
+    }
+    return;
+  }
   const banks = TR.content?.banks ?? [];
   const specs = TR.specs ?? [];
   const topicMap = {};
@@ -2829,9 +2856,8 @@ async function goParent(opts) {
     const ready = (S.examCounts ?? []).reduce((a, r) => a + Number(r.ready ?? 0), 0)
                   || (S.sync?.totals?.questions ?? 0);
     const heldBack = Number(S.sync?.totals?.failed ?? 0);
-    sumLine.innerHTML = `<span class="chip blue" title="Everything written for the five exams. The cards below add up to this."><b>${total}</b> questions</span>
-      <span class="chip grey" title="Checked and answerable, so they can be given to him now."><b>${ready}</b> ready</span>` +
-      (heldBack ? `<span class="chip red" title="Written but rejected by the check, so not counted above."><b>${heldBack}</b> held back</span>` : "");
+    void heldBack;
+    sumLine.textContent = `${total.toLocaleString()} questions across ${(S.examCounts ?? []).filter((r) => Number(r.total ?? 0) > 0).length} exams · ${ready.toLocaleString()} ready for him.`;
   }
 
   $("pExams").querySelectorAll("[data-gen]").forEach((b) => {
@@ -5195,7 +5221,7 @@ const CALL = (el, fn) => {
 registerActions({
   openReview: async () => {
     await openBank();
-    $("reviewCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const f = $("reviewFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
   },
   walletRefilled: async () => {
     await sb.rpc("clear_credits_flag");
@@ -5434,7 +5460,7 @@ registerActions({
     el.disabled = true;
     const { error } = await sb.rpc("set_exam_date", { p_exam: el.dataset.a0, p_on: v, p_confirmed: true });
     if (error) { el.disabled = false; alert("Could not save the date: " + error.message); return; }
-    await openTimetable();
+    await renderExams($("bankExams"));
   },
   checkExamSites: async (el) => {
     const msg = $("formatsMsg");
@@ -5446,18 +5472,18 @@ registerActions({
       S.sitesNote = found ? `${found} change${found === 1 ? "" : "s"} found — open the exam marked below.` : "Checked. Nothing has changed.";
     } catch (e) { S.sitesNote = "Could not check: " + (e?.message ?? e); }
     el.disabled = false;
-    await openTimetable();
+    await renderExams($("bankExams"));
     paintWalletBanner();
   },
   decideFormat: async (el) => {
     el.disabled = true;
     const { error } = await sb.rpc("exam_profile_decide", { p_family: el.dataset.a0, p_use: el.dataset.a1 === "yes" });
     if (error) { el.disabled = false; alert("Could not save that: " + error.message); return; }
-    await openTimetable();
+    await renderExams($("bankExams"));
     paintWalletBanner();
   },
   openFormats: async () => {
-    await openTimetable();
+    await openTimetable();   // a parent lands on Bank with Exams open
     const f = document.querySelector("details[data-fmt][open]");
     if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
   },
