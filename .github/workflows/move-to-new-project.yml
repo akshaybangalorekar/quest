@@ -111,9 +111,10 @@ jobs:
           key=$(supabase projects api-keys --project-ref "$NEW_REF" -o json \
                 | jq -r '([.[] | select(.type=="publishable")] + [.[] | select(.name=="anon")])[0].api_key')
           if [ -z "$key" ] || [ "$key" = "null" ]; then echo "::error::Could not read the new project's publishable key"; exit 1; fi
-          for f in index.html quest_board.html; do
+          # quest_board.html is now only a redirect to index.html, so only index.html carries the address
+          for f in index.html; do
             sed -i -E "s#https://qjynqcbhyctisptciblp\.supabase\.co#https://xvfiakmsspnkxhsvctbm.supabase.co#g; s#(const SUPABASE_KEY = \")[^\"]*(\")#\1$key\2#" "$f"
-            grep -n "SUPABASE_URL =\|SUPABASE_KEY =" "$f"
+            grep -n "SUPABASE_URL =\|SUPABASE_KEY =" "$f" || true
           done
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
