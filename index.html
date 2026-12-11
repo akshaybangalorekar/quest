@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.100.2">
+<link rel="stylesheet" href="./assets/app.css?v=3.101.0">
 </head>
 <body>
 
@@ -266,6 +266,15 @@
     <div style="margin-top:10px">
     <div id="pExams" class="exList"></div>
     </div>
+  </details></div>
+
+  <div class="card"><details id="formatsFold">
+    <summary class="foldHead">What each exam looks like</summary>
+    <div class="sub" style="margin-top:6px">Learnt from each exam's own website and checked every week. Ananya, the
+      questions she writes and the mock papers all follow this. Nothing changes unless you say so.</div>
+    <div id="formatsBox" style="margin-top:10px"><div class="sub">Loading…</div></div>
+    <div class="bar" style="margin-top:10px"><button class="ghost small" data-action="checkExamSites">Check the official sites now</button></div>
+    <div class="err" id="formatsMsg"></div>
   </details></div>
 
   <div class="card"><details id="papersDetails">
@@ -637,6 +646,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.100.2"></script>
+<script type="module" src="./assets/app.js?v=3.101.0"></script>
 </body>
 </html>
