@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.100.1";
+import * as data from "./data.js?v=3.100.2";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -420,7 +420,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.100.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.100.2";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2882,9 +2882,10 @@ async function uploadPaper() {
   const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
     : /amc/i.test(exam) ? "amc" : "olympiad";
   btn.disabled = true;
+  let qId = null;
   try {
     msg.textContent = `Saving ${qf.name}…`;
-    const qId = await savePaperFile(qf, exam, { role: "questions",
+    qId = await savePaperFile(qf, exam, { role: "questions",
       strand_hint: qf.name.replace(/\.[a-z0-9]+$/i, "").trim(),
       authority: official ? `official_${examKey}` : null });
     let aId = null;
@@ -2901,7 +2902,10 @@ async function uploadPaper() {
     $("upQ").value = ""; if ($("upA")) $("upA").value = "";
     loadPapersToRead();
   } catch (e) {
-    msg.textContent = "That did not work: " + (e?.message ?? e);
+    // a half-saved upload is removed, so the list never shows a file that cannot be read
+    if (qId) await Promise.resolve(sb.rpc("delete_paper", { p_id: Number(qId) })).then(() => {}, () => {});
+    msg.textContent = "That did not work, and nothing was kept: " + (e?.message ?? e);
+    loadPapersToRead();
   } finally { btn.disabled = false; }
 }
 
