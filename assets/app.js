@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.99.3";
+import * as data from "./data.js?v=3.99.4";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -420,7 +420,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.99.3";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.99.4";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4257,11 +4257,7 @@ function startBudget(mins) {
   if (!bar) return;
   bar.classList.remove("hidden");
   const sit = S.sitting;
-  $("budgetLabel").textContent = sit
-    ? `This session: ${sit.minutes} minutes · chapter ${sit.chapter}` +
-      (sit.parts > 1 ? ` · part ${sit.part} of ${sit.parts}` : "") +
-      (sit.topup_questions ? ` · then ${sit.topup_questions} from chapter ${sit.topup_chapter}` : "")
-    : `Your time for this session · ${mins} minutes`;
+  $("budgetLabel").textContent = `This session · ${sit?.minutes ?? mins} minutes`;
   const tick = () => {
     const m = Math.floor(left / 60), sec = left % 60;
     $("budgetClock").textContent = `${m}:${String(sec).padStart(2, "0")}`;
@@ -4678,6 +4674,7 @@ function sittingLine(f, fallbackWhen) {
 
 /* a question that has not been cleared against official material is labelled as such */
 function gateLabel(q) {
+  if (!S.isParent) return "";        // he sees the question, not our bookkeeping
   const st = String(q?.status ?? q?.gate_state ?? "");
   const src = String(q?.source_ref ?? "").trim();
   const where = src ? `from ${src}` : "source not recorded";
@@ -4701,7 +4698,7 @@ function showQuestion(q) {
   const el = document.createElement("div");
   el.className = "qcard";
   el.innerHTML = `
-    <div class="n">CHAPTER ${q.chapter} · QUESTION ${q.idx} · ${S.si + 1} of ${S.script.length}</div>
+    <div class="n">QUESTION ${S.si + 1} OF ${S.script.length}</div>
     <div class="q">${esc(q.prompt)}${gateLabel(q)}</div>
     ${q.answer_by === "llm" ? `<div class="sub" style="margin-top:4px;font-size:12px">
       the answer to this one was worked out by the coach, not taken from your file</div>` : ""}
@@ -4852,14 +4849,32 @@ async function check() {
   clearInterval(S.ticker);
 
   const fb = $("qfb");
+  const aim = S.qBudget ?? 150;
   if (data.correct === true) {
     fb.innerHTML = `<div class="fb right"><b>Right.</b> +${data.xp} XP${rich(data.method ?? "")}</div>`;
+    S.rightRun = (S.rightRun ?? 0) + 1;
+    S.missesHere = 0;
+    // THE LADDER on the card: three in a row, or right but slow, is worth one line from her
+    let note = "";
+    if (S.rightRun % 3 === 0) note = `He has just got ${S.rightRun} in a row right on the cards (this one in ${secs} seconds, aim ${aim}). Follow THE LADDER: say the number, then offer one rung harder or a 3-question timed check. Two or three lines.`;
+    else if (secs > aim * 1.3) note = `He got it right but took ${secs} seconds (aim ${aim}). Follow THE LADDER: show him a faster way for this kind of question in two or three lines, then let him carry on.`;
+    if (note) {
+      bubble("think", "…");
+      const reply = await callCoach({ mode: "reply", note });
+      document.querySelector(".msg.think")?.remove();
+      if (reply) bubble("coach", reply, replySpoken);
+    }
   } else if (data.correct === false) {
-    fb.innerHTML = `<div class="fb wrong"><b>Not yet.</b>${rich(data.method ?? "")}</div>`;
+    S.rightRun = 0;
+    S.missesHere = (S.missesHere ?? 0) + 1;
+    // the method is not shown on the first miss — that would do the thinking for him
+    fb.innerHTML = S.missesHere >= 2
+      ? `<div class="fb wrong"><b>Not yet.</b> Here is the way in:${rich(data.method ?? "")}</div>`
+      : `<div class="fb wrong"><b>Not yet.</b> Have another look — ${COACH} has a question for you below.</div>`;
     bubble("think", "…");
-    const reply = await callCoach({ mode: "reply", note: `He answered chapter ${q.chapter} question ${q.idx} with "${val}", which was wrong. The book method is: ${data.method}. Give him the next step only, not the answer.` });
+    const reply = await callCoach({ mode: "reply", note: `He answered the question on his screen with "${val}", which was wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). The book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
     document.querySelector(".msg.think")?.remove();
-    if (reply) bubble("coach", reply);
+    if (reply) bubble("coach", reply, replySpoken);
   } else {
     fb.innerHTML = `<div class="fb manual"><b>Written answer — a person marks this one.</b>${rich(data.method ?? "")}</div>`;
   }
@@ -4874,6 +4889,7 @@ async function check() {
 }
 
 function advance() {
+  S.missesHere = 0;
   S.si++;
   saveSession();
   nextStep();
