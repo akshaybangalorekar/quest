@@ -47,7 +47,10 @@ jobs:
           done
           echo "Old project questions:"; psql "$OLD_DB" -tAc "select count(*) from public.problems"
           echo "New project reachable:"; psql "$NEW_DB" -tAc "select 'yes'"
-          already=$(psql "$NEW_DB" -tAc "select case when to_regclass('public.problems') is null then 0 else (select count(*) from public.problems) end")
+          already=0
+          if [ "$(psql "$NEW_DB" -tAc "select to_regclass('public.problems') is not null")" = "t" ]; then
+            already=$(psql "$NEW_DB" -tAc "select count(*) from public.problems")
+          fi
           if [ "$already" != "0" ]; then
             echo "::error::The new project already has $already questions. The move has run before, so it stops here to avoid copying twice."; exit 1
           fi
