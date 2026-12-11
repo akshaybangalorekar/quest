@@ -21,7 +21,7 @@ exam. You only report a DIFFERENCE that the page states plainly. Never guess, ne
 
 Fields you may report:
 - "sections": the whole list of sections, each {"part","minutes","questions","answers","calculator","practised","from"}
-  (keep "practised" as it was; set "from":"official" for anything the page states; keep unknown numbers null)
+  (keep "practised" and "bank" as they were; set "from":"official" for anything the page states; keep unknown numbers null)
 - "paper": which paper or division (one short line)
 - "style": how the questions and marking work (two or three sentences)
 - "topics": list of topics, if the page lists them

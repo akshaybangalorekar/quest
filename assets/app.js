@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.101.0";
+import * as data from "./data.js?v=3.102.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -425,7 +425,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.101.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.102.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -568,156 +568,127 @@ async function dismissNote(id) {
   $("noteBar").innerHTML = "";
 }
 
-/* the plan, per exam and per topic, and whether he is ahead of it */
+/* THE place for exams — the same screen for him and for a parent: when each exam is, how it works (from its
+   official site, via exam_profiles), and where he is in its topics. A parent also sees where each fact came from,
+   any site change waiting for a yes, and can ask for the sites to be checked now. Nothing else repeats this. */
 async function openTimetable() {
   await ensureExamCounts(true);   // totals, freshly read, never the fallback
-  // the timetable shows counts, so it re-reads the shared view rather than trusting an old copy
   await loadSync();
   show("timetable");
   const box = $("ttBody");
   box.innerHTML = `<div class="card"><div class="sub">Working out where you are…</div></div>`;
-  const { data: trTT } = await sb.rpc("truth");
-  const specs = trTT?.specs ?? [];
-  const specFor = {};
-  (specs ?? []).forEach((x) => { (specFor[x.family] = specFor[x.family] ?? []).push(x); });
+  const [{ data: trTT }, profiles, cal] = await Promise.all([sb.rpc("truth"), ensureExamProfiles(true),
+    S.isParent ? Promise.resolve(sb.from("exam_calendar").select("exam, sits_on").order("sits_on")).then((r) => r.data ?? [], () => [])
+               : Promise.resolve([])]);
+  // which calendar rows belong to which exam on the plan (the same rule the plan itself uses)
+  const calFor = (label) => (cal ?? []).filter((c) => {
+    const e = String(c.exam ?? "").toLowerCase(), l = String(label).toLowerCase();
+    return e.includes(l) || (l === "edutest" && /elms|edutest/.test(e)) || (l === "olympiad" && /apsmo|olympiad/.test(e));
+  });
 
-  const data = (trTT?.families ?? []).map((f) => ({
-    label: f.label, exam_on: f.exam_on, days_left: f.days_left,
-    topics_all: f.topics_all, topics_done: f.topics_done, topics_started: f.topics_started,
-    behind: f.behind ?? 0, due_by_now: f.due_by_now ?? 0, rows: f.rows ?? [],
+  const rows = (trTT?.families ?? []).map((f) => ({
+    family: f.family, label: f.label, exam_on: f.exam_on, days_left: f.days_left,
+    topics_all: f.topics_all, topics_done: f.topics_done, rows: f.rows ?? [],
   }));
-  const error = null;
-  if (error) { box.innerHTML = `<div class="card"><div class="sub">${esc(error.message)}</div></div>`; return; }
-  const rows = data ?? [];
   if (!rows.length) { box.innerHTML = `<div class="card"><div class="sub">Nothing planned yet.</div></div>`; return; }
 
-  const colour = (st) => st === "done" ? "green" : st === "behind" ? "red"
-    : st === "due" ? "amber" : st === "no_date" ? "grey" : "green";
-
-  // which bank answers for which section of the paper
-  const SOURCE_SECTION = {
-    edutest: "Numerical reasoning",
-    elms: "Mathematics",
-    aas: "Mathematics",
-    icas: "Whole paper",
-    amc: "Whole paper",
-    book: "Each contest",
-    apsmo: "Each contest",
-  };
-
+  const day = (d) => new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
   const topicRow = (t) => `
     <div class="ttRow">
       <span class="dot ${t.preparedness >= 60 ? "green" : t.preparedness > 0 ? "amber" : "grey"}"></span>
       <span class="ttTopic">${esc(String(t.title).split(" · ").pop())}
         <span class="sub">${t.questions ? `${t.questions} question${t.questions === 1 ? "" : "s"}` : "nothing yet"}</span></span>
-      <span class="ttTarget">${t.target_on
-        ? new Date(t.target_on).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "—"}</span>
+      <span class="ttTarget">${t.target_on ? new Date(t.target_on).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "—"}</span>
       <span class="bar2" style="width:80px"><i style="width:${t.preparedness}%"></i></span>
     </div>`;
 
-  // the one line a family needs at the top: what is nearest, and what to do about it
+  // how one paper works, in plain words — the explanation both of them read
+  const howItWorks = (p) => {
+    const est = (s) => (s.from && s.from !== "official") || s.count_from;
+    const secs = (p.sections ?? []).map((s) => {
+      const bits = [
+        s.minutes ? `${s.minutes} minutes` : "time not published",
+        s.questions ? `${est(s) ? "about " : ""}${s.questions} question${s.questions === 1 ? "" : "s"}` : "number of questions not published",
+        s.answers || "",
+        s.calculator === false ? "no calculator" : s.calculator === true ? "calculator allowed" : "",
+      ].filter(Boolean).join(" · ");
+      const pace = s.minutes && s.questions && s.questions > 1 && s.practised !== false
+        ? `<div class="sub">That is about <b>${Math.round((s.minutes * 60) / s.questions)} seconds a question</b>.</div>` : "";
+      const tag = S.isParent
+        ? (s.from === "tutor" ? `<span class="chip amber">from his tutor's paper</span>`
+          : est(s) ? `<span class="chip amber">${s.count_from ? "question count is an estimate" : "estimate"}</span>`
+          : `<span class="chip green">official</span>`) : "";
+      return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <div><b>${esc(s.part)}</b> ${s.practised === false ? `<span class="sub">— not practised in Quest</span>` : ""} ${tag}</div>
+        <div class="sub">${esc(bits)}</div>${pace}</div>`;
+    }).join("");
+    const when = (t) => t ? new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "not yet";
+    const summarise = (c) => c.field === "sections"
+      ? (c.value ?? []).map((x) => `${x.part}: ${x.questions ?? "?"} questions, ${x.minutes ?? "?"} minutes`).join(" · ")
+      : Array.isArray(c.value) ? c.value.join(", ") : String(c.value ?? "");
+    const parentPart = !S.isParent ? "" : `
+      <div class="sub" style="margin-top:8px">From: ${(p.sources ?? []).map((u) =>
+        `<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.title ?? u.url)}</a>`).join(" · ")}
+        · checked ${esc(when(p.checked_at))}${p.last_note ? ` — ${esc(p.last_note)}` : ""}</div>
+      ${p.pending ? `<div style="background:#F6EBDD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px">
+          <b>The official site now says something different.</b>
+          ${(p.pending.changes ?? []).map((c) => `<div style="margin-top:6px"><b>${esc(c.field)}</b>: ${esc(summarise(c))}
+            <div class="sub">“${esc(c.quote)}” — <a href="${esc(c.url)}" target="_blank" rel="noopener">see the page</a></div></div>`).join("")}
+          <div class="bar" style="margin-top:8px">
+            <button class="mini" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="yes">Use it</button>
+            <button class="ghost small" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="no">Keep ours</button>
+          </div></div>` : ""}`;
+    return `<details class="ttMore" ${p.pending && S.isParent ? "open" : ""} data-fmt="${esc(p.family)}">
+      <summary>How the exam works${p.sits ? ` · ${esc(p.sits)}` : ""}</summary>
+      <div style="margin-top:6px">
+        <div class="sub">${esc(p.name)} — ${esc(p.paper ?? "")}</div>
+        ${secs}
+        ${p.style ? `<div style="margin-top:8px">${esc(p.style)}</div>` : ""}
+        ${parentPart}
+      </div></details>`;
+  };
+
   const soon = [...rows].filter((x) => x.exam_on).sort((a, b) => String(a.exam_on).localeCompare(String(b.exam_on)))[0];
   const strip = soon ? (() => {
-    const k = String(soon.family ?? soon.label).toLowerCase();
-    const c = (S.examCounts ?? []).find((r) => String(r.exam).toLowerCase() === k) ?? {};
-    const topics = soon.rows ?? [];
-    const nextTopic = topics.find((t) => (t.preparedness ?? 0) < 60 && (t.questions ?? 0) > 0);
-    const when = new Date(soon.exam_on).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+    const c = (S.examCounts ?? []).find((r) => String(r.exam).toLowerCase() === String(soon.family ?? soon.label).toLowerCase()) ?? {};
+    const next = (soon.rows ?? []).find((t) => (t.preparedness ?? 0) < 60 && (t.questions ?? 0) > 0);
     return `<div class="card" style="padding:16px 18px;margin-bottom:12px">
       <div class="k">Next exam</div>
-      <div style="font-size:17px;font-weight:640;margin-top:2px">${esc(soon.label)} · ${esc(when)}</div>
+      <div style="font-size:17px;font-weight:640;margin-top:2px">${esc(soon.label)} · ${esc(day(soon.exam_on))}</div>
       <div class="sub" style="margin-top:2px">${soon.days_left ?? 0} days away · ${c.ready ?? 0} of ${c.total ?? 0} questions ready</div>
-      ${nextTopic ? `<div class="sub" style="margin-top:8px">Next to work on: <b>${esc(String(nextTopic.title).split(" · ").pop())}</b>
-        — ${nextTopic.questions} questions, ${nextTopic.preparedness ?? 0}% ready</div>` : ""}
+      ${next ? `<div class="sub" style="margin-top:8px">Next to work on: <b>${esc(String(next.title).split(" · ").pop())}</b>
+        — ${next.questions} questions, ${next.preparedness ?? 0}% ready</div>` : ""}
     </div>`;
   })() : "";
 
-  box.innerHTML = strip + rows.map((x) => {
-    const done = x.topics_done ?? 0, all = x.topics_all ?? 0, behind = x.behind ?? 0;
-    const due = x.due_by_now ?? 0;
-    const verdict = behind > 0 ? `${behind} behind` : done >= due && due > 0 ? "on track" : done > due ? "ahead" : "not started";
-    const vcls = behind > 0 ? "red" : done > due ? "green" : due > 0 ? "amber" : "grey";
-    const pct = all ? Math.round((done / all) * 100) : 0;
-    const examWhen = x.exam_on
-      ? new Date(x.exam_on).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })
-      : "no date";
+  const parentBar = S.isParent ? `<div class="card" style="padding:12px 18px;margin-bottom:12px">
+      <div class="sub">How each exam works is read from its official website every Monday. Nothing changes unless you say so.</div>
+      <div class="bar" style="margin-top:8px"><button class="ghost small" data-action="checkExamSites">Check the official sites now</button></div>
+      <div class="err" id="formatsMsg">${esc(S.sitesNote ?? "")}</div></div>` : "";
 
+  box.innerHTML = parentBar + strip + rows.map((x) => {
+    const done = x.topics_done ?? 0, all = x.topics_all ?? 0;
     const key = String(x.family ?? x.label).toLowerCase();
     const cRow = (S.examCounts ?? []).find((r) => String(r.exam).toLowerCase() === key) ?? {};
-    const fallbackX = syncCount(key, "servable") >= 0 ? syncCount(key, "servable") : (x.items ?? 0);
-    const examCount = Number(cRow.total ?? fallbackX);   // the whole exam, not just what is servable
-    const examReady = Number(cRow.ready ?? fallbackX);
-    const pipe = (S.pipeline ?? []).find((p) => String(p.key).toLowerCase() === key) ?? {};
-    const solvedCount = Number(cRow.attempted ?? 0);
-    const left = Math.max(0, examCount - solvedCount);
-    const solved = Number(pipe.solved ?? 0);
-
-    // green: a healthy queue of unsolved questions. amber: thinning. orange: nothing left to practise on.
-    const examTone = left === 0 ? "orange" : left < 30 ? "amber" : "green";
-    const examTip = left === 0
-      ? `${examCount} in the pipeline, all ${solved} solved — nothing left to practise on. She writes more from what she reads, or you upload a paper.`
-      : left < 30
-        ? `${examCount} in the pipeline · ${solved} solved · ${left} left to solve. Enough for now; it thins as he works through them.`
-        : `${examCount} in the pipeline · ${solved} solved · ${left} left to solve. A healthy queue.`;
-
-    const mine = specFor[x.label] ?? [];
+    const examCount = Number(cRow.total ?? 0), examReady = Number(cRow.ready ?? 0);
+    const left = Math.max(0, examCount - Number(cRow.attempted ?? 0));
+    const mine = (profiles ?? []).filter((p) => String(p.track ?? "").toLowerCase() === String(x.label).toLowerCase());
     const topics = x.rows ?? [];
-
-    // a school folds away; inside it, one line per section with everything about that section
-    const paper = mine.map((y, yi) => {
-      const sits = y.sits ?? x.label;
-      const sections = (y.sections ?? []).map((sec) => {
-        const isFirst = (y.sections ?? [])[0]?.part === sec.part;
-        let own = topics.filter((t) => (SOURCE_SECTION[t.source] ?? "Whole paper") === sec.part);
-        // if the name does not match, the first section carries the exam's topics rather than nothing
-        if (!own.length && isFirst && topics.length) own = topics;
-        if (!own.length && isFirst) {
-          const claimed = new Set((y.sections ?? []).map((z) => z.part));
-          own = topics.filter((t) => !claimed.has(SOURCE_SECTION[t.source] ?? "Whole paper"));
-        }
-        const syncedChild = syncCount(String(own[0]?.source ?? "").toLowerCase(), "servable");
-        const loaded = syncedChild >= 0 ? syncedChild : own.reduce((a, t) => a + (t.questions ?? 0), 0);
-        const ready = own.filter((t) => (t.preparedness ?? 0) >= 60).length;
-        const names = own.map((t) => String(t.title).split(" · ").pop());
-        const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3} more` : "");
-        const pctSec = own.length ? Math.round(own.reduce((a, t) => a + (t.preparedness ?? 0), 0) / own.length) : 0;
-        const official = sec.topics ?? [];
-        return `<div class="secBlock">
-          <div class="secLine">
-            <span class="secName">${esc(sec.part)}</span>
-            <span class="secMin">${sec.minutes} min</span>
-            <span class="secQ">${loaded ? `${loaded} q` : "no questions"}</span>
-            <span class="secTopics" title="${esc(names.join(", "))}">${own.length ? `${ready} ready${shown ? ` · ${esc(shown)}` : ""}` : ""}</span>
-            <span class="bar2 secBar"><i style="width:${pctSec}%"></i></span>
-          </div>
-          ${official.length ? `<div class="secChips">${official.map((t) =>
-            `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
-        </div>`;
-      }).join("");
-
-      return `<details class="ttMore">
-        <summary>${esc(sits)} — ${y.minutes} min in the exam</summary>
-        <div class="ttFormat">
-          <b>${esc(y.timing ?? "")}</b>${y.breaks ? ` · ${esc(y.breaks)}` : ""}
-          ${y.note ? `<div class="sub" style="margin-top:2px">${esc(y.note)}</div>` : ""}
-        </div>
-        <div class="secList">${sections}</div>
-      </details>`;
-    }).join("");
-
-
     return `<div class="card ttExam">
       <div class="ttHead">
         <span class="ttName">${esc(x.label)}</span>
-        <span class="chip ${toneForCount(left)}"
-              title="${examCount} questions · ${solvedCount} attempted · ${left} not attempted yet. ${left === 0 ? "Nothing left to practise on." : left < 30 ? "Thinning: under 30 unsolved." : "A healthy queue."}">
-          <b>${examCount}</b> question${examCount === 1 ? "" : "s"}${examReady < examCount ? ` · ${examReady} ready` : ""}</span>
-        <span class="chip grey" title="${esc(x.label)} sits on ${esc(examWhen)}"><b>${x.days_left ?? 0}</b> days</span>
+        <span class="chip ${toneForCount(left)}"><b>${S.isParent ? examCount : examReady}</b> question${(S.isParent ? examCount : examReady) === 1 ? "" : "s"}${S.isParent && examReady < examCount ? ` · ${examReady} ready` : ""}</span>
+        <span class="chip grey">${x.exam_on ? `${esc(day(x.exam_on))} · <b>${x.days_left ?? 0}</b> days` : "no date yet"}</span>
         ${all ? `<span class="ttMeta" style="margin-left:auto">${done} of ${all} topics</span>` : ""}
       </div>
-      <div class="bar2" style="margin:8px 0 4px"><i style="width:${pct}%"></i></div>
-      ${mine.length ? paper : `<details class="ttMore"><summary>the topics</summary>
-        <div style="margin-top:6px">${topics.map(topicRow).join("")}</div></details>`}
+      <div class="bar2" style="margin:8px 0 4px"><i style="width:${all ? Math.round((done / all) * 100) : 0}%"></i></div>
+      ${S.isParent ? calFor(x.label).map((c) => `<div class="bar" style="gap:8px;margin:6px 0">
+          <span class="sub" style="min-width:170px">${esc(c.exam)}</span>
+          <input type="date" value="${esc(c.sits_on ?? "")}" style="font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:9px">
+          <button class="ghost small" data-action="saveExamDate" data-a0="${esc(c.exam)}">Save date</button></div>`).join("") : ""}
+      ${mine.map(howItWorks).join("")}
+      <details class="ttMore"><summary>Topics and the plan</summary>
+        <div style="margin-top:6px">${topics.length ? topics.map(topicRow).join("") : `<div class="sub">No topics yet.</div>`}</div></details>
     </div>`;
   }).join("");
 }
@@ -1015,52 +986,10 @@ async function openBank() {
   await goParent({ quiet: true });      // paints the exam counts and the files from the one read
   show("bank");
   renderAmbiguous();
-  renderFormats();
   loadTraining();
   loadPapersToRead();
 }
 
-/* what each exam looks like: one card per exam, where each fact came from, and any site change waiting for a yes */
-async function renderFormats() {
-  const box = $("formatsBox");
-  if (!box) return;
-  const rows = await ensureExamProfiles(true);
-  if (!rows.length) { box.innerHTML = `<div class="sub">Not set up yet.</div>`; return; }
-  const when = (t) => t ? new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "not yet";
-  const from = (x) => x.from && x.from !== "official"
-    ? `<span class="chip amber">${x.from === "tutor" ? "from his tutor's paper" : "estimate"}</span>`
-    : x.count_from ? `<span class="chip amber">question count is an estimate</span>` : `<span class="chip green">official</span>`;
-  const sizeOf = (x) => [x.questions ? `${x.questions} question${x.questions === 1 ? "" : "s"}` : "questions not published",
-    x.minutes ? `${x.minutes} minutes` : "time not published"].join(", ");
-  const summarise = (c) => c.field === "sections"
-    ? (c.value ?? []).map((x) => `${x.part}: ${sizeOf(x)}`).join(" · ")
-    : Array.isArray(c.value) ? c.value.join(", ") : String(c.value ?? "");
-  box.innerHTML = rows.map((p) => `
-    <div class="reviewRow" style="padding:10px 0;border-bottom:1px solid var(--line)">
-      <div><b>${esc(p.name)}</b> <span class="sub">${esc(p.paper ?? "")}</span></div>
-      ${(p.sections ?? []).map((x) => `
-        <div class="chipRow" style="margin-top:4px">
-          <span style="min-width:170px">${esc(x.part)}${x.practised === false ? ' <span class="sub">(not practised here)</span>' : ""}</span>
-          <span class="sub">${esc(sizeOf(x))} · ${esc(x.answers ?? "")}${x.calculator === false ? " · no calculator" : x.calculator === true ? " · calculator allowed" : ""}</span>
-          ${from(x)}
-        </div>`).join("")}
-      ${p.style ? `<div class="sub" style="margin-top:6px">${esc(p.style)}</div>` : ""}
-      <div class="sub" style="margin-top:6px">Source: ${(p.sources ?? []).map((u) =>
-        `<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.title ?? u.url)}</a>`).join(" · ")}
-        · checked ${esc(when(p.checked_at))}${p.last_note ? ` — ${esc(p.last_note)}` : ""}</div>
-      ${p.pending ? `
-        <div style="background:#F6EBDD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px">
-          <b>The official site now says something different.</b>
-          ${(p.pending.changes ?? []).map((c) => `
-            <div style="margin-top:6px"><b>${esc(c.field)}</b>: ${esc(summarise(c))}
-              <div class="sub">“${esc(c.quote)}” — <a href="${esc(c.url)}" target="_blank" rel="noopener">see the page</a></div></div>`).join("")}
-          <div class="bar" style="margin-top:8px">
-            <button class="mini" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="yes">Use it</button>
-            <button class="ghost small" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="no">Keep ours</button>
-          </div>
-        </div>` : ""}
-    </div>`).join("");
-}
 
 /* Settings: the only place a setting lives */
 async function openSettings() {
@@ -1138,8 +1067,6 @@ function buildTracks(banks) {
 
   Object.entries(byFamily).forEach(([fam, members]) => {
     const look = { ...(TRACK_LOOK[fam] ?? { name: fam, school: "", note: "" }) };
-    const shape = examShape(fam);
-    if (shape) look.note = `${look.note} · ${shape.line}`;
     const schools = members.map((m) => m.school).filter(Boolean);
     out.push({
       id: fam,
@@ -2419,8 +2346,8 @@ async function loadPapersToRead() {
       <div class="fileTop"><span class="fileDot ${r.stage === "done" ? "read" : busy ? "reading" : r.stage === "stopped" ? "stopped" : ""}"></span>
         <span class="fileName">${esc(r.title)}</span>
         <span class="filePages">${esc(words[r.stage] ?? r.stage)}</span></div>
-      ${r.detail ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
-      ${facts ? `<div class="fileFacts">${esc(facts)}${r.key_title ? " · answer key attached" : ""}</div>` : ""}
+      ${r.detail && r.stage !== "done" ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
+      ${facts ? `<div class="fileFacts">${esc(facts)} · ${r.key_title ? "answer key attached" : "no answer key — Ananya worked out the answers"}</div>` : ""}
       <div class="bar" style="gap:6px;margin-top:10px">
         ${r.stage === "stopped" || r.stage === "waiting" ? `<button class="mini" data-action="readAgain" data-a0="${r.id}">Read it</button>` : ""}
         ${r.to_review ? `<button class="ghost small" data-action="openReview">Review</button>` : ""}
@@ -2837,7 +2764,7 @@ async function goParent(opts) {
     const pipeSolved = Number(pipeRowE.solved ?? 0);
 
     // empty is a flag on the one card, not a second copy of it
-    const isEmpty = !totalQ;
+    const isEmpty = !examCount;
 
     const schools = (f.schools_list ?? []).map((r, i) => {
       const d = r.sits_on
@@ -2879,11 +2806,15 @@ async function goParent(opts) {
               title="${examCount} questions · ${pipeRow.solved ?? 0} solved · ${pipeRow.left_to_solve ?? examCount} left to solve. ${(pipeRow.left_to_solve ?? examCount) === 0 ? "Nothing left to practise on." : (pipeRow.left_to_solve ?? examCount) < 30 ? "Thinning: under 30 unsolved." : "A healthy queue."}">
           <b>${examCount}</b> question${examCount === 1 ? "" : "s"}${examReady < examCount ? ` · ${examReady} ready` : ""}</span>
         <span class="chip grey" title="${esc(fam)} sits on ${esc(when)}"><b>${f.days_left ?? 0}</b> days</span>
-        <span class="ttMeta" style="margin-left:auto">${coveredMin} of ${sitsMin} min testable</span>
       </div>
-      <div class="bar2" style="margin:8px 0 4px"><i style="width:${pct}%"></i></div>
       ${isEmpty ? `<div class="sub" style="margin:8px 0 0">No questions in this exam's bank yet — none uploaded,
-        none written. ${sittingLine(f, esc(when))}.</div>` : schools}
+        none written.</div>` : `<details class="ttMore"><summary>What is in the bank, topic by topic</summary>
+        ${topics.filter((t) => (t.questions ?? 0) > 0).map((t) => `<div class="ttRow">
+          <span class="dot ${t.preparedness >= 60 ? "green" : t.preparedness > 0 ? "amber" : "grey"}"></span>
+          <span class="ttTopic">${esc(String(t.title).split(" · ").pop())}
+            <span class="sub">${t.questions} questions${t.by_coach ? ` · ${t.by_coach} by the coach` : ""}${t.from_files ? ` · ${t.from_files} from files` : ""}</span></span>
+          <span class="ttTarget">${t.tried ? `${t.correct}/${t.tried} right` : "not tried"}</span>
+        </div>`).join("")}</details>`}
       <div class="bar" style="margin-top:10px">
         <button class="mini" data-gen="${esc(fam)}">Generate 20</button>
         <button class="mini" data-print="${esc(fam)}">Print</button>
@@ -3946,9 +3877,10 @@ async function paintTrackCard(id) {
       <span class="ttMeta" style="margin-left:auto">${done} of ${total} topics</span>
     </div>
     <div class="bar2" style="margin:8px 0 4px"><i style="width:${pct}%"></i></div>
-    <details class="ttMore"><summary>the paper and the topics</summary>
-      <div style="margin-top:6px">${paper}</div>
+    <details class="ttMore"><summary>Topics</summary>
+      <div style="margin-top:6px">${all.map(topicLine).join("") || `<div class="sub">No topics yet.</div>`}</div>
     </details>
+    <div class="sub" style="margin-top:8px">How the paper works, and when it is: <a href="#" data-action="openTimetable">Exams →</a></div>
     ${noQuestions ? `<div class="hint" style="margin-top:10px">No questions in here yet. <b>Ask Ananya</b> for some —
       say “can I have more questions” and she will write them for this exam.</div>` : ""}
     <div class="bar" style="margin-top:10px">
@@ -5496,6 +5428,14 @@ registerActions({
   renderHard();
   },
 
+  saveExamDate: async (el) => {
+    const v = el.parentElement?.querySelector("input[type=date]")?.value;
+    if (!v) { alert("Pick a date first."); return; }
+    el.disabled = true;
+    const { error } = await sb.rpc("set_exam_date", { p_exam: el.dataset.a0, p_on: v, p_confirmed: true });
+    if (error) { el.disabled = false; alert("Could not save the date: " + error.message); return; }
+    await openTimetable();
+  },
   checkExamSites: async (el) => {
     const msg = $("formatsMsg");
     el.disabled = true; if (msg) msg.textContent = "Reading the official sites…";
@@ -5503,22 +5443,23 @@ registerActions({
       const { data, error } = await sb.functions.invoke("learn-exams", { body: {} });
       if (error) throw error;
       const found = (data?.report ?? []).reduce((n, r) => n + (r.changes ?? 0), 0);
-      if (msg) msg.textContent = found ? `${found} change${found === 1 ? "" : "s"} found — see below.` : "Checked. Nothing has changed.";
-    } catch (e) { if (msg) msg.textContent = "Could not check: " + (e?.message ?? e); }
+      S.sitesNote = found ? `${found} change${found === 1 ? "" : "s"} found — open the exam marked below.` : "Checked. Nothing has changed.";
+    } catch (e) { S.sitesNote = "Could not check: " + (e?.message ?? e); }
     el.disabled = false;
-    await renderFormats();
+    await openTimetable();
     paintWalletBanner();
   },
   decideFormat: async (el) => {
     el.disabled = true;
     const { error } = await sb.rpc("exam_profile_decide", { p_family: el.dataset.a0, p_use: el.dataset.a1 === "yes" });
     if (error) { el.disabled = false; alert("Could not save that: " + error.message); return; }
-    await renderFormats();
+    await openTimetable();
     paintWalletBanner();
   },
   openFormats: async () => {
-    await openBank();
-    const f = $("formatsFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    await openTimetable();
+    const f = document.querySelector("details[data-fmt][open]");
+    if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
   },
   approveAmbiguous: async (el) => {
     const chapter = Number(el.dataset.a0), idx = Number(el.dataset.a1);
