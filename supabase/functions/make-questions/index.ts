@@ -66,6 +66,8 @@ ${scope ? `It must stay inside this exam's scope: ${scope}. Nothing outside that
 ${SUBJECT_RULES[subject] ?? ""}
 
 Difficulty ${difficulty} of 3 (1 = straightforward, 2 = two steps, 3 = needs a real insight).
+He is a capable, medium-high student: pitch at upper-primary scholarship standard (Year 6 working towards Year 7–8),
+never at beginner level. Avoid one-step questions that are only a single multiplication or addition.
 
 ${seeds ? `Here are questions already in this strand. Match their style and vocabulary, but do NOT repeat them:\n${seeds}\n` : ""}
 
@@ -220,11 +222,11 @@ Deno.serve(async (req) => {
     const timed = (att ?? []).filter((a: any) => (a.seconds ?? 0) > 0);
     const speed = timed.length ? timed.reduce((s: number, a: any) => s + a.seconds, 0) / timed.length : 0;
 
+    // he is medium-high (Pooja, Dec 2026): start at "two steps", climb to "real insight" quickly, and only drop
+    // to straightforward when the evidence says he is struggling
     let difficulty = 2;
-    if (tries >= 6 && acc >= 0.85 && (speed === 0 || speed <= 90)) difficulty = 3;   // right and quick
-    else if (tries >= 6 && acc >= 0.85) difficulty = 3;                             // right, even if slow
-    else if (tries >= 4 && acc < 0.5) difficulty = 1;                               // struggling: easier
-    else if (tries >= 4 && acc < 0.7) difficulty = 1;
+    if (tries >= 4 && acc >= 0.75) difficulty = 3;                                   // right most of the time
+    else if (tries >= 6 && acc < 0.5) difficulty = 1;                               // clearly struggling
 
     const focusType = TYPES[Math.floor(Math.random() * TYPES.length)];
     const n = Math.min(Math.max(Number(count) || 6, 1), 20);
