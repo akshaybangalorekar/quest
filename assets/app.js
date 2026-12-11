@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.99.0";
+import * as data from "./data.js?v=3.99.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -400,7 +400,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.99.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.99.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -430,7 +430,7 @@ function saveSession() {
 
 function clearSession() {
   try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-  sb.rpc("clear_session").catch(() => {});
+  Promise.resolve(sb.rpc("clear_session")).catch(() => {});
 }
 
 /* the server copy of where he is, used when this device has never seen the session */
@@ -1043,12 +1043,12 @@ const S = {
 /* how each exam is introduced. Anything registered in exam_banks appears,
    whether or not it is listed here — this only supplies the friendly words. */
 const TRACK_LOOK = {
-  olympiad: { name: "Olympiad", school: "APSMO Division J", note: "The book's twenty-four topics, then the Division J contests from May to September" },
-  amc:      { name: "AMC", school: "Australian Maths Competition · 3–5 August 2027", note: "Thirty questions, sixty minutes" },
-  aas:      { name: "AAS", school: "Camberwell Grammar", note: "Scholarship test · February 2027" },
-  edutest:  { name: "Edutest", school: "Kilvington Grammar · McKinnon Secondary (ELMS)", note: "One paper family · same year level · February and September 2027" },
-  icas:     { name: "ICAS", school: "ICAS Mathematics · 23–27 August 2027", note: "Paper D · 40 questions, 60 minutes" },
-  elms:     { name: "ELMS", school: "Edutest · McKinnon Secondary College", note: "Enhanced Learning in Maths · early September 2027 · Year 6 standard" },
+  olympiad: { name: "Olympiad", school: "Chosen by his school", note: "The book's topics, then the contests" },
+  amc:      { name: "AMC", school: "Australian Maths Competition · August 2027", note: "Thirty questions, sixty minutes" },
+  aas:      { name: "AAS", school: "Camberwell Grammar · Sat 6 Feb 2027", note: "Scholarship test — the first one" },
+  edutest:  { name: "Edutest", school: "Kilvington Grammar · Sat 13 Feb 2027", note: "Scholarship test — a week after Camberwell" },
+  icas:     { name: "ICAS", school: "ICAS Mathematics · August 2027", note: "Paper D · 40 questions, 60 minutes" },
+  elms:     { name: "ELMS", school: "Edutest · McKinnon Secondary College", note: "Enhanced Learning in Maths · September 2027" },
 };
 
 let TRACKS = [
@@ -2028,7 +2028,7 @@ async function bootInner() {
   let isP = roleRes?.data;
   if (roleRes?.error || isP === null || isP === undefined) {
     // one more try: a wrong guess here is the child's screen appearing to a parent
-    const again = await sb.rpc("is_parent").catch(() => ({ data: null }));
+    const again = await Promise.resolve(sb.rpc("is_parent")).catch(() => ({ data: null }));
     isP = again?.data ?? null;
   }
   if (isP === null || isP === undefined) {
@@ -2176,7 +2176,7 @@ async function generateFor(fam, count, btn) {
 
   const { data, error } = await sb.functions.invoke("make-questions", { body: { exam, count } });
   // whatever it wrote is checked against official material before it can be served
-  await sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} }).catch(() => {});
+  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} })).catch(() => {});
   const added = (data?.added ?? 0) + extra;
   const figs = data?.figures ?? 0;
   await sb.rpc("log_topup", {
@@ -3363,7 +3363,7 @@ async function extractText(text, onStrand) {
 
 async function callExtract(body, onStrand) {
   // retired: reading a page is ingest's job now, so this hands over instead of duplicating it
-  await sb.rpc("enqueue_job", { p_kind: "ingest", p_payload: {} }).catch((e) => console.error("queue failed", e));
+  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: "ingest", p_payload: {} })).catch((e) => console.error("queue failed", e));
   const data = { retired: true }, error = null;
   if (error) throw new Error(error.message);
   if (data?.error) throw new Error(data.error);
@@ -3410,7 +3410,7 @@ async function solveBlanks() {
   const exam = $("upBank").value;
   $("upErr").textContent = "Working them out…";
   // retired: the gate owns this now
-  await sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} })
+  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} }))
     .catch((e) => console.error("queue failed", e));
   const data = { retired: true }, error = null;
   if (error || data?.error) {
@@ -3705,11 +3705,13 @@ document.addEventListener("toggle", async (e) => {
 
 // (no redraw on focus — see above)
 
-function goLanding() {
+async function goLanding() {
   if (S.isParent) { goParent(); return; }   // a parent never lands on the child's page
   show("landing");
+  await ensureExamCounts();
   const c = S.ctx ?? {};
-  $("hello").textContent = `Hello, ${c.name ?? "there"}`;
+  const myName = c.name ?? S.TR?.student?.name ?? S.profile?.name ?? "";
+  $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
   const lane = S.plan.find((p) => p.lane !== "R");
   $("todayLine").textContent = lane
     ? `Today: ${lane.lane === "Q" ? "quest" : lane.lane === "M" ? "a test" : lane.lane === "D" ? "a drill" : lane.lane}${lane.chapter ? " · chapter " + lane.chapter : ""} · ${lane.minutes} minutes`
@@ -3727,13 +3729,16 @@ function goLanding() {
   const fresh = {};
   (S.freshness ?? []).forEach((x) => { fresh[x.family] = x; });
 
+  const readyOf = (id) => Number((S.examCounts ?? []).find((e) => e.exam === id)?.ready ?? 0);
   $("examCards").innerHTML = TRACKS.map((t) => {
     const v = readinessFor(t.id);
+    const n = readyOf(t.id);
     return `<button class="exam" data-action="openTrack" data-a0="${t.id}">
       <h3>${t.name}</h3>
       <div class="school">${t.school}</div>
       <div class="state">
-        <span class="pill ${v === "ready" ? "ok" : v === "no_content" ? "grey" : "amber"}">${words[v] ?? v}</span>
+        <span class="pill ${n ? "ok" : "grey"}">${n ? `${n} questions ready` : "No questions yet"}</span>
+        ${v && v !== "no_content" ? `<span class="pill amber">${esc(words[v] ?? v)}</span>` : ""}
         ${freshPill(fresh[t.id])}
       <div class="sub" style="margin-top:8px">${t.note}</div></div>
     </button>`;
@@ -3790,7 +3795,7 @@ async function askCoachWhatNow() {
   $("coachWhy").textContent = "";
   S.planAction = null;
   go.disabled = false;
-  const { data: openP } = await sb.rpc("open_paper").catch(() => ({ data: null }));
+  const { data: openP } = await Promise.resolve(sb.rpc("open_paper")).catch(() => ({ data: null }));
   if (openP && (openP.items ?? []).length) {
     go.textContent = "Resume the paper you stopped →";
     go.dataset.mode = "paper";
@@ -4394,10 +4399,26 @@ async function startSession(chapterOverride, forceMode, mode) {
   // the conversation is kept: show what was said before she speaks again
   try {
     const { data: tr0 } = await sb.rpc("truth");
-    const past = tr0?.chat ?? [];
+    // the last few lines only, without the filler and the repeats that older versions saved
+    const seen = new Set();
+    const past = (tr0?.chat ?? []).filter((m) => {
+      const t = String(m.body ?? "").trim();
+      if (!t || /^let'?s get going\.?$/i.test(t)) return false;
+      const k = m.role + "|" + t;
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    }).slice(-6);
     if (past.length) {
-      past.slice(-30).forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.body));
-      S.chat = past.slice(-30).map((m) => ({ role: m.role, text: m.body }));
+      const d = document.createElement("div");
+      d.className = "sub"; d.style.cssText = "text-align:center;margin:4px 0 10px;opacity:.7";
+      d.textContent = "Last time";
+      $("chatWrap").appendChild(d);
+      past.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.body));
+      const t = document.createElement("div");
+      t.className = "sub"; t.style.cssText = "text-align:center;margin:12px 0 10px;opacity:.7";
+      t.textContent = "Today";
+      $("chatWrap").appendChild(t);
+      S.chat = past.map((m) => ({ role: m.role, text: m.body }));
     }
   } catch (_) {}
 
