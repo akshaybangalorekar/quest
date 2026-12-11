@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.92.0";
+import * as data from "./data.js?v=3.93.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -31,7 +31,7 @@ async function checkExamDates() {
   } catch (_) {}
 }
 
-/* an empty wallet stops every model call: say so at the top, in orange */
+/* when every free AI provider refuses, model calls pause for an hour: say so at the top, in orange */
 async function paintWalletBanner() {
   const el = $("walletBanner");
   if (!el) return;
@@ -39,9 +39,9 @@ async function paintWalletBanner() {
     const { data } = await sb.rpc("credits_state");
     if (data?.empty) {
       el.className = "";
-      el.innerHTML = `<span><b>Sarvam wallet is empty</b> — no credits available, so she cannot read, write or
-        answer until it is topped up. Re-fill at sarvam.ai → Settings → Billing, then press the button.</span>
-        <button class="mini" data-action="walletRefilled">I have re-filled it</button>`;
+      el.innerHTML = `<span><b>The free AI has paused</b> — ${esc(data.reason || "the free limit is used up for now")}.
+        Practice still works; reading, checking and writing new questions wait. It tries again by itself within the hour.</span>
+        <button class="mini" data-action="walletRefilled">Try again now</button>`;
       return;
     }
     el.className = "hidden";
@@ -295,7 +295,7 @@ document.addEventListener("click", (e) => {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.92.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.93.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -631,47 +631,28 @@ async function loadTraining() {
       const rupee = (n) => "₹" + Number(n ?? 0).toFixed(2);
       const perFn = Object.entries(bal.calls_by_function ?? {})
         .map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "no calls today";
-      // one line of facts; everything else folded away until it is wanted
+      // free AI: the only limit that matters is calls a day; nothing is charged
+      const capCalls = Number(S.limits?.daily_call_cap ?? 1500);
       $("spendCard").innerHTML = `
         <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;font-size:14px">
-          <span><b style="font-size:19px">${rupee(bal.today?.inr)}</b> <span class="sub">today</span></span>
-          <span><b>${rupee(bal.week?.inr)}</b> <span class="sub">this week</span></span>
-          <span><b>${bal.today?.calls ?? 0}</b> <span class="sub">calls</span></span>
-          <span style="margin-left:auto"><span class="sub">balance</span> <b>${rupee(bal.balance_inr)}</b></span>
+          <span><b style="font-size:19px">${bal.today?.calls ?? 0}</b> <span class="sub">of ${capCalls} AI calls today</span></span>
+          <span style="margin-left:auto"><span class="sub">cost</span> <b>free</b></span>
         </div>
         <details style="margin-top:10px"><summary style="list-style:none;cursor:pointer">
           <span class="sub">Details and limits</span></summary>
-          <div class="sub" style="margin-top:8px">Sarvam has no balance endpoint, so this app cannot read your wallet.
-            It counts instead: every call records the tokens the API reports, priced at ₹13.50 per million sent and
-            ₹45 per million received for ${esc(bal.model)}. Today by task: ${perFn}.</div>
-          <div class="bar" style="margin-top:8px">
-            <input id="balIn" type="number" step="1" min="0" placeholder="Balance ₹ from your dashboard" style="width:210px">
-            <button class="mini" data-action="saveBalance">Set balance</button>
-          </div>
+          <div class="sub" style="margin-top:8px">The coach runs on free AI: Groq for anything Atharv writes or photographs,
+            Google Gemini for reading exam pages, and both for checking the bank. Each has a daily free allowance;
+            when both are used up, the AI pauses for an hour and tries again by itself. Today by task: ${perFn}.</div>
           <div class="bar" style="gap:8px;flex-wrap:wrap;margin-top:10px">
-            <label class="sub">Calls a day <input id="capCalls" type="number" min="0" step="10"
-              value="${esc(String(S.limits?.daily_call_cap ?? 400))}" style="width:90px"></label>
-            <label class="sub">₹ a day <input id="capSpend" type="number" min="0" step="1"
-              value="${esc(String(S.limits?.daily_spend_cap_inr ?? 20))}" style="width:80px"></label>
+            <label class="sub">AI calls a day <input id="capCalls" type="number" min="0" step="50"
+              value="${esc(String(capCalls))}" style="width:90px"></label>
             <label class="sub">Alert at % <input id="capPct" type="number" min="1" max="100" step="5"
               value="${esc(String(S.limits?.alert_at_percent ?? 80))}" style="width:70px"></label>
-            <label class="sub">Alert below ₹ <input id="capBelow" type="number" min="0" step="1"
-              value="${esc(String(S.limits?.alert_below_inr ?? 10))}" style="width:80px"></label>
+            <input id="capSpend" type="hidden" value="${esc(String(S.limits?.daily_spend_cap_inr ?? 99999))}">
+            <input id="capBelow" type="hidden" value="${esc(String(S.limits?.alert_below_inr ?? 0))}">
             <button class="mini" data-action="saveLimits">Save</button>
           </div>
-          <div class="sub" style="margin-top:6px">Used today: ${bal.today?.calls ?? 0} of
-            ${esc(String(S.limits?.daily_call_cap ?? 400))} calls · ${rupee(bal.today?.inr)} of
-            ${rupee(S.limits?.daily_spend_cap_inr ?? 20)}.</div>
         </details>`;
-    }
-    if (bal?.low) {
-      const el = $("dateBanner");
-      if (el) {
-        el.className = "";
-        el.innerHTML = `<span><b>Model credit is low</b> — ₹${Number(bal.balance_inr ?? 0).toFixed(2)} left,
-          below your ₹${Number(bal.alert_below_inr ?? 10).toFixed(0)} alert. Top up at sarvam.ai and update the
-          balance in Help.</span><button class="mini" data-action="dismissJobBanner">Got it</button>`;
-      }
     }
   } catch (_) {}
 
@@ -734,7 +715,7 @@ async function loadTraining() {
   const live = STATE.filter((x) => Number(x.n) > 0);
   const pctOf = (n) => Math.round((Number(n) / written) * 100);
 
-  const creditsOut = k.credits_empty_at && (Date.now() - new Date(k.credits_empty_at).getTime()) < 86400000;
+  const creditsOut = k.credits_empty_at && (Date.now() - new Date(k.credits_empty_at).getTime()) < 3600000;
   const state = creditsOut ? "stopped" : S.queueRunning ? "running" : "idle";
 
   const answersTotal = Number(k.answers_total ?? 0);
@@ -764,7 +745,7 @@ async function loadTraining() {
       <span style="flex:none;width:9px;height:9px;border-radius:50%;background:${state === "stopped" ? "#A94A38" : state === "running" ? "#4F7A4A" : "#B07D2B"}"></span>
       <span style="font-size:13.5px;color:#3D3A34">
         ${state === "stopped"
-          ? `No model credit — checking has stopped. ${draft} waiting. Top up at sarvam.ai and it resumes by itself.`
+          ? `The free AI has paused — checking waits. ${draft} waiting. It tries again by itself within the hour.`
           : state === "running"
             ? `Checking now · ${draft} to go${minutes ? ` · about ${minutes} min` : ""}`
             : draft
@@ -1025,11 +1006,17 @@ async function pageCrop(chapter, idx, boxId) {
   return true;
 }
 
+const FIGURES_FROM_BANK = true;
+
 async function autoFigure(kind, key, targetId, prompt, existing, q) {
   const box = $(targetId);
   if (!box) return;
 
   if (existing) { box.innerHTML = `<div class="diagram">${existing}</div>`; return; }
+
+  // Figures now come only from the question bank on GitHub (bank/figures), set in diagram_svg.
+  // No figure is invented and no paper is downloaded: a question without one shows none.
+  if (FIGURES_FROM_BANK) { box.innerHTML = ""; return; }
 
   const wantsFigure = q?.diagram_url || q?.diagram_box || q?.diagram_kind || needsFigure(prompt);
   const hasRealFigure = !!(q?.diagram_box && q?.paper_id);
@@ -5301,7 +5288,7 @@ registerActions({
     if (!Number.isFinite(v) || v < 0) return;
     await sb.rpc("set_model_balance", { p_inr: v });
     // a topped-up wallet means the "no credit" flag is stale: clear it and try again now
-    try { await sb.rpc("clear_credit_flag"); } catch (_) {}
+    try { await sb.rpc("clear_credits_flag"); } catch (_) {}
     $("dateBanner") && ($("dateBanner").className = "hidden");
     const msg = $("trainMsg");
     if (msg) msg.textContent = "Balance saved. Testing the model and restarting the queue…";
