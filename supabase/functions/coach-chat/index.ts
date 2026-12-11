@@ -153,12 +153,13 @@ function looseParse(raw: string): Record<string, any> {
   const body = b > a ? raw.slice(a, b + 1) : raw.slice(a);   // an unclosed object still has words in it
 
   try { return JSON.parse(body); } catch { /* keep going */ }
-  try { return JSON.parse(body.replace(/[\u0000-\u001f]+/g, " ")); } catch { /* keep going */ }
+  // raw line breaks inside the strings: keep them as line breaks (they make her lists), drop other control chars
+  try { return JSON.parse(body.replace(/\r?\n/g, "\\n").replace(/[\u0000-\u001f]+/g, " ")); } catch { /* keep going */ }
 
   const pick = (key: string) => {
     const m = new RegExp('"' + key + '"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,|})').exec(body);
     if (!m) return "";
-    return m[1].replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\s+/g, " ").trim();
+    return m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/[ \t]+/g, " ").trim();
   };
   const say = pick("say");
   if (say) return { say };

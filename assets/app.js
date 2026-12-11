@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.99.1";
+import * as data from "./data.js?v=3.99.2";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -307,8 +307,28 @@ function runAction(el) {
   if (!name) return;
   const fn = ACTIONS[name];
   if (!fn) { console.warn("no action registered for", name); return; }
-  try { fn(el); } catch (e) { console.warn("action failed:", name, e?.message ?? e); }
+  // a button that fails must say so — a silent dead button is the worst kind of failure
+  try { Promise.resolve(fn(el)).catch((e) => showFault(name, e)); } catch (e) { showFault(name, e); }
 }
+
+/* a small, plain notice at the top when something breaks, so nobody is left tapping a dead button */
+function showFault(where, e) {
+  const msg = String(e?.message ?? e ?? "unknown error").slice(0, 160);
+  console.error("fault in", where, e);
+  let box = document.getElementById("faultBar");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "faultBar";
+    box.setAttribute("role", "alert");
+    box.style.cssText = "position:sticky;top:0;z-index:80;background:#F7E1DC;color:#7A2E21;padding:8px 16px;font-size:13.5px;border-bottom:1px solid #E9C3BA";
+    document.body.prepend(box);
+  }
+  box.textContent = `That did not work (${where}): ${msg}. Try again, or tell a parent.`;
+  clearTimeout(box._t);
+  box._t = setTimeout(() => box.remove(), 15000);
+}
+window.addEventListener("unhandledrejection", (ev) => showFault("background", ev.reason));
+window.addEventListener("error", (ev) => { if (ev?.error) showFault("page", ev.error); });
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
@@ -400,7 +420,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.99.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.99.2";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
