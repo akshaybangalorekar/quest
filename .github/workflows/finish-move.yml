@@ -37,10 +37,13 @@ jobs:
           for d in supabase/functions/*/; do
             fn=$(basename "$d"); [ "$fn" = "_shared" ] && continue
             [ -f "$d/index.ts" ] || continue
+            # the code imports ./_shared/..., so each function gets its own copy of the shared files
+            rm -rf "$d/_shared" && cp -r supabase/functions/_shared "$d/_shared"
             flag=""; case " $open " in *" $fn "*) flag="--no-verify-jwt";; esac
             echo "Deploying $fn $flag"
             supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api --yes $flag
           done
+          git clean -fdq supabase/functions   # remove the temporary copies
 
       - name: 6. Point the app at the new project and publish it
         run: |
