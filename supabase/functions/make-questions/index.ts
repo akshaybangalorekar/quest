@@ -1,7 +1,7 @@
 // make-questions — keeps the bank ahead of him.
 //
 // Deploy:  supabase functions deploy make-questions
-// Secret:  SARVAM_API_KEY (already set)
+// Secret:  GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
 // POST { chapter?: number, exam?: string, count?: number }
 //   -> { added, difficulty, focus }
@@ -11,10 +11,10 @@
 // deliberately varies the question type so he never sees six of the same.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { ask } from "./_shared/mod.ts";
+
+import { llmFetch } from "./_shared/llm.ts";
 
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -239,13 +239,7 @@ Deno.serve(async (req) => {
       if (body) materialNote = `\n\nMaterial she has read on this topic — base the questions on its content and style, never copy it word for word:\n${body}`;
     } catch (e) { console.error("make-questions step failed:", String((e as Error)?.message ?? e)); }
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify({
+    const r = await llmFetch("text", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.85,
         max_tokens: 3600,
@@ -369,17 +363,26 @@ Deno.serve(async (req) => {
 });
 
 async function ask(messages: unknown[], temperature: number, maxTokens: number) {
-  const r = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-    },
-    body: JSON.stringify({ model: MODEL, temperature, max_tokens: maxTokens, messages }),
+  const r = await llmFetch("text", { body: JSON.stringify({ model: MODEL, temperature, max_tokens: maxTokens, messages }),
   });
   if (!r.ok) return "";
   const body = await r.json();
   return String(body?.choices?.[0]?.message?.content ?? "");
+}
+
+/** draw the figure a question asked for, then have it checked; nothing is kept unless the check says YES */
+async function drawFigure(prompt: string, what: string): Promise<string | null> {
+  const raw = await ask([
+    { role: "system", content: DRAW },
+    { role: "user", content: `Question: ${prompt}\nThe drawing must show: ${what}` },
+  ], 0.2, 2500);
+  const m = raw.match(/<svg[\s\S]*<\/svg>/i);
+  if (!m) return null;
+  const verdict = await ask([
+    { role: "system", content: CHECK },
+    { role: "user", content: `Question: ${prompt}\n\nSVG:\n${m[0]}` },
+  ], 0, 20);
+  return /^\s*YES/i.test(verdict) ? m[0] : null;
 }
 
 function json(body: unknown, status = 200) {

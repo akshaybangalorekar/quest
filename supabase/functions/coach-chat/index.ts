@@ -1,7 +1,7 @@
 // coach-chat — the teacher's voice in the app.
 //
 // Deploy:  supabase functions deploy coach-chat
-// Secret:  SARVAM_API_KEY (already set for coach-work)
+// Secret:  GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
 // POST { mode: "greet" | "reply" | "summary" | "weekly",
 //        track: "olympiad" | "amc" | "aas" | "edutest",
@@ -14,8 +14,9 @@
 import { buildEnvelope, checkReply, NEW_RULES } from "./_shared/coach.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { llmFetch } from "./_shared/llm.ts";
+
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -616,13 +617,7 @@ Deno.serve(async (req) => {
       ],
     };
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify(body),
+    const r = await llmFetch("child", { body: JSON.stringify(body),
     });
     if (!r.ok) return json({ error: "model call failed", detail: await r.text() }, 502);
 
@@ -641,10 +636,7 @@ Deno.serve(async (req) => {
     if (!verdict.ok) {
       console.warn("reply contradicted the context:", verdict.reason);
       try {
-        const fix = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY")! },
-          body: JSON.stringify({
+        const fix = await llmFetch("child", { body: JSON.stringify({
             ...body,
             messages: [
               ...(body.messages ?? []),

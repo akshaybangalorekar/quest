@@ -1,7 +1,8 @@
+import { llmFetch } from "./_shared/llm.ts";
 // check-figure — is our drawing as good as the one on the page?
 //
 // Deploy:  supabase functions deploy check-figure
-// Secret:  SARVAM_API_KEY (already set)
+// Secret:  GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
 // POST { question, svg, crop }   crop = base64 png of the figure cut from the page
 //   -> { match: true|false, why: "..." }
@@ -11,7 +12,6 @@
 // nearly matches is worse than the real thing.
 
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -35,13 +35,7 @@ Deno.serve(async (req) => {
     const { question = "", svg = "", crop = "" } = await req.json();
     if (!svg || !crop) return json({ match: false, why: "nothing to compare" });
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify({
+    const r = await llmFetch("vision", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.1,
         max_tokens: 200,

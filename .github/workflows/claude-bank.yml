@@ -1,0 +1,76 @@
+name: "Claude: check the question bank"
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "Which questions to check (e.g. 'all', 'chapter 14', 'edutest', '7/45 9/31')"
+        required: true
+        default: "questions changed since the last check"
+  push:
+    branches: [main]
+    paths: ["reference/inbox/**"]
+
+concurrency:
+  group: claude-bank
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Tools for reading papers
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pip install --quiet pillow
+
+      - name: Keep the bank as it was before this run
+        run: cp bank/questions.json /tmp/bank_before.json
+
+      - name: Claude checks and fixes questions
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Read bank/CHECKING.md and follow it exactly.
+            Task: ${{ github.event_name == 'push' && 'add the questions from every new file in reference/inbox/' || format('check these questions: {0}', github.event.inputs.what) }}.
+            Work only inside bank/, reference/inbox/ and reference/done/.
+            Finish by running python3 tools/bank_check.py until it reports 0 errors, and write bank/LAST_RUN.md.
+          claude_args: |
+            --max-turns 120
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python3:*),Bash(pdftoppm:*),Bash(pdfinfo:*),Bash(ls:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*)"
+
+      - name: Make sure there is a summary
+        run: test -s bank/LAST_RUN.md || echo "Claude finished without writing a summary. Look at the changed files before merging." > bank/LAST_RUN.md
+
+      - name: Check the bank
+        run: python3 tools/bank_check.py
+
+      - name: Write the SQL for Supabase
+        id: sql
+        run: |
+          n=$(ls migrations | grep -oE '^[0-9]+' | sort -n | tail -1)
+          f="migrations/$((n+1))_bank_$(date +%Y%m%d).sql"
+          python3 tools/bank_to_sql.py /tmp/bank_before.json bank/questions.json "$f"
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: claude/bank-${{ github.run_id }}
+          title: "Question bank: ${{ github.event_name == 'push' && 'new paper added' || github.event.inputs.what }}"
+          commit-message: "Question bank update (Claude)"
+          body-path: bank/LAST_RUN.md
+          add-paths: |
+            bank/**
+            reference/**
+            migrations/**

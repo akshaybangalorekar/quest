@@ -1,0 +1,27 @@
+name: Publish figures to the live site
+
+on:
+  push:
+    branches: [main]
+    paths: ["bank/figures/**"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Copy bank/figures to gh-pages
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cp -r bank/figures /tmp/figures
+          git checkout gh-pages
+          mkdir -p bank && rm -rf bank/figures && cp -r /tmp/figures bank/figures
+          git add bank/figures
+          git diff --cached --quiet || git commit -m "Publish question figures"
+          git push origin gh-pages

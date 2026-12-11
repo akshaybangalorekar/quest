@@ -1,7 +1,7 @@
 // coach-work — reads a photo of Atharv's rough work and coaches the method.
 //
 // Deploy:  supabase functions deploy coach-work
-// Secret:  supabase secrets set SARVAM_API_KEY=...   (never in the app)
+// Secrets: GROQ_API_KEY (this is the child's work: Groq only) — see _shared/llm.ts
 //
 // Model:   glm5.3-flash on Sarvam's OpenAI-compatible /v2 endpoint — text and
 //          image in, so the photo of his working is read directly. Swap the
@@ -20,13 +20,14 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { llmFetch } from "./_shared/llm.ts";
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const SYSTEM = `You are a maths coach for an 11-year-old preparing for the Australian
 Maths Competition (Upper Primary) and APSMO Division J. He has just sent a photo of his
@@ -91,13 +92,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify({
+    const r = await llmFetch("child", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.3,
         max_tokens: 800,

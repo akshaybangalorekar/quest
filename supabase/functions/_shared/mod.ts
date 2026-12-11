@@ -1,5 +1,6 @@
 // _shared/mod.ts — every edge function gets its plumbing from here, so a fix lands in all of them.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { llmFetch } from "./llm.ts";
 
 export const cors = {
   "access-control-allow-origin": "*",
@@ -60,41 +61,14 @@ export async function ask(system: string, user: string, temperature = 0, maxToke
       return "";
     }
   } catch (_) {}
-  const r = await fetch("https://api.sarvam.ai/v2/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY")! },
-    body: JSON.stringify({
-      model: "glm5.3-flash",
-      temperature,
-      max_tokens: maxTokens,
-      messages: [{ role: "system", content: system }, { role: "user", content: user }],
-    }),
-  });
-  if (!r.ok) {
-    if (r.status === 402) {
-      // the only balance signal the API gives: the wallet is empty, and no retry will clear it
-      try {
-        const admin402 = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-        await admin402.from("app_config").upsert({ key: "credits_empty_at", value: new Date().toISOString() });
-      } catch (_) { /* the flag is a nicety, not a dependency */ }
-      console.error("Sarvam reports no credits available (402)");
-    }
-    return "";
-  }
+  const r = await llmFetch("text", { body: JSON.stringify({
+    temperature,
+    max_tokens: maxTokens,
+    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+  }) }, fn);
+  if (!r.ok) return "";  // llm.ts has already recorded why, and flagged the app if every provider refused
   const b = await r.json();
-  const out = (b?.choices?.[0]?.message?.content ?? "").trim();
-  try {
-    // real token counts when the API reports them, characters otherwise
-    const u = b?.usage ?? {};
-    await admin.rpc("record_usage", {
-      p_fn: fn,
-      p_in: (system?.length ?? 0) + (user?.length ?? 0),
-      p_out: out.length,
-      p_tokens_in: Number(u.prompt_tokens ?? 0),
-      p_tokens_out: Number(u.completion_tokens ?? 0),
-    });
-  } catch (_) {}
-  return out;
+  return String(b?.choices?.[0]?.message?.content ?? "").trim();
 }
 
 /** the first JSON object in a reply, or null */

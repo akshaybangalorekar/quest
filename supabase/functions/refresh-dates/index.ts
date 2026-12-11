@@ -6,11 +6,12 @@
 //   provider we hold for that exam — otherwise the answer is thrown away. A change is applied and logged, and the
 //   parent is told to confirm it with the school, because a school can move its own sitting.
 //
-// Secret: SARVAM_API_KEY (already set)
+// Secret: GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
+import { llmFetch } from "./_shared/llm.ts";
+
 const MODEL = "glm5.3-flash";
 
 const cors = {
@@ -113,10 +114,7 @@ Reply with JSON only:
 
   let dates: Array<{ exam: string; sits_on: string | null; source: string }> = [];
   try {
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY")! },
-      body: JSON.stringify({
+    const r = await llmFetch("text", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.1,
         messages: [

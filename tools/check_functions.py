@@ -66,7 +66,11 @@ def main():
             imported |= names
 
         used = {n for n in all_shared if re.search(rf"(?<![\w$.]){re.escape(n)}\s*\(", text)}
-        missing = sorted(used - imported)
+        # a function this file defines itself is not a missing import (importing it as well would crash on start)
+        local = set(re.findall(r'(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(', text)) | set(re.findall(r'(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=', text))
+        for n in sorted(local & imported):
+            fails.append(f"{entry}: imports {n} and also defines it — SyntaxError, the function never starts")
+        missing = sorted(used - imported - local)
         if missing:
             fails.append(f"{entry}: uses {', '.join(missing)} without importing it — ReferenceError at runtime")
 

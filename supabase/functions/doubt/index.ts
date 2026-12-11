@@ -1,7 +1,7 @@
 // doubt — he photographs a question he is stuck on, and it becomes part of the bank.
 //
 // Deploy:  supabase functions deploy doubt
-// Secret:  SARVAM_API_KEY (already set)
+// Secret:  GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
 // POST { path: "<uid>/doubt-....jpg", exam?: "AAS numerical reasoning" }
 //   -> { question, answer, method, idea, strand, saved: true, chapter, idx }
@@ -12,8 +12,9 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { llmFetch } from "./_shared/llm.ts";
+
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -73,13 +74,7 @@ Deno.serve(async (req) => {
     }
     b64 = btoa(b64);
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify({
+    const r = await llmFetch("child", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.2,
         max_tokens: 1200,

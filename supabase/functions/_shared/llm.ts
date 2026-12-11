@@ -1,0 +1,191 @@
+// _shared/llm.ts — the one place the app talks to an AI model.
+//
+// Providers (Dec 2026):
+//   Claude — https://platform.claude.com  secret ANTHROPIC_API_KEY  paid per use; API data is not used for training
+//   Groq   — https://console.groq.com     secret GROQ_API_KEY       free; does not train on what we send
+//   Gemini — https://aistudio.google.com  secret GEMINI_API_KEY     free tier MAY TRAIN ON WHAT WE SEND
+//
+// When ANTHROPIC_API_KEY is set, Claude is used first for everything; the free ones are only a fallback.
+//
+// Who may see what (Part A4 of the instructions):
+//   "child"  — anything Atharv typed, said or photographed. Claude, then Groq. Never Gemini.
+//   "vision" — exam pages and figures, no child data. Claude, then Gemini, then Groq.
+//   "text"   — answering, checking, writing questions, dates. Claude, then Groq, then Gemini.
+//
+// Models are settings, not code, so each one can be overridden by a secret without a deploy:
+//   CLAUDE_CHILD_MODEL (default claude-sonnet-5-5), CLAUDE_VISION_MODEL (claude-sonnet-5-5),
+//   CLAUDE_TEXT_MODEL (claude-haiku-5-5), GROQ_TEXT_MODEL, GROQ_TEXT_MODEL_2, GROQ_VISION_MODEL, GEMINI_MODEL.
+//
+// When every provider says "limit reached" (429) or "bad key" (401/403), the app records it in
+// app_config.credits_empty_at with a reason, so screens say "stopped" instead of "idle", and
+// may_call_model() refuses calls for an hour, so nothing loops while the limit is out.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+export type Purpose = "child" | "vision" | "text";
+
+type Provider = { name: string; url: string; key: string | undefined; model: string; vision: boolean; kind?: "anthropic" };
+
+const env = (k: string, d = "") => Deno.env.get(k) ?? d;
+
+function providers(purpose: Purpose, hasImage: boolean): Provider[] {
+  const groqText: Provider = { name: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
+    key: env("GROQ_API_KEY"), model: env("GROQ_TEXT_MODEL", "openai/gpt-oss-120b"), vision: false };
+  const groqText2: Provider = { ...groqText, name: "groq-2", model: env("GROQ_TEXT_MODEL_2", "llama-3.3-70b-versatile") };
+  const groqVision: Provider = { ...groqText, name: "groq-vision",
+    model: env("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"), vision: true };
+  const gemini: Provider = { name: "gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    key: env("GEMINI_API_KEY"), model: env("GEMINI_MODEL", "gemini-flash-latest"), vision: true };
+
+  const claude = (name: string, model: string): Provider => ({ name, kind: "anthropic",
+    url: "https://api.anthropic.com/v1/messages", key: env("ANTHROPIC_API_KEY"), model, vision: true });
+  const claudeChild = claude("claude", env("CLAUDE_CHILD_MODEL", "claude-sonnet-5-5"));
+  const claudeVision = claude("claude", env("CLAUDE_VISION_MODEL", "claude-sonnet-5-5"));
+  const claudeText = claude("claude", env("CLAUDE_TEXT_MODEL", "claude-haiku-5-5"));
+
+  let list: Provider[];
+  if (purpose === "child") list = hasImage ? [claudeChild, groqVision] : [claudeChild, groqText, groqText2];
+  else if (purpose === "vision" || hasImage) list = [claudeVision, gemini, groqVision];
+  else list = [claudeText, groqText, gemini, groqText2];
+  return list.filter((p) => !!p.key && (!hasImage || p.vision));
+}
+
+function hasImageIn(messages: any[]): boolean {
+  return (messages ?? []).some((m) => Array.isArray(m?.content) && m.content.some((c: any) => c?.type === "image_url"));
+}
+
+/* ---------- Claude (Messages API) speaks a different shape: translate in and out ---------- */
+
+function toClaudeContent(content: any): any {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return String(content ?? "");
+  return content.map((c: any) => {
+    if (c?.type === "text") return { type: "text", text: String(c.text ?? "") };
+    if (c?.type === "image_url") {
+      const url = String(c.image_url?.url ?? c.image_url ?? "");
+      const m = url.match(/^data:([^;]+);base64,(.*)$/s);
+      return m ? { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } }
+               : { type: "image", source: { type: "url", url } };
+    }
+    return { type: "text", text: typeof c === "string" ? c : JSON.stringify(c) };
+  });
+}
+
+function toClaudeBody(model: string, req: any, messages: any[]) {
+  const system = messages.filter((m) => m?.role === "system").map((m) =>
+    typeof m.content === "string" ? m.content : (m.content ?? []).map((c: any) => c?.text ?? "").join("\n")).join("\n\n");
+  const turns: any[] = [];
+  for (const m of messages) {
+    if (m?.role === "system") continue;
+    const role = m?.role === "assistant" ? "assistant" : "user";
+    const content = toClaudeContent(m.content);
+    const last = turns[turns.length - 1];
+    if (last && last.role === role) {          // Claude needs user/assistant to alternate: merge repeats
+      const a = typeof last.content === "string" ? [{ type: "text", text: last.content }] : last.content;
+      const b = typeof content === "string" ? [{ type: "text", text: content }] : content;
+      last.content = [...a, ...b];
+    } else turns.push({ role, content });
+  }
+  if (!turns.length || turns[0].role !== "user") turns.unshift({ role: "user", content: "Begin." });
+  let sys = system;
+  if (req.response_format?.type === "json_object") sys += "\n\nReply with one JSON object only, no other text.";
+  const body: Record<string, unknown> = {
+    model, messages: turns,
+    max_tokens: Math.max(Number(req.max_tokens ?? 1200), 1024),
+    temperature: Math.min(Number(req.temperature ?? 0.2), 1),
+  };
+  // the coach's long manual is the same every time: cache it so repeat calls cost a fraction
+  if (sys) body.system = [{ type: "text", text: sys, cache_control: { type: "ephemeral" } }];
+  return body;
+}
+
+function fromClaude(b: any) {
+  const text = (b?.content ?? []).filter((c: any) => c?.type === "text").map((c: any) => c.text).join("").trim();
+  return { id: b?.id, model: b?.model, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: b?.stop_reason }],
+    usage: { prompt_tokens: Number(b?.usage?.input_tokens ?? 0) + Number(b?.usage?.cache_read_input_tokens ?? 0) + Number(b?.usage?.cache_creation_input_tokens ?? 0),
+             completion_tokens: Number(b?.usage?.output_tokens ?? 0) } };
+}
+
+const admin = () => createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+
+async function flagStopped(reason: string) {
+  try {
+    const a = admin();
+    await a.from("app_config").upsert({ key: "credits_empty_at", value: new Date().toISOString() });
+    await a.from("app_config").upsert({ key: "ai_stop_reason", value: reason });
+  } catch (_) { /* a flag is a nicety, not a dependency */ }
+}
+
+async function record(fn: string, sent: any, out: string, usage: any) {
+  try {
+    const chars = JSON.stringify(sent?.messages ?? "").length;
+    await admin().rpc("record_usage", { p_fn: fn, p_in: chars, p_out: out.length,
+      p_tokens_in: Number(usage?.prompt_tokens ?? 0), p_tokens_out: Number(usage?.completion_tokens ?? 0) });
+  } catch (_) {}
+}
+
+/**
+ * Drop-in for `fetch(ENDPOINT, { method, headers, body })`.
+ * Takes the same JSON body the functions already build (model is ignored), tries the providers
+ * allowed for this purpose in order, and returns an OpenAI-shaped Response.
+ */
+export async function llmFetch(purpose: Purpose, init: { body: string }, fn: string = purpose): Promise<Response> {
+  let req: any;
+  try { req = JSON.parse(init.body); } catch { return new Response("bad request body", { status: 400 }); }
+  const messages = req?.messages ?? [];
+  const list = providers(purpose, hasImageIn(messages));
+  if (!list.length) {
+    await flagStopped("no AI key is set for this kind of call");
+    return new Response(JSON.stringify({ error: "no provider configured" }), { status: 503 });
+  }
+
+  let limited = 0, keyBad = 0, lastText = "";
+  for (const p of list) {
+    const body: Record<string, unknown> = {
+      model: p.model,
+      messages,
+      temperature: req.temperature ?? 0.2,
+      // reasoning models spend tokens thinking before they answer: never give them too little room
+      max_tokens: Math.max(Number(req.max_tokens ?? 1200), 1024),
+    };
+    if (req.response_format) body.response_format = req.response_format;
+    if (p.name.startsWith("groq") && p.model.includes("gpt-oss")) body.reasoning_effort = "low";
+
+    const isClaude = p.kind === "anthropic";
+    const sendBody = isClaude ? toClaudeBody(p.model, req, messages) : body;
+    let r: Response;
+    try {
+      r = await fetch(p.url, { method: "POST",
+        headers: isClaude
+          ? { "content-type": "application/json", "x-api-key": String(p.key), "anthropic-version": "2023-06-01" }
+          : { "content-type": "application/json", authorization: `Bearer ${p.key}` },
+        body: JSON.stringify(sendBody) });
+    } catch (e) { lastText = String((e as Error)?.message ?? e); continue; }
+
+    if (r.ok) {
+      const b = isClaude ? fromClaude(await r.json()) : await r.json();
+      const out = String(b?.choices?.[0]?.message?.content ?? "").trim();
+      if (!out) { lastText = `${p.name}: empty reply`; continue; }
+      await record(`${fn}:${p.name}`, body, out, b?.usage);
+      return new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    lastText = `${p.name} ${r.status}: ${(await r.text()).slice(0, 200)}`;
+    if (r.status === 429 || (isClaude && r.status === 402)) limited++;   // Claude: 402 = no credit left
+    else if (r.status === 401 || r.status === 403) keyBad++;
+    console.warn("model call failed:", lastText);
+  }
+
+  if (limited + keyBad === list.length) {
+    await flagStopped(keyBad ? "an AI key was refused — check it in Supabase secrets" : "the AI limit or credit is used up for now");
+    return new Response(JSON.stringify({ error: "all providers refused", detail: lastText }), { status: 429 });
+  }
+  return new Response(JSON.stringify({ error: "model call failed", detail: lastText }), { status: 502 });
+}
+
+/** the reply text, or "" — for callers that only want the words */
+export async function llmText(purpose: Purpose, body: Record<string, unknown>, fn: string = purpose): Promise<string> {
+  const r = await llmFetch(purpose, { body: JSON.stringify(body) }, fn);
+  if (!r.ok) return "";
+  const b = await r.json();
+  return String(b?.choices?.[0]?.message?.content ?? "").trim();
+}

@@ -3,6 +3,10 @@
 
 import { serve, ok, fail, context, studentFor } from "./_shared/mod.ts";
 
+import { llmFetch } from "./_shared/llm.ts";
+
+const MODEL = "chosen-by-llm-ts";
+
 const OFFICIAL: Record<string, string[]> = {
   aas: ["academicassessment.com.au"],
   edutest: ["edutest.com.au"],
@@ -137,10 +141,7 @@ If nothing has changed, reply {"findings":[]}.`;
 
   let findings: Finding[] = [];
   try {
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY")! },
-      body: JSON.stringify({
+    const r = await llmFetch("text", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.1,
         messages: [
@@ -150,7 +151,7 @@ If nothing has changed, reply {"findings":[]}.`;
       }),
     });
     if (r.ok) {
-      const body = await r.ok();
+      const body = await r.json();
       const raw = (body?.choices?.[0]?.message?.content ?? "").trim();
       const m = raw.match(/\{[\s\S]*\}/);
       if (m) findings = (JSON.parse(m[0]).findings ?? []) as Finding[];

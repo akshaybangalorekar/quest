@@ -9,6 +9,7 @@ import { fillFromMaterial } from "./_shared/generate.ts";
 import { gateExam, gateQuestion } from "./_shared/gate.ts";
 import { checkQuestion } from "./_shared/quality.ts";
 import { ask } from "./_shared/mod.ts";
+import { llmFetch } from "./_shared/llm.ts";
 import { alignExam, scopeExam } from "./_shared/authority.ts";
 
 const SUPABASE = Deno.env.get("SUPABASE_URL")!;
@@ -50,14 +51,14 @@ Deno.serve(async (req) => {
 
   // is the model answering at all? A gate that cannot reach the model must say so, not reject silently
   if (body?.mode === "ping") {
-    const r = await fetch("https://api.sarvam.ai/v2/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY") ?? "" },
-      body: JSON.stringify({ model: "sarvam-m", temperature: 0, max_tokens: 20,
-        messages: [{ role: "user", content: "Reply with the single word: ready" }] }),
-    });
-    const text = await r.text();
-    return json({ status: r.status, keyPresent: !!Deno.env.get("SARVAM_API_KEY"), body: text.slice(0, 300) });
+    // one tiny call per kind, so a parent can see which free provider answers
+    const out: Record<string, unknown> = { groqKey: !!Deno.env.get("GROQ_API_KEY"), geminiKey: !!Deno.env.get("GEMINI_API_KEY") };
+    for (const kind of ["text", "vision"] as const) {
+      const r = await llmFetch(kind, { body: JSON.stringify({ temperature: 0, max_tokens: 20,
+        messages: [{ role: "user", content: "Reply with the single word: ready" }] }) }, `ping-${kind}`);
+      out[kind] = { status: r.status, body: (await r.text()).slice(0, 200) };
+    }
+    return json(out);
   }
 
   // draw the figures: questions that name a drawing get one, and it is checked before it is kept
@@ -151,7 +152,7 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message });
     const work = (claimed ?? []) as any[];
 
-    let ok = 0, bad = 0, next = 0;
+    let ok = 0, bad = 0, miss = 0, next = 0;
     const why: string[] = [];
     const worker = async () => {
       for (;;) {
@@ -179,7 +180,7 @@ Deno.serve(async (req) => {
             if (e2) { bad++; if (why.length < 3) why.push(String(e2.message).slice(0, 90)); } else ok++;
           } else {
             const { data: full } = await admin.from("problems")
-              .select("prompt, options, answer_key, diagram_svg, diagram_box").eq("chapter", r.chapter).eq("idx", r.idx).maybeSingle();
+              .select("prompt, options, diagram_svg, diagram_box").eq("chapter", r.chapter).eq("idx", r.idx).maybeSingle();
             const { data: ans } = await admin.from("problem_answers")
               .select("answer").eq("chapter", r.chapter).eq("idx", r.idx).maybeSingle();
             const { data: strand } = await admin.from("strands").select("exam_id").eq("n", r.chapter).maybeSingle();
@@ -201,7 +202,13 @@ Deno.serve(async (req) => {
               official,
               !!hasOfficial,
             );
-            await admin.from("problems").update({ status: verdict.state, status_note: verdict.why || null })
+            if (verdict.state === "draft") {
+              // the checker did not answer: wait 30 minutes, give up after 3 tries (note_check_miss)
+              miss++;
+              await admin.rpc("note_check_miss", { p_chapter: r.chapter, p_idx: r.idx, p_why: verdict.why || "the checker did not answer" });
+              continue;
+            }
+            await admin.from("problems").update({ status: verdict.state, status_note: verdict.why || null, check_tries: 0, check_after: null })
               .eq("chapter", r.chapter).eq("idx", r.idx);
             if (verdict.state === "failed") bad++; else ok++;
           }
@@ -214,12 +221,13 @@ Deno.serve(async (req) => {
     const { count: left } = await admin.from("problems")
       .select("*", { count: "exact", head: true }).eq("status", "draft");
     const { data: capOk } = await admin.rpc("may_call_model");
-    const chained = (left ?? 0) > 0 && depth < 80 && (capOk as any)?.allowed !== false;
+    // a batch that judged nothing must not fire the next one: that is how 4 million requests happened on 3 Dec
+    const chained = ok + bad > 0 && (left ?? 0) > 0 && depth < 80 && (capOk as any)?.allowed !== false;
     if (chained) {
       const { data: tok } = await admin.from("app_config").select("value").eq("key", "drain_token").maybeSingle();
       await chain({ token: tok?.value, mode, limit: want, lanes, depth: depth + 1 });
     }
-    return json({ mode, lanes, claimed: work.length, ok, bad, why, left, chained, depth });
+    return json({ mode, lanes, claimed: work.length, ok, bad, miss, why, left, chained, depth });
   }
 
   if (body?.mode === "answer_legacy") {

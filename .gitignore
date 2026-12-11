@@ -1,0 +1,7 @@
+.DS_Store
+# working files and source papers stay on this computer only
+reference/*
+!reference/inbox/
+!reference/done/
+reference/done/*
+!reference/done/.gitkeep

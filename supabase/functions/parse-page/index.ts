@@ -1,7 +1,7 @@
 // parse-page — read one page of a paper, on the server.
 //
 // Deploy:  supabase functions deploy parse-page
-// Secrets: SARVAM_API_KEY (already set)
+// Secrets: GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
 // POST { paper_id: 12, page: 3 }
 //   -> { ok: true, added: 6, unanswered: 2, strand: "Geometry" }
@@ -15,7 +15,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MODEL = "glm5.3-flash";
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -69,6 +68,8 @@ async function checkRows(admin: any, paper_id: string, rows: any[]) {
 }
 
 import { checkQuestion, verdictColumns } from "./_shared/quality.ts";
+
+import { llmFetch } from "./_shared/llm.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -190,13 +191,7 @@ Deno.serve(async (req) => {
       b64 = btoa(bin);
     }
 
-    const r = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "api-subscription-key": Deno.env.get("SARVAM_API_KEY")!,
-      },
-      body: JSON.stringify({
+    const r = await llmFetch("vision", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.1,
         max_tokens: 8000,

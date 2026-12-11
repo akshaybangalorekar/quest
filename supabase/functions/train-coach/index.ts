@@ -8,14 +8,14 @@
 // Nothing here publishes anything. The material is stored for this child only, and every
 // chunk keeps the URL and the date it was read, so a parent can see where a claim came from.
 //
-// Secrets: SARVAM_API_KEY
+// Secrets: GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { ask } from "./_shared/mod.ts";
 import { checkQuestion, verdictColumns } from "./_shared/quality.ts";
 import { fillFromMaterial } from "./_shared/generate.ts";
 
-const ENDPOINT = "https://api.sarvam.ai/v2/chat/completions";
+import { llmFetch } from "./_shared/llm.ts";
+
 const MODEL = "glm5.3-flash";
 
 const cors = {
@@ -62,10 +62,7 @@ function chunk(text: string, size = 700): string[] {
 }
 
 async function ask(system: string, user: string, temperature = 0): Promise<string> {
-  const r = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: { "content-type": "application/json", "api-subscription-key": Deno.env.get("SARVAM_API_KEY")! },
-    body: JSON.stringify({ model: MODEL, temperature, messages: [
+  const r = await llmFetch("text", { body: JSON.stringify({ model: MODEL, temperature, messages: [
       { role: "system", content: system }, { role: "user", content: user }] }),
   });
   if (!r.ok) return "";
