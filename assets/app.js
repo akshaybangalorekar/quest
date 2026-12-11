@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.93.0";
+import * as data from "./data.js?v=3.94.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -295,7 +295,7 @@ document.addEventListener("click", (e) => {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.93.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.94.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -389,7 +389,7 @@ async function checkRunningJob() {
   if ((job.remaining ?? 0) > 0) {
     paintTopProgress(job.pages_done ?? 0, job.pages_total || 1,
       `Reading ${job.pages_done ?? 0} of ${job.pages_total ?? 1} — paused`);
-    runServerQueue();
+    if (S.readingStarted) runServerQueue();   // only continue what a parent started in this visit
     return;
   }
 
@@ -1976,7 +1976,8 @@ async function loadContext() {
   S.freshness = fresh ?? [];
   await checkReset();
   checkRunningJob();
-  runServerQueue();                     // which exams exist decides which cards appear
+  // reading is never resumed just by opening the app: each page read is a paid model call,
+  // so it runs only after a parent uploads or presses "read again"
   const { data } = await sb.rpc("coach_context");
   S.ctx = data ?? {};
   const { data: prof } = await sb.from("profiles").select("*").limit(1).maybeSingle();
@@ -2248,6 +2249,7 @@ async function retryReading(paperId, all) {
   if (error) { alert(error.message); return; }
 
   paintTopProgress(0, 1, "Reading…");
+  S.readingStarted = true; queueFails = 0;
   runServerQueue();
   loadPapersToRead();
 }
@@ -2941,6 +2943,7 @@ async function uploadAndRead(input) {
   for (const { file, paperId } of saved) {
     await readInBackground(file, user.id, exam, paperId, strandChoice);
   }
+  S.readingStarted = true; queueFails = 0;
   runServerQueue();
   loadPapersToRead();
   if (saved.length) {
@@ -2989,11 +2992,24 @@ async function readInBackground(file, userId, exam, paperId, strand = "") {
   }
 
   paintTopProgress(0, 1, "Reading…");
+  S.readingStarted = true; queueFails = 0;
   runServerQueue();
 }
 
 /* ask the server to read page after page; never call it done while pages remain */
 let queueTimer = null;
+let queueFails = 0;             // consecutive failures; every retry is a paid model call, so it stops at 3
+function retryQueueLater() {
+  queueFails++;
+  if (queueFails >= 3) {
+    paintTopProgress(0, 0);
+    S.lastReadError = `Reading stopped after 3 failed tries (${S.lastReadError || "no reason given"}). Upload the file again to retry.`;
+    loadPapersToRead();
+    return;
+  }
+  queueTimer = setTimeout(runServerQueue, 25000);
+  loadPapersToRead();
+}
 async function runServerQueue() {
   if (queueTimer) { clearTimeout(queueTimer); queueTimer = null; }
 
@@ -3014,17 +3030,16 @@ async function runServerQueue() {
     // the function reports its own failures in the body, with the reason
     if (data?.error) {
       S.lastReadError = data.detail ? `${data.error}: ${String(data.detail).slice(0, 120)}` : data.error;
-      queueTimer = setTimeout(runServerQueue, 25000);
-      loadPapersToRead();
+      retryQueueLater();
       return;
     }
     if (error) {
       S.lastReadError = error.message ?? "the reader did not answer";
-      queueTimer = setTimeout(runServerQueue, 25000);
-      loadPapersToRead();
+      retryQueueLater();
       return;
     }
     S.lastReadError = "";
+    queueFails = 0;
   }
 
   const { data: prog } = await sb.rpc("parse_progress");
