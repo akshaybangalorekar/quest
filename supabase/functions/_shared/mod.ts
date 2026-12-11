@@ -50,7 +50,7 @@ export async function studentFor(admin: any, userId: string): Promise<string> {
 }
 
 /** the model, called the same way everywhere */
-export async function ask(system: string, user: string, temperature = 0, maxTokens = 1200, fn = "ask"): Promise<string> {
+export async function ask(system: string, user: string, temperature = 0, maxTokens = 1200, fn = ""): Promise<string> {
   // every call is counted, and a hard daily cap stops a runaway loop before it costs anything
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   try {
@@ -65,7 +65,7 @@ export async function ask(system: string, user: string, temperature = 0, maxToke
     temperature,
     max_tokens: maxTokens,
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
-  }) }, fn);
+  }) }, fn || undefined);
   if (!r.ok) return "";  // llm.ts has already recorded why, and flagged the app if every provider refused
   const b = await r.json();
   return String(b?.choices?.[0]?.message?.content ?? "").trim();

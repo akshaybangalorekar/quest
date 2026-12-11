@@ -29,6 +29,10 @@ type Provider = { name: string; url: string; key: string | undefined; model: str
 
 const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 
+// which edge function this copy of llm.ts belongs to (each function ships its own _shared copy),
+// so the usage ledger says "coach-chat:child:sarvam" rather than one anonymous label
+const FN_NAME = (import.meta.url.match(/functions\/([^/]+)\/_shared\//)?.[1]) ?? "app";
+
 function providers(purpose: Purpose, hasImage: boolean): Provider[] {
   const groqText: Provider = { name: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
     key: env("GROQ_API_KEY"), model: env("GROQ_TEXT_MODEL", "openai/gpt-oss-120b"), vision: false };
@@ -132,7 +136,7 @@ async function record(fn: string, sent: any, out: string, usage: any) {
  * Takes the same JSON body the functions already build (model is ignored), tries the providers
  * allowed for this purpose in order, and returns an OpenAI-shaped Response.
  */
-export async function llmFetch(purpose: Purpose, init: { body: string }, fn: string = purpose): Promise<Response> {
+export async function llmFetch(purpose: Purpose, init: { body: string }, fn: string = `${FN_NAME}:${purpose}`): Promise<Response> {
   let req: any;
   try { req = JSON.parse(init.body); } catch { return new Response("bad request body", { status: 400 }); }
   const messages = req?.messages ?? [];
@@ -141,6 +145,15 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
     await flagStopped("no AI key is set for this kind of call");
     return new Response(JSON.stringify({ error: "no provider configured" }), { status: 503 });
   }
+
+  // every call obeys the daily and monthly limits (may_call_model) — no path may skip this
+  try {
+    const { data: may } = await admin().rpc("may_call_model");
+    if (may && may.allowed === false) {
+      console.warn("model call refused:", may.reason);
+      return new Response(JSON.stringify({ error: "AI paused", detail: may.reason }), { status: 429 });
+    }
+  } catch (_) { /* if the check itself fails, carry on: the provider's own credit is the last guard */ }
 
   let limited = 0, keyBad = 0, lastText = "";
   for (const p of list) {
@@ -188,7 +201,7 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
 }
 
 /** the reply text, or "" — for callers that only want the words */
-export async function llmText(purpose: Purpose, body: Record<string, unknown>, fn: string = purpose): Promise<string> {
+export async function llmText(purpose: Purpose, body: Record<string, unknown>, fn: string = `${FN_NAME}:${purpose}`): Promise<string> {
   const r = await llmFetch(purpose, { body: JSON.stringify(body) }, fn);
   if (!r.ok) return "";
   const b = await r.json();

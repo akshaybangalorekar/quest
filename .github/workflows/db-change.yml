@@ -1,0 +1,36 @@
+name: Apply a database change
+
+# Run from GitHub: Actions -> "Apply a database change" -> Run workflow -> type the file number (e.g. 153).
+# Each file runs once only: the database remembers which ones it has applied.
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: "Migration number to apply, e.g. 153"
+        required: true
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEW_DB: ${{ secrets.NEW_DB_URL }}
+      NUM: ${{ inputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the database client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Apply it once
+        run: |
+          case "$NUM" in (*[!0-9]*|"") echo "::error::Type just the number, e.g. 153"; exit 1;; esac
+          f=$(ls migrations/${NUM}_*.sql 2>/dev/null | head -1)
+          [ -n "$f" ] || { echo "::error::No file migrations/${NUM}_*.sql"; exit 1; }
+          psql "$NEW_DB" -v ON_ERROR_STOP=1 -qc "create table if not exists public.applied_migrations (name text primary key, applied_at timestamptz default now()); alter table public.applied_migrations enable row level security;"
+          name=$(basename "$f")
+          done=$(psql "$NEW_DB" -tAc "select 1 from public.applied_migrations where name = '$name'")
+          if [ "$done" = "1" ]; then echo "$name was already applied — nothing to do."; exit 0; fi
+          echo "Applying $name"
+          psql "$NEW_DB" --single-transaction -v ON_ERROR_STOP=1 -q -f "$f" \
+            -c "insert into public.applied_migrations (name) values ('$name')"
+          echo "Done: $name"
