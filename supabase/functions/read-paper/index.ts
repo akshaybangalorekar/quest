@@ -32,7 +32,9 @@ Rules:
   page {"x":..,"y":..,"w":..,"h":..} (top-left corner first), generously drawn, plus "kind":"complex"|"simple".
 - "a": only if the page itself prints the answer. Otherwise "".
 - Skip headings, instructions, section titles, page footers. Never invent or merge questions.
-Reply with JSON only: {"rows":[{"n":1,"q":"...","a":"","options":[],"diagram":null}]}`;
+- If this page is an ANSWERS or SOLUTIONS page (a key, worked solutions, "answers" at the back of the paper), do not
+  list its lines as questions: put them in "answers" as {"n":1,"a":"final answer","m":"one-line method"} instead.
+Reply with JSON only: {"rows":[{"n":1,"q":"...","a":"","options":[],"diagram":null}],"answers":[]}`;
 
 const KEY_PROMPT = `This is the answer key for a maths paper. For every question number, give the final answer and a
 one-line method. Write maths plainly (3/4, x^2, √). Copy answers exactly as the key states them — do not correct
@@ -113,7 +115,7 @@ Deno.serve(async (req) => {
 
   try {
     if (!st.stage || st.stage === "waiting" || body.restart) {
-      await save({ stage: "reading", page: 1, rows: [], answers: null, checked: 0, hops: 0, detail: "reading the questions" });
+      await save({ stage: "reading", page: 1, rows: [], answers: null, inline: [], checked: 0, hops: 0, detail: "reading the questions" });
     } else if (st.stage === "stopped") {
       // "Read again" carries on from the step that failed — nothing already read is paid for twice
       await save({ stage: st.resume || "reading", hops: 0, detail: "carrying on" });
@@ -140,6 +142,9 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
       const out = await ask("vision", READ_PROMPT, content, "read-paper:read");
       const rows = (out?.rows ?? []).filter((r: any) => String(r?.q ?? "").trim().length > 3)
         .map((r: any) => ({ ...r, page: pg.page_no }));
+      // answers printed in the same file (a key at the back, or answers beside the questions)
+      const inline = (out?.answers ?? []).filter((x: any) => x && x.n != null && String(x.a ?? "").trim());
+      if (inline.length) st.inline = [...(st.inline ?? []), ...inline];
       await admin.from("paper_pages").update({ done: true }).eq("paper_id", paperId).eq("page_no", pg.page_no);
       await save({ rows: [...(st.rows ?? []), ...rows], page: Number(st.page) + 1,
                    detail: `read page ${pg.page_no} of ${(pages ?? []).length}` });
@@ -172,7 +177,8 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
 
     // ---------------- saving: no model call ----------------
     if (st.stage === "saving") {
-      const byN = new Map((st.answers ?? []).map((a: any) => [Number(a.n), a]));
+      // a separate key wins over answers found inside the paper; either beats none
+      const byN = new Map([...(st.inline ?? []), ...(st.answers ?? [])].map((a: any) => [Number(a.n), a]));
       const rows = (st.rows ?? []).map((r: any) => {
         const k: any = byN.get(Number(r.n));
         return { q: String(r.q).trim(), a: String(r.a || k?.a || "").trim(),

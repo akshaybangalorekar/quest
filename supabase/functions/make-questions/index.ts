@@ -194,7 +194,7 @@ Deno.serve(async (req) => {
 
     const scope = exam
       ? ({
-          "AAS numerical reasoning": "Camberwell Grammar's AAS numerical reasoning: number, patterns, money, measurement, simple ratio and data, Year 6 standard",
+          "AAS numerical reasoning": "Camberwell Grammar's AAS scholarship mathematics: number, percentages, ratios and rates, algebra and sequences, geometry and measurement (including Pythagoras and surface area), data, probability and logic — non-calculator, multi-step, Year 7–8 stretch",
           "Edutest numerical reasoning": "Edutest as Kilvington sits it: numerical reasoning — series, matrices, arithmetic word problems, quick two-step reasoning",
           "ELMS": "Edutest as McKinnon's ELMS sits it: Year 6 mathematics — number, fractions, measurement, geometry, data",
           "APSMO Division J": "APSMO Division J: five hard olympiad questions, insight over arithmetic, no calculus, no algebra beyond a simple unknown",
@@ -204,14 +204,22 @@ Deno.serve(async (req) => {
         } as Record<string, string>)[exam] ?? ""
       : "";
 
-    // style seeds: the uploaded samples first, then whatever is in the strand
-    const { data: samples } = await admin.from("problems")
-      .select("prompt, paper_id").eq("chapter", ch.n).not("paper_id", "is", null)
-      .order("idx", { ascending: false }).limit(6);
+    // style seeds: real papers uploaded for this exam first (a tutor's or the board's), preferring the ones he has
+    // already got right — new questions should sit a step above what he can do; then whatever is in the strand
+    const { data: uploaded } = await admin.from("problems")
+      .select("chapter, idx, prompt").eq("source", ch.source ?? "book").not("paper_id", "is", null)
+      .in("status", ["cleared", "provisional"]).limit(60);
+    const { data: wins } = await admin.from("attempts").select("chapter, idx")
+      .eq("student_id", user.id).eq("ok", true).limit(500);
+    const won = new Set((wins ?? []).map((w: any) => `${w.chapter}/${w.idx}`));
+    const up = (uploaded ?? []).sort((a: any, b: any) =>
+      Number(won.has(`${b.chapter}/${b.idx}`)) - Number(won.has(`${a.chapter}/${a.idx}`)));
     const { data: existing } = await admin.from("problems")
       .select("prompt").eq("chapter", ch.n).order("idx").limit(40);
-    const seedRows = (samples?.length ? samples : (existing ?? [])).slice(-6);
-    const seeds = seedRows.map((p: any) => `- ${p.prompt}`).join("\n");
+    const seedRows = (up.length ? up : (existing ?? [])).slice(0, 6);
+    const beaten = up.slice(0, 6).filter((p: any) => won.has(`${p.chapter}/${p.idx}`)).length;
+    const seeds = seedRows.map((p: any) => `- ${p.prompt}`).join("\n") +
+      (beaten ? `\n(He has already answered ${beaten} of these correctly — write questions one step harder than them.)` : "");
 
     // how he is doing decides the difficulty: accuracy and speed together
     const { data: att } = await admin.from("attempts")
