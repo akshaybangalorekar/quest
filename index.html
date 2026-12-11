@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.101.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.102.1">
 </head>
 <body>
 
@@ -131,7 +131,7 @@
     <div class="row3">
       <button class="ghost small" data-action="openJournal">Journal</button>
       <button class="ghost small" data-action="openFormula">Formula board</button>
-      <button class="ghost small" data-action="openTimetable">Exam plan</button>
+      <button class="ghost small" data-action="openTimetable">Exams</button>
     </div>
   </div>
 </main>
@@ -268,15 +268,6 @@
     </div>
   </details></div>
 
-  <div class="card"><details id="formatsFold">
-    <summary class="foldHead">What each exam looks like</summary>
-    <div class="sub" style="margin-top:6px">Learnt from each exam's own website and checked every week. Ananya, the
-      questions she writes and the mock papers all follow this. Nothing changes unless you say so.</div>
-    <div id="formatsBox" style="margin-top:10px"><div class="sub">Loading…</div></div>
-    <div class="bar" style="margin-top:10px"><button class="ghost small" data-action="checkExamSites">Check the official sites now</button></div>
-    <div class="err" id="formatsMsg"></div>
-  </details></div>
-
   <div class="card"><details id="papersDetails">
     <summary class="foldHead">Question bank</summary>
     <div style="margin-top:10px">
@@ -343,10 +334,10 @@
   </details>
 
   <div class="card">
-    <div class="foldHead">Exam dates and the plan</div>
-    <div class="sub" style="margin:6px 0 10px">Every exam, its date, and each topic spread between today and the day.
-      Change a date with the pencil.</div>
-    <button class="ghost small" data-action="openTimetable">Open the exam plan →</button>
+    <div class="foldHead">Exams</div>
+    <div class="sub" style="margin:6px 0 10px">Dates, how each paper works, and the plan all live on the Exams page.
+      Change a date there.</div>
+    <button class="ghost small" data-action="openTimetable">Open Exams →</button>
   </div>
 
   <div class="card" style="display:grid;gap:12px">
@@ -504,9 +495,9 @@
 <!-- timetable -->
 <main id="timetable" class="hidden">
   <div class="card"><div class="illo illoSide" data-illo="countdown"></div>
-    <div class="k">The plan</div>
-    <div class="sub">Each exam's topics, spread evenly between today and the day it is sat.
-      A topic counts as done when his work in it reaches 60 per cent.</div>
+    <div class="k">Exams</div>
+    <div class="sub">Everything about each exam, in one place: when it is, how the paper works (from the exam's own
+      website), and the plan — its topics spread between today and the day. A topic counts as done at 60 per cent.</div>
   </div>
   <div id="ttBody"></div>
   <div class="card"><div class="bar">
@@ -646,6 +637,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.101.0"></script>
+<script type="module" src="./assets/app.js?v=3.102.1"></script>
 </body>
 </html>
