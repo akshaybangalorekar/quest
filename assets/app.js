@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.106.2";
+import * as data from "./data.js?v=3.107.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.106.2";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.107.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1602,7 +1602,7 @@ function paintActions() {
   const plan = S.planAction;
   if (plan?.chapter && plan.action === "quest" && !S.script?.length) {
     const t = (TRACKS.find((x) => x.id === S.track) ?? {});
-    btns.push(`<button class="go small" data-action="startChapter" data-a0="${plan.chapter}">Chapter ${plan.chapter} →</button>`);
+    btns.push(`<button class="go small" data-action="startChapter" data-a0="${plan.chapter}">${esc(plan.title ? `Start ${plan.title}` : "Start")} →</button>`);
     btns.push(`<button class="ghost small" data-action="skipChapter" data-a0="${plan.chapter}"
       title="Not this one? She will offer two other chapters, then decide.">Skip this chapter</button>`);
   }
@@ -2393,12 +2393,12 @@ async function loadPapersToRead() {
   const rows = data ?? [];
   if (!rows.length) { box.innerHTML = `<div class="sub">No papers yet.</div>`; return; }
   const words = { waiting: "not read yet", reading: "reading the questions", answers: "reading the answer key",
-                  saving: "saving", checking: "checking every answer", done: "read", stopped: "stopped" };
+                  saving: "saving", checking: "checking every answer", filing: "sorting into topics", done: "read", stopped: "stopped" };
   const titleOf = Object.fromEntries(rows.map((r) => [r.id, r.title]));
   void titleOf;
   // a paper and its answer key were uploaded together, so they are one entry: the key is a line inside it
   box.innerHTML = rows.filter((r) => !(r.role === "answers" && titleOf[r.answers_for])).map((r) => {
-    const busy = ["reading", "answers", "saving", "checking"].includes(r.stage);
+    const busy = ["reading", "answers", "saving", "checking", "filing"].includes(r.stage);
     const facts = r.questions
       ? `${r.questions} questions · ${r.ready} ready${r.to_review ? ` · ${r.to_review} for you to review` : ""}`
       : "";
@@ -2425,8 +2425,16 @@ async function loadPapersToRead() {
       r.stage = "reading";
     }
   }
+  // questions still in an upload's holding tab are put into the exam's topics, once per visit (an empty one costs nothing)
+  S.autoFiled = S.autoFiled ?? new Set();
+  for (const r of rows) {
+    if (r.role !== "answers" && r.stage === "done" && r.questions && !S.autoFiled.has(r.id)) {
+      S.autoFiled.add(r.id);
+      sb.functions.invoke("read-paper", { body: { paper_id: Number(r.id), file: true } }).then(() => {}, () => {});
+    }
+  }
   // only while something is being read: a quiet database look every 5 seconds, no AI
-  if (rows.some((r) => ["reading", "answers", "saving", "checking"].includes(r.stage))) papersPoll = setTimeout(loadPapersToRead, 5000);
+  if (rows.some((r) => ["reading", "answers", "saving", "checking", "filing"].includes(r.stage))) papersPoll = setTimeout(loadPapersToRead, 5000);
 }
 
 /* read the rest of a paper, or all of it, from the parent view */
@@ -3563,7 +3571,7 @@ async function goLanding() {
   $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
   const lane = S.plan.find((p) => p.lane !== "R");
   $("todayLine").textContent = lane
-    ? `Today: ${lane.lane === "Q" ? "quest" : lane.lane === "M" ? "a test" : lane.lane === "D" ? "a drill" : lane.lane}${lane.chapter ? " · chapter " + lane.chapter : ""} · ${lane.minutes} minutes`
+    ? `Today: ${lane.lane === "M" ? "a test" : lane.lane === "D" ? "a drill" : "practice"} · ${lane.minutes} minutes`
     : "Today: pick a topic, or let her choose — nothing is scheduled, so anything counts.";
 
   const readinessFor = (id) => {
@@ -4184,7 +4192,7 @@ function formatCoachHtml(text) {
 }
 
 function bubble(role, text, spoken) {
-  if (role === "coach") text = cleanCoachText(text);
+  if (role === "coach") text = cleanCoachText(String(text ?? "").replace(/\\n/g, "\n"));
   const d = document.createElement("div");
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
@@ -4289,13 +4297,17 @@ function offerStart(start) {
   document.getElementById("startBar")?.remove();
   const a = String(start?.action ?? "quest");
   if (Number.isFinite(Number(start?.chapter)) && Number(start.chapter) > 0) S.chapter = Number(start.chapter);
-  S.planAction = { action: a, chapter: S.chapter, minutes: Number(start?.minutes) || S.sitting?.minutes || 30 };
+  // the exam she is working on is the one in the header, never a leftover from an earlier screen
+  if (start?.exam) { S.track = String(start.exam); paintExamTag?.("session"); }
+  S.planAction = { action: a, chapter: S.chapter, title: start?.title ?? "", minutes: Number(start?.minutes) || S.sitting?.minutes || 30 };
+  // he sees the topic's name, never a chapter number
+  const topic = start?.title ? String(start.title) : "";
   const label = a === "placement" ? "Start the check-in →"
     : a === "drill" ? "Start the practice →"
-    : a === "quiz" ? `Start the chapter ${S.chapter} quiz →`
+    : a === "quiz" ? (topic ? `Start the ${topic} quiz →` : "Start the quiz →")
     : a === "paper" || a === "mock" ? "Start the paper →"
     : a === "resume" ? "Carry on where we stopped →"
-    : `Start chapter ${S.chapter} →`;
+    : topic ? `Start ${topic} →` : "Start →";
   const card = document.createElement("div");
   card.className = "qcard";
   card.id = "startBar";
@@ -4702,7 +4714,7 @@ async function check() {
   } else {
     fb.innerHTML = `<div class="fb manual"><b>Written answer — a person marks this one.</b>${rich(data.method ?? "")}</div>`;
   }
-  S.chat.push({ role: "atharv", text: `Chapter ${q.chapter} Q${q.idx}: ${val}` });
+  S.chat.push({ role: "atharv", text: `My answer: ${val}` });
   saveSession();
   loadContext();
 
@@ -5052,7 +5064,7 @@ async function startPlacement() {
     `across ${examsSeen.length ? examsSeen.map((e) => String(e).toUpperCase()).join(", ") : "the topics"}, easiest first`;
   $("examList").innerHTML = items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
-      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""} · chapter ${q.chapter}</div>
+      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
       <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
@@ -5090,7 +5102,7 @@ async function runExam(body, label) {
   $("examWhere").textContent = `${data.items.length} questions`;
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
-      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""} · chapter ${q.chapter}</div>
+      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
       <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
@@ -5120,7 +5132,7 @@ async function resumePaper() {
   $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"} · you stopped partway, this is where you left off`;
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
-      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""} · chapter ${q.chapter}</div>
+      <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
       <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
@@ -5149,12 +5161,12 @@ async function startTest(chapter, minutes) {
   T.id = data.exam_id; T.left = (data.minutes || 20) * 60;
   show("exam");
   $("examKind").textContent = isQuiz ? "Chapter quiz" : "Test";
-  $("examName").textContent = isQuiz ? `Chapter ${chapter}` : testName();
+  $("examName").textContent = isQuiz ? "Topic quiz" : testName();
   $("examWhere").textContent = isQuiz ? `${data.items.length} questions`
     : `${data.items.length} questions · 135 marks`;
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
-      <div class="n">Q${n + 1} · chapter ${q.chapter}</div>
+      <div class="n">Q${n + 1}</div>
       <div class="q" style="font-size:17px">${esc(q.prompt)}</div>
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
     </div>`).join("");
@@ -5418,7 +5430,10 @@ registerActions({
   },
   padShift: (el) => { padShift = !padShift; paintPad(); },
   wipe: (el) => wipe(el.dataset.arg ?? "all"),
-  openPad: (el) => openPad(document.getElementById(el.dataset.target ?? "say"), el.dataset.mode ?? "text"),
+  // the answer box opens its own keyboard (data-self); a separate button opens the one it names (data-target)
+  openPad: (el) => el.dataset.self
+    ? openPad(el, el.dataset.a1 ?? el.dataset.mode ?? "num")
+    : openPad(document.getElementById(el.dataset.target ?? "say"), el.dataset.mode ?? "text"),
   S,
   toggleTrainingSource: (el) => toggleTrainingSource(el.dataset.id, el.dataset.on !== "1"),
   removeAlertTo: (el) => removeAlertTo(el.dataset.mail),
