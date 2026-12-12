@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.104.0";
+import * as data from "./data.js?v=3.104.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.104.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.104.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2186,21 +2186,29 @@ async function generateFor(fam, count, btn) {
     }
   } catch (_) {}
 
+  // every question is solved again by a second call inside make-questions before it is kept
   const { data, error } = await sb.functions.invoke("make-questions", { body: { exam, count } });
-  // whatever it wrote is checked against official material before it can be served
-  await Promise.resolve(sb.rpc("enqueue_job", { p_kind: `gate:${String(exam).toLowerCase()}`, p_payload: {} })).catch(() => {});
   const added = (data?.added ?? 0) + extra;
   const figs = data?.figures ?? 0;
   await sb.rpc("log_topup", {
     p_exam: exam, p_asked: count, p_made: added,
     p_reason: error ? error.message : `asked for from the parent screen, ${figs} with a figure`,
   });
+  // when nothing came back, say why — a silent "nothing added" hides the fault
+  let why = "";
+  if (!added) {
+    const body = error?.context ? await error.context.json().catch(() => null) : null;
+    why = String(body?.detail ?? body?.error ?? data?.rejected ?? data?.error ?? error?.message ?? "").slice(0, 160);
+    console.error("make-questions added nothing:", why || "(no reason given)");
+  }
   if (btn) {
     btn.disabled = false;
-    btn.textContent = added ? `Added ${added}${figs ? ` · ${figs} with a figure` : ""}` : "Nothing added";
+    btn.textContent = added ? `Added ${added}${figs ? ` · ${figs} with a figure` : ""}` : `Nothing added${why ? ` — ${why}` : ""}`;
   }
   lastRefresh = 0;
-  setTimeout(() => goParent(), 900);
+  // stay where the parent is: only the counts on this screen are refreshed, the screen never jumps
+  await ensureExamCounts(true);
+  if (btn) setTimeout(() => { if ($("bankExams") && !$("bank").classList.contains("hidden")) renderExams($("bankExams")); }, 4000);
 }
 
 /* a printable sheet of what is in an exam, so a parent can see what he is doing */
@@ -4111,21 +4119,24 @@ function stickBottom() {
 function formatCoachHtml(text) {
   // the model sometimes writes a list on one line ("quarter. - 36 × 100 = 3600"): a dash after a sentence end or a
   // colon starts a new point. A minus sign inside a sum ("12 - 5") is left alone.
-  const tidy = String(text ?? "").replace(/([.:!?])[ \t]+[-•][ \t]+(?=\S)/g, "$1\n- ");
+  const tidy = String(text ?? "").replace(/([.:!?])[ \t]+[-•][ \t]+(?=\S)/g, "$1\n- ")
+    // a bold heading after a sentence ("… pace matters. **AAS answer key:**") starts its own paragraph
+    .replace(/([.!?])[ \t]+(\*\*[^*\n]{2,80}:?\*\*)/g, "$1\n$2");
+  const bold = (x) => esc(x).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "");
   const lines = tidy.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return "";
   const out = [];
   let list = [];
   const flush = () => {
     if (!list.length) return;
-    out.push(`<ul class="msgList">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+    out.push(`<ul class="msgList">${list.map((x) => `<li>${bold(x)}</li>`).join("")}</ul>`);
     list = [];
   };
   lines.forEach((l) => {
     const bullet = l.match(/^[-•*]\s+(.*)$/);
     if (bullet) { list.push(bullet[1]); return; }
     flush();
-    out.push(`<p class="msgP">${esc(l)}</p>`);
+    out.push(`<p class="msgP">${bold(l)}</p>`);
   });
   flush();
   return out.join("");

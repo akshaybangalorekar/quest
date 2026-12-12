@@ -233,7 +233,7 @@ Deno.serve(async (req) => {
     // what is sitting ambiguous, so a parent is told about it rather than discovering it
     let ambiguous: any = [];
     try {
-      const { data: aq } = await asUser.rpc("ambiguous_questions", { p_limit: 20 });
+      const { data: aq } = await asUser.rpc("ambiguous_questions", { p_limit: 40 });
       ambiguous = aq ?? [];
     } catch (e) { console.error("ambiguous list failed:", e); }
 
@@ -243,6 +243,25 @@ Deno.serve(async (req) => {
       const { data: qs } = await asUser.rpc("question_sources", { p_chapter: toParent ? null : effChapter });
       sources = qs ?? [];
     } catch (e) { console.error("question sources failed:", e); }
+
+    // for a parent: the files exactly as the Bank lists them, and the counts per exam exactly as the screens show
+    let files: any[] = [], counts: any[] = [];
+    if (toParent) {
+      try { const { data: pl } = await asUser.rpc("papers_list"); files = pl ?? []; } catch (e) { console.error("papers list failed:", e); }
+      try { const { data: ec } = await asUser.rpc("exam_counts"); counts = ec ?? []; } catch (e) { console.error("exam counts failed:", e); }
+    }
+    const melb = (d: unknown) => d ? new Date(String(d)).toLocaleDateString("en-AU",
+      { timeZone: "Australia/Melbourne", day: "numeric", month: "short", year: "numeric" }) : "";
+    const reviewLines = ambiguous.map((q: any) =>
+      `- [${q.exam ?? "?"} · ${q.source_ref ?? "no source"}] "${String(q.prompt ?? "").slice(0, 110)}" — stored answer: ${String(q.answer_key ?? "none").slice(0, 40)} — why: ${String(q.why ?? "").slice(0, 170)}`).join("\n");
+    const keyOf = (id: number) => files.find((f: any) => f.role === "answers" && f.answers_for === id);
+    const fileLines = files.filter((f: any) => f.role !== "answers").map((f: any) => {
+      const k = keyOf(f.id);
+      return `- "${f.title}" — ${f.exam}, uploaded ${melb(f.uploaded_at)}, ${f.official ? "OFFICIAL paper" : "not official (a tutor's or practice paper)"}, ` +
+        `${k ? `with its answer key "${k.title}" (answers checked against it)` : "no answer key (answers worked out by you)"}, ` +
+        `reading: ${f.stage}, ${f.questions} questions, ${f.ready} ready, ${f.to_review} waiting for review`;
+    }).join("\n");
+    const countLines = counts.map((r: any) => `- ${r.exam}: ${r.total} questions, ${r.ready} ready for him, ${r.attempted ?? 0} attempted`).join("\n");
 
     const envelope = buildEnvelope(c, { parent: true, note });
     const childEnvelope = buildEnvelope(c, { parent: false, note });
@@ -254,11 +273,15 @@ Deno.serve(async (req) => {
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
       `Exam readiness: ${JSON.stringify(c.readiness ?? [])}`,
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
-      `QUESTIONS WAITING FOR A PARENT'S REVIEW — ${ambiguous.length}: ${JSON.stringify(ambiguous).slice(0, 1200)}`,
+      `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
+      `QUESTIONS PER EXAM — the same figures the Bank shows. "Ready" is what he can be given; quote ready when asked
+       how many are ready:\n${countLines || "not loaded"}`,
+      `FILES THE PARENT UPLOADED — exactly as the Bank lists them; never call a file official unless it says OFFICIAL:\n${fileLines || "none"}`,
+      `QUESTIONS WAITING FOR A PARENT'S REVIEW — ${ambiguous.length}. Each line names the exam and the question's number
+       in its paper (e.g. "Q50"), so you can answer about a specific question:\n${reviewLines || "none"}`,
       `WHERE THE QUESTIONS CAME FROM: ${JSON.stringify(sources)}`,
       `PASSAGES FROM THE MATERIAL she has read — quote the source when you use one. This is live, read at this
        moment; if it is empty then nothing has been read yet: ${JSON.stringify(c.material ?? [])}`,
-      `WHAT A PARENT HAS UPLOADED — use it, and never say there is nothing when there is: ${JSON.stringify(c.uploads ?? {})}`,
       `WHERE YOU MAY DRAW FROM (nothing else — not the open internet, not memory): ${JSON.stringify(c.training ?? [])}`,
       `THE ONE SOURCE OF TRUTH — every number you may say about him comes from here, read live at this moment.
        Nothing else in this message is a source of numbers: ${JSON.stringify(c.truth ?? {})}`,

@@ -185,6 +185,8 @@ Deno.serve(async (req) => {
         // the strand with the fewest questions, so new ones spread rather than pile up
         const { data } = await admin.from("chapters")
           .select("n, title, source, practice, subject").in("source", kinds)
+          // a maths topic of the exam — never the holding tab of an upload, never a reading or verbal section
+          .or("subject.is.null,subject.eq.maths").not("title", "ilike", "%to be sorted%")
           .order("practice", { ascending: true }).order("n", { ascending: true })
           .limit(1).maybeSingle();
         ch = data;
