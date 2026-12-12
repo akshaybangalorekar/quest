@@ -40,8 +40,9 @@ const BANNED: [RegExp, string][] = [
 const MODES: Record<string, string> = {
   greet: `Open the conversation. You speak first; he has not said anything yet.
 Write it like a person who is glad to see him, in two or three short lines:
-1. Hello by name — "Hi Atharv, it's Ananya." If the facts show history, one line that picks it up ("last time you
-   cracked the ratio ones"); if it has been days, one warm welcome-back. If an unfinished paper is in the facts, say
+1. Hello by name — "Hi Atharv, it's Ananya." This is a NEW session: whatever question was left hanging at the end of
+   the earlier conversation is closed — never re-ask it or answer it now. If the facts show history, one line that
+   picks up what went well ("last time you cracked the ×25 trick"); if it has been days, one warm welcome-back. If an unfinished paper is in the facts, say
    you can see he stopped partway and ask if he wants to finish it.
 2. One check-in question, in your own words, about what he has been doing in maths since you last met (school,
    Top Scope, his tutor). One question only.
@@ -263,6 +264,22 @@ Deno.serve(async (req) => {
     }).join("\n");
     const countLines = counts.map((r: any) => `- ${r.exam}: ${r.total} questions, ${r.ready} ready for him, ${r.attempted ?? 0} attempted`).join("\n");
 
+    // the uploaded papers he can practise, each with the chapter its questions sit in, for the start button
+    let paperLines = "";
+    try {
+      const { data: ps } = await admin.from("papers").select("id, title, exam, authority, role").neq("role", "answers");
+      const lines: string[] = [];
+      for (const p of (ps ?? []) as any[]) {
+        const { data: qs } = await admin.from("problems").select("chapter").eq("paper_id", p.id)
+          .in("status", ["cleared", "provisional"]);
+        const byCh: Record<string, number> = {};
+        (qs ?? []).forEach((q: any) => { byCh[q.chapter] = (byCh[q.chapter] ?? 0) + 1; });
+        const top = Object.entries(byCh).sort((a, b) => b[1] - a[1])[0];
+        if (top) lines.push(`- "${p.title}" (${p.exam}) — ${String(p.authority ?? "").startsWith("official_") ? "OFFICIAL" : "not official: a tutor's or practice paper"} — ${(qs ?? []).length} ready — chapter ${top[0]}`);
+      }
+      paperLines = lines.join("\n");
+    } catch (e) { console.error("uploaded papers failed:", e); }
+
     const envelope = buildEnvelope(c, { parent: true, note });
     const childEnvelope = buildEnvelope(c, { parent: false, note });
 
@@ -303,6 +320,7 @@ Deno.serve(async (req) => {
       `Still missing from his formula board: ${JSON.stringify(boardPending ?? [])}`,
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
       `Exam note: ELMS at McKinnon is an Edutest paper, the same family as Kilvington — preparation for one counts for the other.`,
+      `UPLOADED PAPERS HE CAN PRACTISE (one question at a time, any time — practice is not a test):\n${paperLines || "none"}`,
       `OFFICIAL EXAM FORMATS — learnt from each exam's own website (a figure marked estimate is not official; say so if
        asked). Practice, timed checks and mock papers follow these, and so does exam technique:\n${formats ?? "not loaded"}`,
       `Placement needed: ${c.placement_due ? "yes — he has never been placed, or a parent reset the app" : "no"}`,

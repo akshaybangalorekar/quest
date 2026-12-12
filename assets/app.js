@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.104.1";
+import * as data from "./data.js?v=3.105.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.104.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.105.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4655,7 +4655,7 @@ async function check() {
       ? `<div class="fb wrong"><b>Not yet.</b> Here is the way in:${rich(data.method ?? "")}</div>`
       : `<div class="fb wrong"><b>Not yet.</b> Have another look — ${COACH} has a question for you below.</div>`;
     bubble("think", "…");
-    const reply = await callCoach({ mode: "reply", note: `He answered the question on his screen with "${val}", which was wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). The book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
+    const reply = await callCoach({ mode: "reply", note: `NEW ANSWER — respond to this one, not to anything earlier in the chat. He has just typed "${val}" in the answer box for the question on his screen, and the app marked it wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). Solve the question yourself first: if "${val}" is in fact right (the stored answer may be written differently), tell him plainly he is right, and that the app could not match it so a parent will check it. Otherwise: the book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
     document.querySelector(".msg.think")?.remove();
     if (reply) bubble("coach", reply, replySpoken);
   } else {
