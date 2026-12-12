@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.105.0";
+import * as data from "./data.js?v=3.106.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.105.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.106.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1010,10 +1010,46 @@ async function openSettings() {
   if (!S.isParent) return goHome();
   show("settings");
   loadTraining();                        // paints the AI balance card
+}
+
+/* the parent's Help: every automatic check — what it does, when it runs, what it found last — and nothing else */
+async function openParentHelp() {
+  if (!S.isParent) return goHome();
+  show("phelp");
   if ($("helpVer")) $("helpVer").textContent = "Version " + APP_VERSION;
-  try { loadAccount(); } catch (_) {}
-  try { loadParents(); } catch (_) {}
-  try { loadChildren(); } catch (_) {}
+  await renderScans();
+}
+
+async function renderScans() {
+  const box = $("scanList");
+  if (!box) return;
+  const { data: v, error } = await sb.rpc("scans_view");
+  if (error) { box.innerHTML = `<div class="sub">Could not read them: ${esc(error.message)}</div>`; return; }
+  const when = (t) => t ? new Date(t).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "not yet";
+  const f = v?.formats ?? {}, si = v?.sites, tp = v?.topup, reads = v?.reads ?? [], cron = v?.cron ?? {};
+  const row = (name, what, schedule, last, result, run) => `
+    <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div class="bar" style="justify-content:space-between;align-items:baseline;gap:8px">
+        <b>${esc(name)}</b>${run ? `<button class="ghost small" data-action="runScan" data-a0="${run}">Run now</button>` : ""}</div>
+      <div class="sub">${esc(what)}</div>
+      <div class="sub" style="margin-top:4px"><b>When:</b> ${esc(schedule)} · <b>Last:</b> ${esc(last)}</div>
+      <div style="margin-top:4px;font-size:14px">${result}</div>
+    </div>`;
+  const fmtLast = cron["quest-learn-exams"]?.last_run && (!f.last_run || cron["quest-learn-exams"].last_run > f.last_run) ? cron["quest-learn-exams"].last_run : f.last_run;
+  const fmtResult = (f.exams ?? []).map((e) => `${esc(e.exam)}: ${esc(e.note ?? "not checked yet")}${e.waiting ? " — <b>a change is waiting for you</b>" : ""}`).join("<br>");
+  const siteLast = si?.last_run ?? cron["quest-read-sites"]?.last_run;
+  const siteResult = si ? `${si.read} of ${si.sites} sites read${si.failed ? `, ${si.failed} could not be opened` : ""}${si.status === "failed" && si.error ? ` — ${esc(si.error)}` : ""}.` : "Not run yet.";
+  const readResult = reads.length ? reads.map((r) => `${esc(r.title)}: ${r.stage === "done" ? `read — ${r.ready} ready, ${r.to_review} for you to review` : esc(r.detail ?? r.stage)}`).join("<br>") : "No files yet.";
+  const topResult = tp ? `${esc(String(tp.exam ?? ""))}: asked for ${tp.asked}, wrote ${tp.made}${tp.reason ? ` — ${esc(tp.reason)}` : ""}.` : "Not needed yet.";
+  box.innerHTML =
+    row("Exam formats", "Reads each exam's official page and compares sections, minutes and questions with the Exams page. Unchanged pages cost nothing; a change waits for your yes.",
+        "every Monday, about 7:15 am", when(fmtLast), fmtResult, "formats") +
+    row("Websites Ananya reads", "Fetches the text of each site in Bank → Websites she reads, so her questions draw on it. No AI.",
+        "every Monday, about 7:35 am", when(siteLast), siteResult, "sites") +
+    row("Reading an upload", "Reads the paper and its answer key, then solves every question again and compares it with the key.",
+        "straight after each upload", reads[0] ? when(reads[0].uploaded) : "not yet", readResult, "") +
+    row("Keeping questions ready", "When an exam has fewer than 20 questions he has not tried, Ananya writes more and checks each one.",
+        "when he opens the app and an exam is running low", tp ? when(tp.last_run) : "not yet", topResult, "");
 }
 
 /* which exam he is inside, shown beside the title — and nothing on the home screen */
@@ -1031,7 +1067,7 @@ function show(id) {
   S.view = id;
   if (!S.restoring) saveRoute();
   ["boot", "signin", "landing", "track", "session", "chapter", "exam", "results",
-   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "timetable", "bank", "settings"]
+   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "timetable", "bank", "settings", "phelp"]
     .forEach((m) => { const el = $(m); if (el) el.classList.add("hidden"); });
   const signing = id === "signin";
   document.body.classList.toggle("signing", signing);
@@ -5488,6 +5524,15 @@ registerActions({
     w.style.display = open ? "" : "none";
     $("hardBtn")?.classList.toggle("on", open);
     if (open) { renderHard(); loadTough(); }
+  },
+  openParentHelp: () => openParentHelp(),
+  runScan: async (el) => {
+    el.disabled = true; el.textContent = "Running…";
+    const { error } = el.dataset.a0 === "formats"
+      ? await sb.functions.invoke("learn-exams", { body: {} })
+      : await sb.functions.invoke("train-coach", { body: { mode: "fetch" } });
+    el.textContent = error ? "Could not run" : "Done";
+    await renderScans();
   },
   checkExamSites: async (el) => {
     const msg = $("formatsMsg");
