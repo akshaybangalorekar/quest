@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: "all | coach | coach-child | coach-parent | ui | ui-child | ui-parent | uploads"
+        description: "all | rounds | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
         required: true
         default: all
 
@@ -25,7 +25,7 @@ env:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330
     permissions:
       contents: write
     env:
@@ -34,9 +34,6 @@ jobs:
       WHICH: ${{ inputs.which }}
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -47,7 +44,9 @@ jobs:
           pip install -q reportlab pillow
       - name: Keys (kept out of the log)
         run: |
-          keys=$(supabase projects api-keys --project-ref "$NEW_REF" -o json)
+          # the keys come straight from the Supabase management API (no CLI to download, so no download limit)
+          keys=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$NEW_REF/api-keys?reveal=true")
+          [ -n "$keys" ] || { echo "::error::Could not read the project's keys"; exit 1; }
           anon=$(echo "$keys" | jq -r '([.[] | select(.name=="anon")] + [.[] | select(.type=="publishable")])[0].api_key')
           service=$(echo "$keys" | jq -r '[.[] | select(.name=="service_role")][0].api_key')
           drain=$(psql "$NEW_DB" -tAc "select value from app_config where key='drain_token'")
@@ -60,6 +59,13 @@ jobs:
           . "$QA_OUT/ids.sh"
           psql "$NEW_DB" -v ON_ERROR_STOP=1 -q -v child="$CHILD_ID" -v parent="$PARENT_ID" -v run="$GITHUB_RUN_ID" -f tests/qa/setup.sql
           python3 tests/qa/make_files.py "$QA_FILES"
+      - name: Labels, new rounds and "what changed" (database checks, rolled back)
+        if: contains(fromJSON('["all","rounds"]'), inputs.which)
+        continue-on-error: true
+        run: |
+          . "$QA_OUT/ids.sh"
+          psql "$NEW_DB" -v child="$CHILD_ID" -v parent="$PARENT_ID" -f tests/qa/rounds_test.sql | tee "$QA_OUT/rounds.txt"
+          test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 child scenarios
         if: contains(fromJSON('["all","coach","coach-child"]'), inputs.which)
         continue-on-error: true
@@ -68,6 +74,10 @@ jobs:
         if: contains(fromJSON('["all","coach","coach-parent"]'), inputs.which)
         continue-on-error: true
         run: node tests/qa/coach_run.mjs parent
+      - name: Coach — 1000 scenarios for reasoning, reading and writing
+        if: contains(fromJSON('["all","coach","sections"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/coach_run.mjs sections
       - name: Every button and page — child
         if: contains(fromJSON('["all","ui","ui-child"]'), inputs.which)
         continue-on-error: true
@@ -90,7 +100,9 @@ jobs:
       - name: Save the report on the branch qa-results
         if: always()
         run: |
+          mkdir -p "$QA_OUT"
           rm -f "$QA_OUT/env.json" "$QA_OUT/ids.sh"   # passwords and ids stay out of the report
+          [ -n "$(ls -A "$QA_OUT")" ] || { echo "Nothing to save: the run stopped before any test."; exit 0; }
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           mkdir -p /tmp/rep && cp -r "$QA_OUT/." /tmp/rep/
           if git fetch -q origin qa-results 2>/dev/null; then git checkout -q -B qa-results FETCH_HEAD

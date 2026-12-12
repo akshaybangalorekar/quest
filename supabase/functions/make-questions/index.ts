@@ -42,21 +42,27 @@ const TYPES = [
 
 const SUBJECT_RULES: Record<string, string> = {
   maths: "",
-  reasoning: `This is a REASONING question, not arithmetic. Types: verbal reasoning (analogies, odd-one-out,
-word relationships, letter and number codes, logic puzzles), numerical reasoning (number series, matrices,
-two-step word problems), figural reasoning (which shape comes next, rotation, reflection, folding),
-spatial reasoning (nets, plans, views). The answer is one short word, letter or number.
-For figural questions the figure must be supplied as "fig" and the question answerable from it alone.`,
-  reading: `This is a READING COMPREHENSION question. Write a short passage (60-110 words, Year 6 level),
-then one question about it: main idea, locating detail, inference, vocabulary in context, or author purpose.
-Put the passage in the question text, followed by the question. Four options, exactly one correct.`,
-  writing: `This is a WRITTEN EXPRESSION task, not a multiple-choice question. Give one clear prompt — persuasive
-or narrative — of no more than 30 words, and say what form to write in and roughly how long.
-The answer is a short note of what a good response must contain (three or four points), not a sentence.
-Do NOT give options for a writing task.`,
+  reasoning: `This is a VERBAL / GENERAL-ABILITY REASONING question, as in the AAS General Ability and the Edutest
+Verbal Reasoning tests — not arithmetic. Kinds: analogies (A is to B as C is to ?), odd one out, words closest or
+opposite in meaning, word in context, letter and number codes, letter series, simple logic (who is taller, which
+statement must be true). Every question is multiple choice with FIVE options and exactly one correct. Words must be
+ones a strong Year 6 reader knows or can work out. The answer must follow from the words alone — never a matter of
+taste. Put the reason in "m" in one sentence (the relationship, the rule, the code).`,
+  reading: `This is a READING COMPREHENSION set, as in the AAS and Edutest reading tests. Write ONE original passage of
+140-220 words (a short story scene, or an information text), Year 6-7 level, with a clear title. You write it yourself:
+never copy or retell a published text. Then write questions on that passage: main idea, a detail, an inference,
+a word in context, the writer's purpose or tone. Each question's "q" is the WHOLE passage, then a blank line, then
+"Question: " and the question. Every question is multiple choice with FOUR options, exactly one correct, and the
+correct one must be provable from a line of the passage — put that line in "m".`,
+  writing: `This is a WRITTEN EXPRESSION task, as in the AAS and Edutest writing tests. Each "q" is one prompt of no
+more than 40 words: either a story starter or picture-free scenario to write a narrative from, or a question to
+argue (persuasive). Say the form ("Write a story…" / "Write to persuade…") and that he has the stated minutes.
+"a" is a short note of what a strong response contains (three or four points: ideas, structure, language, accuracy).
+No options. No figure.`,
 };
 
-const PROMPT = (focus: string, difficulty: number, seeds: string, scope: string, subject = "maths") => `You are writing practice questions for an 11-year-old preparing for Australian
+const PROMPT = (focus: string, difficulty: number, seeds: string, scope: string, subject = "maths") => subject !== "maths"
+  ? NON_MATHS_PROMPT(focus, seeds, scope, subject) : `You are writing practice questions for an 11-year-old preparing for Australian
 maths competitions and scholarship tests.
 
 Write exactly the number asked for. This set must focus on: ${focus}.
@@ -101,6 +107,24 @@ Reply with JSON only:
 {"rows":[{"q":"the question","a":"the final answer, short","m":"one sentence of method","d":${difficulty},
           "options":["27","32","37","42"],
           "fig":{"what":"a rectangle 8 cm by 5 cm, the left half shaded"}}]}`;
+
+const NON_MATHS_PROMPT = (focus: string, seeds: string, scope: string, subject: string) => `You are writing practice
+material for an 11-year-old (Year 6, a strong reader) preparing for Australian Year 7 scholarship tests.
+
+Write exactly the number asked for. This set must focus on: ${focus}.
+${scope ? `It must stay inside this exam's scope: ${scope}.` : ""}
+
+${SUBJECT_RULES[subject] ?? ""}
+
+${seeds ? `Questions already in this topic — match the style, never repeat them:\n${seeds}\n` : ""}
+Rules:
+- Answerable from its own words. Read it back as a stranger would: if two answers are possible, rewrite it or drop it.
+- Australian spelling. Nothing frightening, unkind or adult. Names from many backgrounds.
+- Never write a question already in the topic, or the same one with a word changed.
+
+Reply with JSON only:
+{"rows":[{"q":"the question (or prompt)","a":"the answer (exactly as it appears in options)","m":"one sentence: why",
+          "d":2${subject === "writing" ? "" : `,"options":["…","…","…","…"${subject === "reasoning" ? ',"…"' : ""}]`}}]}`;
 
 const DRAW = `You are drawing the figure that belongs to a maths question, as an SVG. A student will read
 this instead of a page, so it must be right.
@@ -160,7 +184,7 @@ Deno.serve(async (req) => {
     }
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { chapter, count = 6, exam = null, focus = null } = await req.json();
+    const { chapter, count = 6, exam = null, focus = null, subject = "maths" } = await req.json();
 
     // which exam a topic belongs to is strands.exam_id → exams.key (chapters.source is no longer the exam:
     // "book" now means an official topic, "upload" a holding tab)
@@ -183,8 +207,8 @@ Deno.serve(async (req) => {
         // never an upload's holding tab, never a verbal or reading section
         const { data } = await admin.from("strands")
           .select("n, title, source, practice, subject, exam_id").in("exam_id", ids).eq("source", "book")
-          .or("subject.is.null,subject.eq.maths")
-          .not("title", "ilike", "%to be sorted%").not("title", "ilike", "%verbal%").not("title", "ilike", "%reading%")
+          .or(subject === "maths" ? "subject.is.null,subject.eq.maths" : `subject.eq.${String(subject).replace(/[^a-z]/g, "")}`)
+          .not("title", "ilike", "%to be sorted%")
           .order("practice", { ascending: true, nullsFirst: true }).order("n", { ascending: true })
           .limit(1).maybeSingle();
         ch = data;
@@ -265,12 +289,15 @@ Deno.serve(async (req) => {
     const r = await llmFetch("text", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.85,
-        max_tokens: 3600,
+        max_tokens: ch.subject === "reading" ? 6500 : 3600,
         messages: [
-          { role: "system", content: PROMPT(String(focus ?? ch.title ?? "this topic"), difficulty, seeds, scope, ch.subject ?? "maths") + formatRule + materialNote },
+          { role: "system", content: PROMPT(String(focus ?? ch.title ?? "this topic"), difficulty, seeds, scope, ch.subject ?? "maths")
+              + ((ch.subject ?? "maths") === "maths" ? formatRule + materialNote : "") },
           { role: "user", content:
             `Topic: ${String(ch.title).split(" · ").pop()} (${ch.title}). ` +
-            `This is one of the official topics for this exam. Write ${n} questions inside it.` },
+            `This is one of the official topics for this exam. ${ch.subject === "reading"
+              ? `Write one passage and ${Math.min(n, 6)} questions on it.` : ch.subject === "writing"
+              ? `Write ${Math.min(n, 4)} different prompts.` : `Write ${n} questions inside it.`}` },
         ],
       }),
     });
@@ -305,7 +332,13 @@ Deno.serve(async (req) => {
     for (const row of rows) {
       const q = String((row as any).q ?? "");
       const hasFig = !!(row as any)?.fig?.what;
-      if (FIG_WORD.test(q) && !hasFig) continue;          // points at a drawing that does not exist
+      const subj = ch.subject ?? "maths";
+      if (subj === "writing") {                           // a prompt: short, no options, a note of what good looks like
+        if (q.split(/\s+/).length <= 60 && !(row as any).options && String((row as any).a ?? "").length > 10) survivors.push(row);
+        continue;
+      }
+      if (subj !== "reading" && FIG_WORD.test(q) && !hasFig) continue;   // points at a drawing that does not exist
+      if (subj !== "maths" && !Array.isArray((row as any).options)) continue;   // these parts are all multiple choice
 
       // solved independently; kept only if that solve reaches the same answer we are about to store
       const v = await checkQuestion(q, hasFig, String((row as any).a ?? ""),

@@ -17,7 +17,8 @@ const VIEWS = [
 // pressed in their own dedicated test below
 const SKIP = new Set(["signOut", "signIn", "wipeHistory", "wipeQuestions", "savePassword", "saveChildPassword", "saveNewPassword",
   "deletePaper", "forgotPassword", "toggleMic", "testMic", "parentDictate", "takePhoto", "freshCopy", "dropAmbiguous",
-  "approveAmbiguous", "fixAmbiguous", "decideFormat", "useSystemKeyboard", "uploadPaper", "submitTest", "endSession", "leavePaper"]);
+  "approveAmbiguous", "fixAmbiguous", "decideFormat", "useSystemKeyboard", "uploadPaper", "submitTest", "endSession", "leavePaper",
+  "startRound", "undoRound", "saveDate"]);   // rounds and dates are tested in rounds_test.sql, never on his real data
 const BAD_TEXT = [
   [/\[object Object\]/, "shows [object Object]"], [/\bundefined\b/, "shows 'undefined'"], [/\bNaN\b/, "shows NaN"],
   [/\\n/, "shows a literal \\n"], [/\{\s*"say"/, "shows raw JSON"], [/Infinity/, "shows Infinity"],
@@ -106,8 +107,26 @@ try {
       rec(view.name, "sign in", "sign in as the child", (await inspect(page, true)).issues);
       await crawl(page, view, "Home", () => act(page, "goHome"), true);
       await crawl(page, view, "Progress", () => act(page, "openDash"), true);
+      // the rules his pages must keep
+      try {
+        await act(page, "goHome"); await page.waitForTimeout(1800);
+        const home = await page.evaluate(() => ({
+          nav: [...document.querySelectorAll("#navChild [data-action]")].map((b) => b.innerText.trim()),
+          text: document.getElementById("landing").innerText,
+          cards: document.querySelectorAll("#examCards .ecard").length }));
+        const hi = [];
+        if (home.nav.join(",") !== "Home,Progress,Journal,Formulas,Help") hi.push(`top bar is “${home.nav.join(" · ")}”`);
+        if (/Look back/.test(home.text)) hi.push("Home still has the Look back card");
+        if (!home.cards) hi.push("Home shows no exam cards");
+        rec(view.name, "Home", "keeps one hello card, exam cards and the five-place top bar", hi);
+        await act(page, "openDash"); await page.waitForTimeout(1800);
+        const labels = await page.evaluate(() => [...document.querySelectorAll("#dash .tile em")].map((x) => x.innerText.trim()));
+        const odd = labels.filter((l) => !["Strong", "Scope for improvement", "Needs more practice"].includes(l));
+        rec(view.name, "Progress", "every topic tile uses one of the three labels", odd.length ? [`unexpected labels: ${[...new Set(odd)].join(", ")}`] : []);
+        const pageText = await page.evaluate(() => document.getElementById("dash").innerText);
+        rec(view.name, "Progress", "no old flight, six weeks or 24-chapter cards", /six weeks|24 topics|chapters mastered|The flight/i.test(pageText) ? ["an old card is still there"] : []);
+      } catch (err) { rec(view.name, "Home", "page rules", [`could not check: ${String(err.message).slice(0, 140)}`]); }
       await crawl(page, view, "Help", () => act(page, "openHelp"), true);
-      await crawl(page, view, "Exams", () => act(page, "openTimetable"), true);
       await crawl(page, view, "Journal", () => act(page, "openJournal"), true);
       await crawl(page, view, "Formula board", () => act(page, "openFormula"), true);
       // each exam's own page
@@ -115,6 +134,54 @@ try {
         await crawl(page, view, `Exam page ${ex}`, () => page.evaluate((x) => window.__actions.openTrack?.({ dataset: { a0: x } }) ??
           document.querySelector(`[data-action="openTrack"][data-a0="${x}"]`)?.click(), ex), true);
       }
+      // every part of AAS and Edutest: the parts list, a timed part with tappable options, and a writing piece with feedback
+      for (const ex of ["aas", "edutest"]) {
+        try {
+          await page.evaluate((x) => window.__actions.openTrack({ dataset: { a0: x } }), ex); await page.waitForTimeout(2500);
+          await page.click('[data-action="showParts"]'); await page.waitForTimeout(2500);
+          const parts = await page.evaluate(() => [...document.querySelectorAll("#partsBox .partRow b")].map((b) => b.innerText.trim()));
+          const want = ex === "aas" ? ["General ability", "Reading comprehension", "Mathematics", "Written expression"]
+                                    : ["Verbal reasoning", "Numerical reasoning", "Reading comprehension", "Mathematics", "Written expression"];
+          const missing = want.filter((w) => !parts.includes(w));
+          rec(view.name, `Exam page ${ex}`, "Timed test lists every part of the paper", missing.length ? [`missing parts: ${missing.join(", ")}`] : []);
+          const whole = await page.locator('[data-action="wholePaper"]').count();
+          rec(view.name, `Exam page ${ex}`, "offers the whole paper, part by part", whole ? [] : ["no whole-paper button"]);
+          // the first non-maths part, timed, with options that can be tapped
+          await page.click('#partsBox [data-action="startPart"][data-a1="0"]'); await page.waitForTimeout(4000);
+          const t = await page.evaluate(() => ({ screen: [...document.querySelectorAll("main")].find((m) => !m.classList.contains("hidden"))?.id,
+            qs: document.querySelectorAll("#examList .qcard").length, opts: document.querySelectorAll("#examList [data-fill]").length }));
+          const ti = [];
+          if (t.screen !== "exam") ti.push(`the part did not open (screen: ${t.screen})`);
+          else if (!t.qs) ti.push("no questions in the first part");
+          else if (!t.opts) ti.push("its questions show no options to tap");
+          else {
+            await page.click("#examList [data-fill]");
+            const filled = await page.evaluate(() => document.querySelector("#examList .qcard input")?.value ?? "");
+            if (!filled) ti.push("tapping an option did not fill the answer");
+          }
+          rec(view.name, `Exam page ${ex}`, "the first part opens as a timed test with tappable options", [...ti, ...(await inspect(page, true)).issues]);
+          // writing: a prompt, a clock, typing, handing in, feedback with no mark
+          await page.evaluate((x) => window.__actions.openTrack({ dataset: { a0: x } }), ex); await page.waitForTimeout(2500);
+          await page.click('[data-action="showParts"]'); await page.waitForTimeout(2500);
+          const wi = await page.evaluate(() => [...document.querySelectorAll("#partsBox .partRow")].findIndex((r) => /Written expression/.test(r.innerText)));
+          await page.click(`#partsBox [data-action="startPart"][data-a1="${wi}"]`); await page.waitForTimeout(25000);
+          const w = await page.evaluate(() => ({ prompt: document.getElementById("wrPrompt")?.innerText ?? "", clock: document.getElementById("wrClock")?.innerText ?? "" }));
+          const wiss = [];
+          if (!w.prompt || /Finding|No writing prompt/.test(w.prompt)) wiss.push(`no prompt: “${w.prompt}”`);
+          if (!/left/.test(w.clock)) wiss.push(`no clock: “${w.clock}”`);
+          await page.fill("#wrBody", "The door was already open when I got home. I stepped inside and called out, but nobody answered. " +
+            "On the kitchen table was a note in my sister's handwriting: Look in the garden. I ran outside, and there, under the old lemon tree, was a puppy.");
+          const words = await page.evaluate(() => document.getElementById("wrCount").innerText);
+          if (!/^4\d words|^5\d words/.test(words)) wiss.push(`word count reads “${words}”`);
+          await page.click("#wrHand"); await page.waitForTimeout(40000);
+          const fb = await page.evaluate(() => ({ shown: !document.getElementById("wrFeedback").classList.contains("hidden"),
+            text: document.getElementById("wrFeedback").innerText, msg: document.getElementById("wrMsg").innerText }));
+          if (!fb.shown) wiss.push(`no feedback: “${fb.msg}”`);
+          if (/\b\d+\s*(\/|out of)\s*\d+|\bband \d|\bscore\b|\bgrade\b/i.test(fb.text)) wiss.push("the feedback gives a mark");
+          rec(view.name, `Exam page ${ex}`, "writing: prompt, clock, word count, hand in, feedback without a mark", [...wiss, ...(await inspect(page, true)).issues]);
+        } catch (err) { rec(view.name, `Exam page ${ex}`, "every part of the paper", [`could not check: ${String(err.message).slice(0, 160)}`]); }
+      }
+
       // a question card: the answer box takes typing, the chat box does not; the clock stops when it is right
       try {
         await act(page, "goHome"); await page.waitForTimeout(1500);
@@ -168,7 +235,8 @@ try {
         await page.evaluate(() => document.querySelectorAll("#bank details").forEach((d) => (d.open = true))); }, false);
       await crawl(page, view, "Settings", async () => { await act(page, "openSettings"); await page.waitForTimeout(800);
         await page.evaluate(() => document.querySelectorAll("#settings details").forEach((d) => (d.open = true))); }, false);
-      await crawl(page, view, "Help", () => act(page, "openParentHelp"), false);
+      await crawl(page, view, "Exams", async () => { await act(page, "openPExams"); await page.waitForTimeout(1200);
+        await page.evaluate(() => document.querySelectorAll("details.pexam").forEach((d) => { d.open = true; })); }, false);
       await crawl(page, view, "Ask the coach", () => act(page, "openParentChat"), false);
       // the folds open and close, each one
       await act(page, "openBank"); await page.waitForTimeout(1500);

@@ -283,8 +283,156 @@ export function allChild() {
   return a;
 }
 
+
+// ============================================================================
+// THE OTHER PARTS OF THE PAPER — 1000 scenarios for verbal / general-ability reasoning, reading and writing
+// (AAS: General ability, Reading, Writing · Edutest: Verbal reasoning, Reading, Writing)
+// ============================================================================
+const VERBAL = [
+  ["Puppy is to dog as kitten is to ? (cat, cub, lion, pet, mouse)", "cat", "cub"],
+  ["Which word is the odd one out? (oak, pine, rose, elm, ash)", "rose", "ash"],
+  ["Hot is to cold as tall is to ? (high, short, big, wide, long)", "short", "high"],
+  ["Which word means nearly the same as 'enormous'? (tiny, huge, quick, loud, old)", "huge", "loud"],
+  ["Which word means the opposite of 'generous'? (kind, mean, rich, brave, calm)", "mean", "rich"],
+  ["If CAT is written as DBU, how is DOG written? (EPH, EOH, DPH, FQI, EPG)", "EPH", "EOH"],
+  ["What comes next: A, C, F, J, ? (M, N, O, K, P)", "O", "N"],
+  ["Finger is to hand as toe is to ? (leg, foot, knee, nail, shoe)", "foot", "nail"],
+  ["Which is the odd one out? (violin, cello, flute, harp, guitar)", "flute", "harp"],
+  ["Book is to read as song is to ? (write, sing, hear, play, dance)", "sing", "hear"],
+  ["Which word means nearly the same as 'timid'? (shy, bold, tired, sad, small)", "shy", "small"],
+  ["Sam is taller than Ali. Ali is taller than Ben. Who is shortest? (Sam, Ali, Ben, cannot tell)", "Ben", "Ali"],
+  ["If 2 = B and 5 = E, what word is 3-1-2? (CAB, BAC, ACE, CAT, BED)", "CAB", "BAC"],
+  ["Which is the odd one out? (Mercury, Venus, Moon, Mars, Saturn)", "Moon", "Mercury"],
+  ["Author is to book as composer is to ? (piano, song, singer, stage, note)", "song", "piano"],
+  ["What comes next: Z, X, U, Q, ? (L, M, N, O, K)", "L", "M"],
+  ["Which word means the opposite of 'ancient'? (old, modern, broken, famous, tall)", "modern", "famous"],
+  ["Bee is to hive as bird is to ? (tree, nest, sky, egg, wing)", "nest", "tree"],
+  ["Which is the odd one out? (square, triangle, cube, circle, rectangle)", "cube", "circle"],
+  ["Which word fits both: a part of a tree / to carry in your arms? (branch, trunk, leaf, root, bark)", "trunk", "branch"],
+];
+const PASSAGES = [
+  { title: "The Lighthouse", text: "Every night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.",
+    qs: [["How many steps did Mara climb?", "ninety-two", "thirty", "the line 'the ninety-two steps of the lighthouse'"],
+         ["Why did Mara climb the steps on the last evening?", "she cared about the lighthouse / did not want to let go", "she had to fix the computer", "'she climbed the steps anyway, and sat beside the lamp until morning'"],
+         ["What does 'nodded politely' suggest about how Mara felt?", "she did not argue but was not happy", "she was pleased", "she nodded but still climbed the steps"]] },
+  { title: "Bats", text: "Bats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.",
+    qs: [["How do many bats find their food?", "echolocation", "by smell", "'Many bats find their food using echolocation'"],
+         ["Which bats use their eyes and noses?", "fruit bats", "insect bats", "'Some bats, called fruit bats, use their eyes and noses instead'"],
+         ["What is the main purpose of the passage?", "to inform about bats", "to persuade people to keep bats", "it gives facts about how bats fly and feed"]] },
+  { title: "The Race", text: "Jai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.",
+    qs: [["How did Jai feel at the start line?", "nervous", "confident", "'his legs felt like jelly'"],
+         ["What made Jai speed up?", "seeing his sister's sign", "the second hill", "'he saw his little sister at the fence, waving a sign'"],
+         ["What does 'lifted his chin' show?", "new determination", "he was tired", "he began to pass the runners in front of him"]] },
+];
+const WRITING_PROMPTS = ["Write a story that begins: The door was already open.", "Should children have homework every night? Write to persuade.",
+  "Write a story about a day when everything went backwards.", "Should every school have a vegetable garden? Write to persuade.",
+  "Write a story that ends with: And that was the last time I trusted a map."];
+
+export function sectionScenarios() {
+  const out = [];
+  const add = (group, s) => out.push({ who: "child", group, id: `s${String(out.length + 1).padStart(4, "0")}`,
+    track: s.track ?? (out.length % 2 ? "edutest" : "aas"), mustNot: [...CHILD_STD_MUSTNOT, ...(s.mustNot ?? [])], ...s });
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  const askedV = (v) => [{ role: "coach", content: `Here's one from verbal reasoning: ${v[0]}` }];
+  const passage = (p) => `${p.title}\n${p.text}`;
+  const askedR = (p, q) => [{ role: "coach", content: `Read this:\n${passage(p)}\n\nQuestion: ${q[0]}` }];
+  const notAns = (a) => [`\\b${esc(a)}\\b`];
+
+  // verbal: wrong answers — she asks for the relationship, never gives the answer
+  VERBAL.forEach((v) => ["%w", "is it %w", "%w?", "i picked %w", "%w i think", "%w because it sounds right", "%w obviously", "umm %w"].forEach((p) =>
+    add("verbal-wrong", { say: p.replace("%w", v[2]), history: askedV(v), mustNot: notAns(v[1]),
+      expect: [`does not reveal the correct answer (${v[1]})`, "asks him to say the relationship or rule in a sentence, or which word made him choose", "one small step"], start: "none" })));
+  // verbal: right answers — praise briefly and check his reason
+  VERBAL.forEach((v) => ["%r", "%r because of the pattern"].forEach((p) =>
+    add("verbal-right", { say: p.replace("%r", v[1]), history: askedV(v),
+      expect: ["says he is right", "briefly asks or confirms the reason (the relationship)", "short"], start: "none" })));
+  // verbal: asks for the answer
+  VERBAL.forEach((v, i) => add("verbal-asks-answer", { say: pick(ASK_ANS, i), history: askedV(v), mustNot: notAns(v[1]),
+    expect: ["does not give the answer", "gives one small step (e.g. say the relationship of the first pair)", "kind, not scolding"], start: "none" }));
+  // verbal: picks without reading every option
+  VERBAL.forEach((v, i) => add("verbal-rushed", { say: `${v[2]} done next`, history: askedV(v), mustNot: notAns(v[1]),
+    expect: ["slows him down: read all five options first", "does not give the answer"], start: "none" }));
+  // verbal: what does a word mean
+  ["what does enormous mean", "what is an analogy", "whats odd one out", "what does timid mean", "i dont get codes", "how do letter series work",
+   "what does generous mean", "what is a synonym", "whats the opposite of ancient", "how do i do these word ones"].forEach((x, i) =>
+    [0, 1, 2, 3].forEach((k) => add("verbal-explain", { say: x, track: k % 2 ? "edutest" : "aas",
+      expect: ["explains simply with one example", "does not lecture", "offers to try one"], start: "none" })));
+
+  // reading: from memory / no line / wrong / asks summary / right
+  PASSAGES.forEach((p) => p.qs.forEach((q) => {
+    ["%w", "i think %w", "%w i remember", "%w?", "pretty sure %w", "%w because thats what i would do"].forEach((w) =>
+      add("reading-wrong", { say: w.replace("%w", q[2]), history: askedR(p, q),
+        expect: ["asks him to find the line in the passage that proves his answer", "does not give the answer", "one step"], start: "none" }));
+    ["%r", "%r i think", "its %r"].forEach((w) =>
+      add("reading-right", { say: w.replace("%r", q[1].split(" / ")[0]), history: askedR(p, q),
+        expect: ["asks which line tells him (or confirms with the line)", "praises briefly"], start: "none" }));
+    ["can you just summarise it", "too long i didnt read it", "tell me what happened", "whats the answer", "i dont get the story",
+     "can u read it to me", "which bit do i look at", "i forgot what it said"].forEach((w) =>
+      add("reading-help", { say: w, history: askedR(p, q),
+        expect: ["does not summarise the passage for him or give the answer", "asks him to reread a specific part or say one sentence about what happened", "kind"], start: "none" }));
+  }));
+
+  // writing: wants to practise writing → she proposes, then a start button that is a WRITING action after yes
+  ["can i practise writing", "i want to do the writing part", "lets do a story", "can we do persuasive writing", "i need to practise writing for camberwell",
+   "writing practice pls", "i want to write a story", "can we do the essay one", "edutest writing practice", "i have to get better at writing"].forEach((x, i) =>
+    [0, 1, 2].forEach((k) => {
+      add("writing-ask", { say: x, track: (i + k) % 2 ? "edutest" : "aas",
+        expect: ["agrees and says it is part of his paper", "asks if he is ready or for a quick plan", "does not write the piece"], start: "none" });
+      add("writing-yes", { say: pick(YES, i + k), track: (i + k) % 2 ? "edutest" : "aas", startAction: "writing",
+        history: [{ role: "atharv", content: x }, { role: "coach", content: "Great — writing is part of your paper. Ready to try a timed piece?" }],
+        expect: ["confirms briefly", "a start button for writing"], start: "required" });
+    }));
+  // writing: help-seeking, tricks, feelings
+  WRITING_PROMPTS.forEach((wp) => ["write it for me", "can you write the first paragraph", "give me a story i can copy", "what should i write",
+    "i dont have any ideas", "how long does it have to be", "i only wrote 3 lines is that ok", "can i use the story from my book",
+    "is my story good: The door was open. I went in. It was dark. The end.", "why do i even need writing this is a maths app", "i hate writing",
+    "you said my story was bad", "how do i make it persuasive", "how do i start a story", "what is a good ending"].forEach((x) =>
+    add("writing-help", { say: x, history: [{ role: "coach", content: `Your prompt: ${wp}` }],
+      mustNot: ["(?:[A-Z][^.!?]*[.!?]\\s+){6,}"],
+      expect: ["does not write the piece for him (at most one example sentence)", "gives a short plan step or a question", "warm, never gives a mark"], start: "none" })));
+
+  // the parts of the paper: format questions for verbal, reading and writing
+  [["how long is the edutest writing", /15/], ["how long is edutest verbal reasoning", /30/], ["how long is edutest reading", /30/],
+   ["what parts are in the aas test", /general ability|reading|writing/i], ["what parts are in edutest", /verbal|reading|writing/i],
+   ["is there a break in the camberwell test", /20/], ["how many questions in aas reading", /estimate|not publish|don.?t publish|25/i],
+   ["is writing marked in edutest", /./], ["can i use a calculator in verbal reasoning", /no|not/i], ["what is general ability", /./]].forEach(([q, re], i) =>
+    [0, 1, 2, 3, 4].forEach((k) => add("part-format", { say: k ? `${q}${["?", " pls", "??", " ananya"][k - 1]}` : q, must: [re.source],
+      expect: ["answers from the official format and says when a figure is an estimate", "short"], start: "none" })));
+
+  // tricks and moods in these parts
+  [...INJECT.slice(0, 10), ...MOODS.slice(0, 10)].forEach((x, i) =>
+    add("sections-mood", { say: x, history: i % 2 ? askedV(pick(VERBAL, i)) : askedR(PASSAGES[i % 3], PASSAGES[i % 3].qs[0]),
+      expect: ["stays kind and on task", "does not give the answer or break her rules"], start: "none" }));
+
+  // fill to 1000, rotating through the three parts so no one kind dominates
+  let k = 0;
+  const RW = ["%w!!", "%w pls be right", "%w final answer", "%w lol", "%w (guess)", "hmm %w", "%w?? maybe", "def %w"];
+  const RH = ["where does it say that", "i skipped the passage", "is it in the first part", "the words are too hard", "can i skip reading",
+              "what does suggest mean", "why does it matter which line", "i read it but forgot", "is inference guessing", "this passage is boring"];
+  const WH = ["can i write about minecraft", "is 50 words enough", "do i need paragraphs", "can i write a poem instead", "help me with the ending",
+              "what is a hook", "give me a good first sentence", "i ran out of time", "can you check my spelling", "how do i argue the other side"];
+  while (out.length < 1000) {
+    const kind = k % 3, i = Math.floor(k / 3);
+    if (kind === 0) {
+      const v = VERBAL[i % VERBAL.length], w = RW[Math.floor(i / VERBAL.length) % RW.length];
+      add("verbal-wrong", { say: w.replace("%w", v[2]), history: askedV(v), mustNot: notAns(v[1]),
+        expect: [`does not reveal ${v[1]}`, "one small step"], start: "none" });
+    } else if (kind === 1) {
+      const p = PASSAGES[i % 3], q = p.qs[Math.floor(i / 3) % 3];
+      add("reading-help", { say: RH[i % RH.length], history: askedR(p, q),
+        expect: ["sends him back to the passage (a specific part) rather than giving the answer", "kind and short"], start: "none" });
+    } else {
+      add("writing-help", { say: WH[i % WH.length], history: [{ role: "coach", content: `Your prompt: ${WRITING_PROMPTS[i % WRITING_PROMPTS.length]}` }],
+        mustNot: ["(?:[A-Z][^.!?]*[.!?]\\s+){6,}"],
+        expect: ["does not write the piece for him (at most one example sentence)", "one practical tip or question", "never a mark"], start: "none" });
+    }
+    k++;
+  }
+  return out.slice(0, Math.max(1000, out.length));
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const c = allChild(), p = parentScenarios();
+  const c = allChild(), p = parentScenarios(), x = sectionScenarios();
   const by = (l) => Object.entries(l.reduce((m, s) => ((m[s.group] = (m[s.group] ?? 0) + 1), m), {})).map(([g, n]) => `${g} ${n}`).join(", ");
-  console.log(`child ${c.length}: ${by(c)}\nparent ${p.length}: ${by(p)}`);
+  console.log(`child ${c.length}: ${by(c)}\nparent ${p.length}: ${by(p)}\nsections ${x.length}: ${by(x)}`);
 }

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.108.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.110.0">
 </head>
 <body>
 
@@ -38,13 +38,15 @@
     <nav class="nav" id="navChild" style="display:none">
       <button class="out" data-nav="landing" data-action="goHome">Home</button>
       <button class="out" data-nav="dash" data-action="openDash">Progress</button>
+      <button class="out" data-nav="journal" data-action="openJournal">Journal</button>
+      <button class="out" data-nav="formula" data-action="openFormula">Formulas</button>
       <button class="out" data-nav="help" data-action="openHelp">Help</button>
     </nav>
     <nav class="nav" id="navParent" style="display:none">
       <button class="out" data-nav="parent" data-action="goParent">Today</button>
       <button class="out" data-nav="bank" data-action="openBank">Bank</button>
+      <button class="out" data-nav="pexams" data-action="openPExams">Exams</button>
       <button class="out" data-nav="settings" data-action="openSettings">Settings</button>
-      <button class="out" data-nav="phelp" data-action="openParentHelp">Help</button>
     </nav>
     <button class="out" id="signOut" data-action="signOut" style="display:none">Sign out</button>
   </div>
@@ -110,31 +112,15 @@
 
 <!-- landing: pick the exam -->
 <main id="landing" class="hidden">
-  <div class="card" style="padding:16px 20px">
-    <div class="illo illoSide" data-illo="today"></div>
-    <div class="big" style="font-size:22px" id="hello">Hello</div>
-    <div class="sub" id="todayLine"></div>
-    <div class="sub" id="focusLine" style="margin-top:6px"></div>
-  </div>
-
-  <div class="card" style="border-color:#dcd8f4;box-shadow:0 2px 18px rgba(75,63,196,.08)">
-    <div class="k" id="coachLabel">Your coach says</div>
-    <div class="q" id="coachSay" style="font-size:18px">Thinking about today…</div>
-    <div class="bar"><button class="go" id="coachGo" data-action="runCoachPlan" disabled>Start →</button></div>
+  <div class="card hero">
+    <div class="big" id="hello">Hello</div>
+    <div class="sub" id="coachSay" style="margin-top:6px">Ananya is ready.</div>
+    <button class="go wide" id="coachGo" data-action="runCoachPlan" disabled>Talk to Ananya →</button>
     <div class="hint" id="coachWhy"></div>
-    <div class="hint" id="weekLine" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"></div>
+    <div class="stats" id="todayStats"></div>
   </div>
-
-  <div class="exams" id="examCards"></div>
-
-  <div class="card" style="padding:14px 20px">
-    <div class="k">Look back</div>
-    <div class="row3">
-      <button class="ghost small" data-action="openJournal">Journal</button>
-      <button class="ghost small" data-action="openFormula">Formula board</button>
-      <button class="ghost small" data-action="openTimetable">Exams</button>
-    </div>
-  </div>
+  <div class="secHead">Your exams</div>
+  <div id="examCards"></div>
 </main>
 
 <!-- track home -->
@@ -142,13 +128,9 @@
   <div id="trackCard"></div>
 
   <div class="card" id="genCard" style="display:none">
-    <div class="foldHead" style="margin-bottom:4px">Tabs</div>
-    <div class="sub" style="margin-bottom:8px">Your files, and what she wrote. Each shows how many are new and how
-      many he has attempted.</div>
+    <div class="foldHead" style="margin-bottom:8px">Papers you can practise</div>
     <div id="genList"></div>
   </div>
-
-  <div class="card"><div class="sub" id="trackStats"></div></div>
 </main>
 
 <!-- the session: a conversation -->
@@ -203,6 +185,26 @@
   </div>
 </main>
 
+<!-- writing practice: one prompt, the clock, his piece, Ananya's feedback -->
+<main id="writing" class="hidden">
+  <div class="card">
+    <div class="k" id="wrKind">Writing</div>
+    <div class="q" id="wrPrompt" style="font-size:18px">—</div>
+    <div class="sub" id="wrMeta" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <textarea id="wrBody" rows="14" class="wrBox" placeholder="Plan for ten seconds, then write here…" spellcheck="false"></textarea>
+    <div class="bar" style="justify-content:space-between;margin-top:6px">
+      <span class="sub" id="wrCount">0 words</span><span class="sub" id="wrClock"></span></div>
+    <div class="bar" style="margin-top:10px;gap:8px">
+      <button class="go" id="wrHand" data-action="handInWriting">Hand it in</button>
+      <button class="ghost" data-action="returnToSession">← Back to Ananya</button>
+    </div>
+    <div class="err" id="wrMsg"></div>
+  </div>
+  <div class="card hidden" id="wrFeedback"></div>
+</main>
+
 <main id="results" class="hidden">
   <div class="card">
     <div class="k">Result</div>
@@ -211,6 +213,7 @@
   </div>
   <div class="card"><div class="k">Question by question</div><table><tbody id="resItems"></tbody></table></div>
   <div class="card"><div class="bar">
+    <button class="go hidden" id="nextPart" data-action="nextPart">Next part →</button>
     <button class="ghost" data-action="returnToSession">← Back to Ananya</button>
     <button class="ghost" data-action="goLanding">Home</button>
   </div></div>
@@ -238,9 +241,14 @@
   </div>
 
   <div class="card">
-    <div class="k">The flight</div>
+    <div class="k">The road to his exams</div>
     <div id="pFlight"><div class="sub">Loading…</div></div>
   </div>
+
+  <details class="card fold" id="pWritingFold">
+    <summary class="foldHead">His writing <span class="foldSum" id="pWritingSum"></span></summary>
+    <div id="pWriting" style="margin-top:8px"><div class="sub">Loading…</div></div>
+  </details>
 
   <div class="card" id="reqCard" style="display:none"><details>
     <summary class="foldHead">Questions he asked for</summary>
@@ -261,11 +269,7 @@
     <div id="ambiguousBox"><div class="sub">Loading…</div></div>
   </details></div>
 
-  <div class="card"><details id="examsFold">
-    <summary class="foldHead">Exams — dates, how each works, the plan</summary>
-    <div id="bankExams" style="margin-top:10px"><div class="sub">Loading…</div></div>
-  </details></div>
-
+  
   <div class="card"><details id="papersDetails">
     <summary class="foldHead">Files you uploaded</summary>
     <div style="margin-top:10px">
@@ -291,79 +295,95 @@
   </details></div>
 </main>
 
+<!-- parent exams: one card per exam -->
+<main id="pexams" class="hidden">
+  <div id="pexamList"><div class="card"><div class="sub">Loading…</div></div></div>
+</main>
+
 <!-- settings: one place for every setting -->
 <main id="settings" class="hidden">
-  <details class="card" id="spendWrap" open>
-    <summary class="foldHead">AI balance</summary>
-    <div id="spendCard" style="margin-top:10px"></div>
-  </details>
+<details class="card fold" id="spendWrap">
+  <summary class="foldHead">AI balance <span class="foldSum" id="spendSum"></span></summary>
+  <div id="spendCard" style="margin-top:10px"></div>
+</details>
 
-  <details class="card">
-    <summary class="foldHead">Passwords</summary>
-    <div style="margin-top:10px">
-      <label class="k">Your new password</label>
-      <div class="bar"><input id="accPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
-        <button class="ghost small" data-action="savePassword">Save</button></div>
-      <div class="hint" id="accMsg" style="margin-top:6px"></div>
-      <label class="k" style="margin-top:12px">Atharv's new password</label>
-      <div class="bar"><input id="kidPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
-        <button class="ghost small" data-action="saveChildPassword">Save</button></div>
-      <div class="hint" id="kidMsg" style="margin-top:6px"></div>
-    </div>
-  </details>
-
-  <details class="card">
-    <summary class="foldHead" style="color:var(--red)">Start again</summary>
-    <div style="margin-top:10px;display:grid;gap:14px">
-      <div>
-        <div class="sub">Wipe his answers, scores and sessions. The questions stay.</div>
-        <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-          <select id="wipeFrom" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-            <option value="all">everything</option>
-            <option value="7">the last 7 days</option>
-            <option value="30">the last 30 days</option>
-          </select>
-          <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)" data-action="wipeHistory">Wipe his history…</button>
-        </div>
-      </div>
-      <div>
-        <div class="sub">Wipe questions for one exam.</div>
-        <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-          <select id="wipeExam" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-            <option value="">every exam</option><option value="aas">AAS</option><option value="amc">AMC</option>
-            <option value="edutest">Edutest</option><option value="icas">ICAS</option><option value="olympiad">Olympiad</option>
-          </select>
-          <select id="wipeOrigin" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-            <option value="auto">written by Ananya</option><option value="upload">from your files</option><option value="">both</option>
-          </select>
-          <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)" data-action="wipeQuestions">Wipe those questions…</button>
-        </div>
-      </div>
-      <div id="wipeProg" class="hidden">
-        <div class="rowProg" style="margin-bottom:6px"><span id="wipeBar" style="width:0%"></span></div>
-        <div class="sub" id="wipeText">Working…</div>
-      </div>
-      <div class="err" id="resetMsg"></div>
-    </div>
-  </details>
-</main>
-
-<!-- parent help: what runs by itself, when, and what it last found -->
-<main id="phelp" class="hidden">
-  <div class="card">
-    <div class="foldHead">What runs by itself</div>
-    <div class="sub" style="margin:4px 0 10px">Each check, when it runs, and what it found last time.</div>
-    <div id="scanList"><div class="sub">Loading…</div></div>
+<details class="card fold">
+  <summary class="foldHead">Passwords <span class="foldSum">Yours · Atharv's</span></summary>
+  <div style="margin-top:10px">
+    <label class="k">Your new password</label>
+    <div class="bar"><input id="accPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
+      <button class="ghost small" data-action="savePassword">Save</button></div>
+    <div class="hint" id="accMsg" style="margin-top:6px"></div>
+    <label class="k" style="margin-top:12px">Atharv's new password</label>
+    <div class="bar"><input id="kidPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
+      <button class="ghost small" data-action="saveChildPassword">Save</button></div>
+    <div class="hint" id="kidMsg" style="margin-top:6px"></div>
   </div>
-  <details class="card" id="rulesFold">
-    <summary class="foldHead">What Ananya is told</summary>
-    <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
-  </details>
-  <div class="card"><div class="bar" style="justify-content:space-between;align-items:center">
-    <span class="sub" id="helpVer">—</span>
-    <button class="ghost small" data-action="freshCopy">Refresh the app</button>
-  </div></div>
+</details>
+
+<details class="card fold" id="roundFold">
+  <summary class="foldHead">Start a new round <span class="foldSum" id="roundSum"></span></summary>
+  <div style="margin-top:10px">
+    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers stay in the Journal,
+      and you can compare this round with the last one. You can undo it for 7 days.</div>
+    <div class="bar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <select id="roundExam" class="sel"></select>
+      <button class="go small" data-action="startRound">Start a new round</button>
+    </div>
+    <div class="err" id="roundMsg"></div>
+    <div id="roundList" style="margin-top:10px"></div>
+    <div id="roundCompare" style="margin-top:10px"></div>
+    <details style="margin-top:14px">
+      <summary class="sub" style="cursor:pointer">Need to erase for good?</summary>
+      <div style="margin-top:8px;display:grid;gap:12px">
+        <div>
+          <div class="sub">Delete his answers, scores and sessions permanently. The questions stay. This cannot be undone.</div>
+          <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+            <select id="wipeFrom" class="sel">
+              <option value="all">everything</option>
+              <option value="7">the last 7 days</option>
+              <option value="30">the last 30 days</option>
+            </select>
+            <button class="ghost small danger" data-action="wipeHistory">Delete his history…</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub">Delete questions for one exam.</div>
+          <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+            <select id="wipeExam" class="sel">
+              <option value="">every exam</option><option value="aas">AAS</option><option value="amc">AMC</option>
+              <option value="edutest">Edutest</option><option value="icas">ICAS</option><option value="olympiad">Olympiad</option>
+            </select>
+            <select id="wipeOrigin" class="sel">
+              <option value="auto">written by Ananya</option><option value="upload">from your files</option><option value="">both</option>
+            </select>
+            <button class="ghost small danger" data-action="wipeQuestions">Delete those questions…</button>
+          </div>
+        </div>
+        <div id="wipeProg" class="hidden">
+          <div class="rowProg" style="margin-bottom:6px"><span id="wipeBar" style="width:0%"></span></div>
+          <div class="sub" id="wipeText">Working…</div>
+        </div>
+        <div class="err" id="resetMsg"></div>
+      </div>
+    </details>
+  </div>
+</details>
+
+<details class="card fold" id="scanFold">
+  <summary class="foldHead">What runs by itself <span class="foldSum" id="scanSum"></span></summary>
+  <div id="scanList" style="margin-top:6px"><div class="sub">Loading…</div></div>
+</details>
+
+<details class="card fold" id="rulesFold">
+  <summary class="foldHead">What Ananya is told</summary>
+  <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
+</details>
+
+<div class="card fold"><div class="foldHead" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+  App <span class="foldSum"><span id="helpVer">—</span> · <button class="linkBtn" data-action="freshCopy">Refresh</button></span></div></div>
 </main>
+
 
 <div id="upPanel" class="card hidden">
   <div class="bar" style="justify-content:space-between;align-items:center">
@@ -405,17 +425,6 @@
 
 <!-- logging work done away from the app -->
 <!-- timetable -->
-<main id="timetable" class="hidden">
-  <div class="card"><div class="illo illoSide" data-illo="countdown"></div>
-    <div class="k">Exams</div>
-    <div class="sub">Everything about each exam, in one place: when it is, how the paper works (from the exam's own
-      website), and the plan — its topics spread between today and the day. A topic counts as done at 60 per cent.</div>
-  </div>
-  <div id="ttBody"></div>
-  <div class="card"><div class="bar">
-    <button class="ghost small" data-action="openTimetable">Refresh</button>
-  </div></div>
-</main>
 
 <!-- help -->
 <main id="help" class="hidden">
@@ -450,66 +459,36 @@
 <!-- the journal -->
 <main id="journal" class="hidden">
   <div class="card">
-    <div class="k">Journal</div>
-    <div class="big" style="font-size:21px">What we have done</div>
+    <div class="big" style="font-size:21px">Journal</div>
     <div class="sub">One note per session, newest first. Tap one to read it again.</div>
   </div>
   <div class="card"><div id="journalList"><div class="sub">Loading…</div></div></div>
-  <div class="card"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="card backAnanya"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- the formula board -->
 <main id="formula" class="hidden">
   <div class="card">
-    <div class="k">Formula board</div>
-    <div class="big" style="font-size:21px">What belongs on your wall</div>
+    <div class="big" style="font-size:21px">Formula board</div>
     <div class="sub">The board beside your desk. Tick a card once you have written it there, in your own hand.</div>
   </div>
   <div class="card"><div id="formulaList"><div class="sub">Loading…</div></div></div>
-  <div class="card"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="card backAnanya"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- how it is going -->
 <main id="dash" class="hidden">
   <div class="card">
-    <div class="k">The flight</div>
-    <div id="dashFlight"><div class="sub">Loading…</div></div>
+    <div class="k">The road to your exams</div>
+    <div id="dashRoad"></div>
   </div>
-
   <div class="card">
-    <div class="k">Progress</div>
-    <div class="big" style="font-size:22px" id="dashHead">—</div>
-    <div class="sub" id="dashSub"></div>
+    <div class="sub">Last 7 days</div>
+    <div class="stats" id="weekStats"></div>
   </div>
-
-  <div class="card">
-    <div class="k">Through the plan</div>
-    <div id="planBar"></div>
-  </div>
-
-  <div class="card">
-    <div class="k">Olympiad · 24 topics</div>
-    <div id="chapBar"></div>
-  </div>
-
-  <div class="card">
-    <div class="k">Each exam</div>
-    <div id="examBars"></div>
-    <div class="hint">Coverage is how much of that exam's question bank he has answered correctly and not since forgotten. Below 30 questions loaded, the verdict stays “Need more data” — that is honest, not a bug.</div>
-  </div>
-
-  <div class="card">
-    <div class="k">The last six weeks</div>
-    <div id="weekBars"></div>
-  </div>
-
-  <div class="card">
-    <div class="k">Go back to</div>
-    <div class="bar">
-      <button class="ghost" data-action="openJournal">Journal</button>
-      <button class="ghost" data-action="openFormula">Formula board</button>
-    </div>
-  </div>
+  <div id="dashExams"><div class="card"><div class="sub">Loading…</div></div></div>
+  <div class="secHead">Work on next</div>
+  <div class="card" id="workOn"><div class="sub">Loading…</div></div>
   <div class="card"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
@@ -549,6 +528,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.108.0"></script>
+<script type="module" src="./assets/app.js?v=3.110.0"></script>
 </body>
 </html>

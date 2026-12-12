@@ -167,3 +167,14 @@ export const exam_counts = (args) => call((a) => sb.rpc("exam_counts", a), args)
 export const figure_crop = (args) => call((a) => sb.rpc("figure_crop", a), args);
 
 export const table = (name) => sb.from(name);
+export const exam_board = (args) => call((a) => sb.rpc("exam_board", a), args);
+export const start_round = (args) => call((a) => sb.rpc("start_round", a), args);
+export const undo_round = (args) => call((a) => sb.rpc("undo_round", a), args);
+export const rounds_view = (args) => call((a) => sb.rpc("rounds_view", a), args);
+export const exam_news = (args) => call((a) => sb.rpc("exam_news", a), args);
+export const mark_exam_seen = (args) => call((a) => sb.rpc("mark_exam_seen", a), args);
+export const exam_parts = (args) => call((a) => sb.rpc("exam_parts", a), args);
+export const save_writing = (args) => call((a) => sb.rpc("save_writing", a), args);
+export const set_writing_feedback = (args) => call((a) => sb.rpc("set_writing_feedback", a), args);
+export const writing_list = (args) => call((a) => sb.rpc("writing_list", a), args);
+export const writing_prompt = (args) => call((a) => sb.rpc("writing_prompt", a), args);

@@ -1,13 +1,13 @@
 // tests/qa/coach_run.mjs — sends every scenario to the live coach, checks each reply, and asks qa-judge to grade it.
 //   node coach_run.mjs child|parent [limit]
 import { env, signIn, fn, rpc, pool, save } from "./lib.mjs";
-import { allChild, parentScenarios } from "./scenarios.mjs";
+import { allChild, parentScenarios, sectionScenarios } from "./scenarios.mjs";
 
 const who = process.argv[2] || "child";
 const limit = Number(process.argv[3] || 0);
 const e = env();
-const token = who === "child" ? await signIn(e.child.email, e.child.password) : await signIn(e.parent.email, e.parent.password);
-let list = who === "child" ? allChild() : parentScenarios();
+const token = who !== "parent" ? await signIn(e.child.email, e.child.password) : await signIn(e.parent.email, e.parent.password);
+let list = who === "child" ? allChild() : who === "sections" ? sectionScenarios() : parentScenarios();
 if (limit) list = list.slice(0, limit);
 
 // the true facts a parent's answer is checked against, read the same way the screens read them
@@ -41,6 +41,8 @@ function deterministic(s, res) {
   const start = res.json?.start ?? null;
   if (s.start === "none" && start) fails.push(`a start button appeared before he agreed: ${JSON.stringify(start)}`);
   if (s.start === "required" && !start) fails.push("no start button after he said yes");
+  if (s.startAction && start && start.action !== s.startAction) fails.push(`the start button is "${start.action}", not "${s.startAction}"`);
+  if (start && start.action === "writing" && !start.chapter) fails.push("a writing start button names no writing topic");
   if (start && start.action === "quest" && !start.title && !start.chapter) fails.push(`start button names nothing: ${JSON.stringify(start)}`);
   // parent: the ready count and the date must be the real ones when asked directly
   if (s.who === "parent" && s.factKey?.startsWith("count:") && /ready/i.test(s.say)) {
@@ -58,8 +60,8 @@ const t0 = Date.now();
 const results = await pool(list, Number(process.env.QA_PAR || 6), async (s, i) => {
   const messages = [...(s.history ?? []).map((m) => ({ role: m.role === "coach" ? "coach" : "atharv", content: m.content })),
                     ...(s.say ? [{ role: "atharv", content: s.say }] : [])];
-  const body = who === "child"
-    ? { mode: s.mode ?? "reply", track: "aas", chapter: null, messages, onScreen: null }
+  const body = who !== "parent"
+    ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
     : { mode: "parent", messages: [{ role: "atharv", content: s.say }] };
   let res = await fn("coach-chat", body, token);
   if (res.status === 0 || res.status >= 500) res = await fn("coach-chat", body, token);   // one retry on a network fault

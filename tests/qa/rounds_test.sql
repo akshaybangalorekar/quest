@@ -1,0 +1,112 @@
+-- tests/qa/rounds_test.sql — "Start a new round", the labels and "what changed", checked against the live database.
+-- Everything runs inside one transaction that is rolled back, so nothing is left behind.
+-- Run with: psql -v child=<test child id> -v parent=<test parent id> -f tests/qa/rounds_test.sql
+\set ON_ERROR_STOP 1
+begin;
+select set_config('qa.child', :'child', true), set_config('qa.parent', :'parent', true);
+
+-- inside this transaction the test parent looks after the test child only
+delete from guardians where parent_id = current_setting('qa.parent')::uuid;
+insert into guardians (parent_id, student_id) values (current_setting('qa.parent')::uuid, current_setting('qa.child')::uuid);
+
+create temp table qa_result (n serial, name text, ok boolean, detail text) on commit drop;
+create or replace function pg_temp.check(p_name text, p_ok boolean, p_detail text default '') returns void
+language sql as $$ insert into qa_result (name, ok, detail) values (p_name, coalesce(p_ok, false), p_detail) $$;
+create or replace function pg_temp.as_user(p uuid) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true),
+         set_config('request.jwt.claim.sub', p::text, true) $$;
+
+do $$
+declare
+  c uuid := current_setting('qa.child')::uuid; p uuid := current_setting('qa.parent')::uuid;
+  t1 int; t2 int; fam text; b json; e json; r json; rid bigint; ok boolean;
+begin
+  -- two official AAS topics to work with
+  select s.n into t1 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n limit 1;
+  select s.n into t2 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n offset 1 limit 1;
+  perform pg_temp.check('AAS has official topics', t1 is not null and t2 is not null, format('%s, %s', t1, t2));
+
+  -- t1: 9 of 10 right (strong); t2: 3 of 6 right (needs more practice)
+  insert into attempts (student_id, chapter, idx, ok, created_at)
+    select c, t1, 900000 + g, g <> 3, now() - interval '1 minute' * g from generate_series(1, 10) g;
+  insert into attempts (student_id, chapter, idx, ok, created_at)
+    select c, t2, 900100 + g, g % 2 = 0, now() - interval '1 minute' * g from generate_series(1, 6) g;
+
+  perform pg_temp.as_user(c);
+  b := exam_board();
+  e := (select x from json_array_elements(b->'exams') x where x->>'family' = 'aas');
+  perform pg_temp.check('child: the AAS card is there', e is not null);
+  perform pg_temp.check('child: 9 of 10 right is Strong',
+    (select t->>'label' from json_array_elements(e->'topics') t where (t->>'n')::int = t1) = 'strong');
+  perform pg_temp.check('child: 3 of 6 right is Needs more practice',
+    (select t->>'label' from json_array_elements(e->'topics') t where (t->>'n')::int = t2) = 'practice');
+  perform pg_temp.check('child: the to-be-sorted tab is never a topic',
+    not exists (select 1 from json_array_elements(e->'topics') t where t->>'title' ~* 'to be sorted'));
+  perform pg_temp.check('child: today counts his answers', (b->'today'->>'answered')::int >= 16);
+  perform pg_temp.check('child: the weakest topic is on Work on next',
+    exists (select 1 from json_array_elements(b->'work_on') w where (w->>'n')::int = t2));
+
+  -- the child cannot start or undo a round, or read the parent's views
+  begin perform start_round('aas'); ok := false; exception when others then ok := true; end;
+  perform pg_temp.check('child cannot start a round', ok);
+  perform pg_temp.check('child sees no rounds view', rounds_view() is null);
+  perform pg_temp.check('child sees no exam news', exam_news()::text = '{}');
+
+  -- the parent sees the same labels as the child
+  perform pg_temp.as_user(p);
+  perform pg_temp.check('parent sees the same board as the child', exam_board()::jsonb->'exams' = b::jsonb->'exams');
+
+  -- a new round for AAS: AAS counts again from now, other exams do not move
+  r := start_round('aas'); rid := (r->>'id')::bigint;
+  b := exam_board();
+  e := (select x from json_array_elements(b->'exams') x where x->>'family' = 'aas');
+  perform pg_temp.check('round: AAS strong count is 0 after a new round', (e->>'strong')::int = 0);
+  perform pg_temp.check('round: AAS shows when it counts from', e->>'round_from' is not null);
+  perform pg_temp.check('round: other exams have no round',
+    not exists (select 1 from json_array_elements(b->'exams') x where x->>'family' <> 'aas' and x->>'round_from' is not null));
+  perform pg_temp.check('round: nothing was deleted', (select count(*) from attempts where student_id = c and idx >= 900000) = 16);
+
+  -- new answers after the round count; the comparison shows before and after
+  insert into attempts (student_id, chapter, idx, ok, created_at)
+    select c, t2, 900200 + g, true, now() + interval '1 second' * g from generate_series(1, 8) g;
+  e := (select x from json_array_elements(exam_board()->'exams') x where x->>'family' = 'aas');
+  perform pg_temp.check('round: 8 of 8 right since the round is Strong',
+    (select t->>'label' from json_array_elements(e->'topics') t where (t->>'n')::int = t2) = 'strong');
+  r := rounds_view();
+  perform pg_temp.check('round: the comparison shows 3/6 before and 8/8 now',
+    exists (select 1 from json_array_elements(r->'compare') x where (x->>'n')::int = t2
+             and (x->>'before_right')::int = 3 and (x->>'before_tried')::int = 6 and (x->>'now_right')::int = 8));
+  perform pg_temp.check('round: it can be undone', (select (x->>'can_undo')::boolean from json_array_elements(r->'rounds') x where (x->>'id')::bigint = rid));
+
+  -- undo: back to counting everything
+  perform undo_round(rid);
+  e := (select x from json_array_elements(exam_board()->'exams') x where x->>'family' = 'aas');
+  perform pg_temp.check('undo: AAS counts from before the round again', e->>'round_from' is null
+    and (select t->>'label' from json_array_elements(e->'topics') t where (t->>'n')::int = t1) = 'strong');
+
+  -- two rounds in a row; every exam
+  perform start_round('aas'); perform start_round(null);
+  perform pg_temp.check('two rounds: both in force', json_array_length(rounds_view()->'rounds') = 2);
+  perform pg_temp.check('every-exam round: no exam counts older answers',
+    not exists (select 1 from json_array_elements(exam_board()->'exams') x where (x->>'strong')::int > 0
+                  and x->>'family' <> 'aas'));
+
+  -- after 7 days a round cannot be undone
+  update rounds set started_at = now() - interval '8 days' where student_id = c;
+  begin perform undo_round((select max(id) from rounds where student_id = c)); ok := false; exception when others then ok := true; end;
+  perform pg_temp.check('undo is refused after 7 days', ok);
+  perform pg_temp.check('the undo link is gone after 7 days',
+    not exists (select 1 from json_array_elements(rounds_view()->'rounds') x where (x->>'can_undo')::boolean));
+
+  -- what changed: a new upload shows, and opening the card clears it
+  insert into papers (student_id, exam, title, role, created_at) values (c, 'AAS', 'QA-news-paper.pdf', 'paper', now());
+  perform pg_temp.check('news: a new upload shows on the AAS card',
+    exists (select 1 from json_array_elements(exam_news()->'aas'->'items') i where i->>'text' like 'QA-news-paper uploaded%'));
+  perform mark_exam_seen('aas');
+  perform pg_temp.check('news: opening the card clears it', not (exam_news()::jsonb ? 'aas'));
+end $$;
+
+select case when ok then 'PASS' else 'FAIL' end as result, name, detail from qa_result order by n;
+select count(*) filter (where ok) || ' passed, ' || count(*) filter (where not ok) || ' failed' as summary from qa_result;
+do $$ begin if exists (select 1 from qa_result where not ok) then raise exception 'some round checks failed'; end if; end $$;
+rollback;

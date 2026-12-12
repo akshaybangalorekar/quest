@@ -204,9 +204,41 @@ Deno.serve(async (req) => {
     const write = (table: string) => (isQA ? noop : admin.from(table)) as any;
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen } = await req.json();
+    const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen,
+            prompt: wPrompt = "", body: wBody = "", notes = "", minutes = 25, seconds = 0 } = await req.json();
     // the parent's Help screen shows the coach's instructions word for word — no model call
     if (mode === "rules") return json({ child: PERSONA_CHILD, parent: PERSONA_PARENT, manual: MANUAL });
+
+    // his written piece: feedback against the criteria the exams publish (ideas, structure, language, accuracy).
+    // Never a mark or a band that could be taken for an official score.
+    if (mode === "writing") {
+      const words = String(wBody).trim().split(/\s+/).filter(Boolean).length;
+      const sys = `${PERSONA_CHILD}
+
+You are giving feedback on a piece he wrote for practice, as in the AAS and Edutest written-expression tests.
+Judge it against four things: IDEAS (relevant, interesting, developed), STRUCTURE (beginning, middle, end; paragraphs),
+LANGUAGE (precise words, varied sentences, voice) and ACCURACY (spelling, punctuation, grammar).
+Rules: never give a mark, score, band or grade, and never say what an examiner "would give". Quote his own words when
+you praise or suggest. Be warm, specific and short: an 11-year-old reads this. If he wrote very little, say kindly that
+the first job next time is to keep going for the whole time. If the piece is off the prompt, say so plainly.
+If it looks copied from somewhere, say you want to hear his own voice.
+What a strong answer to this prompt contains: ${String(notes).slice(0, 400)}
+Reply with JSON only:
+{"works":["one or two specific things that work, quoting him"],"stronger":["two specific changes, each with how"],
+ "next":"one thing to try in the next piece","criteria":{"ideas":"strong|getting there|work on it",
+ "structure":"…","language":"…","accuracy":"…"}}`;
+      const r = await llmFetch("child", { body: JSON.stringify({ model: MODEL, temperature: 0.3, max_tokens: 900,
+        messages: [{ role: "system", content: sys },
+                   { role: "user", content: `PROMPT: ${String(wPrompt).slice(0, 400)}\nTIME: ${minutes} minutes, he used ${Math.round(Number(seconds) / 60)}\nWORDS: ${words}\nHIS PIECE:\n${String(wBody).slice(0, 6000)}` }] }) });
+      if (!r.ok) return json({ error: "model call failed", detail: (await r.text()).slice(0, 200) }, 502);
+      const raw = String((await r.json())?.choices?.[0]?.message?.content ?? "");
+      try {
+        const fb = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+        const bad = /\b(\d+\s*(\/|out of)\s*\d+|band\s*\d|grade [a-e]\b|score of)/i;
+        if (bad.test(JSON.stringify(fb))) return json({ error: "feedback named a mark" }, 422);
+        return json({ feedback: { ...fb, words } });
+      } catch { return json({ error: "feedback was not readable" }, 422); }
+    }
     const toParent = mode === "parent" || mode === "parent-weekly";
     // one context for both threads: parent_context had drifted and was throwing, which made every
     // parent turn arrive with an empty record — that is why she kept saying "nothing has been read".
@@ -262,6 +294,12 @@ Deno.serve(async (req) => {
       try { const { data: pl } = await asUser.rpc("papers_list"); files = pl ?? []; } catch (e) { console.error("papers list failed:", e); }
       try { const { data: ec } = await asUser.rpc("exam_counts"); counts = ec ?? []; } catch (e) { console.error("exam counts failed:", e); }
     }
+    // the truth without the old per-topic and per-exam figures: exam_board is the one source for those now
+    const trimTruth = (t: any) => {
+      if (!t || typeof t !== "object") return {};
+      const { families: _f, journey: _j, specs: _s, readiness: _r, ...rest } = t;
+      return rest;
+    };
     const melb = (d: unknown) => d ? new Date(String(d)).toLocaleDateString("en-AU",
       { timeZone: "Australia/Melbourne", day: "numeric", month: "short", year: "numeric" }) : "";
     const reviewLines = ambiguous.map((q: any) =>
@@ -273,22 +311,33 @@ Deno.serve(async (req) => {
         `${k ? `with its answer key "${k.title}" (answers checked against it)` : "no answer key (answers worked out by you)"}, ` +
         `reading: ${f.stage}, ${f.questions} questions, ${f.ready} ready, ${f.to_review} waiting for review`;
     }).join("\n");
+    // his progress exactly as his Progress page and the parent's screens show it: one label per official topic
+    let progressText = "not loaded";
+    try {
+      const { data: bd } = await asUser.rpc("exam_board");
+      const L: Record<string, string> = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
+      progressText = ((bd?.exams ?? []) as any[]).filter((e) => e.total).map((e) =>
+        `${e.name} (${e.exam_on ? `sits ${melb(e.exam_on)}, ${e.days_left} days` : "no date"}; ${e.strong} of ${e.total} topics strong` +
+        `${e.round_from ? `; a NEW ROUND started ${melb(e.round_from)} — progress counts only from then, never quote older scores as current` : ""}): ` +
+        (e.topics ?? []).map((t: any) => `${t.title} — ${L[t.label] ?? t.label}${t.tried ? ` (${t.right} of last ${t.tried})` : ""}`).join("; ")).join("\n")
+        + `\nLast 7 days: ${bd?.week?.answered ?? 0} answered, ${bd?.week?.right_pct ?? "—"}% right. Today: ${bd?.today?.answered ?? 0} answered, ${bd?.today?.right ?? 0} right.`;
+    } catch (e) { console.error("exam board failed:", e); }
     const countLines = counts.map((r: any) => `- ${r.exam}: ${r.total} questions, ${r.ready} ready for him, ${r.attempted ?? 0} attempted`).join("\n");
 
     // the official topics he can start, per exam — the start button may only ever name one of these
-    const topicMap: Record<number, { title: string; exam: string }> = {};
+    const topicMap: Record<number, { title: string; exam: string; note?: string; subject?: string }> = {};
     try {
       const { data: ex } = await admin.from("exams").select("id, key");
       const keyOf = Object.fromEntries((ex ?? []).map((e: any) => [e.id, e.key]));
-      const { data: ts } = await admin.from("strands").select("n, title, exam_id, subject").eq("source", "book")
-        .or("subject.is.null,subject.eq.maths").order("n");
+      const { data: ts } = await admin.from("strands").select("n, title, exam_id, subject, section").eq("source", "book").order("n");
       for (const t of (ts ?? []) as any[]) {
-        if (/verbal|reading|to be sorted/i.test(t.title)) continue;
-        topicMap[t.n] = { title: String(t.title).split(" · ").pop() ?? t.title, exam: keyOf[t.exam_id] ?? "" };
+        if (/to be sorted/i.test(t.title)) continue;
+        const part = t.subject && t.subject !== "maths" ? ` [${t.section ?? t.subject}${t.subject === "writing" ? ", WRITING: start {\"action\":\"writing\",\"chapter\":" + t.n + "}" : ""}]` : "";
+        topicMap[t.n] = { title: String(t.title).split(" · ").pop() ?? t.title, exam: keyOf[t.exam_id] ?? "", note: part, subject: t.subject ?? "maths" };
       }
     } catch (e) { console.error("topics failed:", e); }
     const topicLines = Object.entries(topicMap).reduce((acc: Record<string, string[]>, [n, t]) => {
-      (acc[t.exam] = acc[t.exam] ?? []).push(`${t.title}=${n}`); return acc; }, {});
+      (acc[t.exam] = acc[t.exam] ?? []).push(`${t.title}=${n}${t.note ?? ""}`); return acc; }, {});
     const topicText = Object.entries(topicLines).map(([e, l]) => `${e.toUpperCase()}: ${l.join(", ")}`).join("\n");
 
     // the uploaded papers he can practise, each with the chapter its questions sit in, for the start button
@@ -318,9 +367,11 @@ Deno.serve(async (req) => {
       `Child: ${c.student ?? "Atharv"}. XP ${c.xp ?? 0}, streak ${c.streak ?? 0} days.`,
       `Attempts: ${c.attempts_total ?? 0} in total, ${c.attempts_7d ?? 0} in the last 7 days, accuracy ${c.accuracy_7d ?? 0}% over the last week.`,
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
-      `Exam readiness: ${JSON.stringify(c.readiness ?? [])}`,
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
+      `HIS PROGRESS BY TOPIC — the same labels he and the parent see (Strong = 8+ of his last 10 right, Scope for
+       improvement = 5–7, Needs more practice = 4 or fewer or under 5 tried). Use these words, not percentages of the
+       bank:\n${progressText}`,
       `QUESTIONS PER EXAM — the same figures the Bank shows. "Ready" is what he can be given; quote ready when asked
        how many are ready:\n${countLines || "not loaded"}`,
       `FILES THE PARENT UPLOADED — exactly as the Bank lists them; never call a file official unless it says OFFICIAL:\n${fileLines || "none"}`,
@@ -331,7 +382,9 @@ Deno.serve(async (req) => {
        moment; if it is empty then nothing has been read yet: ${JSON.stringify(c.material ?? [])}`,
       `WHERE YOU MAY DRAW FROM (nothing else — not the open internet, not memory): ${JSON.stringify(c.training ?? [])}`,
       `THE ONE SOURCE OF TRUTH — every number you may say about him comes from here, read live at this moment.
-       Nothing else in this message is a source of numbers: ${JSON.stringify(c.truth ?? {})}`,
+       Nothing else in this message is a source of numbers. Progress per topic, exam dates and days left come
+       ONLY from HIS PROGRESS BY TOPIC above (the old "families", "topics_done", "preparedness" and "journey" figures
+       are left out on purpose): ${JSON.stringify(trimTruth(c.truth))}`,
       `Weakest techniques: ${JSON.stringify(c.weak ?? [])}`,
       `Recent tests: ${JSON.stringify(c.recent_tests ?? [])}`,
       `Chapter progress: ${JSON.stringify(c.chapters ?? [])}`,
@@ -351,6 +404,7 @@ Deno.serve(async (req) => {
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
       `Exam note: ELMS at McKinnon is an Edutest paper, the same family as Kilvington — preparation for one counts for the other.`,
       `UPLOADED PAPERS HE CAN PRACTISE (one question at a time, any time — practice is not a test):\n${paperLines || "none"}`,
+      `HIS PROGRESS BY TOPIC — the same labels he sees on his Progress page. Use these words:\n${progressText}`,
       `OFFICIAL TOPICS HE CAN START, by exam, as Topic=number. When he agrees to a topic, "start" uses
        {"action":"quest","chapter":<that number>} — the topic of the exam you are working on that the skill belongs to
        (ratio and percentages belong to the number topic). Never a number that is not in this list, never one from
@@ -382,7 +436,6 @@ Deno.serve(async (req) => {
       `His weak areas: ${JSON.stringify(c.weak ?? [])}`,
       `What he has done today: ${JSON.stringify(c.today_attempts ?? [])}`,
       `Recent tests: ${JSON.stringify(c.recent_tests ?? [])}`,
-      `Content readiness: ${JSON.stringify(c.readiness ?? [])}`,
       note ? `Extra note from the app: ${note}` : "",
     ].filter(Boolean).join("\n");
 
@@ -501,6 +554,13 @@ Deno.serve(async (req) => {
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
           let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
+          if (start && start.action === "writing") {
+            const n = Number(start.chapter);
+            if (!topicMap[n] || topicMap[n].subject !== "writing") start = { action: "quest", chapter: null };
+          }
+          if (start && start.action === "quest" && topicMap[Number(start.chapter)]?.subject === "writing") {
+            start = { ...start, action: "writing" };   // a writing topic is written, never served as questions
+          }
           if (start && start.action === "quest") {
             const n = Number(start.chapter);
             // a chapter that is not an official topic (or a stale plan number) is never put on his button
