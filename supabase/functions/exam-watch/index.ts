@@ -173,7 +173,7 @@ If nothing has changed, reply {"findings":[]}.`;
     if (!row) continue;
 
     // a date finding also moves the timetable
-    if (f.kind === "date" && f.sits_on && /^\d{4}-\d{2}-\d{2}$/.test(f.sits_on) && f.sits_on !== row.sits_on) {
+    if (false && f.kind === "date" && f.sits_on && /^\d{4}-\d{2}-\d{2}$/.test(f.sits_on) && f.sits_on !== row.sits_on) {   // dates are the parent's — never moved by an AI
       await supa.from("exam_calendar").update({ sits_on: f.sits_on, date_status: "checked" }).eq("id", row.id);
     }
 

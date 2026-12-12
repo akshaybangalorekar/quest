@@ -140,6 +140,7 @@ Reply with JSON only:
     if (!when) continue;                                  // nothing said, or not a usable date
     if (!hostAllowed(row.exam, String(d.source ?? ""))) continue;   // no official page, no change
     if (row.sits_on === when) continue;                   // nothing to do
+    if ((row as any).date_status === "confirmed") continue;   // a date a parent set is never moved
 
     await supa.from("exam_calendar").update({ sits_on: when, date_status: "checked" }).eq("id", (row as any).id);
     changes.push({ exam: row.exam, from: row.sits_on, to: when, source: d.source });

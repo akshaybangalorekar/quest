@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.103.0";
+import * as data from "./data.js?v=3.103.2";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -22,13 +22,11 @@ if (!createClient) {
   window.visualViewport?.addEventListener("scroll", set);
 })();
 
-/* exam dates are checked against the providers' pages on each login */
+/* exam dates are the parent's: each school sets its own, so no AI ever changes one. (This used to ask an AI,
+   from memory and without reading any page, on every login — it put back dates a parent had just corrected.
+   The format of each exam is read from the real official pages by learn-exams instead.) */
 async function checkExamDates() {
-  try {
-    const { data: due } = await sb.rpc("date_check_due", { p_hours: 12 });
-    if (due) sb.functions.invoke("exam-watch", { body: {} }).catch(() => {});
-    await paintDateBanner();
-  } catch (_) {}
+  try { await paintDateBanner(); } catch (_) {}
 }
 
 /* the one "needs attention" strip, at the top of every screen (no emails — the app says it itself).
@@ -426,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.103.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.103.2";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2459,15 +2457,14 @@ async function preparePages(paperId) {
 
 /* the topics costing him marks, worst first — the same list she is given */
 async function loadTough() {
-  const card = $("toughCard"), box = $("pTough");
-  if (!card || !box) return;
-  const data = (S.TR ?? {}).tough_topics ?? [];
-  const rows = data ?? [];
-  if (!rows.length) { card.style.display = "none"; return; }
-  card.style.display = "";
+  const box = $("pTough");
+  if (!box) return;
+  const rows = (S.TR ?? {}).tough_topics ?? [];
+  if (!rows.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="k" style="margin-bottom:4px">What the app has noticed</div>`;
   const cls = (v) => v === "struggling" ? "red" : v === "shaky" ? "amber"
     : v === "slow" ? "amber" : v === "coping" ? "ok" : "grey";
-  box.innerHTML = rows.map((r) => `
+  box.innerHTML += rows.map((r) => `
     <div class="upRow">
       <span class="upName">${esc(String(r.title).split(" · ").pop())}</span>
       <span class="upState">${r.correct}/${r.tries} right · ${r.accuracy}%${
@@ -2712,7 +2709,8 @@ async function goParent(opts) {
   if (!opts?.quiet) { show("parent"); S.view = "parent"; renderHard(); }
   const c = S.pctx ?? {};
   const me = (await sb.auth.getUser()).data?.user?.email ?? "";
-  $("pWho").textContent = me ? `Parent view · signed in as ${me}` : "Parent view";
+  void me;
+  $("pWho").textContent = "Parent view";
   if ($("hello")) $("hello").textContent = "Hello,";
   $("pChild").textContent = `${c.student?.name ?? "your child"} — how it is going`;
   const a = c.attempts ?? {}, se = c.sessions ?? {}, st = c.student ?? {};
@@ -2906,6 +2904,11 @@ async function uploadPaper() {
   const msg = $("upMsg"), btn = $("uploadBtn");
   if (!exam) { msg.textContent = "Choose the exam first."; return; }
   if (!qf) { msg.textContent = "Choose the question paper."; return; }
+  // an answer key on its own would be read as a paper of questions — stop that before anything is saved
+  if (/answer|key|solution/i.test(qf.name) && !af) {
+    msg.textContent = `"${qf.name}" looks like an answer key. Put the question paper in box 1 and this file in box 2, then upload them together.`;
+    return;
+  }
   const official = !!$("upOfficial")?.checked;
   const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
     : /amc/i.test(exam) ? "amc" : "olympiad";
@@ -5461,6 +5464,13 @@ registerActions({
     const { error } = await sb.rpc("set_exam_date", { p_exam: el.dataset.a0, p_on: v, p_confirmed: true });
     if (error) { el.disabled = false; alert("Could not save the date: " + error.message); return; }
     await renderExams($("bankExams"));
+  },
+  toggleHard: () => {
+    const w = $("hardWrap"); if (!w) return;
+    const open = w.style.display === "none";
+    w.style.display = open ? "" : "none";
+    $("hardBtn")?.classList.toggle("on", open);
+    if (open) { renderHard(); loadTough(); }
   },
   checkExamSites: async (el) => {
     const msg = $("formatsMsg");
