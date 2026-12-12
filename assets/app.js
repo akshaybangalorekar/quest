@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.108.0";
+import * as data from "./data.js?v=3.110.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -304,7 +304,8 @@ export function registerActions(map) {
   Object.assign(ACTIONS, map);
 }
 
-window.__actions = ACTIONS;   // read-only view for the checks
+window.__actions = ACTIONS;
+document.addEventListener("input", (e) => { if (e.target?.id === "wrBody") countWords(); });   // read-only view for the checks
 
 function runAction(el) {
   const name = el.dataset.action;
@@ -424,7 +425,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.108.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.110.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -567,144 +568,461 @@ async function dismissNote(id) {
   $("noteBar").innerHTML = "";
 }
 
-/* THE place for exams — the same screen for him and for a parent: when each exam is, how it works (from its
-   official site, via exam_profiles), and where he is in its topics. A parent also sees where each fact came from,
-   any site change waiting for a yes, and can ask for the sites to be checked now. Nothing else repeats this. */
-async function openTimetable() {
-  // a parent's one place is the Bank screen, with Exams folded open; he has his own Exams page
-  if (S.isParent) {
-    await openBank();
-    const f = $("examsFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    return;
-  }
-  show("timetable");
-  await renderExams($("ttBody"));
+/* ============================================================================
+   EXAMS AND PROGRESS — one read (exam_board), one look, for him and for a parent.
+   Labels come from his last 10 answers in a topic, counted from the start of the current round:
+   Strong = 8 or more right · Scope for improvement = 5 to 7 · Needs more practice = 4 or fewer, or under 5 answers.
+   ========================================================================== */
+const LABEL = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
+const SUBJECT_WORD = { maths: "Maths", reasoning: "Reasoning", verbal: "Verbal reasoning", reading: "Reading", writing: "Writing", general: "General ability" };
+
+async function loadBoard() {
+  try { const { data } = await sb.rpc("exam_board"); S.board = data ?? { exams: [] }; }
+  catch (e) { console.error("exam_board failed:", e); S.board = S.board ?? { exams: [] }; }
+  return S.board;
 }
 
-async function renderExams(box) {
+function longDay(d) {
+  return new Date(d + (String(d).length === 10 ? "T00:00:00" : "")).toLocaleDateString("en-AU",
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+function whenLine(e) {
+  if (!e.exam_on) return "Date not set yet";
+  const left = e.days_left;
+  return `${longDay(e.exam_on)} · ${left > 1 ? `${left} days to go` : left === 1 ? "tomorrow" : left === 0 ? "today" : "done"}`;
+}
+function practisedWord(e) {
+  const n = e.days_since;
+  return n === null || n === undefined ? "Not started" : n === 0 ? "Practised today" : n === 1 ? "Practised yesterday" : `Practised ${n} days ago`;
+}
+function statsHtml(cells) {
+  return cells.map(([n, w]) => `<div class="st"><b>${esc(String(n))}</b><span>${esc(w)}</span></div>`).join("");
+}
+function badgeHtml(e) {
+  return `<div class="badge" style="background:${esc(e.colour || "#6B6A63")}">${esc(e.badge || "")}</div>`;
+}
+
+/* the tiles: one per official topic, grouped by section when an exam has more than maths */
+function tilesHtml(topics) {
+  const list = topics ?? [];
+  if (!list.length) return `<div class="sub" style="margin-top:8px">No topics yet.</div>`;
+  const groups = {};
+  list.forEach((t) => { (groups[t.section || SUBJECT_WORD[t.subject] || "Maths"] ??= []).push(t); });
+  const many = Object.keys(groups).length > 1;
+  const tile = (t) => `<div class="tile t-${esc(t.label)}"><span>${esc(t.title)}${t.tried ? `<small>${t.right} of last ${t.tried} right</small>` : ""}</span><em>${esc(LABEL[t.label] ?? t.label)}</em></div>`;
+  return Object.entries(groups).map(([sub, ts]) =>
+    `${many ? `<div class="subjHead">${esc(sub)}</div>` : ""}<div class="tiles">${ts.map(tile).join("")}</div>`).join("") +
+    `<div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of his last 10 right</span>
+      <span><i style="background:#F5EBD9"></i>Scope for improvement: 5 to 7</span>
+      <span><i style="background:#EDE9DF"></i>Needs more practice: 4 or fewer, or under 5 tried</span></div>`;
+}
+
+/* how the paper works: a locked date, one table of parts, one line on what it expects, the syllabus folded */
+function paperHtml(e, p, parent) {
+  const secs = p?.sections ?? [];
+  const est = (s) => (s.from && s.from !== "official") || s.count_from;
+  const sup = (on) => on ? "<sup>e</sup>" : "";
+  const word = (a) => /written/i.test(a ?? "") && !/whole|number|box/i.test(a ?? "") ? "A written piece" : (a ? a.charAt(0).toUpperCase() + a.slice(1) : "—");
+  const rows = secs.map((s) => `<tr><td>${esc(s.part)}</td>
+      <td>${s.minutes ? `${s.minutes} min${sup(s.from && s.from !== "official")}` : "—"}</td>
+      <td>${s.questions ? `${s.questions}${sup(est(s))}` : "—"}</td><td>${esc(word(s.answers))}</td></tr>`).join("");
+  const anyEst = secs.some(est);
+  const calc = secs.some((s) => s.calculator === true) ? "Calculator allowed." : secs.length && secs.every((s) => s.calculator === false) ? "No calculator." : "";
+  const date = parent
+    ? `<button class="lockDate" data-action="editExamDate" data-a0="${esc(e.family)}">${lockSvg()}<b>${e.exam_on ? esc(longDay(e.exam_on)) : "No date yet"}</b>
+         <span class="hintR">${e.exam_on && e.days_left >= 0 ? `${e.days_left} days · ` : ""}tap to change</span></button>`
+    : `<div class="lockDate">${lockSvg()}<b>${e.exam_on ? esc(longDay(e.exam_on)) : "Date not set yet"}</b>
+         <span class="hintR">${e.exam_on && e.days_left >= 0 ? `${e.days_left} days to go` : ""}</span></div>`;
+  const checked = p?.checked_at ? new Date(p.checked_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
+  const src = (p?.sources ?? [])[0];
+  const pending = parent && p?.pending ? `<div style="background:#F6EBDD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px">
+      <b>The official site now says something different.</b>
+      ${(p.pending.changes ?? []).map((c) => `<div style="margin-top:6px"><b>${esc(c.field)}</b>: ${esc(Array.isArray(c.value) ? (c.field === "sections" ? c.value.map((x) => `${x.part}: ${x.questions ?? "?"} questions, ${x.minutes ?? "?"} minutes`).join(" · ") : c.value.join(", ")) : String(c.value ?? ""))}
+        <div class="sub">“${esc(c.quote)}” — <a href="${esc(c.url)}" target="_blank" rel="noopener">see the page</a></div></div>`).join("")}
+      <div class="bar" style="margin-top:8px">
+        <button class="mini" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="yes">Use it</button>
+        <button class="ghost small" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="no">Keep ours</button></div></div>` : "";
+  return `${date}
+    ${secs.length ? `<table class="ptable"><tr><th>Part</th><th>Time</th><th>Questions</th><th>Answers</th></tr>${rows}</table>` : ""}
+    <div class="estNote">${esc([calc, p?.style ?? ""].filter(Boolean).join(" "))}${anyEst ? ` <sup>e</sup> an estimate: the exam board does not publish this.` : ""}</div>
+    ${(p?.topics ?? []).length ? `<details class="eFold"><summary>Syllabus</summary><div class="sub" style="margin-top:6px">${esc(p.topics.join(" · "))}</div></details>` : ""}
+    ${pending}
+    ${src ? `<div class="srcLine">From <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(String(src.url).replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>${checked ? ` · checked ${esc(checked)}` : ""}</div>` : ""}`;
+}
+function lockSvg() {
+  return `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#6B6A63"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#6B6A63" stroke-width="2" fill="none"/></svg>`;
+}
+function examHead(e, extra) {
+  return `<div class="ehead">${badgeHtml(e)}<div style="flex:1"><h3>${esc(e.name)}${extra ?? ""}</h3><div class="when">${esc(whenLine(e))}</div></div></div>`;
+}
+
+/* Home: one card for hello and Ananya, then his exams */
+async function goLanding() {
+  if (S.isParent) { goParent(); return; }   // a parent never lands on the child's page
+  show("landing");
+  const c = S.ctx ?? {};
+  const myName = c.name ?? S.TR?.student?.name ?? S.profile?.name ?? "";
+  $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
+  askCoachWhatNow();
+  const b = await loadBoard();
+  $("todayStats").innerHTML = statsHtml([[b.today?.answered ?? 0, "answered today"], [b.today?.right ?? 0, "right"],
+    [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
+  const exams = b.exams ?? [];
+  const next = exams.find((e) => e.exam_on && e.days_left >= 0);
+  $("examCards").innerHTML = exams.map((e) => {
+    const pct = e.total ? Math.round((100 * e.strong) / e.total) : 0;
+    return `<button class="ecard" data-action="openTrack" data-a0="${esc(e.family)}">
+      ${examHead(e, next && next.family === e.family ? `<span class="nextTag">Next up</span>` : "")}
+      <div class="ebar"><i style="width:${pct}%"></i></div>
+      <div class="erow"><span>${e.total ? `${e.strong} of ${e.total} topics strong` : "No topics yet"}</span><span>${esc(practisedWord(e))}</span></div>
+    </button>`;
+  }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+}
+
+async function askCoachWhatNow() {
+  const say = $("coachSay"), go = $("coachGo");
+  // no model call here: she says hello herself when he opens the conversation
+  say.textContent = `${COACH} is ready. Tell her what you did at school today, and she'll pick the topic with you.`;
+  $("coachWhy").textContent = "";
+  S.planAction = null;
+  go.disabled = false;
+  const { data: openP } = await Promise.resolve(sb.rpc("open_paper")).catch(() => ({ data: null }));
+  if (openP && (openP.items ?? []).length) {
+    go.textContent = "Resume the paper you stopped →";
+    go.dataset.mode = "paper";
+    S.openPaper = openP;
+    $("coachWhy").textContent = `${openP.items.length} questions left`;
+    return;
+  }
+  const half = restorableSession() && !S.ctx?.placement_due;
+  go.textContent = half ? "Resume where you left off →" : `Talk to ${COACH} →`;
+  go.dataset.mode = half ? "resume" : "talk";
+}
+
+/* Progress: this week, one card of tiles per exam, and what to work on next */
+async function openDash() {
+  show("dash");
+  const b = await loadBoard();
+  $("dashRoad").innerHTML = roadHtml(b, true);
+  $("weekStats").innerHTML = statsHtml([[b.week?.answered ?? 0, "answered"],
+    [b.week?.right_pct === null || b.week?.right_pct === undefined ? "—" : `${b.week.right_pct}%`, "right"],
+    [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
+  const exams = (b.exams ?? []).filter((e) => e.total);
+  $("dashExams").innerHTML = exams.map((e, i) => `
+    <details class="card" ${i < 2 ? "open" : ""}>
+      <summary style="cursor:pointer;list-style:none">${examHead(e)}
+        <div class="erow"><span>${e.strong} of ${e.total} topics strong</span>${e.round_from ? `<span>counting from ${esc(new Date(e.round_from).toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}</span>` : ""}</div></summary>
+      ${tilesHtml(e.topics)}
+    </details>`).join("") || `<div class="card"><div class="sub">No topics yet.</div></div>`;
+  const nameOf = Object.fromEntries((b.exams ?? []).map((e) => [e.family, e.name]));
+  const w = b.work_on ?? [];
+  $("workOn").innerHTML = w.length ? w.map((t) => `<div class="wkRow"><span class="dot"></span><div><b>${esc(t.title)}</b>
+      <div class="sub">${esc(nameOf[t.family] ?? "")} · ${t.right} of his last ${t.tried} right</div></div></div>`).join("")
+    : `<div class="sub">Nothing yet — once he has tried a few questions in a topic, the weakest ones show here.</div>`;
+}
+
+/* one exam: how the paper works, his tiles, and the two ways in */
+async function openTrack(id) {
+  S.track = id;
+  paintExamTag("track");
+  S.shelf = "book";
+  show("track");
+  if (!S.restoring) saveRoute();
+  paintTrackCard(id);
+  loadWhatsNew(id);
+}
+
+async function paintTrackCard(id) {
+  const box = $("trackCard");
   if (!box) return;
-  await ensureExamCounts(true);   // totals, freshly read, never the fallback
-  await loadSync();
-  box.innerHTML = `<div class="card"><div class="sub">Working out where you are…</div></div>`;
-  const [{ data: trTT }, profiles, cal] = await Promise.all([sb.rpc("truth"), ensureExamProfiles(true),
-    S.isParent ? Promise.resolve(sb.from("exam_calendar").select("exam, sits_on").order("sits_on")).then((r) => r.data ?? [], () => [])
-               : Promise.resolve([])]);
-  // which calendar rows belong to which exam on the plan (the same rule the plan itself uses)
-  const calFor = (label) => (cal ?? []).filter((c) => {
-    const e = String(c.exam ?? "").toLowerCase(), l = String(label).toLowerCase();
-    return e.includes(l) || (l === "edutest" && /elms|edutest/.test(e)) || (l === "olympiad" && /apsmo|olympiad/.test(e));
-  });
-
-  const rows = (trTT?.families ?? []).map((f) => ({
-    family: f.family, label: f.label, exam_on: f.exam_on, days_left: f.days_left,
-    topics_all: f.topics_all, topics_done: f.topics_done, rows: f.rows ?? [],
-  }));
-  if (!rows.length) { box.innerHTML = `<div class="card"><div class="sub">Nothing planned yet.</div></div>`; return; }
-
-  const day = (d) => new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
-  const topicRow = (t) => `
-    <div class="ttRow">
-      <span class="dot ${t.preparedness >= 60 ? "green" : t.preparedness > 0 ? "amber" : "grey"}"></span>
-      <span class="ttTopic">${esc(String(t.title).split(" · ").pop())}
-        <span class="sub">${t.questions ? `${t.questions} question${t.questions === 1 ? "" : "s"}` : "nothing yet"}</span></span>
-      <span class="ttTarget">${t.target_on ? new Date(t.target_on).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "—"}</span>
-      <span class="bar2" style="width:80px"><i style="width:${t.preparedness}%"></i></span>
-    </div>`;
-
-  // how one paper works, in plain words — the explanation both of them read
-  const howItWorks = (p) => {
-    const est = (s) => (s.from && s.from !== "official") || s.count_from;
-    const secs = (p.sections ?? []).map((s) => {
-      const bits = [
-        s.minutes ? `${s.minutes} minutes` : "time not published",
-        s.questions ? `${est(s) ? "about " : ""}${s.questions} question${s.questions === 1 ? "" : "s"}` : "number of questions not published",
-        s.answers || "",
-        s.calculator === false ? "no calculator" : s.calculator === true ? "calculator allowed" : "",
-      ].filter(Boolean).join(" · ");
-      const pace = s.minutes && s.questions && s.questions > 1 && s.practised !== false
-        ? `<div class="sub">That is about <b>${Math.round((s.minutes * 60) / s.questions)} seconds a question</b>.</div>` : "";
-      const tag = S.isParent
-        ? (s.from === "tutor" ? `<span class="chip amber">from his tutor's paper</span>`
-          : est(s) ? `<span class="chip amber">${s.count_from ? "question count is an estimate" : "estimate"}</span>`
-          : `<span class="chip green">official</span>`) : "";
-      return `<div style="padding:6px 0;border-bottom:1px solid var(--line)">
-        <div><b>${esc(s.part)}</b> ${s.practised === false ? `<span class="sub">— not practised in Quest</span>` : ""} ${tag}</div>
-        <div class="sub">${esc(bits)}</div>${pace}</div>`;
-    }).join("");
-    const when = (t) => t ? new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "not yet";
-    const summarise = (c) => c.field === "sections"
-      ? (c.value ?? []).map((x) => `${x.part}: ${x.questions ?? "?"} questions, ${x.minutes ?? "?"} minutes`).join(" · ")
-      : Array.isArray(c.value) ? c.value.join(", ") : String(c.value ?? "");
-    const parentPart = !S.isParent ? "" : `
-      <div class="sub" style="margin-top:8px">From: ${(p.sources ?? []).map((u) =>
-        `<a href="${esc(u.url)}" target="_blank" rel="noopener">${esc(u.title ?? u.url)}</a>`).join(" · ")}
-        · checked ${esc(when(p.checked_at))}${p.last_note ? ` — ${esc(p.last_note)}` : ""}</div>
-      ${p.pending ? `<div style="background:#F6EBDD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px">
-          <b>The official site now says something different.</b>
-          ${(p.pending.changes ?? []).map((c) => `<div style="margin-top:6px"><b>${esc(c.field)}</b>: ${esc(summarise(c))}
-            <div class="sub">“${esc(c.quote)}” — <a href="${esc(c.url)}" target="_blank" rel="noopener">see the page</a></div></div>`).join("")}
-          <div class="bar" style="margin-top:8px">
-            <button class="mini" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="yes">Use it</button>
-            <button class="ghost small" data-action="decideFormat" data-a0="${esc(p.family)}" data-a1="no">Keep ours</button>
-          </div></div>` : ""}`;
-    return `<details class="ttMore" ${p.pending && S.isParent ? "open" : ""} data-fmt="${esc(p.family)}">
-      <summary>How the exam works${p.sits ? ` · ${esc(p.sits)}` : ""}</summary>
-      <div style="margin-top:6px">
-        <div class="sub">${esc(p.name)} — ${esc(p.paper ?? "")}</div>
-        ${secs}
-        ${p.style ? `<div style="margin-top:8px">${esc(p.style)}</div>` : ""}
-        ${parentPart}
-      </div></details>`;
-  };
-
-  const soon = [...rows].filter((x) => x.exam_on).sort((a, b) => String(a.exam_on).localeCompare(String(b.exam_on)))[0];
-  const strip = soon ? (() => {
-    const c = (S.examCounts ?? []).find((r) => String(r.exam).toLowerCase() === String(soon.family ?? soon.label).toLowerCase()) ?? {};
-    const next = (soon.rows ?? []).find((t) => (t.preparedness ?? 0) < 60 && (t.questions ?? 0) > 0);
-    return `<div class="card" style="padding:16px 18px;margin-bottom:12px">
-      <div class="k">Next exam</div>
-      <div style="font-size:17px;font-weight:640;margin-top:2px">${esc(soon.label)} · ${esc(day(soon.exam_on))}</div>
-      <div class="sub" style="margin-top:2px">${soon.days_left ?? 0} days away · ${c.ready ?? 0} of ${c.total ?? 0} questions ready</div>
-      ${next ? `<div class="sub" style="margin-top:8px">Next to work on: <b>${esc(String(next.title).split(" · ").pop())}</b>
-        — ${next.questions} questions, ${next.preparedness ?? 0}% ready</div>` : ""}
-    </div>`;
-  })() : "";
-
-  const parentBar = S.isParent ? `<div class="card" style="padding:12px 18px;margin-bottom:12px">
-      <div class="sub">How each exam works is read from its official website every Monday. Nothing changes unless you say so.</div>
-      <div class="bar" style="margin-top:8px"><button class="ghost small" data-action="checkExamSites">Check the official sites now</button></div>
-      <div class="err" id="formatsMsg">${esc(S.sitesNote ?? "")}</div></div>` : "";
-
-  box.innerHTML = parentBar + strip + rows.map((x) => {
-    const done = x.topics_done ?? 0, all = x.topics_all ?? 0;
-    const key = String(x.family ?? x.label).toLowerCase();
-    const cRow = (S.examCounts ?? []).find((r) => String(r.exam).toLowerCase() === key) ?? {};
-    const examCount = Number(cRow.total ?? 0), examReady = Number(cRow.ready ?? 0);
-    const left = Math.max(0, examCount - Number(cRow.attempted ?? 0));
-    const mine = (profiles ?? []).filter((p) => String(p.track ?? "").toLowerCase() === String(x.label).toLowerCase());
-    const topics = x.rows ?? [];
-    return `<div class="card ttExam">
-      <div class="ttHead">
-        <span class="ttName">${esc(x.label)}</span>
-        <span class="chip ${toneForCount(left)}"><b>${S.isParent ? examCount : examReady}</b> question${(S.isParent ? examCount : examReady) === 1 ? "" : "s"}${S.isParent && examReady < examCount ? ` · ${examReady} ready` : ""}</span>
-        <span class="chip grey">${x.exam_on ? `${esc(day(x.exam_on))} · <b>${x.days_left ?? 0}</b> days` : "no date yet"}</span>
-        ${all ? `<span class="ttMeta" style="margin-left:auto">${done} of ${all} topics</span>` : ""}
+  box.innerHTML = `<div class="card"><div class="sub">One moment…</div></div>`;
+  const [b, profiles] = await Promise.all([loadBoard(), ensureExamProfiles()]);
+  const e = (b.exams ?? []).find((x) => x.family === id);
+  if (!e) { box.innerHTML = `<div class="card"><div class="sub">This exam is not set up yet.</div></div>`; return; }
+  const p = (profiles ?? []).find((x) => x.family === id);
+  box.innerHTML = `<div class="card">
+      ${examHead(e)}
+      <div class="bar" style="margin-top:14px;gap:8px">
+        <button class="go" data-action="practiseExam" data-a0="${esc(id)}">Practise with ${COACH} →</button>
+        <button class="ghost" data-action="showParts" data-a0="${esc(id)}">Timed test</button>
       </div>
-      <div class="bar2" style="margin:8px 0 4px"><i style="width:${all ? Math.round((done / all) * 100) : 0}%"></i></div>
-      ${S.isParent ? calFor(x.label).map((c) => `<div class="bar" style="gap:8px;margin:6px 0">
-          <span class="sub" style="min-width:170px">${esc(c.exam)}</span>
-          <input type="date" value="${esc(c.sits_on ?? "")}" style="font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:9px">
-          <button class="ghost small" data-action="saveExamDate" data-a0="${esc(c.exam)}">Save date</button></div>`).join("") : ""}
-      ${mine.map(howItWorks).join("")}
-      <details class="ttMore"><summary>Topics and the plan</summary>
-        <div style="margin-top:6px">${topics.length ? topics.map(topicRow).join("") : `<div class="sub">No topics yet.</div>`}</div></details>
-      ${S.isParent ? `<div class="bar" style="margin-top:10px">
-        <button class="mini" data-gen="${esc(x.label)}">Write 20 more</button>
-        <button class="mini" data-print="${esc(x.label)}">Print</button></div>` : ""}
-    </div>`;
-  }).join("");
-  box.querySelectorAll("[data-gen]").forEach((b) => { b.onclick = () => generateFor(b.dataset.gen, 20, b); });
-  box.querySelectorAll("[data-print]").forEach((b) => { b.onclick = () => printQuestions(b.dataset.print); });
+      <div id="partsBox" class="hidden" style="margin-top:12px"></div>
+    </div>
+    <div class="card"><div class="foldHead">Your topics <span class="sub">· ${e.strong} of ${e.total} strong</span></div>${tilesHtml(e.topics)}</div>
+    <div class="card"><div class="foldHead">How the exam works</div>${paperHtml(e, p, false)}</div>`;
+}
+
+/* the parent's Exams page: the same cards, with the date editable and a parent's two tools */
+async function openPExams() {
+  if (!S.isParent) return goHome();
+  show("pexams");
+  await renderPExams();
+}
+async function renderPExams() {
+  const box = $("pexamList");
+  if (!box) return;
+  const [b, profiles, news] = await Promise.all([loadBoard(), ensureExamProfiles(true),
+    Promise.resolve(sb.rpc("exam_news")).then((r) => r.data ?? {}, () => ({}))]);
+  const day = (t) => new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+  box.innerHTML = (b.exams ?? []).map((e) => {
+    const p = (profiles ?? []).find((x) => x.family === e.family);
+    const label = (TRACK_LOOK[e.family] ?? {}).name ?? e.family;
+    const items = news?.[e.family]?.items ?? [];
+    // what changed since this parent last opened the card: one line each, newest first, every upload separately
+    const lines = items.map((i) => `${day(i.at)} · ${i.text}`);
+    const chip = items.length ? `<span class="nextTag newChip" title="${esc(`Since you last looked:\n${lines.join("\n")}`)}">New · ${items.length}</span>` : "";
+    return `<details class="card pexam" data-exam="${esc(e.family)}">
+      <summary style="cursor:pointer;list-style:none">${examHead(e, chip)}</summary>
+      ${items.length ? `<div class="newBox"><b>Since you last looked</b>${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>` : ""}
+      ${p?.paper ? `<div class="sub" style="margin-top:10px">${esc(p.paper)}</div>` : ""}
+      ${paperHtml(e, p, true)}
+      <div class="bar" style="margin-top:12px;gap:8px">
+        <button class="mini" data-gen="${esc(label)}">Write 20 more</button>
+        <button class="mini" data-print="${esc(label)}">Print</button>
+      </div></details>`;
+  }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+  box.querySelectorAll("[data-gen]").forEach((x) => { x.onclick = () => generateFor(x.dataset.gen, 20, x); });
+  box.querySelectorAll("[data-print]").forEach((x) => { x.onclick = () => printQuestions(x.dataset.print); });
+  // opening a card is looking at it: its chip goes, and the next changes count from now
+  box.querySelectorAll("details.pexam").forEach((d) => d.addEventListener("toggle", () => {
+    if (!d.open) return;
+    const chipEl = d.querySelector(".newChip");
+    if (!chipEl) return;
+    chipEl.remove();
+    sb.rpc("mark_exam_seen", { p_family: d.dataset.exam });
+  }));
+  // a card left open (date being edited, or a decision to make) stays open after a redraw
+  (S.openPExam ?? []).forEach((f) => { const d = box.querySelector(`details.pexam[data-exam="${f}"]`); if (d) d.open = true; });
+}
+
+/* a date looks locked until tapped; then it is a date field with Save and Cancel */
+function editExamDate(el) {
+  const fam = el.dataset.a0;
+  const e = (S.board?.exams ?? []).find((x) => x.family === fam);
+  if (!e) return;
+  const wrap = document.createElement("div");
+  wrap.className = "lockDate editing";
+  wrap.innerHTML = `<input type="date" value="${esc(e.exam_on ?? "")}" aria-label="Exam date">
+    <button class="go small" style="margin-left:auto" data-action="saveDate" data-a0="${esc(fam)}">Save</button>
+    <button class="ghost small" data-action="cancelDate">Cancel</button>`;
+  el.replaceWith(wrap);
+  wrap.querySelector("input")?.focus();
+}
+async function saveDate(el) {
+  const fam = el.dataset.a0;
+  S.openPExam = [fam];
+  const e = (S.board?.exams ?? []).find((x) => x.family === fam);
+  const v = el.parentElement?.querySelector("input[type=date]")?.value;
+  if (!e || !v) { alert("Pick a date first."); return; }
+  el.disabled = true;
+  const { error } = await sb.rpc("set_exam_date", { p_exam: e.calendar_exam, p_on: v, p_confirmed: true });
+  if (error) { el.disabled = false; alert("Could not save the date: " + error.message); return; }
+  await renderPExams();
+}
+
+/* Settings: every fold shows its main fact on the closed line */
+async function openSettings() {
+  if (!S.isParent) return goHome();
+  show("settings");
+  if ($("helpVer")) $("helpVer").textContent = "v" + APP_VERSION;
+  loadTraining().then(() => {
+    const lim = S.limits ?? {};
+    const spent = Number(lim.spend_month ?? 0) * 1.18;
+    const cap = Number(lim.monthly_spend_cap_inr ?? 0);
+    if ($("spendSum")) $("spendSum").textContent = `₹${Math.round(spent).toLocaleString("en-IN")} this month${cap ? ` of ₹${Math.round(cap).toLocaleString("en-IN")}` : ""}`;
+  });
+  renderScans();
+  renderRounds();
+}
+async function openParentHelp() {
+  await openSettings();
+  const f = $("scanFold"); if (f) f.open = true;
+}
+
+async function renderRounds() {
+  const sel = $("roundExam");
+  const b = S.board ?? await loadBoard();
+  if (sel && !sel.options.length) {
+    sel.innerHTML = `<option value="">Every exam</option>` +
+      (b.exams ?? []).map((e) => `<option value="${esc(e.family)}">${esc(e.name)}</option>`).join("");
+  }
+  const { data: rv } = await sb.rpc("rounds_view");
+  const rounds = rv?.rounds ?? [];
+  if ($("roundSum")) $("roundSum").textContent = rounds.length
+    ? `${esc(rounds[0].name)} since ${new Date(rounds[0].started_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}` : "";
+  $("roundList").innerHTML = rounds.map((r) => `<div class="cmpRow"><span>${esc(r.name)} · from ${esc(new Date(r.started_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))}</span>
+      ${r.can_undo ? `<button class="linkBtn" data-action="undoRound" data-a0="${r.id}">Undo</button>` : ""}</div>`).join("");
+  const cmp = rv?.compare ?? [];
+  $("roundCompare").innerHTML = cmp.length ? `<div class="sub" style="margin-bottom:4px">Last round → this round (right of his last answers)</div>` +
+    cmp.map((c) => `<div class="cmpRow"><span>${esc(c.title)} <span class="sub">· ${esc(c.exam)}</span></span>
+      <span>${c.before_tried ? `${c.before_right}/${c.before_tried}` : "—"} → ${c.now_tried ? `${c.now_right}/${c.now_tried}` : "—"}</span></div>`).join("") : "";
+}
+
+
+/* ============================================================================
+   EVERY PART OF THE PAPER — the parts of an exam, a timed test per part, the whole paper in order, and writing.
+   ========================================================================== */
+async function showParts(el) {
+  const fam = el?.dataset?.a0 ?? S.track;
+  const box = $("partsBox");
+  if (!box) return;
+  if (!box.classList.contains("hidden") && box.dataset.fam === fam) { box.classList.add("hidden"); return; }
+  box.dataset.fam = fam;
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="sub">One moment…</div>`;
+  const { data } = await sb.rpc("exam_parts", { p_family: fam });
+  const parts = data ?? [];
+  S.parts = S.parts ?? {}; S.parts[fam] = parts;
+  if (!parts.length) { box.innerHTML = `<div class="sub">This exam's parts are not known yet.</div>`; return; }
+  box.innerHTML = parts.map((p, i) => `<div class="partRow">
+      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""}</div></div>
+      <button class="ghost small" data-action="startPart" data-a0="${esc(fam)}" data-a1="${i}">Start</button></div>`).join("") +
+    (parts.length > 1 ? `<button class="go wide" style="margin-top:10px" data-action="wholePaper" data-a0="${esc(fam)}">The whole paper, part by part →</button>` : "");
+}
+
+async function startPart(fam, i) {
+  const parts = S.parts?.[fam] ?? (await sb.rpc("exam_parts", { p_family: fam })).data ?? [];
+  const p = parts[Number(i)];
+  if (!p) return;
+  S.track = fam;
+  const name = (S.board?.exams ?? []).find((e) => e.family === fam)?.name ?? fam;
+  if (p.writing) return openWriting(p.chapters, p.minutes, fam);
+  if (!(p.chapters ?? []).length) { alert(`No questions are ready for ${p.part} yet — ask Ananya, or a parent can press Write 20 more.`); return; }
+  const body = { p_kind: "mock", p_chapters: p.chapters, p_count: p.questions || 20, p_minutes: p.minutes || 30, p_pass: 60 };
+  await runExam(body, `${name} · ${p.part} · ${p.questions} questions, ${p.minutes} minutes${p.estimate ? " (our estimate)" : ""}`);
+}
+
+async function wholePaper(fam) {
+  const { data } = await sb.rpc("exam_parts", { p_family: fam });
+  S.parts = S.parts ?? {}; S.parts[fam] = data ?? [];
+  S.paperQueue = { fam, i: 0, n: (data ?? []).length };
+  return startPart(fam, 0);
+}
+
+/* after a part: the next one, if he is sitting the whole paper */
+function paintNextPart() {
+  const q = S.paperQueue, btn = $("nextPart");
+  if (!btn) return;
+  const next = q ? (S.parts?.[q.fam] ?? [])[q.i + 1] : null;
+  btn.classList.toggle("hidden", !next);
+  if (next) btn.textContent = `Next part: ${next.part} →`;
+  if (!next) S.paperQueue = null;
+}
+function nextPart() {
+  const q = S.paperQueue;
+  if (!q) return;
+  q.i += 1;
+  return startPart(q.fam, q.i);
+}
+
+/* writing: one prompt, the clock, his piece, then Ananya's feedback (never a mark) */
+async function openWriting(chapters, minutes, fam) {
+  show("writing");
+  clearInterval(S.wrTimer);
+  const chs = (Array.isArray(chapters) ? chapters : chapters ? [chapters] : []).map(Number).filter(Boolean);
+  S.writing = { minutes: Number(minutes) || 25, fam: fam || S.track, started: 0, prompt: null };
+  $("wrBody").value = ""; $("wrCount").textContent = "0 words"; $("wrClock").textContent = "";
+  $("wrFeedback").classList.add("hidden"); $("wrMsg").textContent = ""; $("wrHand").disabled = true;
+  $("wrPrompt").textContent = "Finding a prompt…"; $("wrMeta").textContent = "";
+  let pick = (await sb.rpc("writing_prompt", { p_chapters: chs.length ? chs : null })).data;
+  if (!pick && chs.length) {
+    $("wrPrompt").textContent = "Ananya is writing you a prompt…";
+    await sb.functions.invoke("make-questions", { body: { chapter: chs[Math.floor(Math.random() * chs.length)], count: 2 } });
+    pick = (await sb.rpc("writing_prompt", { p_chapters: chs })).data;
+  }
+  if (!pick) { $("wrPrompt").textContent = "No writing prompt is ready yet — ask Ananya for one."; return; }
+  Object.assign(S.writing, { prompt: pick.prompt, chapter: pick.chapter, idx: pick.idx, notes: pick.notes ?? "", started: Date.now() });
+  $("wrKind").textContent = pick.topic || "Writing";
+  $("wrPrompt").textContent = pick.prompt;
+  $("wrMeta").textContent = `${S.writing.minutes} minutes. Plan for ten seconds first: who, the problem and the ending — or your three reasons.`;
+  $("wrHand").disabled = false;
+  tickWriting();
+  S.wrTimer = setInterval(tickWriting, 1000);
+  $("wrBody").focus();
+}
+function tickWriting() {
+  if (S.view !== "writing" || !S.writing?.started) return;
+  const left = S.writing.minutes * 60 - Math.floor((Date.now() - S.writing.started) / 1000);
+  $("wrClock").textContent = left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left`
+    : "Time is up — finish your sentence and hand it in";
+}
+function countWords() {
+  const n = $("wrBody").value.trim().split(/\s+/).filter(Boolean).length;
+  $("wrCount").textContent = `${n} word${n === 1 ? "" : "s"}`;
+}
+
+async function handInWriting(el) {
+  const body = $("wrBody").value.trim();
+  if (!S.writing?.prompt) return;
+  if (body.split(/\s+/).filter(Boolean).length < 5) { $("wrMsg").textContent = "Write a little more first — at least a few sentences."; return; }
+  el.disabled = true;
+  clearInterval(S.wrTimer);
+  const seconds = Math.round((Date.now() - S.writing.started) / 1000);
+  const { data: id, error } = await sb.rpc("save_writing", { p_family: S.writing.fam, p_chapter: S.writing.chapter ?? null,
+    p_idx: S.writing.idx ?? null, p_prompt: S.writing.prompt, p_body: body, p_seconds: seconds, p_minutes: S.writing.minutes });
+  if (error) { $("wrMsg").textContent = "Could not save it: " + error.message; el.disabled = false; return; }
+  $("wrMsg").textContent = "Saved. Ananya is reading it…";
+  const { data, error: e2 } = await sb.functions.invoke("coach-chat", { body: { mode: "writing", prompt: S.writing.prompt, body,
+    notes: S.writing.notes, minutes: S.writing.minutes, seconds } });
+  const fb = data?.feedback;
+  if (e2 || !fb) { $("wrMsg").textContent = "Saved. Ananya could not read it just now — it is kept, and your parent can see it."; paintWritingNext(); return; }
+  await sb.rpc("set_writing_feedback", { p_id: id, p_feedback: fb });
+  $("wrMsg").textContent = "";
+  $("wrFeedback").innerHTML = `<div class="k">What ${COACH} thinks</div>${feedbackHtml(fb)}<div class="bar" id="wrNextBar" style="margin-top:12px;gap:8px">
+      <button class="ghost" data-action="writeAgain">Another prompt</button></div>`;
+  $("wrFeedback").classList.remove("hidden");
+  paintWritingNext();
+}
+function paintWritingNext() {
+  const q = S.paperQueue;
+  const next = q ? (S.parts?.[q.fam] ?? [])[q.i + 1] : null;
+  if (!next) { S.paperQueue = null; return; }
+  const bar = $("wrNextBar") ?? $("wrMsg");
+  bar.insertAdjacentHTML("beforeend", ` <button class="go" data-action="nextPart">Next part: ${esc(next.part)} →</button>`);
+}
+const CRIT = { ideas: "Ideas", structure: "Structure", language: "Language", accuracy: "Spelling and punctuation" };
+function feedbackHtml(fb) {
+  if (!fb) return `<div class="sub">No feedback yet.</div>`;
+  const tone = (v) => /strong/i.test(v) ? "green" : /getting/i.test(v) ? "amber" : "grey";
+  return `<div class="chipRow" style="margin:8px 0">${Object.entries(CRIT).map(([k, w]) => fb.criteria?.[k]
+      ? `<span class="chip ${tone(fb.criteria[k])}">${esc(w)}: ${esc(fb.criteria[k])}</span>` : "").join("")}</div>
+    ${(fb.works ?? []).length ? `<div><b>What works</b>${fb.works.map((x) => `<div class="sub">• ${esc(x)}</div>`).join("")}</div>` : ""}
+    ${(fb.stronger ?? []).length ? `<div style="margin-top:8px"><b>To make it stronger</b>${fb.stronger.map((x) => `<div class="sub">• ${esc(x)}</div>`).join("")}</div>` : ""}
+    ${fb.next ? `<div style="margin-top:8px"><b>Next time</b><div class="sub">${esc(fb.next)}</div></div>` : ""}`;
+}
+
+/* the parent's view of his writing */
+async function loadParentWriting() {
+  const box = $("pWriting");
+  if (!box) return;
+  const { data } = await sb.rpc("writing_list", { p_limit: 20 });
+  const rows = data ?? [];
+  if ($("pWritingSum")) $("pWritingSum").textContent = rows.length ? `${rows.length} piece${rows.length === 1 ? "" : "s"}` : "none yet";
+  box.innerHTML = rows.length ? rows.map((w) => `<details class="wrRow">
+      <summary><span class="sub">${esc(new Date(w.created_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }))} · ${w.words} words${w.seconds ? ` in ${Math.round(w.seconds / 60)} min` : ""}</span>
+        <div>${esc(String(w.prompt).slice(0, 120))}</div></summary>
+      <div class="wrText">${esc(w.body)}</div>
+      ${feedbackHtml(w.feedback)}</details>`).join("")
+    : `<div class="sub">Nothing written yet. He writes from an exam's page (Timed test → Written expression) or when Ananya suggests it.</div>`;
+}
+
+/* multiple-choice options in a test: tap one to choose it */
+function wireTestOptions() {
+  document.querySelectorAll("#examList [data-fill]").forEach((b) => {
+    b.onclick = () => {
+      const card = b.closest(".qcard");
+      card.querySelector("input").value = b.dataset.fill;
+      card.querySelectorAll("[data-fill]").forEach((x) => x.classList.toggle("on", x === b));
+    };
+  });
+}
+
+/* old entry points, kept so every button that names them still lands in the right place */
+async function openTimetable() {
+  if (S.isParent) return openPExams();
+  const b = S.board ?? await loadBoard();
+  const next = (b.exams ?? []).find((e) => e.exam_on && e.days_left >= 0) ?? (b.exams ?? [])[0];
+  return next ? openTrack(next.family) : goLanding();
 }
 
 async function loadTraining() {
@@ -997,28 +1315,13 @@ function paintNav(view) {
 async function openBank() {
   if (!S.isParent) return goHome();
   await goParent({ quiet: true });      // paints the exam counts and the files from the one read
+  await ensureExamCounts();
   show("bank");
   renderAmbiguous();
-  renderExams($("bankExams"));
   loadTraining();
   loadPapersToRead();
 }
 
-
-/* Settings: the only place a setting lives */
-async function openSettings() {
-  if (!S.isParent) return goHome();
-  show("settings");
-  loadTraining();                        // paints the AI balance card
-}
-
-/* the parent's Help: every automatic check — what it does, when it runs, what it found last — and nothing else */
-async function openParentHelp() {
-  if (!S.isParent) return goHome();
-  show("phelp");
-  if ($("helpVer")) $("helpVer").textContent = "Version " + APP_VERSION;
-  await renderScans();
-}
 
 async function renderScans() {
   const box = $("scanList");
@@ -1050,6 +1353,8 @@ async function renderScans() {
         "straight after each upload", reads[0] ? when(reads[0].uploaded) : "not yet", readResult, "") +
     row("Keeping questions ready", "When an exam has fewer than 20 questions he has not tried, Ananya writes more and checks each one.",
         "when he opens the app and an exam is running low", tp ? when(tp.last_run) : "not yet", topResult, "");
+  const waiting = (f.exams ?? []).filter((e) => e.waiting).length;
+  if ($("scanSum")) $("scanSum").textContent = waiting ? `${waiting} change${waiting === 1 ? "" : "s"} waiting for you` : "4 checks";
 }
 
 /* which exam he is inside, shown beside the title — and nothing on the home screen */
@@ -1067,7 +1372,7 @@ function show(id) {
   S.view = id;
   if (!S.restoring) saveRoute();
   ["boot", "signin", "landing", "track", "session", "chapter", "exam", "results",
-   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "timetable", "bank", "settings", "phelp"]
+   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "pexams", "writing"]
     .forEach((m) => { const el = $(m); if (el) el.classList.add("hidden"); });
   const signing = id === "signin";
   document.body.classList.toggle("signing", signing);
@@ -1091,11 +1396,11 @@ const S = {
    whether or not it is listed here — this only supplies the friendly words. */
 const TRACK_LOOK = {
   olympiad: { name: "Olympiad", school: "Chosen by his school", note: "The book's topics, then the contests" },
-  amc:      { name: "AMC", school: "Australian Maths Competition · August 2027", note: "Australian Maths Competition" },
-  aas:      { name: "AAS", school: "Camberwell Grammar · Sat 6 Feb 2027", note: "Scholarship test — the first one" },
-  edutest:  { name: "Edutest", school: "Kilvington Grammar · Sat 13 Feb 2027", note: "Scholarship test — a week after Camberwell" },
-  icas:     { name: "ICAS", school: "ICAS Mathematics · August 2027", note: "ICAS Mathematics" },
-  elms:     { name: "ELMS", school: "Edutest · McKinnon Secondary College", note: "Enhanced Learning in Maths · September 2027" },
+  amc:      { name: "AMC", school: "Australian Maths Competition", note: "Australian Maths Competition" },
+  aas:      { name: "AAS", school: "Camberwell Grammar", note: "Scholarship test — the first one" },
+  edutest:  { name: "Edutest", school: "Kilvington Grammar", note: "Scholarship test — a week after Camberwell" },
+  icas:     { name: "ICAS", school: "ICAS Mathematics", note: "ICAS Mathematics" },
+  elms:     { name: "ELMS", school: "Edutest · McKinnon Secondary College", note: "Enhanced Learning in Maths" },
 };
 
 let TRACKS = [
@@ -1312,135 +1617,42 @@ async function cutFromPage(q) {
 /* ---------------------------------------------------------- the flight --- */
 /* Where he is in the season, drawn: stars, a flight path, planets for the real
    exams, a rocket at today. Everything comes from journey(). */
-function journeyChart(j) {
-  if (!j) return `<div class="sub">Loading the flight plan…</div>`;
-
-  const W = 720, H = 190, pad = 46;
-  const span = Math.max(1, j.days_total - 1);
-  const xOf = (d) => {
-    const days = (new Date(d) - new Date(j.start)) / 86400000;
-    return pad + (W - pad * 2) * Math.max(0, Math.min(1, days / span));
-  };
-  const yOf = (x) => 104 + Math.sin((x / W) * Math.PI * 1.2) * 14;
-
-  const todayX = xOf(j.today);
-  const todayY = yOf(todayX);
-
-  // a fixed sprinkle of stars, so the sky does not twinkle on every render
-  let stars = "";
-  let seed = 7;
-  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 70; i++) {
-    const sx = 8 + rnd() * (W - 16), sy = 6 + rnd() * (H - 12), r = 0.4 + rnd() * 1.1;
-    stars += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(0.15 + rnd() * 0.5).toFixed(2)}"/>`;
+/* the road to his exams: one flat line from today to the last exam, a badge at each exam's date.
+   Read from exam_board, so his Progress page and the parent's Today page show the same thing. */
+function roadHtml(b, tappable) {
+  const exams = (b?.exams ?? []).filter((e) => e.exam_on && e.days_left >= 0).sort((x, y) => x.days_left - y.days_left);
+  if (!exams.length) return `<div class="sub">No exam dates yet.</div>`;
+  const span = Math.max(30, exams[exams.length - 1].days_left);
+  const at = (days) => 4 + (92 * days) / span;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  // month marks along the line
+  const ticks = [];
+  for (let m = new Date(today.getFullYear(), today.getMonth() + 1, 1); (m - today) / 86400000 <= span; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    if (at((m - today) / 86400000) < 11) continue;   // too close to "Today" to read
+    ticks.push(`<span class="rdTick" style="left:${at((m - today) / 86400000).toFixed(2)}%">${m.toLocaleDateString("en-AU", { month: "short" })}</span>`);
   }
-
-  const exams = (j.milestones ?? []).filter((m) => m.kind === "exam");
-  const short = {
-    "AAS numerical reasoning": "Camberwell",
-    "Edutest numerical reasoning": "Kilvington",
-    "AMC Upper Primary": "AMC",
-    "APSMO Division J": "Olympiad contest",
-    "ICAS Maths": "ICAS",
-    "ELMS": "ELMS · McKinnon",
-  };
-
-  // work out where each planet and its label goes, and stack labels that would collide
-  const placed = exams.map((m) => {
-    const x = xOf(m.on), y = yOf(x);
-    const days = Math.round((new Date(m.on) - new Date(j.today)) / 86400000);
-    return {
-      m, x, y, days,
-      soon: days <= 60,
-      firm: m.status === "confirmed",
-      label: short[m.name] ?? String(m.name).replace(/\s*(Upper Primary|Maths|Division J)\s*/gi, " ").trim(),
-    };
+  // badges that would sit on top of each other go up a level
+  const lastAt = [];
+  const pins = exams.map((e) => {
+    const x = at(e.days_left);
+    let lvl = 0;
+    while (lastAt[lvl] !== undefined && x - lastAt[lvl] < 9) lvl++;
+    lastAt[lvl] = x;
+    const tip = `${e.name} · ${longDay(e.exam_on)} · ${e.days_left} days · ${e.strong} of ${e.total} topics strong`;
+    return { lvl, html: `<${tappable ? "button" : "div"} class="rdPin" ${tappable ? `data-action="openTrack" data-a0="${esc(e.family)}"` : ""}
+        title="${esc(tip)}" style="left:${x.toFixed(2)}%;--lvl:LVL">
+        <span class="badge sm" style="background:${esc(e.colour)}">${esc(e.badge)}</span><span class="rdDays">${e.days_left}d</span></${tappable ? "button" : "div"}>` };
   });
-
-  // a label is about 6.4px a character at 11.5px; keep a lane free if it fits
-  const lanes = [];   // lanes[i] = list of [x1, x2] already used, lane i is offset i*17 from the planet
-  const laneFor = (p, width) => {
-    const half = width / 2;
-    for (let i = 0; i < 6; i++) {
-      const side = i % 2 === 0 ? 1 : -1;           // even lanes above, odd below
-      const level = Math.floor(i / 2);
-      const used = lanes[i] ?? (lanes[i] = []);
-      const hit = used.some(([a, b]) => p.x + half > a - 6 && p.x - half < b + 6);
-      if (!hit) { used.push([p.x - half, p.x + half]); return { side, level }; }
-    }
-    return { side: 1, level: 2 };
-  };
-
-  const planets = placed.map((p) => {
-    const width = Math.max(p.label.length, `${p.days} days`.length) * 6.4;
-    const { side, level } = laneFor(p, width);
-    const anchor = p.x > W - 80 ? "end" : p.x < 80 ? "start" : "middle";
-    const nameY = side > 0 ? p.y - 20 - level * 17 : p.y + 30 + level * 17;
-    const daysY = side > 0 ? nameY + 13 : nameY + 13;
-    const col = p.soon ? "#ffcf6b" : "#8fd0ff";
-
-    return `
-      <g>
-        <circle cx="${p.x}" cy="${p.y}" r="${p.soon ? 13 : 10}" fill="${col}" opacity=".18"/>
-        <circle cx="${p.x}" cy="${p.y}" r="${p.soon ? 8 : 6}" fill="${col}"/>
-        <ellipse cx="${p.x}" cy="${p.y}" rx="${p.soon ? 15 : 12}" ry="4" fill="none" stroke="${col}" stroke-opacity=".5" stroke-width="1.2"
-                 transform="rotate(-16 ${p.x} ${p.y})"/>
-        <text x="${p.x}" y="${nameY}" fill="${p.firm ? "#dfe6ff" : "#b9c2e8"}" font-size="11.5" text-anchor="${anchor}"
-              font-weight="${p.firm ? 700 : 600}" ${p.firm ? "" : 'opacity=".9"'}>${esc(p.label)}${p.firm ? "" : "*"}</text>
-        <text x="${p.x}" y="${daysY}" fill="#A39C8C" font-size="10.5" text-anchor="${anchor}">${p.days} days</text>
-      </g>`;
-  }).join("");
-
-  const portionPct = Math.max(0, Math.min(100, Number(j.portion_pct) || 0));
-
-  return `
-  <div class="flight">
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flight plan">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#131a3a"/><stop offset="55%" stop-color="#0e1430"/><stop offset="100%" stop-color="#0a0f24"/>
-        </linearGradient>
-        <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#6d5ef0" stop-opacity=".25"/>
-          <stop offset="${Math.max(4, Math.min(96, (todayX / W) * 100))}%" stop-color="#C96442" stop-opacity=".95"/>
-          <stop offset="100%" stop-color="#6d5ef0" stop-opacity=".2"/>
-        </linearGradient>
-        <radialGradient id="glow"><stop offset="0%" stop-color="#C96442" stop-opacity=".55"/>
-          <stop offset="100%" stop-color="#C96442" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="url(#sky)"/>
-      ${stars}
-      <path d="M ${pad} ${yOf(pad)} ${Array.from({length: 24}, (_, i) => {
-        const x = pad + ((W - pad * 2) / 23) * i;
-        return "L " + x.toFixed(1) + " " + yOf(x).toFixed(1);
-      }).join(" ")}" fill="none" stroke="url(#trail)" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/>
-      ${planets}
-      <circle cx="${todayX}" cy="${todayY}" r="24" fill="url(#glow)"/>
-      <g transform="translate(${todayX} ${todayY}) rotate(-45)">
-        <path d="M 0 -11 C 4 -5 4 5 0 11 C -4 5 -4 -5 0 -11 Z" fill="#fff"/>
-        <path d="M -3 6 L -8 14 L -2 11 Z" fill="#C96442"/>
-        <path d="M 3 6 L 8 14 L 2 11 Z" fill="#C96442"/>
-        <circle cx="0" cy="-2" r="2.4" fill="#4b3fc4"/>
-      </g>
-      <text x="${todayX}" y="${todayY + 34}" fill="#cfd6f7" font-size="11" text-anchor="middle" font-weight="600">you are here</text>
-      <text x="${pad}" y="${H - 12}" fill="#A39C8C" font-size="10.5">start · ${new Date(j.start).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}</text>
-      <text x="${W - pad}" y="${H - 12}" fill="#A39C8C" font-size="10.5" text-anchor="end">${j.days_left} days left</text>
-      ${exams.some((m) => m.status !== "confirmed")
-        ? `<text x="${pad}" y="20" fill="#6f7aa6" font-size="10">* date not yet published by the school</text>` : ""}
-    </svg>
-
-    <div class="flightFoot">
-      <div>
-        <div class="k" style="margin:0 0 6px">Portion done</div>
-        <div class="gauge"><span style="width:${portionPct}%"></span></div>
-        <div class="sub" style="margin-top:6px">${j.topics_done ?? 0} of ${j.topics_total ?? 0} topics mastered across ${j.exams ?? 0} exams · ${j.questions ?? 0} questions answered · ${j.accuracy ?? 0}% right</div>
-      </div>
-      <div style="text-align:right">
-        <div class="k" style="margin:0 0 6px">Next paper</div>
-        <div class="sub" style="max-width:220px">${esc(j.next_paper?.why ?? "")}</div>
-      </div>
+  const levels = Math.max(...pins.map((p) => p.lvl)) + 1;
+  const next = exams[0];
+  return `<div class="road" style="height:${44 + levels * 50}px">
+      <div class="rdLine"></div>
+      <span class="rdToday" title="Today"></span><span class="rdTick rdNow" style="left:0">Today</span>
+      ${ticks.join("")}
+      ${pins.map((p) => p.html.replace("LVL", String(p.lvl))).join("")}
     </div>
-  </div>`;
+    <div class="sub" style="margin-top:6px">Next: <b>${esc(next.name)}</b> in ${next.days_left} day${next.days_left === 1 ? "" : "s"} ·
+      ${exams.length} exam${exams.length === 1 ? "" : "s"} in the next ${Math.round(span / 30)} months</div>`;
 }
 
 
@@ -2213,13 +2425,15 @@ async function generateFor(fam, count, btn) {
   const exam = FAMILY_EXAM[fam] ?? fam;
   if (btn) { btn.disabled = true; btn.textContent = "Writing…"; }
 
-  // the non-maths sections of this exam get their own questions too
+  // the other parts of this exam (reasoning, reading, writing) get their own questions too — only where it has them
   let extra = 0;
   try {
-    const { data: chs } = await sb.from("chapters").select("n, subject, source").neq("subject", "maths").limit(80);
-    const mine = (chs ?? []).filter((c) => String(c.source ?? "").toLowerCase() === String(fam).toLowerCase());
-    for (const c of mine.slice(0, 8)) {
-      const r = await sb.functions.invoke("make-questions", { body: { chapter: c.n, count: 3 } });
+    const famKey = Object.entries(TRACK_LOOK).find(([, v]) => v.name === fam)?.[0] ?? String(fam).toLowerCase();
+    const subjects = [...new Set(((S.board?.exams ?? []).find((e) => e.family === famKey)?.topics ?? [])
+      .map((t) => t.subject).filter((x) => x && x !== "maths"))];
+    if (["aas", "edutest"].includes(famKey)) subjects.push("writing");
+    for (const subject of [...new Set(subjects)]) {
+      const r = await sb.functions.invoke("make-questions", { body: { exam, subject, count: subject === "reading" ? 5 : subject === "writing" ? 2 : 6 } });
       extra += r?.data?.added ?? 0;
     }
   } catch (_) {}
@@ -2760,16 +2974,8 @@ async function goParent(opts) {
   // boot already loaded it a moment ago; do not pay for it twice
   const fresh = S.parentLoadedAt && (Date.now() - S.parentLoadedAt) < 5000;
   if (!fresh) await loadParent();
-  Promise.resolve({ data: (S.TR ?? {}).journey, error: null }).then(({ data, error }) => {
-    if (!$("pFlight")) return;
-    if (error) {
-      $("pFlight").innerHTML = `<div class="sub">The flight plan could not load: ${esc(error.message)}</div>`;
-      return;
-    }
-    $("pFlight").innerHTML = journeyChart(data);
-  }).catch((e) => {
-    if ($("pFlight")) $("pFlight").innerHTML = `<div class="sub">The flight plan could not load: ${esc(e.message)}</div>`;
-  });
+  loadBoard().then((b) => { if ($("pFlight")) $("pFlight").innerHTML = roadHtml(b, false); });
+  loadParentWriting();
   if (!opts?.quiet) { show("parent"); S.view = "parent"; renderHard(); }
   const c = S.pctx ?? {};
   const me = (await sb.auth.getUser()).data?.user?.email ?? "";
@@ -2778,10 +2984,13 @@ async function goParent(opts) {
   if ($("hello")) $("hello").textContent = "Hello,";
   $("pChild").textContent = `${c.student?.name ?? "your child"} — how it is going`;
   const a = c.attempts ?? {}, se = c.sessions ?? {}, st = c.student ?? {};
-  $("pSummary").textContent =
-    `${a.total ?? 0} questions answered in all · ${a.last_7 ?? 0} this week · ` +
-    `${a.accuracy_7 ?? 0}% right this week · ${se.last_7 ?? 0} sessions logged · ` +
-    `${(st.xp ?? 0).toLocaleString()} XP · streak ${st.streak ?? 0} days`;
+  void a; void se; void st;
+  // the same figures his Home and Progress show, from the same read
+  loadBoard().then((b) => {
+    $("pSummary").textContent = `${b.today?.answered ?? 0} answered today · ${b.week?.answered ?? 0} in the last 7 days` +
+      `${b.week?.right_pct === null || b.week?.right_pct === undefined ? "" : ` · ${b.week.right_pct}% right`} · ` +
+      `${b.streak ?? 0} day${(b.streak ?? 0) === 1 ? "" : "s"} in a row`;
+  });
 
   const words = { ready: "Enough to judge", too_early: "Just started",
                   in_progress: "Building up", thin: "Too few to judge",
@@ -3566,7 +3775,7 @@ async function refreshVisible() {
   try {
     if (S.isParent && !$("parent").classList.contains("hidden")) { await goParent(); return; }
     if (!$("track").classList.contains("hidden") && S.track) { await paintTrackCard(S.track); return; }
-    if (!$("timetable").classList.contains("hidden")) { await openTimetable(); return; }
+    if (!$("pexams").classList.contains("hidden")) { await renderPExams(); return; }
     if (!$("help").classList.contains("hidden")) { await loadTraining(); return; }
     if (!$("pchat").classList.contains("hidden")) { await loadChat("pchatWrap", true); return; }
   } catch (_) {}
@@ -3586,111 +3795,6 @@ document.addEventListener("toggle", async (e) => {
 }, true);
 
 // (no redraw on focus — see above)
-
-async function goLanding() {
-  if (S.isParent) { goParent(); return; }   // a parent never lands on the child's page
-  show("landing");
-  await ensureExamCounts();
-  const c = S.ctx ?? {};
-  const myName = c.name ?? S.TR?.student?.name ?? S.profile?.name ?? "";
-  $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
-  const lane = S.plan.find((p) => p.lane !== "R");
-  $("todayLine").textContent = lane
-    ? `Today: ${lane.lane === "M" ? "a test" : lane.lane === "D" ? "a drill" : "practice"} · ${lane.minutes} minutes`
-    : "Today: pick a topic, or let her choose — nothing is scheduled, so anything counts.";
-
-  const readinessFor = (id) => {
-    const t = TRACKS.find((x) => x.id === id);
-    const want = (t ? (t.name || "") : id).toLowerCase();
-    const hit = S.readiness.find((r) => (r.exam || "").toLowerCase().startsWith(want.slice(0, 4)));
-    return hit ? hit.verdict : "no_content";
-  };
-  const words = { ready: "Enough to judge", too_early: "Just started", in_progress: "Building up",
-                  thin: "Too few to judge", no_content: "No questions yet" };
-
-  const fresh = {};
-  (S.freshness ?? []).forEach((x) => { fresh[x.family] = x; });
-
-  const readyOf = (id) => Number((S.examCounts ?? []).find((e) => e.exam === id)?.ready ?? 0);
-  $("examCards").innerHTML = TRACKS.map((t) => {
-    const v = readinessFor(t.id);
-    const n = readyOf(t.id);
-    return `<button class="exam" data-action="openTrack" data-a0="${t.id}">
-      <h3>${t.name}</h3>
-      <div class="school">${t.school}</div>
-      <div class="state">
-        <span class="pill ${n ? "ok" : "grey"}">${n ? `${n} questions ready` : "No questions yet"}</span>
-        ${v && v !== "no_content" ? `<span class="pill amber">${esc(words[v] ?? v)}</span>` : ""}
-        ${freshPill(fresh[t.id])}
-      <div class="sub" style="margin-top:8px">${t.note}</div></div>
-    </button>`;
-  }).join("");
-
-  const f = S.ctx?.focus;
-  if (f && $("focusLine")) {
-    $("focusLine").textContent = f.primary_exam
-      ? (f.primary_exam === "Olympiad"
-          ? "This week Ananya is building technique — nothing is close yet."
-          : `This week Ananya is working towards ${f.primary_exam} — its exam is the nearest one.`)
-      : "";
-  }
-
-  $("coachLabel").textContent = `Your coach, ${COACH}`;
-  askCoachWhatNow();
-
-  const done = (c.today_attempts ?? []).length;
-  const right = (c.today_attempts ?? []).filter((a) => a.ok).length;
-  $("weekLine").textContent =
-    `${done ? `${done} answered today, ${right} right` : "Nothing answered yet today"} · ` +
-    `streak ${c.streak ?? 0} days · ${(c.xp ?? 0).toLocaleString()} XP`;
-}
-
-/* when he last worked on this exam: a fact, not a score */
-function freshPill(f) {
-  if (!f) return "";
-  const word = f.state === "today" ? "practised today"
-    : f.state === "yesterday" ? "practised yesterday"
-    : f.state === "recent" ? `${f.days_since} days ago`
-    : f.state === "slipping" ? `${f.days_since} days ago — slipping`
-    : f.state === "cold" ? `${f.days_since} days ago — cold`
-    : "not started";
-  const cls = f.state === "today" || f.state === "yesterday" ? "ok"
-    : f.state === "recent" ? "amber"
-    : f.state === "slipping" || f.state === "cold" ? "red" : "grey";
-  return `<span class="pill ${cls}" style="margin-left:6px">${esc(word)}</span>`;
-}
-
-async function askCoachWhatNow() {
-  const say = $("coachSay"), go = $("coachGo");
-  const f = S.ctx?.focus;
-  if (f && $("focusLine")) {
-    $("focusLine").textContent = f.primary_exam
-      ? (f.primary_exam === "Olympiad"
-          ? "This week Ananya is building technique — nothing is close yet."
-          : `This week Ananya is working towards ${f.primary_exam} — its exam is the nearest one.`)
-      : "";
-  }
-
-  $("coachLabel").textContent = `Your coach, ${COACH}`;
-  // no model call here: she says hello herself when he opens the conversation
-  say.textContent = `${COACH} is ready. Open the chat and tell her what you have been up to — she will take it from there.`;
-  $("coachWhy").textContent = "";
-  S.planAction = null;
-  go.disabled = false;
-  const { data: openP } = await Promise.resolve(sb.rpc("open_paper")).catch(() => ({ data: null }));
-  if (openP && (openP.items ?? []).length) {
-    go.textContent = "Resume the paper you stopped →";
-    go.dataset.mode = "paper";
-    S.openPaper = openP;
-    $("coachWhy").textContent = `${openP.items.length} questions · ${openP.kind}`;
-    go.disabled = false;
-    return;
-  }
-
-  const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = half ? "Resume where you left off →" : `Talk to ${COACH} →`;
-  go.dataset.mode = half ? "resume" : "talk";
-}
 
 async function checkReset() {
   const { data: ctx } = await sb.rpc("coach_context");
@@ -3721,65 +3825,6 @@ function runCoachPlan() {
 
 
 
-async function openDash() {
-  show("dash");
-  {
-    const { data: trD } = await sb.rpc("truth");
-    S.TR = trD ?? S.TR;
-  await ensureExamCounts();
-    const j = trD?.journey ?? S.TR?.journey ?? null;
-    if ($("dashFlight")) $("dashFlight").innerHTML = journeyChart(j);
-  }
-  const { data, error } = { data: (S.TR ?? {}).progress ?? null, error: null };   // dashboard is its own read
-  if (error || !data) { $("dashHead").textContent = "Could not load the numbers."; return; }
-  const d = data;
-  const behind = (d.planned_questions || 0) - (d.done_questions || 0);
-  $("dashHead").textContent = `Day ${d.days_in} · ${d.chapters_mastered} of 24 chapters mastered`;
-  $("dashSub").textContent = behind > 10
-    ? `${behind} questions behind the plan — not a crisis, but worth a longer session.`
-    : behind < -10
-      ? `${-behind} questions ahead of the plan.`
-      : "On plan.";
-
-  const pct = Math.max(0, Math.min(100, Math.round(100 * (d.done_questions || 0) / Math.max(1, d.planned_questions || 1))));
-  $("planBar").innerHTML = barRow("Questions done", `${d.done_questions} of ${d.planned_questions}`, pct, "var(--acc)");
-
-  const started = d.chapters_started || 0, cleared = d.chapters_cleared || 0, mastered = d.chapters_mastered || 0;
-  $("chapBar").innerHTML =
-    barRow("Mastered", `${mastered}`, Math.round(mastered / 24 * 100), "var(--ok)") +
-    barRow("Cleared", `${cleared}`, Math.round(cleared / 24 * 100), "#7fc3a3") +
-    barRow("Started", `${started}`, Math.round(started / 24 * 100), "var(--acc)");
-
-  const words = { ready: "enough to judge", too_early: "just started", in_progress: "building up",
-                  thin: "too few to judge", no_content: "no questions yet" };
-  $("examBars").innerHTML = (d.exams || []).map((e) => {
-    const p = Math.min(100, e.items ? Math.round(100 * e.practised / e.items) : 0);
-    return barRow(`${esc(e.exam)} · ${e.items} loaded`, `${e.practised} practised · ${e.mastered} mastered · ${words[e.verdict] ?? e.verdict}${e.verdict === "thin" ? ` (${e.items} of 30)` : ""}`, p,
-      e.verdict === "ready" ? "var(--ok)" : e.verdict === "in_progress" ? "var(--acc)" : "var(--amber)");
-  }).join("") || `<div class="sub">No exams registered.</div>`;
-
-  const weeks = d.weeks || [];
-  $("weekBars").innerHTML = `<div style="display:flex;gap:10px;align-items:flex-end;height:110px">` +
-    weeks.map((w) => {
-      const h = Math.max(4, Math.round((w.accuracy || 0) * 0.9));
-      return `<div style="flex:1;text-align:center">
-        <div style="height:${h}px;background:${w.attempts ? "var(--acc)" : "#e6e6ef"};border-radius:6px 6px 0 0"></div>
-        <div class="sub" style="font-size:11.5px;margin-top:4px">${(w.accuracy || 0)}%</div>
-        <div class="sub" style="font-size:11px">${w.attempts || 0}q</div>
-      </div>`;
-    }).join("") + `</div><div class="sub" style="margin-top:8px">Accuracy each week, oldest on the left.</div>`;
-}
-
-function barRow(label, value, pct, colour) {
-  return `<div style="margin:10px 0">
-    <div style="display:flex;justify-content:space-between;font-size:14px"><b>${label}</b><span class="sub">${value}</span></div>
-    <div style="height:9px;background:#ececf5;border-radius:999px;overflow:hidden;margin-top:5px">
-      <div style="height:100%;width:${pct}%;background:${colour};border-radius:999px"></div>
-    </div></div>`;
-}
-
-
-
 /* --------------------------------------------------------------- track -- */
 /* the uploaded papers for this exam, and a way to read them */
 /* readiness per section, not one number for the whole thing */
@@ -3791,7 +3836,7 @@ async function loadWhatsNew(family) {
   if (!card || !box) return;
 
   const { data } = await sb.rpc("tabs_view", { p_exam: family });
-  const all = (data ?? []);
+  const all = (data ?? []).filter((t) => t.kind === "upload");   // his own papers; what she wrote is served by her
   if (!all.length) { card.style.display = "none"; return; }
   card.style.display = "";
   S.tabs = all;
@@ -3814,15 +3859,9 @@ async function loadWhatsNew(family) {
   const uploads = all.filter((t) => t.kind === "upload");
   const made = all.filter((t) => t.kind === "generated");
 
+  void made;
   box.innerHTML = `
-    <div class="sub" style="margin:2px 0 6px;font-weight:600">Your files</div>
-    <div style="display:flex;gap:10px;overflow-x:auto;padding:0 2px 10px">
-      ${uploads.length ? uploads.map(tabCard).join("") : `<div class="sub">Nothing uploaded for this exam yet.</div>`}
-    </div>
-    <div class="sub" style="margin:6px 0;font-weight:600">Quest generated</div>
-    <div style="display:flex;gap:10px;overflow-x:auto;padding:0 2px 10px">
-      ${made.length ? made.map(tabCard).join("") : `<div class="sub">She has not written anything for this exam yet.</div>`}
-    </div>
+    <div style="display:flex;gap:10px;overflow-x:auto;padding:0 2px 10px">${uploads.map(tabCard).join("")}</div>
     <div id="tabDetail" style="margin-top:8px"></div>`;
 }
 
@@ -3921,111 +3960,6 @@ async function openPaper(id) {
 }
 
 /* the exam as a card: same shape as the Timetable, on the child's screen too */
-async function paintTrackCard(id) {
-  const box = $("trackCard");
-  if (!box) return;
-  box.innerHTML = `<div class="card"><div class="sub">One moment…</div></div>`;
-
-  const fam = (TRACKS.find((t) => t.id === id) ?? {});
-  const { data: tr } = await sb.rpc("truth");
-  const mine = (tr?.families ?? []).find((x) =>
-    String(x.label ?? "").toLowerCase() === String(fam.name ?? "").toLowerCase());
-  const spec = (tr?.specs ?? []).filter((x) => x.family === (mine?.label ?? fam.name));
-  const topics = mine?.topics ?? [];
-
-  const SOURCE_SECTION = {
-    edutest: "Numerical reasoning", elms: "Mathematics", aas: "Mathematics",
-    icas: "Whole paper", amc: "Whole paper", book: "Each contest", apsmo: "Each contest",
-  };
-
-  const all = topics ?? [];
-  const done = mine?.topics_done ?? 0, total = mine?.topics_all ?? all.length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  const verdict = mine?.verdict === "needs work" ? "needs work" : done > 0 ? "on track" : "not started";
-  const vcls = mine?.verdict === "needs work" ? "red" : done > 0 ? "green" : "grey";
-
-  const topicLine = (t) => {
-    const has = (t.questions ?? 0) > 0;
-    return `<div class="ttRow" ${has ? `data-action="openChapter" data-a0="${t.n}" style="cursor:pointer"` : ""}>
-      <span class="dot ${t.preparedness >= 60 ? "green" : t.preparedness > 0 ? "amber" : "grey"}"></span>
-      <span class="ttTopic">${esc(String(t.title).split(" · ").pop())}
-        <span class="sub">${has ? `${t.questions} question${t.questions === 1 ? "" : "s"}` : "nothing yet"}</span></span>
-      <span class="ttTarget">${has ? (t.tried ? `${t.correct}/${t.tried} right` : "not tried") : ""}</span>
-      <span class="bar2" style="width:80px"><i style="width:${t.preparedness}%"></i></span>
-    </div>`;
-  };
-
-  const paper = spec.map((y) => {
-    const sections = (y.sections ?? []).map((sec) => {
-      const isFirst = (y.sections ?? [])[0]?.part === sec.part;
-      let own = all.filter((t) => (SOURCE_SECTION[t.source] ?? "Whole paper") === sec.part);
-      if (!own.length && isFirst) {
-        const claimed = new Set((y.sections ?? []).map((z) => z.part));
-        own = all.filter((t) => !claimed.has(SOURCE_SECTION[t.source] ?? "Whole paper"));
-      }
-      const official = sec.topics ?? [];
-      return `<div class="secBlock">
-        <div class="secLine">
-          <span class="secName">${esc(sec.part)}</span>
-          <span class="secMin">${sec.minutes} min</span>
-          <span class="secQ">${own.filter((t) => (t.questions ?? 0) > 0).length ? `${own.reduce((a, t) => a + (t.questions ?? 0), 0)} q` : "no questions"}</span>
-          <span class="secTopics"></span><span class="bar2 secBar"></span>
-        </div>
-        ${official.length ? `<div class="secChips">${official.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
-        ${own.length ? `<div class="secRows">${own.map(topicLine).join("")}</div>` : ""}
-      </div>`;
-    }).join("");
-    return `<details class="ttMore"><summary>${esc(y.sits)} — ${y.minutes} min in the exam</summary>
-      <div class="ttFormat"><b>${esc(y.timing ?? "")}</b>${y.breaks ? ` · ${esc(y.breaks)}` : ""}</div>
-      ${sections}</details>`;
-  }).join("");
-
-  const when = mine?.exam_on
-    ? new Date(mine.exam_on).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })
-    : "no date";
-
-  const noQuestions = !all.some((t) => (t.questions ?? 0) > 0);
-
-  box.innerHTML = `<div class="card ttExam">
-    <div class="ttHead">
-      <span class="ttName">${esc(fam.name ?? "")}</span>
-      <span class="pill ${vcls}">${esc(verdict)}</span>
-      <span class="ttMeta">${esc(when)}${mine?.days_left !== null && mine?.days_left !== undefined ? ` · ${mine.days_left} days` : ""}</span>
-      <span class="ttMeta" style="margin-left:auto">${done} of ${total} topics</span>
-    </div>
-    <div class="bar2" style="margin:8px 0 4px"><i style="width:${pct}%"></i></div>
-    <details class="ttMore"><summary>Topics</summary>
-      <div style="margin-top:6px">${all.map(topicLine).join("") || `<div class="sub">No topics yet.</div>`}</div>
-    </details>
-    <div class="sub" style="margin-top:8px">How the paper works, and when it is: <a href="#" data-action="openTimetable">Exams →</a></div>
-    ${noQuestions ? `<div class="hint" style="margin-top:10px">No questions in here yet. <b>Ask Ananya</b> for some —
-      say “can I have more questions” and she will write them for this exam.</div>` : ""}
-    <div class="bar" style="margin-top:10px">
-      ${S.ctx?.mock?.due ? `<button class="go small" data-action="startMock">Paper is due — sit it</button>` : ""}
-    </div>
-  </div>`;
-}
-
-async function openTrack(id) {
-  S.track = id;
-  paintExamTag("track");
-  S.shelf = "book";
-  show("track");
-  if (!S.restoring) saveRoute();
-  const xp = (S.ctx?.xp ?? 0).toLocaleString();
-  const streak = S.ctx?.streak ?? 0;
-  $("trackStats").textContent = streak
-    ? `${xp} XP · ${streak} day${streak === 1 ? "" : "s"} in a row`
-    : `${xp} XP · a fresh start`;
-
-  paintTrackCard(id);
-  loadWhatsNew(id);
-}
-
-
-
-
-
 /* one mock, shaped like the real thing for that exam */
 /* the chapter quiz comes when the chapter is done and done well, not on a streak */
 async function quizReady(chapter) {
@@ -4333,6 +4267,7 @@ function offerStart(start) {
     : a === "drill" ? "Start the practice →"
     : a === "quiz" ? (topic ? `Start the ${topic} quiz →` : "Start the quiz →")
     : a === "paper" || a === "mock" ? "Start the paper →"
+    : a === "writing" ? (topic ? `Start writing: ${topic} →` : "Start writing →")
     : a === "resume" ? "Carry on where we stopped →"
     : topic ? `Start ${topic} →` : "Start →";
   const card = document.createElement("div");
@@ -4349,6 +4284,7 @@ async function beginPlanned() {
   const p = S.planAction ?? { action: "quest" };
   if (p.action === "placement") return startPlacement();
   if (p.action === "mock") return startMock();
+  if (p.action === "writing") return openWriting(p.chapter, null, S.track);
   if (p.action === "paper") return startTest(null, 60);
   if (p.action === "quiz") return startTest(p.chapter || currentChapter(), 20);
   if (p.action === "resume" && restorableSession()) return resumeSession();
@@ -4864,15 +4800,21 @@ function returnToSession() {
   goLanding();
 }
 
+function paintBackAnanya() {
+  const waiting = !!restorableSession();
+  document.querySelectorAll(".backAnanya").forEach((el) => { el.style.display = waiting ? "" : "none"; });
+}
+
 async function openJournal() {
   show("journal");
+  paintBackAnanya();
   const { data } = await sb.from("session_notes").select("*").order("day", { ascending: false }).limit(60);
   const rows = data ?? [];
   if (!rows.length) { $("journalList").innerHTML = `<div class="sub">Nothing yet. The first note appears when you finish a session.</div>`; return; }
   $("journalList").innerHTML = rows.map((r) => `
     <details style="border-top:1px solid var(--line);padding:12px 0">
       <summary style="cursor:pointer;list-style:none">
-        <span class="sub" style="font-size:12.5px">${new Date(r.day).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}${r.chapter ? " · chapter " + r.chapter : ""}</span>
+        <span class="sub" style="font-size:12.5px">${new Date(r.day).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}</span>
         <div style="font-weight:650;font-size:16px;margin-top:2px">${esc(r.title)}</div>
       </summary>
       <div class="sub" style="margin-top:8px;white-space:pre-wrap;line-height:1.55">${esc(r.body)}</div>
@@ -4881,6 +4823,7 @@ async function openJournal() {
 
 async function openFormula() {
   show("formula");
+  paintBackAnanya();
   const { data, error } = { data: (S.TR ?? {}).board ?? null, error: null };
   if (error) { $("formulaList").innerHTML = `<div class="sub">${esc(error.message)}</div>`; return; }
   const rows = data ?? [];
@@ -4891,7 +4834,7 @@ async function openFormula() {
     .filter(([, v]) => v.items.some((i) => i.touched) || v.items.some((i) => i.on_board))
     .map(([n, v]) => `
       <div style="border-top:1px solid var(--line);padding:12px 0">
-        <div style="font-weight:650;font-size:15.5px">${n}. ${esc(String(v.title).replace(/^\d+ · /, ""))}</div>
+        <div style="font-weight:650;font-size:15.5px">${esc(String(v.title).replace(/^\d+ · /, "").split(" · ").pop())}</div>
         ${v.items.map((i) => `
           <label style="display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:14.5px">
             <input type="checkbox" ${i.on_board ? "checked" : ""} style="width:19px;height:19px;margin-top:2px"
@@ -5136,14 +5079,17 @@ async function runExam(body, label) {
   show("exam");
   $("examKind").textContent = label || "Test";
   $("examName").textContent = testName();
-  $("examWhere").textContent = `${data.items.length} questions`;
+  $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"}`;
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${esc(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
+      ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
+        `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
     </div>`).join("");
+  wireTestOptions();
   clearInterval(T.timer);
   const tick = () => {
     const m = Math.floor(T.left / 60), sec = T.left % 60;
@@ -5239,6 +5185,7 @@ async function submitTest() {
   if (error) { $("examErr").textContent = error.message; return; }
   $("examErr").textContent = "";
   show("results");
+  paintNextPart();
   $("resScore").textContent = `${data.score} / ${data.total}`;
   $("resPct").textContent = `${data.pct}% · ${data.passed ? "passed" : "not passed yet"}`;
   $("resItems").innerHTML = (data.items ?? []).map((it, n) => {
@@ -5567,13 +5514,43 @@ registerActions({
   renderHard();
   },
 
+  openPExams: () => openPExams(),
+  showParts: (el) => showParts(el),
+  startPart: (el) => { S.paperQueue = null; return startPart(el.dataset.a0, el.dataset.a1); },
+  wholePaper: (el) => wholePaper(el.dataset.a0),
+  nextPart: () => nextPart(),
+  handInWriting: (el) => handInWriting(el),
+  writeAgain: () => openWriting(S.writing?.chapter ? [S.writing.chapter] : null, S.writing?.minutes, S.writing?.fam),
+  editExamDate: (el) => editExamDate(el),
+  saveDate: (el) => saveDate(el),
+  cancelDate: () => renderPExams(),
+  practiseExam: (el) => { S.track = el.dataset.a0; S.planAction = null; return startSession(); },
+  startRound: async (el) => {
+    const fam = $("roundExam")?.value || null;
+    const name = fam ? ($("roundExam").selectedOptions[0]?.textContent ?? fam) : "every exam";
+    if (!confirm(`Start a new round for ${name}?\n\nHis progress counts again from today. Nothing is deleted, and you can undo it for 7 days.`)) return;
+    el.disabled = true;
+    const { error } = await sb.rpc("start_round", { p_family: fam });
+    el.disabled = false;
+    $("roundMsg").textContent = error ? "Could not start it: " + error.message : `A new round for ${name} has started.`;
+    await loadBoard();
+    await renderRounds();
+  },
+  undoRound: async (el) => {
+    if (!confirm("Undo this round? His progress goes back to counting from before it.")) return;
+    el.disabled = true;
+    const { error } = await sb.rpc("undo_round", { p_id: Number(el.dataset.a0) });
+    $("roundMsg").textContent = error ? "Could not undo it: " + error.message : "Undone.";
+    await loadBoard();
+    await renderRounds();
+  },
   saveExamDate: async (el) => {
     const v = el.parentElement?.querySelector("input[type=date]")?.value;
     if (!v) { alert("Pick a date first."); return; }
     el.disabled = true;
     const { error } = await sb.rpc("set_exam_date", { p_exam: el.dataset.a0, p_on: v, p_confirmed: true });
     if (error) { el.disabled = false; alert("Could not save the date: " + error.message); return; }
-    await renderExams($("bankExams"));
+    await renderPExams();
   },
   toggleHard: () => {
     const w = $("hardWrap"); if (!w) return;
@@ -5601,18 +5578,19 @@ registerActions({
       S.sitesNote = found ? `${found} change${found === 1 ? "" : "s"} found — open the exam marked below.` : "Checked. Nothing has changed.";
     } catch (e) { S.sitesNote = "Could not check: " + (e?.message ?? e); }
     el.disabled = false;
-    await renderExams($("bankExams"));
+    await renderPExams();
     paintWalletBanner();
   },
   decideFormat: async (el) => {
     el.disabled = true;
+    S.openPExam = [el.dataset.a0];
     const { error } = await sb.rpc("exam_profile_decide", { p_family: el.dataset.a0, p_use: el.dataset.a1 === "yes" });
     if (error) { el.disabled = false; alert("Could not save that: " + error.message); return; }
-    await renderExams($("bankExams"));
+    await renderPExams();
     paintWalletBanner();
   },
   openFormats: async () => {
-    await openTimetable();   // a parent lands on Bank with Exams open
+    await openPExams();
     const f = document.querySelector("details[data-fmt][open]");
     if (f) f.scrollIntoView({ behavior: "smooth", block: "start" });
   },
@@ -5663,7 +5641,7 @@ api = {
   askCoachWhatNow, runCoachPlan, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
-  openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, keepBankAhead, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, freshPill, beep, uploadAndRead, deletePaper, buildTracks, journeyChart, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
+  openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, keepBankAhead, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
 };
 } catch (e) { console.warn("handler list incomplete:", e.message); }
 for (const [k, v] of Object.entries(api)) if (typeof v === "function") window[k] = v;

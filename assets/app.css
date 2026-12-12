@@ -909,3 +909,101 @@ a{color:var(--acc)}
 .reviewRow:last-child{border-bottom:0}
 .dangerText{border-color:#f2c9c9 !important;color:#A94A38 !important}
 .chip.amber{background:#F6EBDD;color:#7A5418}
+
+/* ============================================================================
+   3.109 — Home, Progress, exam pages, parent Exams, Settings folds.
+   One look for an exam everywhere: a badge, a locked date, a parts table, topic tiles.
+   ========================================================================== */
+.nav{flex-wrap:wrap}
+.hero .big{font-size:24px}
+.hero .go.wide{margin-top:14px}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stats .st{flex:1;background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center}
+.stats .st b{display:block;font-size:19px}
+.stats .st span{font-size:12.5px;color:var(--mut)}
+.secHead{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:6px 4px -4px}
+#examCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ecard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:16px;cursor:pointer}
+.ecard:hover{border-color:#D8D1C1}
+.ehead{display:flex;gap:12px;align-items:center}
+.badge{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-weight:700;font-size:13px;flex:none;letter-spacing:.02em}
+.ehead h3{margin:0;font-size:16.5px}
+.ehead .when{font-size:13.5px;color:var(--mut)}
+.nextTag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc-soft);color:var(--acc);margin-left:6px;vertical-align:2px}
+.ebar{height:8px;background:#EDE9DF;border-radius:99px;margin-top:12px;overflow:hidden}
+.ebar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.erow{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-top:6px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:10px}
+.tile{border-radius:9px;padding:8px 10px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tile em{font-style:normal;font-size:12px;font-weight:600;text-align:right;white-space:nowrap}
+.tile small{display:block;font-size:11.5px;color:var(--mut);font-weight:400}
+.t-strong{background:#E3EDE1}.t-strong em{color:var(--ok)}
+.t-scope{background:#F5EBD9}.t-scope em{color:var(--amber)}
+.t-practice{background:#EDE9DF}.t-practice em{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.subjHead{font-size:12.5px;color:var(--mut);margin-top:12px;font-weight:600}
+.lockDate{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;margin-top:12px;width:100%;font:inherit;color:inherit;text-align:left}
+button.lockDate{cursor:pointer}
+.lockDate b{font-size:15px}
+.lockDate .hintR{margin-left:auto;font-size:12.5px;color:var(--mut)}
+.lockDate.editing{border-color:var(--acc);background:#fff}
+.lockDate input{font:inherit;border:0;padding:2px;background:none}
+.ptable{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.ptable th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+.ptable td{padding:7px 6px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ptable .sess td{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding-top:10px}
+.ptable sup,.estNote sup{color:var(--amber);font-weight:700}
+.estNote{font-size:13px;color:var(--mut);margin-top:8px}
+.srcLine{font-size:12.5px;color:var(--mut);margin-top:10px}
+.eFold{margin-top:10px;font-size:14px}
+.eFold summary{font-weight:600;cursor:pointer}
+.wkRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.wkRow:first-child{border-top:0}
+.wkRow .dot{width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:7px;flex:none}
+details.fold > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+details.fold > summary::-webkit-details-marker{display:none}
+.foldSum{font-size:13.5px;color:var(--mut);font-weight:400;text-align:right}
+details.fold > summary .foldSum::after{content:" ›"}
+details.fold[open] > summary .foldSum::after{content:" ⌄"}
+.linkBtn{border:0;background:none;color:var(--acc);font:inherit;padding:0;cursor:pointer}
+.sel{font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px}
+.danger{border-color:#f2c9c9 !important;color:#A94A38 !important}
+.cmpRow{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+@media(max-width:560px){.nav .out{padding:6px 10px;font-size:13.5px}}
+.newChip{cursor:help}
+.newBox{background:var(--acc-soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.newBox b{display:block;margin-bottom:4px}
+details.pexam > summary::-webkit-details-marker{display:none}
+details.fold > summary::before,details.card > summary::before{content:none;display:none}
+details.card:not(.fold) > summary{position:relative;padding-right:22px}
+details.card:not(.fold) > summary::after{content:"›";position:absolute;right:2px;top:10px;color:var(--mut);font-size:20px;transition:transform .15s}
+details.card:not(.fold)[open] > summary::after{transform:rotate(90deg)}
+.legend i{border:1px solid rgba(0,0,0,.12)}
+/* the road to the exams: flat, one line, a badge per exam at its date */
+.road{position:relative;margin:6px 2px 0}
+.rdLine{position:absolute;left:0;right:0;bottom:22px;height:3px;background:#EDE9DF;border-radius:2px}
+.rdToday{position:absolute;left:0;bottom:17px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 0 0 1px var(--acc)}
+.rdTick{position:absolute;bottom:0;font-size:11px;color:var(--mut);transform:translateX(-50%)}
+.rdTick.rdNow{transform:none;color:var(--acc);font-weight:600}
+.rdPin{position:absolute;transform:translateX(-50%);bottom:calc(30px + var(--lvl) * 50px);display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:0;padding:0;font:inherit;color:inherit}
+button.rdPin{cursor:pointer}
+.rdPin::after{content:"";position:absolute;top:100%;left:50%;width:1px;height:calc(7px + var(--lvl) * 50px);background:#D8D1C1}
+.badge.sm{width:32px;height:32px;border-radius:9px;font-size:10.5px}
+.rdDays{font-size:11px;color:var(--mut)}
+/* every part of the paper */
+.partRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.partRow:first-child{border-top:0}
+.optRow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opt.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wrBox{width:100%;min-height:280px;font:inherit;font-size:16px;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical}
+.wrRow{border-top:1px solid var(--line);padding:10px 0}
+.wrRow:first-child{border-top:0}
+.wrRow summary{cursor:pointer;list-style:none}
+.wrText{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.55}
+
+button.go:disabled{background:var(--acc);border-color:var(--acc);color:#fff;opacity:.45}
