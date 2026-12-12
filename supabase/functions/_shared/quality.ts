@@ -38,7 +38,13 @@ export function sameAnswer(a: unknown, b: unknown): boolean {
   const frac = (t: string) => { const m = t.match(/^(-?\d+)\/(\d+)$/); return m ? Number(m[1]) / Number(m[2]) : NaN; };
   const val = (t: string) => Number.isFinite(Number(t)) ? Number(t) : frac(t);
   const vx = val(x), vy = val(y);
-  return Number.isFinite(vx) && Number.isFinite(vy) && Math.abs(vx - vy) < 1e-9;
+  if (Number.isFinite(vx) && Number.isFinite(vy)) return Math.abs(vx - vy) < 1e-9;
+  // the same numbers in the same order, worded differently: "27" and "27 pens", "9" and "x = 9",
+  // "Med: 9; Rng: 13" and "Median 9, range 13", "40°" and "x = 40". A different number is never the same answer.
+  const nums = (t: unknown) => (String(t ?? "").replace(/[−–—]/g, "-").replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g) ?? []).map((n) => n.includes("/") ? Number(n.split("/")[0]) / Number(n.split("/")[1]) : parseFloat(n));
+  const na = nums(a), nb = nums(b);
+  return na.length > 0 && na.length === nb.length && na.every((v, i) => Math.abs(v - nb[i]) < 1e-9);
 }
 
 /**

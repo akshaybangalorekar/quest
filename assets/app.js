@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.103.4";
+import * as data from "./data.js?v=3.103.7";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.103.4";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.103.7";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2361,11 +2361,21 @@ async function loadPapersToRead() {
       ${r.key_title ? `<div class="fileFacts">With its answer key: ${esc(r.key_title)}</div>` : ""}
       ${facts ? `<div class="fileFacts">${esc(facts)}${r.key_title ? "" : " · no answer key — Ananya worked out the answers"}</div>` : ""}
       <div class="bar" style="gap:6px;margin-top:10px">
-        ${r.stage === "stopped" || r.stage === "waiting" ? `<button class="mini" data-action="readAgain" data-a0="${r.id}">Read it</button>` : ""}
         ${r.to_review ? `<button class="ghost small" data-action="openReview">Review</button>` : ""}
         <button class="ghost small dangerText" data-action="deletePaper" data-a0="${r.id}">Delete</button>
       </div></div>`;
   }).join("");
+  // no "Read it" button: a paper that never started, or stopped part-way, is started again by itself — once per
+  // visit, carrying on from where it stopped, so nothing already read is paid for twice
+  S.autoStarted = S.autoStarted ?? new Set();
+  for (const r of rows) {
+    const stuck = (r.stage === "waiting" && !r.questions) || r.stage === "stopped";
+    if (r.role !== "answers" && stuck && !S.autoStarted.has(r.id)) {
+      S.autoStarted.add(r.id);
+      sb.functions.invoke("read-paper", { body: { paper_id: Number(r.id) } }).then(() => {}, () => {});
+      r.stage = "reading";
+    }
+  }
   // only while something is being read: a quiet database look every 5 seconds, no AI
   if (rows.some((r) => ["reading", "answers", "saving", "checking"].includes(r.stage))) papersPoll = setTimeout(loadPapersToRead, 5000);
 }
@@ -2924,8 +2934,8 @@ async function uploadPaper() {
     msg.textContent = "Preparing the pages…";
     await preparePaperPages(qId, qf, (i, n) => { msg.textContent = `Preparing page ${i} of ${n}…`; });
     if (aId) await preparePaperPages(aId, af, (i, n) => { msg.textContent = `Preparing answer-key page ${i} of ${n}…`; });
-    const { error } = await sb.functions.invoke("read-paper", { body: { paper_id: qId } });
-    if (error) throw error;
+    // the server reads it; this only starts it. If the start is lost, the file list starts it again by itself.
+    sb.functions.invoke("read-paper", { body: { paper_id: qId } }).then(() => {}, () => {});
     msg.textContent = "Reading on the server — you can close this. Each question is checked against the answer key; anything that does not match goes to your review list.";
     $("upQ").value = ""; if ($("upA")) $("upA").value = "";
     loadPapersToRead();
