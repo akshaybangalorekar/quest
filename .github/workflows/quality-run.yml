@@ -1,0 +1,100 @@
+name: Quality run (test the whole app and the coach)
+
+# Run from GitHub: Actions -> "Quality run" -> Run workflow.
+# Makes two throwaway accounts (…@quest.test), runs the coach scenarios and the button/page/upload crawl
+# against the live app, removes everything it made, puts the AI limits back, and saves the report on the
+# branch "qa-results". Nothing said by a test account is saved, and the test parent only reads Atharv's data.
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "all | coach | coach-child | coach-parent | ui | ui-child | ui-parent | uploads"
+        required: true
+        default: all
+
+concurrency: quality-run
+
+env:
+  NEW_REF: xvfiakmsspnkxhsvctbm
+  SUPA_URL: https://xvfiakmsspnkxhsvctbm.supabase.co
+  APP_URL: https://akshaybangalorekar.github.io/quest/
+  QA_OUT: qa-out
+  QA_FILES: qa-files
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      NEW_DB: ${{ secrets.NEW_DB_URL }}
+      WHICH: ${{ inputs.which }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq jq postgresql-client
+          cd tests/qa && npm init -y >/dev/null && npm install --silent playwright@1 && npx playwright install --with-deps chromium
+          pip install -q reportlab pillow
+      - name: Keys (kept out of the log)
+        run: |
+          keys=$(supabase projects api-keys --project-ref "$NEW_REF" -o json)
+          anon=$(echo "$keys" | jq -r '([.[] | select(.name=="anon")] + [.[] | select(.type=="publishable")])[0].api_key')
+          service=$(echo "$keys" | jq -r '[.[] | select(.name=="service_role")][0].api_key')
+          drain=$(psql "$NEW_DB" -tAc "select value from app_config where key='drain_token'")
+          for v in "$anon" "$service" "$drain"; do echo "::add-mask::$v"; done
+          { echo "SUPA_ANON=$anon"; echo "SUPA_SERVICE=$service"; echo "DRAIN_TOKEN=$drain"; } >> "$GITHUB_ENV"
+      - name: Make the test accounts and lift the AI limits for the run
+        run: |
+          mkdir -p "$QA_OUT"
+          node tests/qa/setup.mjs
+          . "$QA_OUT/ids.sh"
+          psql "$NEW_DB" -v ON_ERROR_STOP=1 -q -v child="$CHILD_ID" -v parent="$PARENT_ID" -v run="$GITHUB_RUN_ID" -f tests/qa/setup.sql
+          python3 tests/qa/make_files.py "$QA_FILES"
+      - name: Coach — 1000 child scenarios
+        if: contains(fromJSON('["all","coach","coach-child"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/coach_run.mjs child
+      - name: Coach — 1000 parent scenarios
+        if: contains(fromJSON('["all","coach","coach-parent"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/coach_run.mjs parent
+      - name: Every button and page — child
+        if: contains(fromJSON('["all","ui","ui-child"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/ui_run.mjs child
+      - name: Every button and page — parent
+        if: contains(fromJSON('["all","ui","ui-parent"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/ui_run.mjs parent
+      - name: Uploads — one file, several files, photo, HTML, PDF, TXT
+        if: contains(fromJSON('["all","ui","uploads"]'), inputs.which)
+        continue-on-error: true
+        run: node tests/qa/ui_run.mjs uploads
+      - name: Remove everything the run made and put the AI limits back
+        if: always()
+        run: |
+          [ -f "$QA_OUT/ids.sh" ] || exit 0
+          . "$QA_OUT/ids.sh"
+          psql "$NEW_DB" -v ON_ERROR_STOP=1 -q -v child="$CHILD_ID" -v parent="$PARENT_ID" -f tests/qa/teardown.sql
+          node tests/qa/teardown.mjs
+      - name: Save the report on the branch qa-results
+        if: always()
+        run: |
+          rm -f "$QA_OUT/env.json" "$QA_OUT/ids.sh"   # passwords and ids stay out of the report
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p /tmp/rep && cp -r "$QA_OUT/." /tmp/rep/
+          if git fetch -q origin qa-results 2>/dev/null; then git checkout -q -B qa-results FETCH_HEAD
+          else git checkout -q --orphan qa-results && git rm -rfq . ; fi
+          mkdir -p "runs/$GITHUB_RUN_ID" && cp -r /tmp/rep/. "runs/$GITHUB_RUN_ID/" && rm -rf latest && cp -r /tmp/rep latest
+          git add runs latest && git commit -qm "Quality run $GITHUB_RUN_ID ($WHICH)" && git push -q origin qa-results
+          for f in latest/*.md; do echo "== $f"; head -40 "$f"; done

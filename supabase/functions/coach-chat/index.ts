@@ -198,6 +198,10 @@ Deno.serve(async (req) => {
     );
 
     const { data: { user } } = await asUser.auth.getUser();
+    // automated QA runs sign in as …@quest.test: nothing they say is saved anywhere
+    const isQA = String(user?.email ?? "").toLowerCase().endsWith("@quest.test");
+    const noop = { insert: async () => ({}), upsert: async () => ({}) };
+    const write = (table: string) => (isQA ? noop : admin.from(table)) as any;
     if (!user) return json({ error: "not signed in" }, 401);
 
     const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen } = await req.json();
@@ -468,11 +472,11 @@ Deno.serve(async (req) => {
       if (j.say) reply = String(j.say).trim();
       if (!reply) reply = "Sorry — I lost that one. Say it again, a little slower.";
       if (mode === "summary" && Array.isArray(j.notebook) && j.notebook.length) {
-        const { error: nbErr } = await admin.rpc("add_coach_notes", { p_student: user.id, p_notes: j.notebook });
+        const { error: nbErr } = isQA ? { error: null } : await admin.rpc("add_coach_notes", { p_student: user.id, p_notes: j.notebook });
         if (nbErr) console.error("notebook write failed:", nbErr.message);
       }
       if (mode !== "reply" && mode !== "decide" && j.say) {
-        await admin.from("chat_messages").insert({
+        await write("chat_messages").insert({
           student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
         });
         return json({ reply: String(j.say) });
@@ -485,7 +489,7 @@ Deno.serve(async (req) => {
         const j = looseParse(reply);
         if (j.say) {
           if (j.log && (j.log.note || j.log.minutes || j.log.confidence)) {
-            await admin.from("self_reports").insert({
+            await write("self_reports").insert({
               student_id: user.id,
               minutes: Number(j.log.minutes) || 0,
               note: String(j.log.note ?? "").slice(0, 400),
@@ -493,7 +497,7 @@ Deno.serve(async (req) => {
               topics: Array.isArray(j.log.topics) ? j.log.topics.slice(0, 6).map(String) : null,
             });
           }
-          await admin.from("chat_messages").insert({
+          await write("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
           let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
@@ -522,7 +526,7 @@ Deno.serve(async (req) => {
           minutes: Number.isFinite(j.minutes) ? j.minutes : 30,
         };
         const say = String(j.say ?? "").trim() || "Let's get going.";
-        await admin.from("chat_messages").insert({
+        await write("chat_messages").insert({
           student_id: user.id, role: "coach", body: say,
           meta: { mode, track, plan },
         });
@@ -530,7 +534,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    await admin.from("chat_messages").insert({
+    await write("chat_messages").insert({
       student_id: user.id, role: "coach", body: reply,
       meta: { mode, track, chapter: chapter ?? c.chapter ?? null },
     });
@@ -540,7 +544,7 @@ Deno.serve(async (req) => {
       if (prof) {
         const d = new Date();
         const monday = new Date(d.setDate(d.getDate() - ((d.getDay() + 6) % 7)));
-        await admin.from("weekly_reports").upsert({
+        await write("weekly_reports").upsert({
           student_id: user.id,
           week_start: monday.toISOString().slice(0, 10),
           body: reply,

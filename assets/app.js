@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.107.0";
+import * as data from "./data.js?v=3.108.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.107.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.108.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2964,44 +2964,63 @@ function openUpload() {
 
 /* one paper (and its answer key): saved, turned into pages with their text, then read on the server */
 async function uploadPaper() {
-  const exam = $("upBank")?.value, qf = $("upQ")?.files?.[0], af = $("upA")?.files?.[0];
+  const exam = $("upBank")?.value;
+  const qFiles = [...($("upQ")?.files ?? [])], aFiles = [...($("upA")?.files ?? [])];
   const msg = $("upMsg"), btn = $("uploadBtn");
   if (!exam) { msg.textContent = "Choose the exam first."; return; }
-  if (!qf) { msg.textContent = "Choose the question paper."; return; }
+  if (!qFiles.length) { msg.textContent = "Choose the question paper."; return; }
+  const isImg = (f) => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name);
+  // several photos together are the pages of one paper; several other files are separate papers
+  const photosAsOne = qFiles.length > 1 && qFiles.every(isImg);
+  const papers = photosAsOne ? [qFiles.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }))]
+                             : qFiles.map((f) => [f]);
+  if (aFiles.length && papers.length > 1) {
+    msg.textContent = "An answer key goes with one paper. Upload the papers one at a time when each has its own key.";
+    return;
+  }
   // an answer key on its own would be read as a paper of questions — stop that before anything is saved
-  if (/answer|key|solution/i.test(qf.name) && !af) {
-    msg.textContent = `"${qf.name}" looks like an answer key. Put the question paper in box 1 and this file in box 2, then upload them together.`;
+  const keyLike = papers.flat().find((f) => /answer|key|solution/i.test(f.name));
+  if (keyLike && !aFiles.length) {
+    msg.textContent = `"${keyLike.name}" looks like an answer key. Put the question paper in box 1 and this file in box 2, then upload them together.`;
     return;
   }
   const official = !!$("upOfficial")?.checked;
   const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
     : /amc/i.test(exam) ? "amc" : "olympiad";
   btn.disabled = true;
-  let qId = null;
-  try {
-    msg.textContent = `Saving ${qf.name}…`;
-    qId = await savePaperFile(qf, exam, { role: "questions",
-      strand_hint: qf.name.replace(/\.[a-z0-9]+$/i, "").trim(),
-      authority: official ? `official_${examKey}` : null });
-    let aId = null;
-    if (af) {
-      msg.textContent = `Saving the answer key ${af.name}…`;
-      aId = await savePaperFile(af, exam, { role: "answers", answers_for: qId });
+  let done = 0;
+  for (const files of papers) {
+    const first = files[0];
+    const label = files.length > 1 ? `${first.name} and ${files.length - 1} more page${files.length > 2 ? "s" : ""}` : first.name;
+    let qId = null;
+    try {
+      msg.textContent = `Saving ${label}…`;
+      qId = await savePaperFile(first, exam, { role: "questions",
+        strand_hint: first.name.replace(/\.[a-z0-9]+$/i, "").trim(),
+        authority: official ? `official_${examKey}` : null });
+      let aId = null;
+      if (aFiles.length) {
+        msg.textContent = "Saving the answer key…";
+        aId = await savePaperFile(aFiles[0], exam, { role: "answers", answers_for: qId });
+      }
+      await preparePaperPages(qId, files, (i, n) => { msg.textContent = `${label}: preparing page ${i} of ${n}…`; });
+      if (aId) await preparePaperPages(aId, aFiles, (i, n) => { msg.textContent = `Answer key: preparing page ${i} of ${n}…`; });
+      // the server reads it; this only starts it. If the start is lost, the file list starts it again by itself.
+      sb.functions.invoke("read-paper", { body: { paper_id: qId } }).then(() => {}, () => {});
+      done++;
+    } catch (e) {
+      // a half-saved upload is removed, so the list never shows a file that cannot be read
+      if (qId) await Promise.resolve(sb.rpc("delete_paper", { p_id: Number(qId) })).then(() => {}, () => {});
+      msg.textContent = `${label} did not work, and nothing of it was kept: ` + (e?.message ?? e);
+      btn.disabled = false;
+      loadPapersToRead();
+      return;
     }
-    msg.textContent = "Preparing the pages…";
-    await preparePaperPages(qId, qf, (i, n) => { msg.textContent = `Preparing page ${i} of ${n}…`; });
-    if (aId) await preparePaperPages(aId, af, (i, n) => { msg.textContent = `Preparing answer-key page ${i} of ${n}…`; });
-    // the server reads it; this only starts it. If the start is lost, the file list starts it again by itself.
-    sb.functions.invoke("read-paper", { body: { paper_id: qId } }).then(() => {}, () => {});
-    msg.textContent = "Reading on the server — you can close this. Each question is checked against the answer key; anything that does not match goes to your review list.";
-    $("upQ").value = ""; if ($("upA")) $("upA").value = "";
-    loadPapersToRead();
-  } catch (e) {
-    // a half-saved upload is removed, so the list never shows a file that cannot be read
-    if (qId) await Promise.resolve(sb.rpc("delete_paper", { p_id: Number(qId) })).then(() => {}, () => {});
-    msg.textContent = "That did not work, and nothing was kept: " + (e?.message ?? e);
-    loadPapersToRead();
-  } finally { btn.disabled = false; }
+  }
+  msg.textContent = `${done === 1 ? "Reading" : `Reading ${done} papers`} on the server — you can close this. Each question is checked${aFiles.length ? " against the answer key" : ""}; anything that does not match goes to your review list.`;
+  $("upQ").value = ""; if ($("upA")) $("upA").value = "";
+  btn.disabled = false;
+  loadPapersToRead();
 }
 
 async function savePaperFile(file, exam, extra) {
@@ -3018,9 +3037,12 @@ async function savePaperFile(file, exam, extra) {
 }
 
 /* a PDF becomes page pictures plus each page's own text; a photo is one page; a text file is one page of text */
-async function preparePaperPages(paperId, file, onPage) {
+async function preparePaperPages(paperId, fileOrFiles, onPage) {
+  const files = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
   const { data: owner } = await sb.rpc("my_student_id");
-  const put = async (no, blob, text, ext, type) => {
+  let no = 0;
+  const put = async (blob, text, ext, type) => {
+    no += 1;
     const path = `${owner}/page-${paperId}-${no}.${ext}`;
     const up = await sb.storage.from("papers").upload(path, blob, { upsert: true, contentType: type });
     if (up.error) throw new Error(`page ${no} could not be stored: ${up.error.message}`);
@@ -3028,14 +3050,17 @@ async function preparePaperPages(paperId, file, onPage) {
       { onConflict: "paper_id,page_no" });
     if (rec.error) throw new Error(`page ${no} could not be recorded: ${rec.error.message}`);
   };
-  if (fileKind(file) === "pdf") {
-    const pages = await pdfToPages(file, 40);
-    for (let i = 0; i < pages.length; i++) { onPage?.(i + 1, pages.length); await put(i + 1, pages[i].blob, pages[i].text, "jpg", "image/jpeg"); }
-  } else if ((file.type || "").startsWith("image/")) {
-    onPage?.(1, 1); await put(1, file, "", "jpg", file.type || "image/jpeg");
-  } else {
-    const text = await file.text();
-    onPage?.(1, 1); await put(1, new Blob([text], { type: "text/plain" }), text.replace(/<[^>]+>/g, " "), "txt", "text/plain");
+  for (const file of files) {
+    if (fileKind(file) === "pdf") {
+      const pages = await pdfToPages(file, 40);
+      for (let i = 0; i < pages.length; i++) { onPage?.(no + 1, "…"); await put(pages[i].blob, pages[i].text, "jpg", "image/jpeg"); }
+    } else if ((file.type || "").startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name)) {
+      onPage?.(no + 1, files.length); await put(file, "", "jpg", file.type || "image/jpeg");
+    } else {
+      const text = await file.text();
+      onPage?.(no + 1, files.length);
+      await put(new Blob([text], { type: "text/plain" }), text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), "txt", "text/plain");
+    }
   }
 }
 
@@ -4086,8 +4111,10 @@ function startBudget(mins) {
   if (!bar) return;
   bar.classList.remove("hidden");
   const sit = S.sitting;
-  $("budgetLabel").textContent = `This session · ${sit?.minutes ?? mins} minutes`;
+  $("budgetLabel").textContent = `Session time left`;
   const tick = () => {
+    // the session clock only runs while he is in the session, never on Home or Progress
+    if ($("session")?.classList.contains("hidden") && left < total) return;
     const m = Math.floor(left / 60), sec = left % 60;
     $("budgetClock").textContent = `${m}:${String(sec).padStart(2, "0")}`;
     bar.classList.toggle("low", left <= 300);
@@ -4588,7 +4615,7 @@ function paintQuestionClock() {
   const s = Math.floor((Date.now() - S.startedAt) / 1000);
   const budget = S.qBudget ?? 150;
   const mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
-  el.textContent = `${mm(s)} / aim ${mm(budget)}`;
+  el.textContent = `${mm(s)} on this one · aim ${mm(budget)}`;
   el.title = "Your time on this question, and the aim for it — not the exam clock";
   el.classList.toggle("warn", s >= budget);
   el.classList.toggle("over", s >= budget * 2);
@@ -4620,7 +4647,10 @@ function beep(times = 1) {
 function tickQuestion() {
   const s = Math.floor((Date.now() - S.startedAt) / 1000);
   const el = $("qtimer");
-  if (!el) { clearInterval(S.ticker); return; }
+  // no clock runs for a question that is not on screen (he left the session, or it is answered)
+  if (!el || $("session")?.classList.contains("hidden") || /fb right/.test($("qfb")?.innerHTML ?? "")) {
+    clearInterval(S.ticker); S.ticker = null; return;
+  }
   paintQuestionClock();
 
   const n = S.nudged ?? 0;
@@ -4682,7 +4712,14 @@ async function check() {
   });
   $("chk").disabled = false;
   if (error) { $("qfb").innerHTML = `<div class="fb wrong">${esc(error.message)}</div>`; return; }
-  clearInterval(S.ticker);
+  // the question clock stops only when he has it right; while he is still working on it, it keeps counting
+  if (data.correct === true) {
+    clearInterval(S.ticker); S.ticker = null;
+    const qt = $("qtimer");
+    if (qt) { qt.textContent = `Answered in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`; qt.classList.remove("warn", "over"); }
+  } else if (!S.ticker) {
+    S.ticker = setInterval(tickQuestion, 1000);
+  }
 
   const fb = $("qfb");
   const aim = S.qBudget ?? 150;

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.107.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.108.0">
 </head>
 <body>
 
@@ -374,10 +374,10 @@
     is checked against the key. It is read on the server — you can close the app once it says "reading".</div>
   <label class="k">Exam</label>
   <select id="upBank" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"></select>
-  <label class="k">1. The question paper</label>
-  <input type="file" id="upQ" accept=".pdf,.jpg,.jpeg,.png,.html,.htm,.txt" style="margin-bottom:12px">
+  <label class="k">1. The question paper <span class="sub">(PDF, photo, web page or text — several photos of one paper together are read as its pages; several other files become separate papers)</span></label>
+  <input type="file" id="upQ" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm,.txt" style="margin-bottom:12px">
   <label class="k">2. Its answer key <span class="sub">(if you have one — matched to the questions by number)</span></label>
-  <input type="file" id="upA" accept=".pdf,.jpg,.jpeg,.png,.html,.htm,.txt" style="margin-bottom:12px">
+  <input type="file" id="upA" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm,.txt" style="margin-bottom:12px">
   <label class="check" style="margin-bottom:12px"><input type="checkbox" id="upOfficial">
     <span>This is an official paper from the exam board (not a tutor's or a practice book's)</span></label>
   <div class="bar"><button class="go" id="uploadBtn" data-action="uploadPaper">Upload and read</button></div>
@@ -549,6 +549,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.107.0"></script>
+<script type="module" src="./assets/app.js?v=3.108.0"></script>
 </body>
 </html>
