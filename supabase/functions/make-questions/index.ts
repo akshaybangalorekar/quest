@@ -162,42 +162,40 @@ Deno.serve(async (req) => {
 
     const { chapter, count = 6, exam = null, focus = null } = await req.json();
 
-    // an exam can be named instead of a chapter: pick its first strand with room
+    // which exam a topic belongs to is strands.exam_id → exams.key (chapters.source is no longer the exam:
+    // "book" now means an official topic, "upload" a holding tab)
+    const EXAM_KEYS: Record<string, string[]> = {
+      "AAS numerical reasoning": ["aas"], "Edutest numerical reasoning": ["edutest"], "ELMS": ["edutest", "elms"],
+      "Olympiad book": ["olympiad"], "APSMO Division J": ["olympiad"], "ICAS Maths": ["icas"], "AMC Upper Primary": ["amc"],
+    };
+    const { data: allExams } = await admin.from("exams").select("id, key");
+    const keyOfId = Object.fromEntries((allExams ?? []).map((e: any) => [e.id, e.key]));
     let ch: any = null;
     if (chapter) {
-      const { data } = await admin.from("chapters")
-        .select("n, title, source, practice, subject").eq("n", chapter).single();
+      const { data } = await admin.from("strands")
+        .select("n, title, source, practice, subject, exam_id").eq("n", chapter).maybeSingle();
       ch = data;
     } else if (exam) {
-      // every bank that answers for this exam: Edutest is Kilvington and McKinnon,
-      // Olympiad is the book and the contest sets, the rest are themselves
-      const KINDS: Record<string, string[]> = {
-        "AAS numerical reasoning": ["aas"],
-        "Edutest numerical reasoning": ["edutest", "elms"],
-        "ELMS": ["elms", "edutest"],
-        "Olympiad book": ["book", "apsmo"],
-        "APSMO Division J": ["apsmo", "book"],
-        "ICAS Maths": ["icas"],
-        "AMC Upper Primary": ["amc"],
-      };
-      const kinds = KINDS[exam] ?? [];
-      if (kinds.length) {
-        // the strand with the fewest questions, so new ones spread rather than pile up
-        const { data } = await admin.from("chapters")
-          .select("n, title, source, practice, subject").in("source", kinds)
-          // a maths topic of the exam — never the holding tab of an upload, never a reading or verbal section
-          .or("subject.is.null,subject.eq.maths").not("title", "ilike", "%to be sorted%")
-          .order("practice", { ascending: true }).order("n", { ascending: true })
+      const keys = EXAM_KEYS[exam] ?? [String(exam).toLowerCase()];
+      const ids = (allExams ?? []).filter((e: any) => keys.includes(e.key)).map((e: any) => e.id);
+      if (ids.length) {
+        // an official maths topic of the exam with the fewest questions, so new ones spread rather than pile up —
+        // never an upload's holding tab, never a verbal or reading section
+        const { data } = await admin.from("strands")
+          .select("n, title, source, practice, subject, exam_id").in("exam_id", ids).eq("source", "book")
+          .or("subject.is.null,subject.eq.maths")
+          .not("title", "ilike", "%to be sorted%").not("title", "ilike", "%verbal%").not("title", "ilike", "%reading%")
+          .order("practice", { ascending: true, nullsFirst: true }).order("n", { ascending: true })
           .limit(1).maybeSingle();
         ch = data;
       }
     }
-    if (!ch) return json({ error: "no chapter and no exam I can write for" }, 404);
+    if (!ch) return json({ error: "no chapter and no exam I can write for", exam, chapter }, 404);
 
     // the exam's own shape and topics come from exam_profiles — learnt from the official sites, one place for all
-    const FAMILY: Record<string, string> = { aas: "aas", edutest: "edutest", elms: "elms", book: "olympiad",
-      apsmo: "olympiad", olympiad: "olympiad", icas: "icas", amc: "amc" };
-    const fam = FAMILY[String(ch.source ?? "")] ?? null;
+    const examKey = keyOfId[ch.exam_id] ?? null;
+    const fam = examKey === "edutest" && exam === "ELMS" ? "edutest" : examKey;
+    const examStrands = ((await admin.from("strands").select("n").eq("exam_id", ch.exam_id)).data ?? []).map((r: any) => r.n);
     let scope = "", formatRule = "";
     if (fam) {
       const { data: prof } = await admin.from("exam_profiles").select("name, paper, topics, sections").eq("family", fam).maybeSingle();
@@ -221,7 +219,7 @@ Deno.serve(async (req) => {
     // style seeds: real papers uploaded for this exam first (a tutor's or the board's), preferring the ones he has
     // already got right — new questions should sit a step above what he can do; then whatever is in the strand
     const { data: uploaded } = await admin.from("problems")
-      .select("chapter, idx, prompt").eq("source", ch.source ?? "book").not("paper_id", "is", null)
+      .select("chapter, idx, prompt").in("chapter", examStrands.length ? examStrands : [ch.n]).not("paper_id", "is", null)
       .in("status", ["cleared", "provisional"]).limit(60);
     const { data: wins } = await admin.from("attempts").select("chapter, idx")
       .eq("student_id", user.id).eq("ok", true).limit(500);
@@ -355,14 +353,14 @@ Deno.serve(async (req) => {
         mark_mode: "llm", solved_by: "llm", verified: false,   // the coach wrote it: say so (shell §7)
       });
 
-      const { data: bank } = await admin.from("exam_banks").select("exam").eq("kind", ch.source ?? "book").maybeSingle();
+      const { data: bank } = await admin.from("exam_banks").select("exam").eq("family", examKey ?? "").limit(1).maybeSingle();
       if (bank?.exam) {
         await admin.from("exam_map").insert({ exam: bank.exam, chapter: ch.n, idx }).select().maybeSingle();
       }
       added++;
     }
 
-    await admin.from("chapters").update({ practice: (ch.practice ?? 0) + added }).eq("n", ch.n);
+    await admin.from("strands").update({ practice: (ch.practice ?? 0) + added }).eq("n", ch.n);
 
     // a figure for every question that asked for one, checked before it is kept
     let figures = 0;
