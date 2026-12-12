@@ -24,9 +24,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: supabase/setup-cli@v1
+      # the Supabase tool comes from npm: setup-cli asked GitHub's API for "latest" and hit its rate limit
+      - uses: actions/setup-node@v4
         with:
-          version: latest
+          node-version: 20
+      - name: Get the Supabase tool
+        run: |
+          for try in 1 2 3; do
+            npm install --no-save --no-audit --no-fund --prefix /tmp/sb supabase@^2 && break
+            echo "Download failed, waiting a minute before trying again ($try of 3)"; sleep 60
+          done
+          echo "/tmp/sb/node_modules/.bin" >> "$GITHUB_PATH"
+          /tmp/sb/node_modules/.bin/supabase --version
 
       - name: Install jq
         run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
@@ -34,6 +43,7 @@ jobs:
       - name: 5. Put the server code (edge functions) into the new project
         run: |
           open="check-figure cron-jobs draw-figure learn-exams login make-questions parse-page qa-judge read-paper train-coach"
+          failed=""
           for d in supabase/functions/*/; do
             fn=$(basename "$d"); [ "$fn" = "_shared" ] && continue
             [ -f "$d/index.ts" ] || continue
@@ -41,9 +51,18 @@ jobs:
             rm -rf "$d/_shared" && cp -r supabase/functions/_shared "$d/_shared"
             flag=""; case " $open " in *" $fn "*) flag="--no-verify-jwt";; esac
             echo "Deploying $fn $flag"
-            supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api --yes $flag
+            # one function at a time, a pause between each, and up to four tries with a growing wait,
+            # so a limit on either side is waited out rather than failing the whole run
+            ok=""
+            for try in 1 2 3 4; do
+              if supabase functions deploy "$fn" --project-ref "$NEW_REF" --use-api --yes $flag; then ok=1; break; fi
+              echo "  $fn did not go up, waiting $((try * 30)) seconds ($try of 4)"; sleep $((try * 30))
+            done
+            [ -n "$ok" ] || { echo "::error::$fn could not be deployed after 4 tries"; failed="$failed $fn"; }
+            sleep 5
           done
           git clean -fdq supabase/functions   # remove the temporary copies
+          [ -z "$failed" ] || { echo "::error::Not deployed:$failed — run Finish the move again"; exit 1; }
 
       - name: 6. Point the app at the new project and publish it
         run: |

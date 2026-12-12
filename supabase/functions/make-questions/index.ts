@@ -219,7 +219,9 @@ Deno.serve(async (req) => {
     // the exam's own shape and topics come from exam_profiles — learnt from the official sites, one place for all
     const examKey = keyOfId[ch.exam_id] ?? null;
     const fam = examKey === "edutest" && exam === "ELMS" ? "edutest" : examKey;
-    const examStrands = ((await admin.from("strands").select("n").eq("exam_id", ch.exam_id)).data ?? []).map((r: any) => r.n);
+    // style seeds come only from the same kind of topic: a maths upload never seeds a reading or verbal question
+    const examStrands = ((await admin.from("strands").select("n, subject").eq("exam_id", ch.exam_id)).data ?? [])
+      .filter((r: any) => (r.subject ?? "maths") === (ch.subject ?? "maths")).map((r: any) => r.n);
     let scope = "", formatRule = "";
     if (fam) {
       const { data: prof } = await admin.from("exam_profiles").select("name, paper, topics, sections").eq("family", fam).maybeSingle();
