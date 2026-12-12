@@ -147,7 +147,14 @@ and one concrete thing to do differently next week. Plain words, no jargon, no f
 
 // Models emit JSON with raw newlines inside strings, which JSON.parse rejects.
 // This reads it anyway, and never returns a string starting with a brace.
+// a model sometimes writes "\\n" as two characters inside its JSON: it must never reach his screen as "\n"
 function looseParse(raw: string): Record<string, any> {
+  const j = looseParseRaw(raw);
+  if (typeof j?.say === "string") j.say = j.say.replace(/\\n/g, "\n");
+  return j;
+}
+
+function looseParseRaw(raw: string): Record<string, any> {
   const a = raw.indexOf("{");
   if (a < 0) return {};
   const b = raw.lastIndexOf("}");
@@ -264,8 +271,26 @@ Deno.serve(async (req) => {
     }).join("\n");
     const countLines = counts.map((r: any) => `- ${r.exam}: ${r.total} questions, ${r.ready} ready for him, ${r.attempted ?? 0} attempted`).join("\n");
 
+    // the official topics he can start, per exam — the start button may only ever name one of these
+    const topicMap: Record<number, { title: string; exam: string }> = {};
+    try {
+      const { data: ex } = await admin.from("exams").select("id, key");
+      const keyOf = Object.fromEntries((ex ?? []).map((e: any) => [e.id, e.key]));
+      const { data: ts } = await admin.from("strands").select("n, title, exam_id, subject").eq("source", "book")
+        .or("subject.is.null,subject.eq.maths").order("n");
+      for (const t of (ts ?? []) as any[]) {
+        if (/verbal|reading|to be sorted/i.test(t.title)) continue;
+        topicMap[t.n] = { title: String(t.title).split(" · ").pop() ?? t.title, exam: keyOf[t.exam_id] ?? "" };
+      }
+    } catch (e) { console.error("topics failed:", e); }
+    const topicLines = Object.entries(topicMap).reduce((acc: Record<string, string[]>, [n, t]) => {
+      (acc[t.exam] = acc[t.exam] ?? []).push(`${t.title}=${n}`); return acc; }, {});
+    const topicText = Object.entries(topicLines).map(([e, l]) => `${e.toUpperCase()}: ${l.join(", ")}`).join("\n");
+
     // the uploaded papers he can practise, each with the chapter its questions sit in, for the start button
     let paperLines = "";
+    const paperChapters = new Set<number>();
+    const paperTitle: Record<number, string> = {};
     try {
       const { data: ps } = await admin.from("papers").select("id, title, exam, authority, role").neq("role", "answers");
       const lines: string[] = [];
@@ -275,6 +300,7 @@ Deno.serve(async (req) => {
         const byCh: Record<string, number> = {};
         (qs ?? []).forEach((q: any) => { byCh[q.chapter] = (byCh[q.chapter] ?? 0) + 1; });
         const top = Object.entries(byCh).sort((a, b) => b[1] - a[1])[0];
+        if (top) { paperChapters.add(Number(top[0])); paperTitle[Number(top[0])] = String(p.title).replace(/\.[a-z0-9]+$/i, ""); }
         if (top) lines.push(`- "${p.title}" (${p.exam}) — ${String(p.authority ?? "").startsWith("official_") ? "OFFICIAL" : "not official: a tutor's or practice paper"} — ${(qs ?? []).length} ready — chapter ${top[0]}`);
       }
       paperLines = lines.join("\n");
@@ -321,6 +347,10 @@ Deno.serve(async (req) => {
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
       `Exam note: ELMS at McKinnon is an Edutest paper, the same family as Kilvington — preparation for one counts for the other.`,
       `UPLOADED PAPERS HE CAN PRACTISE (one question at a time, any time — practice is not a test):\n${paperLines || "none"}`,
+      `OFFICIAL TOPICS HE CAN START, by exam, as Topic=number. When he agrees to a topic, "start" uses
+       {"action":"quest","chapter":<that number>} — the topic of the exam you are working on that the skill belongs to
+       (ratio and percentages belong to the number topic). Never a number that is not in this list, never one from
+       another exam:\n${topicText || "none"}`,
       `OFFICIAL EXAM FORMATS — learnt from each exam's own website (a figure marked estimate is not official; say so if
        asked). Practice, timed checks and mock papers follow these, and so does exam technique:\n${formats ?? "not loaded"}`,
       `Placement needed: ${c.placement_due ? "yes — he has never been placed, or a parent reset the app" : "no"}`,
@@ -369,7 +399,7 @@ Deno.serve(async (req) => {
     const fallbackStart = () => (mode === "reply" && saidYes && !onScreen?.prompt)
       ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
          : c.placement_due ? { action: "placement", chapter: null }
-         : { action: "quest", chapter: effChapter })
+         : { action: "quest", chapter: topicMap[Number(effChapter)] ? effChapter : null })
       : null;
 
     const history = (messages as Array<{ role: string; content: string }>)
@@ -466,8 +496,17 @@ Deno.serve(async (req) => {
           await admin.from("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
-          const start = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
-          return json({ reply: String(j.say), logged: !!j.log, start });
+          let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
+          if (start && start.action === "quest") {
+            const n = Number(start.chapter);
+            // a chapter that is not an official topic (or a stale plan number) is never put on his button
+            if (!topicMap[n] && !paperChapters.has(n)) start = { ...start, chapter: null };
+          }
+          if (start?.chapter && (topicMap[Number(start.chapter)] || paperTitle[Number(start.chapter)])) {
+            const t = topicMap[Number(start.chapter)];
+            start = { ...start, title: t ? t.title : paperTitle[Number(start.chapter)], exam: t?.exam ?? null };
+          }
+          return json({ reply: String(j.say).replace(/\\n/g, "\n"), logged: !!j.log, start });
         }
       }
     }

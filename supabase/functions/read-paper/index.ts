@@ -94,7 +94,13 @@ Deno.serve(async (req) => {
   const st: any = paper.read_state ?? {};
   const now = Date.now();
   if (st.busy_until && Number(st.busy_until) > now && !body.token) return json({ ok: true, stage: st.stage, note: "already reading" });
-  if (st.stage === "done" && !body.restart) return json({ ok: true, stage: "done" });
+  // "file": put an already-read paper's questions into topics — never re-reads it
+  if (body.file) {
+    if (st.stage && st.stage !== "done") return json({ ok: true, stage: st.stage, note: "still being read" });
+    const { count } = await admin.from("problems").select("idx", { count: "exact", head: true }).eq("paper_id", paperId);
+    if (!count) return json({ ok: true, stage: st.stage ?? "waiting", note: "nothing to file" });
+    st.stage = "filing"; st.filing_stuck = 0;
+  } else if (st.stage === "done" && !body.restart) return json({ ok: true, stage: "done" });
 
   const save = async (patch: any) => {
     Object.assign(st, patch);
@@ -211,12 +217,8 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
         .eq("paper_id", paperId).eq("status", "draft").order("idx").limit(10);
       if (!(qs ?? []).length) {
         await admin.rpc("fold_upload_strands").then(() => {}, () => {});
-        const { count: ready } = await admin.from("problems").select("idx", { count: "exact", head: true })
-          .eq("paper_id", paperId).in("status", ["cleared", "provisional"]);
-        const { count: all } = await admin.from("problems").select("idx", { count: "exact", head: true }).eq("paper_id", paperId);
-        await save({ stage: "done", busy_until: 0,
-                     detail: `${ready ?? 0} ready · ${Math.max(0, (all ?? 0) - (ready ?? 0))} for you to review` });
-        return json({ ok: true, stage: "done" });
+        await save({ stage: "filing", detail: "putting each question in its topic" });
+        await next(); return json({ ok: true, stage: "filing" });
       }
       const keys = await Promise.all((qs ?? []).map(async (q: any) =>
         (await admin.from("problem_answers").select("answer_key").eq("chapter", q.chapter).eq("idx", q.idx).maybeSingle()).data?.answer_key ?? ""));
@@ -243,6 +245,50 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
       }
       await save({ checked: Number(st.checked ?? 0) + (qs ?? []).length, detail: `checked ${Number(st.checked ?? 0) + (qs ?? []).length} questions` });
       await next(); return json({ ok: true, stage: "checking" });
+    }
+
+    // ---------------- filing: each question into one of the exam's official topics (25 per call) ----------------
+    if (st.stage === "filing") {
+      const { data: mine } = await admin.from("problems").select("chapter, idx, prompt").eq("paper_id", paperId).limit(400);
+      const chs = [...new Set((mine ?? []).map((q: any) => q.chapter))];
+      const { data: here } = chs.length ? await admin.from("strands").select("n, title, source, exam_id").in("n", chs) : { data: [] as any[] };
+      const holding = new Set((here ?? []).filter((t: any) => t.source !== "book").map((t: any) => t.n));
+      const examId = (here ?? [])[0]?.exam_id;
+      const { data: topics } = examId ? await admin.from("strands").select("n, title").eq("exam_id", examId).eq("source", "book")
+        .not("title", "ilike", "%verbal%").not("title", "ilike", "%reading%").order("n") : { data: [] as any[] };
+      const todo = (mine ?? []).filter((q: any) => holding.has(q.chapter)).slice(0, 25);
+      if (!todo.length || !(topics ?? []).length) {
+        const { count: ready } = await admin.from("problems").select("idx", { count: "exact", head: true })
+          .eq("paper_id", paperId).in("status", ["cleared", "provisional"]);
+        const { count: all } = await admin.from("problems").select("idx", { count: "exact", head: true }).eq("paper_id", paperId);
+        await save({ stage: "done", busy_until: 0,
+                     detail: `${ready ?? 0} ready · ${Math.max(0, (all ?? 0) - (ready ?? 0))} for you to review` });
+        return json({ ok: true, stage: "done" });
+      }
+      const names = (topics ?? []).map((t: any) => String(t.title).split(" · ").pop());
+      const out = await ask("text", `You sort maths questions into the official topics of one exam. For each question pick
+exactly one topic from this list, copied exactly: ${names.join(" | ")}.
+Reply with JSON only: {"items":[{"i":1,"topic":"..."}]}`,
+        todo.map((q: any, i: number) => `${i + 1}. ${String(q.prompt).slice(0, 300)}`).join("\n"), "read-paper:file", 2500);
+      const pick = new Map((out?.items ?? []).map((r: any) => [Number(r.i), String(r.topic ?? "").trim().toLowerCase()]));
+      let moved = 0;
+      for (let i = 0; i < todo.length; i++) {
+        const want = pick.get(i + 1);
+        const t = (topics ?? []).find((x: any) => String(x.title).split(" · ").pop()!.toLowerCase() === want);
+        if (!t) continue;
+        const { data: nx } = await admin.rpc("next_question_idx", { p_chapter: t.n });
+        if (!nx) continue;
+        const { error } = await admin.rpc("move_question", { p_from_chapter: todo[i].chapter, p_from_idx: todo[i].idx, p_to_chapter: t.n, p_to_idx: nx });
+        if (!error) moved++;
+      }
+      // a batch where nothing could be placed ends the step, so it never loops
+      if (!moved) st.filing_stuck = Number(st.filing_stuck ?? 0) + 1;
+      if (Number(st.filing_stuck ?? 0) >= 2) {
+        await save({ stage: "done", busy_until: 0, detail: "read — some questions could not be put in a topic" });
+        return json({ ok: true, stage: "done" });
+      }
+      await save({ detail: `put ${moved} questions in their topics` });
+      await next(); return json({ ok: true, stage: "filing" });
     }
 
     return json({ ok: true, stage: st.stage });
