@@ -285,7 +285,8 @@ async function handle(req: Request) {
 
   // reading the sources fills the bank: this is not the parent pressing Generate
   let filled = { strands: 0, made: 0 };
-  if (mode === "fetch" || mode === "all") {
+  // the weekly read ("fetch") only stores the pages — no AI. Writing questions happens when the bank runs low.
+  if (mode === "all") {
     try { filled = await fillFromMaterial(supa, { perStrand: 5, maxStrands: 15 }); }
     catch (e) { console.error("fill failed:", String((e as Error)?.message ?? e)); }
   }
