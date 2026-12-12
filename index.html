@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.103.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.103.2">
 </head>
 <body>
 
@@ -225,7 +225,14 @@
     <div class="bar">
       <button class="go small" data-action="openParentChat">Ask the coach →</button>
       <button class="ghost small" data-action="parentWeekly">This week's summary</button>
+      <button class="ghost small" data-action="toggleHard" id="hardBtn">What he finds hard</button>
       <button class="ghost small" data-action="goLanding">Go to his screen →</button>
+    </div>
+    <div id="hardWrap" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div class="sub" style="margin-bottom:8px">Tell Ananya a kind of question he struggles with. She teaches it, writes
+        questions of that kind for that exam, then tests it in a mock.</div>
+      <div id="hardBox"></div>
+      <div id="pTough" style="margin-top:10px"></div>
     </div>
   </div>
 
@@ -234,19 +241,9 @@
     <div id="pFlight"><div class="sub">Loading…</div></div>
   </div>
 
-  <div class="card">
-    <div class="k">What he finds hard</div>
-    <div class="sub" style="margin-bottom:8px">Tell Ananya a kind of question he struggles with. She teaches it, writes
-      questions of that kind for that exam, then tests it in a mock.</div>
-    <div id="hardBox"></div>
-  </div>
   <div class="card" id="reqCard" style="display:none"><details>
     <summary class="foldHead">Questions he asked for</summary>
     <div id="pRequests" style="margin-top:10px"></div>
-  </details></div>
-  <div class="card" id="toughCard" style="display:none"><details>
-    <summary class="foldHead">What he finds hard</summary>
-    <div id="pTough" style="margin-top:10px"></div>
   </details></div>
 </main>
 
@@ -422,13 +419,13 @@
     <div class="foldHead">Add a paper</div>
     <button class="ghost small" data-action="closeUpload">Close</button>
   </div>
-  <div class="sub" style="margin:4px 0 12px">Choose the exam, the question paper and, if you have it, the answer key.
-    It is read on the server — you can close the app once it says "reading".</div>
+  <div class="sub" style="margin:4px 0 12px">Put the paper <b>and</b> its answer key in this one upload, so every answer
+    is checked against the key. It is read on the server — you can close the app once it says "reading".</div>
   <label class="k">Exam</label>
   <select id="upBank" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"></select>
-  <label class="k">Question paper</label>
+  <label class="k">1. The question paper</label>
   <input type="file" id="upQ" accept=".pdf,.jpg,.jpeg,.png,.html,.htm,.txt" style="margin-bottom:12px">
-  <label class="k">Answer key <span class="sub">(optional — answers are matched to questions by number)</span></label>
+  <label class="k">2. Its answer key <span class="sub">(if you have one — matched to the questions by number)</span></label>
   <input type="file" id="upA" accept=".pdf,.jpg,.jpeg,.png,.html,.htm,.txt" style="margin-bottom:12px">
   <label class="check" style="margin-bottom:12px"><input type="checkbox" id="upOfficial">
     <span>This is an official paper from the exam board (not a tutor's or a practice book's)</span></label>
@@ -601,6 +598,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.103.0"></script>
+<script type="module" src="./assets/app.js?v=3.103.2"></script>
 </body>
 </html>
