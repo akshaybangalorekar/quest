@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.103.2";
+import * as data from "./data.js?v=3.103.3";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.103.2";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.103.3";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2945,12 +2945,11 @@ async function savePaperFile(file, exam, extra) {
   const { data: id, error } = await sb.rpc("save_upload", {
     p_exam: exam, p_name: file.name, p_mime: file.type || "application/octet-stream", p_b64: b64, p_path: "" });
   if (error || !id) throw new Error(`${file.name} could not be saved: ${error?.message ?? "no id"}`);
-  const patch = { role: extra.role };
-  if (extra.strand_hint) patch.strand_hint = extra.strand_hint;
-  if (extra.authority) patch.authority = extra.authority;
-  if (extra.answers_for) patch.answers_for = extra.answers_for;
-  const { error: e2 } = await sb.from("papers").update(patch).eq("id", id);
-  if (e2) throw new Error(e2.message);
+  // saved by the server: a direct update is silently refused, because the row is the child's
+  const { error: e2 } = await sb.rpc("set_paper_details", {
+    p_id: Number(id), p_role: extra.role, p_strand: extra.strand_hint ?? null,
+    p_authority: extra.authority ?? null, p_answers_for: extra.answers_for ? Number(extra.answers_for) : null });
+  if (e2) throw new Error(`${file.name}: ${e2.message}`);
   return id;
 }
 
