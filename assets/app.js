@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.103.3";
+import * as data from "./data.js?v=3.103.4";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.103.3";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.103.4";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2346,13 +2346,9 @@ async function loadPapersToRead() {
   const words = { waiting: "not read yet", reading: "reading the questions", answers: "reading the answer key",
                   saving: "saving", checking: "checking every answer", done: "read", stopped: "stopped" };
   const titleOf = Object.fromEntries(rows.map((r) => [r.id, r.title]));
-  box.innerHTML = rows.map((r) => {
-    if (r.role === "answers") {
-      return `<div class="fileRow"><div class="fileTop"><span class="fileDot read"></span>
-        <span class="fileName">${esc(r.title)}</span>
-        <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))}` : ""}</span></div>
-        <div class="fileFacts">Answer key for ${esc(titleOf[r.answers_for] ?? "a paper")}</div></div>`;
-    }
+  void titleOf;
+  // a paper and its answer key were uploaded together, so they are one entry: the key is a line inside it
+  box.innerHTML = rows.filter((r) => !(r.role === "answers" && titleOf[r.answers_for])).map((r) => {
     const busy = ["reading", "answers", "saving", "checking"].includes(r.stage);
     const facts = r.questions
       ? `${r.questions} questions · ${r.ready} ready${r.to_review ? ` · ${r.to_review} for you to review` : ""}`
@@ -2362,7 +2358,8 @@ async function loadPapersToRead() {
         <span class="fileName">${esc(r.title)}</span>
         <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))} · ` : ""}${esc(words[r.stage] ?? r.stage)}</span></div>
       ${r.detail && r.stage !== "done" ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
-      ${facts ? `<div class="fileFacts">${esc(facts)} · ${r.key_title ? "answer key attached" : "no answer key — Ananya worked out the answers"}</div>` : ""}
+      ${r.key_title ? `<div class="fileFacts">With its answer key: ${esc(r.key_title)}</div>` : ""}
+      ${facts ? `<div class="fileFacts">${esc(facts)}${r.key_title ? "" : " · no answer key — Ananya worked out the answers"}</div>` : ""}
       <div class="bar" style="gap:6px;margin-top:10px">
         ${r.stage === "stopped" || r.stage === "waiting" ? `<button class="mini" data-action="readAgain" data-a0="${r.id}">Read it</button>` : ""}
         ${r.to_review ? `<button class="ghost small" data-action="openReview">Review</button>` : ""}
@@ -2393,7 +2390,7 @@ async function retryReading(paperId, all) {
 
 /* remove a sample: the file, its pages and the questions that came from it */
 async function deletePaper(paperId) {
-  if (!confirm("Delete this file and everything that came from it — its questions, answers and any record of him answering them? This cannot be undone.")) return;
+  if (!confirm("Delete this file (and its answer key, if it has one) and everything that came from it — its questions, answers and any record of him answering them? This cannot be undone.")) return;
 
   // the files go first, then the records: nothing is left behind either way
   if (paperId === null || paperId === undefined || Number.isNaN(Number(paperId))) {
