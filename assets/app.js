@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.106.0";
+import * as data from "./data.js?v=3.106.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -424,7 +424,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.106.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.106.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1038,7 +1038,7 @@ async function renderScans() {
   const fmtLast = cron["quest-learn-exams"]?.last_run && (!f.last_run || cron["quest-learn-exams"].last_run > f.last_run) ? cron["quest-learn-exams"].last_run : f.last_run;
   const fmtResult = (f.exams ?? []).map((e) => `${esc(e.exam)}: ${esc(e.note ?? "not checked yet")}${e.waiting ? " — <b>a change is waiting for you</b>" : ""}`).join("<br>");
   const siteLast = si?.last_run ?? cron["quest-read-sites"]?.last_run;
-  const siteResult = si ? `${si.read} of ${si.sites} sites read${si.failed ? `, ${si.failed} could not be opened` : ""}${si.status === "failed" && si.error ? ` — ${esc(si.error)}` : ""}.` : "Not run yet.";
+  const siteResult = si ? `${si.read} of ${si.sites} sites read${si.failed ? `, ${si.failed} could not be opened${(si.failed_names ?? []).length ? ` (${esc(si.failed_names.join(", "))})` : ""}` : ""}${si.status === "failed" && si.error ? ` — ${esc(si.error)}` : ""}.` : "Not run yet.";
   const readResult = reads.length ? reads.map((r) => `${esc(r.title)}: ${r.stage === "done" ? `read — ${r.ready} ready, ${r.to_review} for you to review` : esc(r.detail ?? r.stage)}`).join("<br>") : "No files yet.";
   const topResult = tp ? `${esc(String(tp.exam ?? ""))}: asked for ${tp.asked}, wrote ${tp.made}${tp.reason ? ` — ${esc(tp.reason)}` : ""}.` : "Not needed yet.";
   box.innerHTML =
@@ -2152,9 +2152,11 @@ async function keepBankAhead() {
       const { data: made, error } = await sb.functions.invoke("make-questions", {
         body: { exam: want.exam, count: want.want ?? 20 },
       });
+      let why = "";
+      if (error?.context) { try { const b = await error.context.clone().json(); why = [b?.error, b?.detail].filter(Boolean).join(": "); } catch (_) {} }
       await sb.rpc("log_topup", {
         p_exam: want.exam, p_asked: want.want ?? 20, p_made: made?.added ?? 0,
-        p_reason: error ? error.message : "fewer than 20 left to try",
+        p_reason: error ? String(why || error.message).slice(0, 200) : (made?.rejected ? String(made.rejected) : "fewer than 20 left to try"),
       });
     }
   } catch (_) { /* quietly try again next time */ }
@@ -2226,17 +2228,20 @@ async function generateFor(fam, count, btn) {
   const { data, error } = await sb.functions.invoke("make-questions", { body: { exam, count } });
   const added = (data?.added ?? 0) + extra;
   const figs = data?.figures ?? 0;
-  await sb.rpc("log_topup", {
-    p_exam: exam, p_asked: count, p_made: added,
-    p_reason: error ? error.message : `asked for from the parent screen, ${figs} with a figure`,
-  });
   // when nothing came back, say why — a silent "nothing added" hides the fault
   let why = "";
   if (!added) {
-    const body = error?.context ? await error.context.json().catch(() => null) : null;
-    why = String(body?.detail ?? body?.error ?? data?.rejected ?? data?.error ?? error?.message ?? "").slice(0, 160);
+    let body = null;
+    try { body = error?.context ? await error.context.clone().json() : null; } catch (_) {
+      try { body = { error: (await error.context.text()).slice(0, 200) }; } catch (_) { body = null; }
+    }
+    why = String([body?.error, body?.detail].filter(Boolean).join(": ") || data?.rejected || data?.error || error?.message || "").slice(0, 200);
     console.error("make-questions added nothing:", why || "(no reason given)");
   }
+  await sb.rpc("log_topup", {
+    p_exam: exam, p_asked: count, p_made: added,
+    p_reason: added ? `asked for from the parent screen, ${figs} with a figure` : (why || "nothing came back"),
+  });
   if (btn) {
     btn.disabled = false;
     btn.textContent = added ? `Added ${added}${figs ? ` · ${figs} with a figure` : ""}` : `Nothing added${why ? ` — ${why}` : ""}`;
@@ -2244,7 +2249,7 @@ async function generateFor(fam, count, btn) {
   lastRefresh = 0;
   // stay where the parent is: only the counts on this screen are refreshed, the screen never jumps
   await ensureExamCounts(true);
-  if (btn) setTimeout(() => { if ($("bankExams") && !$("bank").classList.contains("hidden")) renderExams($("bankExams")); }, 4000);
+  void btn;   // the button keeps its result; the counts refresh the next time the card is opened
 }
 
 /* a printable sheet of what is in an exam, so a parent can see what he is doing */
