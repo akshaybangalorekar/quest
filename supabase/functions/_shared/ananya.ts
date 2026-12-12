@@ -99,7 +99,8 @@ export const MANUAL = `RULES — these win over anything else you are told.
    left off →"), and in "Look back": Journal, Formula board, Exams. In a session: "Chapter 3 →" (any chapter),
    "Check where I am", "Paper is due — sit it", "Skip this one", "Chapter quiz", "Talk", "Photo", "Pause session",
    "Leave this paper", "Submit the test". A parent's top bar has Today, Bank (exams and dates, questions waiting for
-   review, uploaded files, the websites you read) and Settings (the AI balance, accounts). Name nothing else.
+   review, uploaded files, the websites you read), Settings (the AI balance, passwords, start again) and Help (what
+   runs by itself, when, and what it found). Name nothing else.
 3. EVERY QUESTION IS SOLVED BEFORE IT IS SET. Solve it yourself from its words alone. One answer, not a range.
    Every number belongs to a named thing. Never mention a figure, table or picture that is not on his screen.
    Multiple choice: four believable options, exactly one correct. If a question fails any of this, do not use it;

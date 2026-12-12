@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.105.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.106.0">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
       <button class="out" data-nav="parent" data-action="goParent">Today</button>
       <button class="out" data-nav="bank" data-action="openBank">Bank</button>
       <button class="out" data-nav="settings" data-action="openSettings">Settings</button>
+      <button class="out" data-nav="phelp" data-action="openParentHelp">Help</button>
     </nav>
     <button class="out" id="signOut" data-action="signOut" style="display:none">Sign out</button>
   </div>
@@ -292,128 +293,78 @@
 
 <!-- settings: one place for every setting -->
 <main id="settings" class="hidden">
-  <div class="card"><div class="illo illoSide" data-illo="settings"></div>
-    <div class="big" style="font-size:22px">Settings</div>
-    <div class="sub">Every setting lives here, and only here.</div></div>
   <details class="card" id="spendWrap" open>
-    <summary class="foldHead">AI balance and spending</summary>
+    <summary class="foldHead">AI balance</summary>
     <div id="spendCard" style="margin-top:10px"></div>
   </details>
 
-
-  <div class="card" style="display:grid;gap:12px">
-<details><summary style="cursor:pointer;font-weight:600">Your account</summary>
-        <div style="margin-top:10px">
-          <label class="k">The name you sign in with</label>
-          <div class="bar"><input id="accName" placeholder="name" style="flex:1 1 160px">
-            <button class="ghost small" data-action="saveName">Save name</button></div>
-          <label class="k" style="margin-top:12px">A new password</label>
-          <div class="bar"><input id="accPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
-            <button class="ghost small" data-action="savePassword">Save password</button></div>
-          <div class="hint" id="accMsg" style="margin-top:8px"></div>
-          <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
-            <label class="k">Set your child’s password</label>
-            <div class="bar"><input id="kidPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
-              <button class="ghost small" data-action="saveChildPassword">Set it</button></div>
-            <div class="hint" id="kidMsg" style="margin-top:8px">For when he has forgotten it. He signs in with his name and this password.</div>
-          </div>
-        </div>
-      </details>
-<details><summary style="cursor:pointer;font-weight:600">Children</summary>
-        <div style="margin-top:10px">
-          <div class="sub" id="kidList">—</div>
-          <label class="k" style="margin-top:14px">Add a child</label>
-          <div class="bar">
-            <input id="newKidName" placeholder="Name" style="flex:1 1 120px">
-            <input id="newKidEmail" placeholder="Email for signing in" style="flex:1 1 180px">
-          </div>
-          <div class="bar" style="margin-top:8px">
-            <input id="newKidPw" type="password" placeholder="Password, at least 8 characters" style="flex:1 1 200px">
-            <button class="ghost small" data-action="createChild">Create the account</button>
-          </div>
-          <div class="hint" id="newKidMsg" style="margin-top:8px"></div>
-          <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
-            <label class="k">Accounts</label>
-            <div id="parentList" style="display:grid;gap:8px">—</div>
-          </div>
-
-        </div>
-      </details>
-<details id="rulesFold"><summary style="cursor:pointer;font-weight:600">What the coach is told</summary>
-        <div class="sub" style="margin-top:10px">This is read from the coach's own instructions each time you open it, word for word.</div>
-        <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
-      </details>
-<details><summary style="cursor:pointer;font-weight:600;color:var(--red)">Start again</summary>
-        <div style="margin-top:10px;display:grid;gap:14px">
-
-          <div>
-            <div class="k">His history</div>
-            <div class="sub">Answers, scores, sessions, tests, journal and board. The questions stay.</div>
-            <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-              <select id="wipeFrom" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-                <option value="all">everything</option>
-                <option value="7">the last 7 days</option>
-                <option value="30">the last 30 days</option>
-                <option value="90">the last 90 days</option>
-              </select>
-              <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)"
-                data-action="wipeHistory">Wipe his history…</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="k">The questions</div>
-            <div class="sub">Choose which exam, and where the questions came from.</div>
-            <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-              <select id="wipeExam" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-                <option value="">every exam</option>
-                <option value="aas">AAS</option>
-                <option value="amc">AMC</option>
-                <option value="edutest">Edutest</option>
-                <option value="icas">ICAS</option>
-                <option value="olympiad">Olympiad</option>
-              </select>
-              <select id="wipeOrigin" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-                <option value="auto">written by her, from the web</option>
-                <option value="upload">taken from your files</option>
-                <option value="">both</option>
-              </select>
-              <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)"
-                data-action="wipeQuestions">Wipe those questions…</button>
-            </div>
-          </div>
-
-          <div id="wipeProg" class="hidden">
-            <div class="rowProg" style="margin-bottom:6px"><span id="wipeBar" style="width:0%"></span></div>
-            <div class="sub" id="wipeText">Working…</div>
-          </div>
-          <div class="err" id="resetMsg"></div>
-        </div>
-      </details>
-  </div>
-
-  <div class="card">
-    <div class="bar" style="justify-content:space-between;align-items:center">
-      <span class="sub" id="helpVer">—</span>
-      <button class="ghost small" data-action="freshCopy">Refresh the app</button>
+  <details class="card">
+    <summary class="foldHead">Passwords</summary>
+    <div style="margin-top:10px">
+      <label class="k">Your new password</label>
+      <div class="bar"><input id="accPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
+        <button class="ghost small" data-action="savePassword">Save</button></div>
+      <div class="hint" id="accMsg" style="margin-top:6px"></div>
+      <label class="k" style="margin-top:12px">Atharv's new password</label>
+      <div class="bar"><input id="kidPw" type="password" placeholder="at least 8 characters" style="flex:1 1 160px">
+        <button class="ghost small" data-action="saveChildPassword">Save</button></div>
+      <div class="hint" id="kidMsg" style="margin-top:6px"></div>
     </div>
-  </div>
-  <div id="emailHidden" class="hidden"><details><summary style="cursor:pointer;font-weight:600">Exam updates by email</summary>
-        <div style="margin-top:10px">
-          <div class="sub">Anything found about these exams — dates, format, timings, topics, news — is written to the
-            banner at the top and emailed to these addresses.</div>
-          <div id="alertToList" style="margin:8px 0"></div>
-          <div class="bar">
-            <input id="alertTo" placeholder="name@example.com" style="max-width:240px">
-            <button class="ghost small" data-action="addAlertTo">Add</button>
-            <button class="ghost small" data-action="testAlertEmail">Send a test email</button>
-          </div>
-          <div class="err" id="alertToMsg"></div>
+  </details>
+
+  <details class="card">
+    <summary class="foldHead" style="color:var(--red)">Start again</summary>
+    <div style="margin-top:10px;display:grid;gap:14px">
+      <div>
+        <div class="sub">Wipe his answers, scores and sessions. The questions stay.</div>
+        <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+          <select id="wipeFrom" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+            <option value="all">everything</option>
+            <option value="7">the last 7 days</option>
+            <option value="30">the last 30 days</option>
+          </select>
+          <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)" data-action="wipeHistory">Wipe his history…</button>
         </div>
-      </details></div>
+      </div>
+      <div>
+        <div class="sub">Wipe questions for one exam.</div>
+        <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+          <select id="wipeExam" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+            <option value="">every exam</option><option value="aas">AAS</option><option value="amc">AMC</option>
+            <option value="edutest">Edutest</option><option value="icas">ICAS</option><option value="olympiad">Olympiad</option>
+          </select>
+          <select id="wipeOrigin" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+            <option value="auto">written by Ananya</option><option value="upload">from your files</option><option value="">both</option>
+          </select>
+          <button class="ghost small" style="border-color:#f2c9c9;color:var(--red)" data-action="wipeQuestions">Wipe those questions…</button>
+        </div>
+      </div>
+      <div id="wipeProg" class="hidden">
+        <div class="rowProg" style="margin-bottom:6px"><span id="wipeBar" style="width:0%"></span></div>
+        <div class="sub" id="wipeText">Working…</div>
+      </div>
+      <div class="err" id="resetMsg"></div>
+    </div>
+  </details>
 </main>
 
-<!-- upload questions -->
+<!-- parent help: what runs by itself, when, and what it last found -->
+<main id="phelp" class="hidden">
+  <div class="card">
+    <div class="foldHead">What runs by itself</div>
+    <div class="sub" style="margin:4px 0 10px">Each check, when it runs, and what it found last time.</div>
+    <div id="scanList"><div class="sub">Loading…</div></div>
+  </div>
+  <details class="card" id="rulesFold">
+    <summary class="foldHead">What Ananya is told</summary>
+    <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
+  </details>
+  <div class="card"><div class="bar" style="justify-content:space-between;align-items:center">
+    <span class="sub" id="helpVer">—</span>
+    <button class="ghost small" data-action="freshCopy">Refresh the app</button>
+  </div></div>
+</main>
+
 <div id="upPanel" class="card hidden">
   <div class="bar" style="justify-content:space-between;align-items:center">
     <div class="foldHead">Add a paper</div>
@@ -598,6 +549,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.105.0"></script>
+<script type="module" src="./assets/app.js?v=3.106.0"></script>
 </body>
 </html>
