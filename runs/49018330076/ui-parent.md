@@ -1,0 +1,419 @@
+# Screens — parent: 33/130 passed
+
+- **pu0002 laptop · Today** — open the screen
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0003 laptop · Today** — press “Ask the coach →” (openParentChat)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0004 laptop · Today** — press “This week's summary” (parentWeekly)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0005 laptop · Today** — press “What he finds hard” (toggleHard)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+- **pu0009 laptop · Bank** — press “Bank” (openBank)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0010 laptop · Bank** — press “Exams” (openPExams)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0011 laptop · Bank** — press “Settings” (openSettings)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0012 laptop · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0013 laptop · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0014 laptop · Bank** — press “＋ Add a file” (openUpload)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0015 laptop · Settings** — open the screen
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0016 laptop · Settings** — press “Today” (goParent)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0017 laptop · Settings** — press “Bank” (openBank)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0019 laptop · Settings** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0020 laptop · Settings** — press “Save” (saveBalance)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0021 laptop · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0022 laptop · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0023 laptop · Exams** — open the screen
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0027 laptop · Exams** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0028 laptop · Exams** — press “Ask the coach →”
+  - the button disappeared on reopening the screen
+- **pu0029 laptop · Exams** — press “This week's summary”
+  - the button disappeared on reopening the screen
+- **pu0030 laptop · Exams** — press “What he finds hard”
+  - the button disappeared on reopening the screen
+- **pu0031 laptop · Exams** — press “Go to his screen →”
+  - the button disappeared on reopening the screen
+- **pu0032 laptop · Exams** — press “Tell her”
+  - the button disappeared on reopening the screen
+- **pu0033 laptop · Ask the coach** — open the screen
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0036 laptop · Ask the coach** — press “Exams” (openPExams)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0038 laptop · Ask the coach** — press “Add a paper or a photo” (addFromChat)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0039 laptop · Ask the coach** — press “Send” (sendParent)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0040 laptop · Bank** — open the reviewFold fold
+  - did not open
+- **pu0041 laptop · Bank** — open the examsFold fold
+  - missing
+- **pu0042 laptop · Bank** — open the papersDetails fold
+  - did not open
+- **pu0043 laptop · Bank** — open the trainFold fold
+  - did not open
+- **pu0045 ipad · Today** — open the screen
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0046 ipad · Today** — press “Ask the coach →” (openParentChat)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 404 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0047 ipad · Today** — press “This week's summary” (parentWeekly)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0048 ipad · Today** — press “What he finds hard” (toggleHard)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0049 ipad · Today** — press “Go to his screen →” (goLanding)
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0050 ipad · Bank** — open the screen
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0052 ipad · Bank** — press “Bank” (openBank)
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0053 ipad · Bank** — press “Exams” (openPExams)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0055 ipad · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0056 ipad · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0057 ipad · Bank** — press “＋ Add a file” (openUpload)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0058 ipad · Settings** — open the screen
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0059 ipad · Settings** — press “Today” (goParent)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0060 ipad · Settings** — press “Bank” (openBank)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0062 ipad · Settings** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0063 ipad · Settings** — press “Save” (saveBalance)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0064 ipad · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0065 ipad · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0067 ipad · Exams** — press “Today” (goParent)
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0068 ipad · Exams** — press “Bank” (openBank)
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0070 ipad · Exams** — press “Settings” (openSettings)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0071 ipad · Exams** — press “Sat, 6 Feb 2027
+55 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0072 ipad · Exams** — press “Sat, 13 Feb 2027
+62 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0073 ipad · Exams** — press “Wed, 5 May 2027
+143 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 3 elements. Proceeding w
+- **pu0074 ipad · Exams** — press “Tue, 3 Aug 2027
+233 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa7"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0081 ipad · Ask the coach** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0082 ipad · Ask the coach** — press “Add a paper or a photo” (addFromChat)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0083 ipad · Ask the coach** — press “Send” (sendParent)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0084 ipad · Bank** — open the reviewFold fold
+  - did not open
+- **pu0085 ipad · Bank** — open the examsFold fold
+  - missing
+- **pu0086 ipad · Bank** — open the papersDetails fold
+  - did not open
+- **pu0087 ipad · Bank** — open the trainFold fold
+  - did not open
+- **pu0090 phone · Today** — press “Ask the coach →” (openParentChat)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 404 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0091 phone · Today** — press “This week's summary” (parentWeekly)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0093 phone · Today** — press “Go to his screen →” (goLanding)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0094 phone · Bank** — open the screen
+  - console: Failed to load resource: the server responded with a status of 546 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0096 phone · Bank** — press “Bank” (openBank)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0097 phone · Bank** — press “Exams” (openPExams)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0098 phone · Bank** — press “Settings” (openSettings)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0099 phone · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0100 phone · Bank** — press “Review” (openReview)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0101 phone · Bank** — press “＋ Add a file” (openUpload)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0102 phone · Settings** — open the screen
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0103 phone · Settings** — press “Today” (goParent)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0104 phone · Settings** — press “Bank” (openBank)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0106 phone · Settings** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0107 phone · Settings** — press “Save” (saveBalance)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0108 phone · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0109 phone · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0110 phone · Exams** — open the screen
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0111 phone · Exams** — press “Today” (goParent)
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+- **pu0114 phone · Exams** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0115 phone · Exams** — press “Ask the coach →”
+  - the button disappeared on reopening the screen
+- **pu0116 phone · Exams** — press “This week's summary”
+  - the button disappeared on reopening the screen
+- **pu0117 phone · Exams** — press “What he finds hard”
+  - the button disappeared on reopening the screen
+- **pu0118 phone · Exams** — press “Go to his screen →”
+  - the button disappeared on reopening the screen
+- **pu0119 phone · Exams** — press “Tell her”
+  - the button disappeared on reopening the screen
+- **pu0120 phone · Ask the coach** — open the screen
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 504 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+  - console: Failed to load resource: the server responded with a status of 500 ()
+- **pu0124 phone · Ask the coach** — press “Settings” (openSettings)
+  - shows NaN: “…AI balance ₹NaN this month of ₹1,00,000 SARVAM BALAN…”
+- **pu0125 phone · Ask the coach** — press “Add a paper or a photo” (addFromChat)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa4"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0126 phone · Ask the coach** — press “Send”
+  - the button disappeared on reopening the screen
+- **pu0127 phone · Bank** — open the reviewFold fold
+  - did not open
+- **pu0128 phone · Bank** — open the examsFold fold
+  - missing
+- **pu0129 phone · Bank** — open the papersDetails fold
+  - did not open
+- **pu0130 phone · Bank** — open the trainFold fold
+  - did not open
