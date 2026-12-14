@@ -17,13 +17,8 @@ begin
            where c.table_schema = 'public' and c.column_name = 'student_id' and c.table_name <> 'profiles' loop
     execute format('delete from public.%I where student_id = any($1)', t.table_name) using ids;
   end loop;
-  -- questions written during the run (not from a file): everything past the snapshot
-  delete from attempts a using problems q where q.paper_id is null and a.chapter = q.chapter and a.idx = q.idx
-     and q.idx > coalesce((select max_idx from qa_snapshot s where s.chapter = q.chapter), 0);
-  delete from problem_answers a using problems q where q.paper_id is null and a.chapter = q.chapter and a.idx = q.idx
-     and q.idx > coalesce((select max_idx from qa_snapshot s where s.chapter = q.chapter), 0);
-  delete from problems q where q.paper_id is null
-     and q.idx > coalesce((select max_idx from qa_snapshot s where s.chapter = q.chapter), 0);
+  -- questions Ananya wrote during the run are kept: each passed the same check as any other, and the hourly
+  -- top-up writes real questions for him while a run is going, which must not be thrown away
   delete from guardians where parent_id = any(ids) or student_id = any(ids);
   delete from profiles where student_id = any(ids);
 end $$;

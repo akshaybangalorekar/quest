@@ -126,10 +126,13 @@ try {
         if (/Look back/.test(home.text)) hi.push("Home still has the Look back card");
         if (!home.cards) hi.push("Home shows no exam cards");
         rec(view.name, "Home", "keeps one hello card, exam cards and the five-place top bar", hi);
+        await page.evaluate(() => window.__actions.openTrack({ dataset: { a0: "aas" } })); await page.waitForTimeout(2500);
+        const labels = await page.evaluate(() => [...document.querySelectorAll("#track .tile em")].map((x) => x.innerText.split(" · ")[0].trim()));
+        const spill = await page.evaluate(() => [...document.querySelectorAll("#track .tile")].filter((t) => t.scrollWidth > t.clientWidth + 1).length);
+        rec(view.name, "Exam page aas", "no tile text spills out of its tile", spill ? [`${spill} tiles overflow`] : []);
         await act(page, "openDash"); await page.waitForTimeout(1800);
-        const labels = await page.evaluate(() => [...document.querySelectorAll("#dash .tile em")].map((x) => x.innerText.trim()));
         const odd = labels.filter((l) => !["Strong", "Scope for improvement", "Needs more practice"].includes(l));
-        rec(view.name, "Progress", "every topic tile uses one of the three labels", odd.length ? [`unexpected labels: ${[...new Set(odd)].join(", ")}`] : []);
+        rec(view.name, "Exam page aas", "every topic tile uses one of the three labels", odd.length ? [`unexpected labels: ${[...new Set(odd)].join(", ")}`] : []);
         const pageText = await page.evaluate(() => document.getElementById("dash").innerText);
         rec(view.name, "Progress", "no old flight, six weeks or 24-chapter cards", /six weeks|24 topics|chapters mastered|The flight/i.test(pageText) ? ["an old card is still there"] : []);
       } catch (err) { rec(view.name, "Home", "page rules", [`could not check: ${String(err.message).slice(0, 140)}`]); }

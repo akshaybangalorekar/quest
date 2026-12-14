@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.112.0";
+import * as data from "./data.js?v=3.113.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -432,7 +432,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.112.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.113.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -627,7 +627,7 @@ function tilesHtml(topics) {
   const groups = {};
   list.forEach((t) => { (groups[t.section || SUBJECT_WORD[t.subject] || "Maths"] ??= []).push(t); });
   const many = Object.keys(groups).length > 1;
-  const tile = (t) => `<div class="tile t-${esc(t.label)}"><span>${esc(t.title)}${t.tried ? `<small>${t.right} of last ${t.tried} right</small>` : ""}</span><em>${esc(LABEL[t.label] ?? t.label)}</em></div>`;
+  const tile = (t) => `<div class="tile t-${esc(t.label)}"><span class="tt">${esc(t.title)}</span><em>${esc(LABEL[t.label] ?? t.label)}${t.tried ? ` · ${t.right} of last ${t.tried}` : ""}</em></div>`;
   return Object.entries(groups).map(([sub, ts]) =>
     `${many ? `<div class="subjHead">${esc(sub)}</div>` : ""}<div class="tiles">${ts.map(tile).join("")}</div>`).join("") +
     `<div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of his last 10 right</span>
@@ -728,12 +728,18 @@ async function openDash() {
     [b.week?.right_pct === null || b.week?.right_pct === undefined ? "—" : `${b.week.right_pct}%`, "right"],
     [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
   const exams = (b.exams ?? []).filter((e) => e.total);
-  $("dashExams").innerHTML = exams.map((e, i) => `
-    <details class="card" ${i < 2 ? "open" : ""}>
-      <summary style="cursor:pointer;list-style:none">${examHead(e)}
-        <div class="erow"><span>${e.strong} of ${e.total} topics strong</span>${e.round_from ? `<span>counting from ${esc(new Date(e.round_from).toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}</span>` : ""}</div></summary>
-      ${tilesHtml(e.topics)}
-    </details>`).join("") || `<div class="card"><div class="sub">No topics yet.</div></div>`;
+  // one line per exam: how many topics are strong, scope or need practice; tap to see the topics on its page
+  const count = (e, l) => (e.topics ?? []).filter((t) => t.label === l).length;
+  $("dashExams").innerHTML = `<div class="card">${exams.map((e) => `
+    <button class="progRow" data-action="openTrack" data-a0="${esc(e.family)}">
+      ${badgeHtml(e)}
+      <div style="flex:1;min-width:0">
+        <div class="progName">${esc(e.name)} <span class="sub">· ${esc(whenLine(e))}</span></div>
+        <div class="stack" title="${count(e, "strong")} strong · ${count(e, "scope")} scope for improvement · ${count(e, "practice")} need more practice">
+          <i class="s1" style="flex:${count(e, "strong")}"></i><i class="s2" style="flex:${count(e, "scope")}"></i><i class="s3" style="flex:${count(e, "practice")}"></i></div>
+        <div class="sub">${count(e, "strong")} strong · ${count(e, "scope")} scope for improvement · ${count(e, "practice")} need more practice${e.round_from ? ` · counting from ${esc(new Date(e.round_from).toLocaleDateString("en-AU", { day: "numeric", month: "short" }))}` : ""}</div>
+      </div><span class="chev">›</span>
+    </button>`).join("")}</div>` || `<div class="card"><div class="sub">No topics yet.</div></div>`;
   const nameOf = Object.fromEntries((b.exams ?? []).map((e) => [e.family, e.name]));
   const w = b.work_on ?? [];
   $("workOn").innerHTML = w.length ? w.map((t) => `<div class="wkRow"><span class="dot"></span><div><b>${esc(t.title)}</b>

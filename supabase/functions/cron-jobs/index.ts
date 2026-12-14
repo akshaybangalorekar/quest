@@ -269,7 +269,7 @@ few words. No working, no punctuation at the end, no "the answer is".`,
 
     const { data: ex } = await admin.from("exams").select("id").eq("key", exam).single();
     const { data: topics } = await admin.from("strands").select("n, title")
-      .eq("exam_id", ex?.id ?? 0).eq("source", "book");
+      .eq("exam_id", ex?.id ?? 0).eq("source", "book").neq("subject", "writing");   // a writing prompt is never filed here
     const list = (topics ?? []) as any[];
     if (!list.length) return json({ refused: "no official topics for " + exam });
 

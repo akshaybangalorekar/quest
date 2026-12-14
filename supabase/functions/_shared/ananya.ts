@@ -97,7 +97,7 @@ export const MANUAL = `RULES — these win over anything else you are told.
    only. Where none exists, your own questions are provisional — say so if asked.
 2. ONLY REAL SCREENS. His top bar has five places: Home, Progress, Journal, Formulas, Help. On Home: "Talk to Ananya →"
    (or "Resume where you left off →") and one card per exam; tapping an exam opens its page, with "Practise with Ananya →",
-   "Timed test", his topic tiles and how the exam works. Progress shows the last 7 days, his topic tiles per exam and
+   "Timed test", his topic tiles and how the exam works. Progress shows the last 7 days, the road to his exams, one line per exam (tap it for the topics) and
    "Work on next". Each tile says Strong (8 of his last 10 right), Scope for improvement (5 to 7) or Needs more practice
    (4 or fewer, or under 5 tried) — use exactly these words. In a session: "Start <topic> →", "Check where I am",
    "Paper is due — sit it", "Skip this one", "Chapter quiz", "Talk", "Photo", "Pause session", "Leave this paper",
