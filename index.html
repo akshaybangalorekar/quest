@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.114.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.117.0">
 </head>
 <body>
 
@@ -120,6 +120,9 @@
     <div class="hint" id="coachWhy"></div>
     <div class="stats" id="todayStats"></div>
   </div>
+  <div class="card wuCard"><div class="bar" style="justify-content:space-between;align-items:center;gap:10px">
+    <div><b>Daily warm-up</b> <span class="sub" id="wuState">· tables to 30 and formulas · about 3 minutes</span></div>
+    <button class="ghost" data-action="startWarmup">Start →</button></div></div>
   <div class="secHead">Your exams</div>
   <div id="examCards"></div>
 </main>
@@ -186,6 +189,19 @@
   </div>
 </main>
 
+<!-- the daily warm-up: tables weighted to his weakest, then the formulas due -->
+<main id="warmup" class="hidden">
+  <div class="card">
+    <div class="k" id="wuStage">Warm-up</div>
+    <div class="wuQ" id="wuQ">—</div>
+    <div class="sub" id="wuHelp"></div>
+    <div id="wuArea"></div>
+    <div class="sub" id="wuMsg" style="margin-top:8px"></div>
+    <div class="sub" id="wuCount" style="margin-top:6px"></div>
+  </div>
+  <div class="card hidden" id="wuDone"></div>
+</main>
+
 <!-- writing practice: one prompt, the clock, his piece, Ananya's feedback -->
 <main id="writing" class="hidden">
   <div class="card">
@@ -245,6 +261,8 @@
     <div class="k">The road to his exams</div>
     <div id="pFlight"><div class="sub">Loading…</div></div>
   </div>
+
+  <div class="card" id="pPractice"><div class="sub">Loading…</div></div>
 
   <details class="card fold" id="pWritingFold">
     <summary class="foldHead">His writing <span class="foldSum" id="pWritingSum"></span></summary>
@@ -483,6 +501,7 @@
     <div class="stats" id="weekStats"></div>
   </div>
   <div id="dashExams"><div class="card"><div class="sub">Loading…</div></div></div>
+  <div class="card" id="dashPractice"><div class="sub">Loading…</div></div>
   <div class="secHead">Work on next</div>
   <div class="card" id="workOn"><div class="sub">Loading…</div></div>
   <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
@@ -524,6 +543,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.114.0"></script>
+<script type="module" src="./assets/app.js?v=3.117.0"></script>
 </body>
 </html>

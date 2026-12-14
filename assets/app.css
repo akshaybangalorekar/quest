@@ -1023,3 +1023,18 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .stack{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#EDE9DF;margin:6px 0 4px}
 .stack i{display:block}.stack .s1{background:var(--ok)}.stack .s2{background:#D9B36A}.stack .s3{background:#D8CFC0}
 .chev{color:var(--mut);font-size:20px}
+/* the daily warm-up */
+.wuQ{font-size:34px;font-weight:700;margin:6px 0 4px;line-height:1.25}
+#wuArea{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.wuIn{font:inherit;font-size:24px;width:150px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.wuIn.wide{width:100%;max-width:520px;font-size:18px}
+.tblGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:8px}
+.tblChip{text-align:center;border-radius:8px;padding:6px 0;font-size:13px;font-weight:600}
+.tblChip.t-strong{background:#E3EDE1;color:var(--ok)}.tblChip.t-scope{background:#F5EBD9;color:var(--amber)}.tblChip.t-practice{background:#EDE9DF;color:var(--mut)}
+.wuCard{padding:12px 18px}
+.wuQ.long{font-size:20px;font-weight:600}
+.fb.nudge{background:#F6EBDD;border:1px solid #EEDCB8;border-radius:12px;padding:10px 12px}
+
+/* his own page, shown to a parent as the example of a mistake he keeps making */
+.mistakePhoto { display: block; margin: 8px 0; color: var(--muted); font-size: 13px; }
+.mistakePhoto img { display: block; max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
