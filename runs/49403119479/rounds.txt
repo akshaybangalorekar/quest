@@ -1,0 +1,15 @@
+BEGIN
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ fcf5a32f-c409-4ccd-a19b-57b88b31cbb8 | 48b85a65-3154-486b-a20f-0ad5931d9eee
+(1 row)
+
+DELETE 1
+INSERT 0 1
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+psql:tests/qa/rounds_test.sql:122: ERROR:  null value in column "path" of relation "papers" violates not-null constraint
+DETAIL:  Failing row contains (91, fcf5a32f-c409-4ccd-a19b-57b88b31cbb8, AAS, QA-news-paper.pdf, null, 0, 0, 2026-12-14 21:59:07.281608+00, null, null, null, null, null, null, null, paper, null, {}).
+CONTEXT:  SQL statement "insert into papers (student_id, exam, title, role, created_at) values (c, 'AAS', 'QA-news-paper.pdf', 'paper', now())"
+PL/pgSQL function inline_code_block line 99 at SQL statement
