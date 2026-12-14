@@ -114,7 +114,7 @@ begin
     not exists (select 1 from json_array_elements(rounds_view()->'rounds') x where (x->>'can_undo')::boolean));
 
   -- what changed: a new upload shows, and opening the card clears it
-  insert into papers (student_id, exam, title, role, created_at) values (c, 'AAS', 'QA-news-paper.pdf', 'paper', now());
+  insert into papers (student_id, path, exam, title, role, created_at) values (c, c::text || '/qa-news-paper.pdf', 'AAS', 'QA-news-paper.pdf', 'paper', now());
   perform pg_temp.check('news: a new upload shows on the AAS card',
     exists (select 1 from json_array_elements(exam_news()->'aas'->'items') i where i->>'text' like 'QA-news-paper uploaded%'));
   perform mark_exam_seen('aas');
@@ -142,6 +142,22 @@ begin
   perform pg_temp.check('a parent cannot answer the warm-up for him', ok);
   perform pg_temp.check('the parent reads the same tables as him',
     (select x->>'label' from json_array_elements(practice_status()->'tables') x where (x->>'table')::int = 17) = 'strong');
+  -- he answers by speaking: dictation words are marked as numbers, and a different number is still wrong
+  perform pg_temp.check('spoken: "Twenty three." = 23', normalize_answer('Twenty three.') = normalize_answer('23'));
+  perform pg_temp.check('spoken: "it''s 36" = 36', normalize_answer('it''s 36') = normalize_answer('36'));
+  perform pg_temp.check('spoken: "three quarters" = 3/4', normalize_answer('three quarters') = normalize_answer('3/4'));
+  perform pg_temp.check('spoken: "two and a half" = 2.5', normalize_answer('two and a half') = normalize_answer('2.5'));
+  perform pg_temp.check('spoken: "thirteen over twenty" = 13/20', normalize_answer('thirteen over twenty') = normalize_answer('13/20'));
+  perform pg_temp.check('spoken: "sixty kilometres an hour" = 60 km/h', normalize_answer('sixty kilometres an hour') = normalize_answer('60 km/h'));
+  perform pg_temp.check('spoken: "one hundred and fifty" = 150', normalize_answer('one hundred and fifty') = normalize_answer('150'));
+  perform pg_temp.check('spoken: "minus four" = -4', normalize_answer('minus four') = normalize_answer('-4'));
+  perform pg_temp.check('spoken: "forty-five" = 45', normalize_answer('forty-five') = normalize_answer('45'));
+  perform pg_temp.check('spoken: "fourteen" is not 40', normalize_answer('fourteen') <> normalize_answer('40'));
+  perform pg_temp.check('spoken: "twenty four" is not 42', normalize_answer('twenty four') <> normalize_answer('42'));
+  perform pg_temp.check('spoken: a word answer is unchanged', normalize_answer('Stone') = normalize_answer('stone'));
+  perform pg_temp.check('rough-work habits are counted for the parent',
+    (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
+    and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);
 end $$;
 
 select case when ok then 'PASS' else 'FAIL' end as result, name, detail from qa_result order by n;

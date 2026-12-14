@@ -23,6 +23,10 @@ const CORS = {
 
 const PROMPT = `This is a photograph of a maths question an 11-year-old could not solve.
 
+The photo may show a whole page with several questions, his handwriting, ruled lines, a shadow, or be a little
+sideways. Pick the ONE question he means: the one he circled, ticked, starred, highlighted or pointed at; if he said
+which (below), that one; if nothing marks one, the first complete question. Never merge two questions.
+
 Do two things:
 1. Read the question as exactly as you can. If part of it is a diagram, describe the diagram in
    words in the question text, in brackets.
@@ -34,7 +38,8 @@ Reply with JSON only:
  "method":"the shortest correct route, at most three sentences",
  "idea":"the one thing to notice, in one sentence, that makes it easy",
  "strand":"two or three words naming the topic, e.g. Number series, Ratio, Area",
- "confident":true or false}
+ "confident":true or false,
+ "others":["the labels of any OTHER questions you can see on the page, e.g. \"Q8\", \"Q9\""]}
 
 Set "confident" to false if the photograph is too unclear to be sure, or if the answer needs a
 diagram you cannot see. Never invent a question that is not there.`;
@@ -57,7 +62,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await asUser.auth.getUser();
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { path, exam = "AAS numerical reasoning" } = await req.json();
+    const { path, exam = "AAS numerical reasoning", which = "" } = await req.json();
     if (!path) return json({ error: "no photo" }, 400);
     if (!String(path).startsWith(user.id)) return json({ error: "not your photo" }, 403);
 
@@ -83,7 +88,7 @@ Deno.serve(async (req) => {
           {
             role: "user",
             content: [
-              { type: "text", text: "Here is the question." },
+              { type: "text", text: which ? `Here is the question. He says he means: ${String(which).slice(0, 80)}` : "Here is the question." },
               { type: "image_url", image_url: { url: `data:${blob.type || "image/jpeg"};base64,${b64}` } },
             ],
           },
@@ -139,6 +144,7 @@ Deno.serve(async (req) => {
 
     // he gets the question back, never the answer: Ananya takes him through it
     return json({ question: String(j.question), topic: String(j.strand ?? ""), confident: !!j.confident,
+      others: Array.isArray(j.others) ? j.others.map(String).slice(0, 6) : [],
                   saved, chapter: saved ? hold : null, idx: saved ? idx : null });
   } catch (e) {
     return json({ error: String(e) }, 500);

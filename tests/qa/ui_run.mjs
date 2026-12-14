@@ -261,13 +261,41 @@ try {
           if (v.ans !== "12") iss.push(`typing went somewhere else: answer box “${v.ans}”, chat box “${v.say}”, focus on #${v.active}`);
           rec(view.name, "Question", "tap the answer box and type 12", iss);
           rec(view.name, "Question", "the question clock is labelled", /on this one/.test(v.timer ?? "") ? [] : [`clock reads “${v.timer}”`]);
-          await page.click("#chk"); await page.waitForTimeout(6000);
+          await page.click("#chk"); await page.waitForTimeout(2500);
+          // a quick answer to a question with several steps asks for rough work first; "Check it anyway" goes on
+          const nudge = await page.evaluate(() => ({ on: !!document.getElementById("roughNudge"),
+            btns: [...document.querySelectorAll('#roughNudge [data-action]')].map((b) => b.dataset.action) }));
+          if (nudge.on) {
+            const miss = ["roughWrote", "takePhoto", "roughSkip"].filter((x) => !nudge.btns.includes(x));
+            rec(view.name, "Question", "a quick answer asks for rough work", miss.length ? [`rough-work card is missing: ${miss.join(", ")}`] : []);
+            await page.click('#roughNudge [data-action="roughSkip"]'); await page.waitForTimeout(500);
+            await page.click("#chk").catch(() => {});
+          }
+          await page.waitForTimeout(6000);
           const after = await page.evaluate(() => ({ fb: document.getElementById("qfb")?.innerText ?? "", t1: document.getElementById("qtimer")?.textContent }));
           await page.waitForTimeout(3000);
           const t2 = await page.evaluate(() => document.getElementById("qtimer")?.textContent);
           if (/^Right/.test(after.fb)) rec(view.name, "Question", "the clock stops once it is right", after.t1 === t2 ? [] : [`clock kept going: ${after.t1} → ${t2}`]);
           else rec(view.name, "Question", "a wrong answer gets feedback", after.fb ? [] : ["no feedback after Check"]);
           rec(view.name, "Question", "after Check", (await inspect(page, true)).issues);
+          // a photo of his working sent from the question card goes with THAT question (it used to lose the question)
+          try {
+            const img = `${process.env.QA_FILES || "qa-files"}/QA-photo.png`;
+            const waitReq = page.waitForRequest((r) => r.url().includes("/functions/v1/coach-work"), { timeout: 90000 }).catch(() => null);
+            const chooser = page.waitForEvent("filechooser", { timeout: 15000 }).catch(() => null);
+            await page.evaluate(() => document.querySelector('.roundBtn[data-action="takePhoto"]')?.click());
+            const fc = await chooser;
+            if (!fc) rec(view.name, "Question", "photo of working from the card", ["no file picker opened"]);
+            else {
+              await fc.setFiles(img);
+              const req = await waitReq;
+              const body = req ? JSON.parse(req.postData() || "{}") : null;
+              rec(view.name, "Question", "photo of working from the card", !req ? ["the photo was never sent to be read"]
+                : body.chapter && body.idx ? [] : [`the photo was sent without its question: ${JSON.stringify(body).slice(0, 160)}`]);
+              await page.waitForTimeout(20000);
+              rec(view.name, "Question", "after the photo of working", (await inspect(page, true)).issues);
+            }
+          } catch (err) { rec(view.name, "Question", "photo of working from the card", [String(err.message).slice(0, 160)]); }
         } else rec(view.name, "Question", "open a question from an exam page", ["no question to start on the first exam page"]);
       } catch (err) { rec(view.name, "Question", "answer a question", [String(err.message).slice(0, 160)]); }
       // talking to Ananya: she speaks first, then answers

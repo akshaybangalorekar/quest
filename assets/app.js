@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.115.0";
+import * as data from "./data.js?v=3.116.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.115.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.116.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2077,6 +2077,26 @@ let heard = "";
 let thinkMode = false, thinkBuf = "", thinkTimer = null;
 
 const SUBMIT_WORDS = /\b(submit|send it|send|done|finished|that'?s it)\b[.!]?\s*$/i;
+/* "I'm not done", "almost finished", "how many did you send" must not send his half-said answer */
+function isSubmitSpeech(text) {
+  const t = String(text || "").trim();
+  if (!SUBMIT_WORDS.test(t)) return false;
+  const before = t.replace(SUBMIT_WORDS, "").trim();
+  if (/\b(not|n't|almost|nearly|never|yet|haven'?t|wasn'?t|isn'?t|you|did|didn'?t|are|is it|when|if)\s*$/i.test(before)) return false;
+  if (/\b(when|if|once|after|until|before)\b(\s+\S+){0,2}\s*$/i.test(before)) return false;   // "when I'm done"
+  return true;
+}
+/* he thinks slowly and out loud: a pause after "and", "so", "times", a lone number or "um" means he is not finished */
+function thinkWait(text) {
+  const t = String(text || "").trim().toLowerCase();
+  if (/\b(and|so|then|because|but|um+|uh+|er+|hmm+|like|plus|minus|times|divided|by|over|equals|is|of|the|a|wait|hold on|let me|i think)\s*$/.test(t)) return 7000;
+  if (/\d\s*$/.test(t) && !/\b(answer|it'?s|is)\s+\S+\s*$/.test(t)) return 5000;
+  return 4000;
+}
+/* only filler or a few stray words (the TV, his sister) is not a turn */
+function isFillerOnly(text) {
+  return /^(\s*(um+|uh+|er+|hmm+|ah+|oh+|okay|ok|so|like|yeah|wait|hold on|the|a|and)[\s,.!?]*)*$/i.test(String(text || ""));
+}
 
 function paintMic() {
   const m = $("micBtn"), st = $("micState");
@@ -2192,14 +2212,14 @@ function beginRecognition(asThink) {
       thinkBuf = whole;
       $("micState").textContent = whole ? `I am listening — “${whole.slice(-70)}”` : "I am listening.";
       clearTimeout(thinkTimer);
-      thinkTimer = setTimeout(flushThink, THINK_QUIET_MS);
+      thinkTimer = setTimeout(flushThink, Math.max(THINK_QUIET_MS, thinkWait(whole)));
       return;
     }
 
     $("say").value = whole;
     growSay($("say"));
     $("say").scrollTop = $("say").scrollHeight;
-    if (SUBMIT_WORDS.test(whole)) {
+    if (isSubmitSpeech(whole)) {
       const clean = whole.replace(SUBMIT_WORDS, "").trim();
       $("say").value = clean;
       stopListening(false);
@@ -2242,13 +2262,13 @@ function beginRecognition(asThink) {
 async function flushThink() {
   const said = (thinkBuf || "").trim();
   thinkBuf = ""; heard = "";
-  if (!said || said.length < 2) return;
+  if (!said || said.length < 2 || isFillerOnly(said)) return;
   bubble("me", said);
   S.chat.push({ role: "atharv", text: said });
   const think = bubble("think", "…");
   const reply = await callCoach({
     mode: "reply",
-    note: "He is thinking aloud in the middle of a question and has just said the above. Answer in one or two short lines that move him one step: name what he has right, then ask the single next question, or give the first line of the method and stop. Never the final answer.",
+    note: "He is thinking aloud (spoken, so the words came through iPad dictation and may be misheard — rule 24) in the middle of a question and has just said the above. Answer in one or two short lines that move him one step: name what he has right, then ask the single next question, or give the first line of the method and stop. Never the final answer.",
   });
   think.remove();
   if (reply) { bubble("coach", reply, replySpoken); S.chat.push({ role: "coach", text: reply }); }
@@ -4892,7 +4912,7 @@ async function check() {
       : `<div class="fb wrong"><b>Not yet.</b> Have another look — ${COACH} has a question for you below.</div>`;
     bubble("think", "…");
     const rush = isMultiStep(q) && secs < 20 && !S.workingFor[key];
-    const reply = await callCoach({ mode: "reply", note: `NEW ANSWER — respond to this one, not to anything earlier in the chat. He has just typed "${val}" in the answer box for the question on his screen, and the app marked it wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). He took ${secs} seconds${S.workingFor[key] ? " and says he wrote his working" : ""}.${rush ? " That is far too fast for a question with several steps and no working: say so kindly, and ask him to write each step on paper (or type them here) before he tries again — rule 23." : ""} Solve the question yourself first: if "${val}" is in fact right (the stored answer may be written differently), tell him plainly he is right, and that the app could not match it so a parent will check it. Otherwise: the book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
+    const reply = await callCoach({ mode: "reply", note: `NEW ANSWER — respond to this one, not to anything earlier in the chat. He has just put "${val}" in the answer box (typed, or spoken through iPad dictation — rule 24) for the question on his screen, and the app marked it wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). He took ${secs} seconds${S.workingFor[key] ? " and says he wrote his working" : ""}.${rush ? " That is far too fast for a question with several steps and no working: say so kindly, and ask him to write each step on paper (or type them here) before he tries again — rule 23." : ""} Solve the question yourself first: if "${val}" is in fact right (the stored answer may be written differently), tell him plainly he is right, and that the app could not match it so a parent will check it. Otherwise: the book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
     document.querySelector(".msg.think")?.remove();
     if (reply) bubble("coach", reply, replySpoken);
   } else {
@@ -5162,6 +5182,7 @@ async function askDoubt(input) {
   const msg = `Here is the question I read:\n\n“${first.question}”\n\n` +
     (first.confident ? "" : "Some of it was hard to read — tell me if I have got any part wrong.\n\n") +
     `Read it twice. Then tell me: what have you tried so far?` +
+    (first.others?.length ? `\n\n(I can also see ${first.others.slice(0, 4).join(", ")} on that page. If you meant one of those, say which.)` : "") +
     (files.length > 1 ? `\n\n(I have kept the other ${files.length - 1} too — we will do them one at a time.)` : "") +
     (first.saved ? "\n\nI have kept it, so this kind of question comes back as practice." : "");
   bubble("coach", msg);
@@ -5172,7 +5193,8 @@ async function uploadWorking(input) {
   const raw = input.files?.[0];
   input.value = "";
   if (!raw) return;
-  const q = S.qs?.[S.i];
+  const step = S.script?.[S.si];
+  const q = step?.type === "question" && step.data?.chapter ? step.data : null;
   const target = q ? { chapter: q.chapter, idx: q.idx } : S.onScreen?.prompt
     ? (S.onScreen.chapter && S.onScreen.idx ? { chapter: S.onScreen.chapter, idx: S.onScreen.idx } : { question: S.onScreen.prompt }) : null;
   if (!target) { bubble("coach", "Which question is this working for? Open the question first, then send the photo."); return; }
@@ -5183,10 +5205,14 @@ async function uploadWorking(input) {
   const up = await sb.storage.from("working").upload(path, file, { upsert: true, contentType: "image/jpeg" });
   if (up.error) { t.textContent = "Upload failed: " + up.error.message; return; }
   if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; }
-  const { data, error } = await sb.functions.invoke("coach-work", { body: { ...target, image_path: path, stage: "work" } });
+  // which question it is on his page: the paper's own number if it has one, and its number in this set
+  const label = q ? [String(q.source_ref ?? "").match(/\bQ(?:uestion)?\s*\.?\s*(\d+)/i)?.[0], `question ${S.si + 1} of this set`].filter(Boolean).join(", or ") : "";
+  const { data, error } = await sb.functions.invoke("coach-work", { body: { ...target, label, image_path: path, stage: "work" } });
   t.remove();
   if (error || data?.error) { bubble("coach", "I could not read that photo. Try again in good light, straight above the page."); return; }
-  if (data.unreadable) { bubble("coach", `${data.whats_right || "I could not read all of it."} Could you take it again, a little closer?`); return; }
+  if (data.unreadable) { bubble("coach", `${data.whats_right || "I could not read all of it."} Could you take it again, a little closer, in good light?`); return; }
+  // not sure which working is his for this question, or one digit decides it: ask him, do not guess
+  if (data.ask) { bubble("coach", data.ask); S.chat = S.chat ?? []; S.chat.push({ role: "coach", text: data.ask }); return; }
   const msg = data.all_right
     ? `${data.whats_right}\n\n${data.probe || "What is your final answer?"}`
     : `${data.whats_right}\n\n${data.look_at}\n\n${data.probe}`;

@@ -9,6 +9,8 @@ const e = env();
 const getToken = who !== "parent" ? keepSignedIn(e.child.email, e.child.password) : keepSignedIn(e.parent.email, e.parent.password);
 const token = await getToken();
 let list = who === "child" ? allChild() : who === "sections" ? sectionScenarios() : parentScenarios();
+// QA_GROUPS=spoken,rough-work,... runs only those groups (a "match the start of the name" list)
+if (process.env.QA_GROUPS) { const g = process.env.QA_GROUPS.split(",").map((x) => x.trim()).filter(Boolean); list = list.filter((s) => g.some((x) => String(s.group).startsWith(x))); }
 if (limit) list = list.slice(0, limit);
 
 // the true facts a parent's answer is checked against, read the same way the screens read them

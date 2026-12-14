@@ -38,12 +38,32 @@ Your job is to make him find his own slip, not to fix it for him.
 - fix: one sentence on the right step (for the coach only; he does not see it).
 - check_question: a similar question with different numbers, same idea, one answer.
 - teachback: one question asking him to explain the method back in his own words.
+HOW REAL PAGES LOOK — read them the way a teacher would:
+- He writes in pencil (sometimes faint), coloured pencil or sketch pen, on ruled, grid or plain paper, or on the iPad
+  with a stylus. Ruled lines, grid squares, margins and colours are not part of the maths. Messy handwriting is
+  normal: read it as a teacher would, using the question's numbers to decide what a scrawled digit must be.
+- One page often holds working for several questions. Find the working for THIS question: use the label he was given
+  (a "Q7", "7)", "No. 7", a circled 7) and the numbers in the question. Never comment on another question's working.
+  If you cannot tell which block is for this question, set "ask" to one short question ("I can see working for 2, 3
+  and 4 — which one is this question?"). If none of the page is for this question, set "ask" to say so kindly and ask
+  for the right page. Fill "found" with the label you matched ("Q3"), or "".
+- Crossed-out or rubbed-out lines are not his working: read the last version that is not struck through.
+- Arrows, boxes and circles show his order and his final answer. Working may run down the margin or across columns.
+- Vertical sums (column addition, subtraction, long multiplication, bus-stop division) and stacked fractions are
+  normal: read carries and borrows, they are where slips hide.
+- If ONE digit decides whether he is right and you truly cannot tell (4 or 9? 1 or 7? 5 or 6?), do not call it a slip:
+  set "ask" to ask him what that digit is ("Is that a 4 or a 9 in your second line?").
+- If the photo is cut off and the part you need is missing, set "ask" to say which part is missing ("I can't see the
+  bottom of your working — can you send the whole of it?").
+- Sideways or upside-down photos, shadows, a thumb at the edge: read what you can. Only if the working itself
+  cannot be read is it "unreadable".
 - If the working is right all the way, say so in whats_right, set look_at to "", and make probe "What is your final answer?"
 - If the photo is unreadable, set "unreadable": true and say in whats_right what you could not read.
 - Warm, plain, short (under 40 words a field). Australian spelling. Never mention being an AI.
 
 Reply with JSON only:
-{"whats_right":"","look_at":"","probe":"","slip_kind":"","fix":"","check_question":"","teachback":"","unreadable":false}`;
+{"found":"","ask":"","whats_right":"","look_at":"","probe":"","slip_kind":"","fix":"","check_question":"","teachback":"","unreadable":false}
+When "ask" is set, leave look_at, probe and slip_kind empty: nothing is judged until he answers.`;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -55,7 +75,7 @@ Deno.serve(async (req) => {
     const { data: { user: me } } = await asUser.auth.getUser();
     if (!me) return json({ error: "not signed in" }, 401);
 
-    const { chapter = null, idx = null, question = null, image_path, stage = "work", note } = await req.json();
+    const { chapter = null, idx = null, question = null, image_path, stage = "work", note, label = "" } = await req.json();
     let prompt = question ? String(question) : "", method = "", title = "";
     if (chapter && idx) {
       const { data: q } = await admin.from("problems").select("prompt").eq("chapter", chapter).eq("idx", idx).maybeSingle();
@@ -71,6 +91,7 @@ Deno.serve(async (req) => {
 
     const parts: any[] = [{ type: "text", text:
       `Question${title ? ` (${title})` : ""}: ${prompt}\n` +
+      (label ? `On his page this question may be labelled: ${String(label).slice(0, 80)}\n` : "") +
       (method ? `The worked method, for you only — never give him the answer: ${method}\n` : "") +
       (note ? `He says: ${note}\n` : "") }];
     if (image_path) {
@@ -93,7 +114,7 @@ Deno.serve(async (req) => {
     if (ans && ans.length > 0) {
       const esc = ans.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
       const hit = new RegExp(`(^|[^0-9/.])${esc}([^0-9/.]|$)`, "i");
-      for (const k of ["look_at", "probe"]) if (hit.test(String(fb[k] ?? ""))) fb[k] = k === "probe" ? "Read that line again slowly. What did the question ask you to do at that step?" : "Look again at the step where your numbers changed.";
+      for (const k of ["look_at", "probe", "ask"]) if (hit.test(String(fb[k] ?? ""))) fb[k] = k === "probe" ? "Read that line again slowly. What did the question ask you to do at that step?" : "Look again at the step where your numbers changed.";
     }
 
     const { data: row } = await admin.from("working_reviews").insert({
@@ -101,14 +122,16 @@ Deno.serve(async (req) => {
     }).select("id").maybeSingle();
 
     // the kind of slip comes back as practice, the same way a kind of question he names does
-    const kind = String(fb.slip_kind ?? "").trim();
+    const asking = String(fb.ask ?? "").trim();
+    const kind = asking ? "" : String(fb.slip_kind ?? "").trim();
     if (kind && !/^none$/i.test(kind) && !fb.unreadable) {
       await asUser.rpc("note_difficulty", { p_words: `From his working${title ? ` (${title})` : ""}: ${kind}`, p_exam: null, p_who: "child" })
         .then(() => {}, () => {});
     }
 
-    return json({ id: row?.id ?? null, whats_right: fb.whats_right ?? "", look_at: fb.look_at ?? "", probe: fb.probe ?? "",
-                  unreadable: !!fb.unreadable, all_right: /^none$/i.test(kind) });
+    return json({ id: row?.id ?? null, found: fb.found ?? "", ask: asking, whats_right: asking ? "" : fb.whats_right ?? "",
+                  look_at: asking ? "" : fb.look_at ?? "", probe: asking ? "" : fb.probe ?? "",
+                  unreadable: !!fb.unreadable, all_right: !asking && /^none$/i.test(kind) });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

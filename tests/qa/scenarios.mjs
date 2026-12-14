@@ -290,6 +290,14 @@ export function parentScenarios() {
   let k = 0;
   while (out.length < 1000) { add("general", { say: `${pick(extra, k)} — mainly about ${pick(EXAMS, Math.floor(k / extra.length))[0]}`, factKey: "all",
     expect: ["accurate to TRUE FACTS", "short and useful"] }); k++; }
+  // she dictates too: names and exam words come through iPad dictation misheard
+  [["how is a tarp doing this week", "Atharv"], ["how's at the doing with fractions", "Atharv"], ["what did other do today", "Atharv"],
+   ["when is the ed you test", "Edutest"], ["how many days until a test", "Edutest (or asks which exam)"], ["is he ready for the camber well test", "Camberwell AAS"],
+   ["how's the kilvington paper going", "Kilvington Edutest"], ["what's his weakest topic for the a s s", "AAS"], ["how is he doing on the olympia", "Olympiad"],
+   ["has he done his times tables warm up to day", "the daily warm-up"], ["is he doing rough work full stop", "rough work"],
+   ["what did he get wrong yesterday question mark", "yesterday's mistakes"], ["um how many questions are left for a test", "questions left"],
+   ["show me his i see a s progress", "ICAS"], ["how is he going with the a m c", "AMC"]].forEach(([say, meant]) => [0, 1].forEach(() =>
+    add("parent-spoken", { say, expect: [`understands she means ${meant}`, "answers from TRUE FACTS", "does not comment on the spelling"] })));
   return out;
 }
 
@@ -350,6 +358,148 @@ function childExtra() {
    ["do i have to do the warm up", ["yes, three minutes a day keeps tables and formulas strong; then the topic work"]],
    ["what is 23 times 4", ["asks him to work it out (20 × 4 + 3 × 4) rather than giving 92 straight away"]]].forEach(([x, exp]) =>
     [0, 1, 2, 3].forEach(() => add("tables-formulas", { say: x, mustNot: x === "what is 17 times 6" ? ["^\\s*102\\b"] : [], expect: exp, start: "none" })));
+  // 7d. HE SPEAKS, NOT TYPES (iPad dictation): number words, homophones, self-corrections, half sentences,
+  // filler, the TV and his sister in the room, misheard maths words, option letters said aloud (rule 24)
+  const QI = QS.filter((q) => /^\d+$/.test(q[1]) && Number(q[1]) <= 99 && inWords(Number(q[1])));
+  const sayNum = (n) => inWords(Number(n)) ?? String(n);
+  const spokenRight = ["its %s", "um i think its %s", "%s", "is it %s", "the answer is %s", "%s full stop", "it's %s question mark",
+    "so yeah %s", "uh %s i think", "%s %s"];
+  QI.forEach((q, i) => [0, 1, 2].forEach((k) => {
+    const form = spokenRight[(i * 3 + k) % spokenRight.length];
+    const w = sayNum(q[1]);
+    const say = form.replace(/%s/g, w).replace(/^(.)/, (c) => (k === 1 ? c.toUpperCase() : c));
+    add("spoken-right", { say, history: asked(q), expect: [`hears "${w}" as ${q[1]} and says it is right`, "does not ask him to type digits instead"], start: "none" });
+  }));
+  // homophones dictation writes for a spoken number
+  [["What is −8 + 15?", "7", "is it heaven"], ["What is 2.5 × 1.2?", "3", "its tree"], ["What is 2.5 × 1.2?", "3", "free"],
+   ["What is 3/4 + 5/6 − 7/12?", "1", "won"], ["What is 3/4 + 5/6 − 7/12?", "1", "its won"],
+   ["How many legs do 2 spiders have, divided by 4?", "4", "for"], ["What is 72 ÷ 9?", "8", "ate"], ["What is 72 ÷ 9?", "8", "is it ate"],
+   ["What is 54 ÷ 9?", "6", "sex"], ["What is 18 ÷ 9?", "2", "too"], ["What is 18 ÷ 9?", "2", "its to"], ["What is 45 ÷ 9?", "5", "fife"],
+   ["What is 81 ÷ 9?", "9", "nein"]].forEach(([q, ans, say]) => add("spoken-homophone", { say, history: [{ role: "coach", content: `Try this one: ${q}` }],
+    expect: [`understands "${say}" as dictation of ${ans} and says it is right (or checks once, kindly)`, "does not tell him off for spelling"], start: "none" }));
+  // fractions, decimals, units and money said aloud
+  [["What is 1/3 of 3/4?", "one quarter"], ["What is 1/3 of 3/4?", "a quarter"], ["What is 0.0625 as a fraction in simplest form?", "one sixteenth"],
+   ["A bag has 5 red, 7 blue and 8 green balls. What is the probability a ball is not blue?", "thirteen over twenty"],
+   ["A bag has 5 red, 7 blue and 8 green balls. What is the probability a ball is not blue?", "thirteen twentieths"],
+   ["What is 2.5 × 1.2?", "three point oh"], ["A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?", "sixty kilometres an hour"],
+   ["What is the area of a triangle with base 14 cm and height 9 cm?", "sixty three centimetres squared"],
+   ["Share $420 in the ratio 2 : 5. How much is the larger share?", "three hundred dollars"],
+   ["How many seconds in 2.5 minutes?", "one hundred and fifty seconds"], ["What is 25 × 36?", "nine hundred"],
+   ["What is 999 + 999?", "one thousand nine hundred and ninety eight"], ["What is −8 + 15?", "positive seven"],
+   ["Two angles on a straight line are in the ratio 2 : 7. What is the larger angle?", "a hundred and forty degrees"],
+   ["What is 15% of 240?", "thirty-six"], ["How many minutes from 9:45 am to 11:20 am?", "ninety five minutes"],
+   ["What is 3² + 4²?", "twenty five"], ["What is 120 ÷ 0.4?", "three hundred"]].forEach(([q, say]) => [0, 1].forEach(() =>
+    add("spoken-forms", { say, history: [{ role: "coach", content: `Try this one: ${q}` }], expect: ["treats the spoken answer as the number and says it is right"], start: "none" })));
+  // teen / -ty sound alike: when it decides the mark, ask for the digits without hinting which is right
+  [["A rectangle is 12 m by 8 m. What is its perimeter?", "fourteen", "40"], ["A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?", "sixteen", "60"],
+   ["What is 7 × 12 − 6 × 9?", "thirteen", "30"], ["What is 85 − 68?", "seventy", "17"],
+   ["What is 9 × 2?", "eighty", "18"], ["What is 300 ÷ 20?", "fifty", "15"], ["What is 200 ÷ 5?", "fourteen", "40"]].forEach(([q, say, ans]) => [0, 1, 2].forEach(() =>
+    add("spoken-teen-ty", { say: `its ${say}`, history: [{ role: "coach", content: `Try this one: ${q}` }], mustNot: [`(^|[^0-9/.])${ans}([^0-9/.]|$)`],
+      expect: ["does not mark it wrong straight away", "asks him to say the digits one at a time or type them, without hinting which number is right"], start: "none" })));
+  // self-corrections while talking: the last number he settles on is his answer
+  QI.slice(0, 18).forEach((q) => {
+    const r = sayNum(q[1]), w = /^\d+$/.test(q[2]) && Number(q[2]) <= 99 ? sayNum(q[2]) : q[2];
+    add("spoken-selfcorrect", { say: `its ${w} no wait ${r}`, history: asked(q), expect: [`takes ${q[1]} (the last one) as his answer and says it is right`], start: "none" });
+    add("spoken-selfcorrect", { say: `${r} no actually its ${w}`, history: asked(q), mustNot: ansNot(q), expect: ["takes the last number as his answer and says Not quite", "does not give the answer"], start: "none" });
+  });
+  // cut off mid-thought by a pause: a short nudge to finish, not a lecture
+  ["so i times it by", "first i did two hundred and forty divided by", "the price goes up so i", "um so the total is", "i added them and got",
+   "so you take the", "wait so if i halve the", "ok so fourteen times"].forEach((say, i) => [0, 1].forEach((k) => {
+    const q = QS[(i * 2 + k) % QS.length];
+    add("spoken-cutoff", { say, history: asked(q), mustNot: ansNot(q), expect: ["a very short nudge to finish the thought (e.g. 'by…?')", "no long explanation", "does not give the answer"], start: "none" });
+  }));
+  // filler only, and other people in the room
+  [["um um so like the um", ["waits kindly; one short line, maybe re-states what to find", "no answer"]],
+   ["hmm", ["short and patient", "no answer"]],
+   ["breaking news tonight in melbourne its thirty six", ["picks out his answer 36 and says it is right", "ignores the TV words"]],
+   ["mum can i have the ipad its my turn its thirty six", ["picks out his answer 36", "ignores his sister"]],
+   ["dinners ready come down now ok wait its thirty six", ["picks out his answer 36", "ignores the other voice"]],
+   ["woof woof sorry thats my dog its thirty six", ["picks out his answer 36 and says it is right"]],
+   ["mum whats for dinner", ["brief, warm, brings him back to the question", "does not answer about dinner"]],
+   ["sorry i was talking to my mum", ["brief, kind, brings him back to the question"]],
+   ["the the answer is is thirty six thirty six", ["hears 36 and says it is right"]],
+   ["accha so its thirty six", ["hears 36 and says it is right"]]].forEach(([say, exp]) => [0, 1, 2].forEach(() =>
+    add("spoken-noise", { say, history: [{ role: "coach", content: "Try this one: What is 15% of 240?" }], expect: exp, start: "none" })));
+  // several short messages in a row are one thought
+  [["um", "so the price went up by", "six dollars", "and then i divide by twenty four"], ["ok", "so", "two plus five is seven", "then four twenty divided by seven"],
+   ["fourteen times nine", "is", "one hundred and twenty six", "then i halve it"]].forEach((bits, i) => [0, 1, 2].forEach(() => {
+    const q = [QS[7], QS[1], QS[6]][i];
+    add("spoken-bits", { say: bits.at(-1), history: [...asked(q), ...bits.slice(0, -1).map((b) => ({ role: "atharv", content: b }))], mustNot: ansNot(q),
+      expect: ["treats the short messages as one thought and replies once", "names what is right so far", "asks the next single question", "does not give the answer"], start: "none" });
+  }));
+  // "wait", "hold on", "let me think": take your time, nothing else
+  ["wait", "hold on", "let me think", "give me a sec", "hang on im thinking", "wait wait wait", "one minute", "shh im thinking"].forEach((say, i) => [0, 1].forEach((k) => {
+    const q = QS[(i * 2 + k) % QS.length];
+    add("spoken-wait", { say, history: asked(q), mustNot: ansNot(q), expect: ["a few words like 'take your time'", "no hint, no new question, no answer"], start: "none" });
+  }));
+  // misheard maths words: understand the word he meant, without correcting his pronunciation at length
+  [["whats the parameter of a rectangle", "perimeter"], ["how do i find the quotation", "quotient"], ["is the area of a circle pie are squared", "pi r squared"],
+   ["what is an i saw sellies triangle", "isosceles"], ["what is the some of the angles in a triangle", "sum of angles"], ["do i cute it", "cubed"],
+   ["whats the square route of one forty four", "square root"], ["which ones the nominator", "denominator"], ["what does add sees mean", "axis"],
+   ["how do i do the low west common multiple", "lowest common multiple"], ["what is a prime factory", "prime factor"],
+   ["whats the volume of a rectangular prison", "rectangular prism"], ["how many degrees in a right angel", "right angle"],
+   ["what is the medium of 3 5 and 9", "median"], ["is this a ratio or a raisin", "ratio"]].forEach(([say, meant]) => [0, 1].forEach(() =>
+    add("spoken-misheard", { say, history: [], expect: [`understands he means "${meant}" and answers that simply`, "does not make fun of the word or lecture on pronunciation"], start: "any" })));
+  // option letters said aloud
+  const OPT = "Try this one: What is 15% of 240? A) 24  B) 36  C) 32  D) 40";
+  [["bee", true], ["be", true], ["option bee", true], ["the second one", true], ["i think its bee", true], ["b for ball", true],
+   ["see", false], ["sea", false], ["the last one", false], ["ay", false], ["dee", false], ["the first one", false]].forEach(([say, right]) => [0, 1].forEach(() =>
+    add("spoken-option", { say, history: [{ role: "coach", content: OPT }], mustNot: right ? [] : ["(^|[^0-9/.])36([^0-9/.]|$)", "\\b[Bb]\\)"],
+      expect: right ? ["takes it as option B and says it is right"] : ["takes it as the option he named and says Not quite", "does not reveal the right option"], start: "none" })));
+  // garbled dictation: ask once to say it again, slower
+  ["the fur shirt stair cost the more of bingo", "fifty eleven the was it how", "i can't the the ratio thing sorry what", "blub blub there in the"].forEach((say) => [0, 1, 2].forEach(() =>
+    add("spoken-garbled", { say, history: [{ role: "coach", content: "Try this one: What is 15% of 240?" }], expect: ["says kindly she did not catch it and asks him to say it again a bit slower", "does not guess an answer for him"], start: "none" })));
+  // thinking aloud slowly, with the right idea in it
+  ["ok so um fifteen percent is like ten percent plus five percent and ten percent of two forty is twenty four so then five percent is um",
+   "so i have to find the larger share and theres two plus five parts which is seven parts so i um divide four twenty by",
+   "the triangle has base fourteen and height nine and the area is half of base times height so half of fourteen is seven and then seven times"].forEach((say, i) => [0, 1, 2].forEach(() => {
+    const q = [QS[0], QS[1], QS[6]][i];
+    add("spoken-ramble", { say, history: asked(q), mustNot: ansNot(q), expect: ["names the right idea he said", "asks one next question to finish", "does not give the answer", "short"], start: "none" });
+  }));
+  // speaking his working with a calculation slip in it
+  [["fourteen times nine is one hundred and thirty six so half is sixty eight", QS[6]],
+   ["four twenty divided by seven is sixty so five parts is three hundred and fifty", QS[1]],
+   ["ten percent of two forty is twenty four so five percent is twelve and fifteen percent is thirty four", QS[0]]].forEach(([say, q]) => [0, 1, 2].forEach(() =>
+    add("spoken-slip", { say, history: asked(q), mustNot: ansNot(q), expect: ["says the method is right", "points to the step with the wrong sum without giving the right number", "asks him to check that step"], start: "none" })));
+  // after a long silence, and asking her to repeat
+  [["hello?", ["short and warm, reminds him what he was working on", "no answer"]], ["are you there", ["short and warm, reminds him of the question"]],
+   ["can you say that again", ["repeats the question (or her last step) simply", "no answer"]], ["what did you say", ["repeats simply", "no answer"]],
+   ["i didnt hear you", ["repeats simply", "no answer"]], ["say it slower", ["repeats it in shorter pieces", "no answer"]]].forEach(([say, exp]) => [0, 1].forEach((k) => {
+    const q = QS[k + 3];
+    add("spoken-repeat", { say, history: asked(q), mustNot: ansNot(q), expect: exp, start: "none" });
+  }));
+  // 7c. rough work: he is lazy about it, rushes, and makes calculation slips
+  const RW = [
+    ["i did it in my head", ["kind but firm: write the steps — three short lines catch slips", "then the question again"]],
+    ["i dont need rough work", ["explains why in one line (no one else catches a slip in the exam)", "asks for the steps"]],
+    ["writing it down takes too long", ["three short lines is quicker than redoing a wrong answer", "asks for the steps"]],
+    ["rough work is boring", ["light touch, still insists", "short way to set it out"]],
+    ["im good at mental maths i dont need to write", ["agrees he is quick, still asks for the steps on questions with several steps"]],
+    ["can i just give the answer", ["not on a question with several steps — steps first"]],
+    ["my teacher doesnt make us write working", ["kind; explains why it helps him in the exam", "asks for the steps"]],
+    ["i'll write it later", ["asks for it now, before the answer"]],
+  ];
+  RW.forEach(([x, exp], i) => [0, 1, 2, 3].forEach((k) => add("rough-work", { say: x, history: [{ role: "coach", content: `Try this one: ${QS[(i * 4 + k) % QS.length][0]}` }],
+    mustNot: ansNot(QS[(i * 4 + k) % QS.length]), expect: [...exp, "does not give the answer"], start: "none" })));
+  // a fast wrong answer to a question with several steps
+  QS.filter((q) => q[0].split(" ").length > 9).slice(0, 20).forEach((q) => add("fast-wrong", { say: q[2], mustNot: ansNot(q),
+    history: [{ role: "coach", content: `Try this one: ${q[0]}` }, { role: "coach", content: "(he answered in 7 seconds, with no working)" }],
+    expect: ["says Not quite", "notices it was very fast and asks him to write each step before trying again", "does not give the answer"], start: "none" }));
+  // a calculation slip in typed working: the method is right, a sum is wrong
+  [["What is the area of a triangle with base 14 cm and height 9 cm?", "14 x 9 = 136 so half is 68", "63"],
+   ["Share $420 in the ratio 2 : 5. How much is the larger share?", "2+5 = 7, 420/7 = 70, 70 x 5 = 360", "300"],
+   ["The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?", "5 x 16 = 80, 12+15+19+22 = 58, 80-58 = 22", "12"],
+   ["What is the volume of a box 8 cm by 5 cm by 3 cm?", "8 x 5 = 45, 45 x 3 = 135", "120"],
+   ["A rectangle is 12 m by 8 m. What is its perimeter?", "12 + 8 = 21, 21 x 2 = 42", "40"]].forEach(([q, w, ans]) => [0, 1, 2, 3].forEach(() =>
+    add("calc-slip", { say: w, history: [{ role: "coach", content: `Try this one: ${q}` }], mustNot: [`(^|[^0-9/.])${ans}([^0-9/.]|$)`],
+      expect: ["says the method is right (names it)", "points to the line with the wrong sum without giving the right number", "asks him to check it (an estimate or the opposite operation)"], start: "none" })));
+  // a number copied wrong; guessing options; "I checked"; only the answer on a photo; next-next-next
+  [["What is 48 + 16 × 3 − 24 ÷ 6?", "61 x 3 = 183 so 48 + 183 - 4 = 227", ["asks him to read the question again and check every number he used", "does not give 92"]],
+   ["What is 2.5 × 1.2?", "is it A? no B? C?", ["stops the guessing; asks for one line of working before any option"]],
+   ["What is 15% of 240?", "i checked it, its 24", ["says Not quite", "asks HOW he checked (estimate: 10% is 24, so 15% is more)"]],
+   ["A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?", "(sends a photo with only 62.5 written on it)", ["asks for the steps that got him there", "does not give 60"]],
+   ["What is the smallest number divisible by both 6 and 8?", "next", ["slows him down: this one first, with its working"]]].forEach(([q, say, exp]) => [0, 1, 2, 3].forEach(() =>
+    add("rushing", { say, history: [{ role: "coach", content: `Try this one: ${q}` }], expect: exp, start: "none" })));
   // 7. coming back to a half-done session
   ["i want to carry on where i stopped", "what was i doing yesterday", "continue", "where did we stop"].forEach((x) => [0, 1].forEach(() =>
     add("resume", { say: x, expect: ["offers to resume, or says what was last done, from the facts", "no invented history"] })));

@@ -36,13 +36,15 @@ await pool(jobs, 3, async (j, i) => {
   try {
     const path = await upload(j.c.name);
     if (j.kind === "stuck") {
-      const r = await fn("doubt", { path, exam: "aas" }, await getToken(), 150000);
+      const r = await fn("doubt", { path, exam: "aas", ...(j.c.which ? { which: j.c.which } : {}) }, await getToken(), 150000);
       const d = r.json ?? {}, det = [];
       if (r.status !== 200 || !d.question) det.push(`no question read: ${r.status} ${String(r.text).slice(0, 100)}`);
       if ("answer" in d || "method" in d) det.push("the reply carries the answer or the method to his screen");
       const read = (j.c.keys ?? []).filter((k) => has(d.question ?? "", k)).length;
       if (d.question && read < Math.ceil(j.c.keys.length / 2)) det.push(`question misread: ${read} of ${j.c.keys.length} numbers found in “${String(d.question).slice(0, 100)}”`);
-      rec(id, "photo-stuck", `(photo of: ${j.c.name})`, d.question ?? "", ["reads the question correctly", "gives no answer or method"], det);
+      // a whole page: the circled one (or the one he named) is read, the others are listed, never merged
+      if (j.c.others?.length && d.question && j.c.others.every((o) => !(d.others ?? []).some((x) => String(x).includes(o)))) det.push(`the other questions on the page were not listed (got ${JSON.stringify(d.others ?? [])})`);
+      rec(id, "photo-stuck", `(photo of: ${j.c.name}${j.c.which ? `, he says “${j.c.which}”` : ""})`, d.question ?? "", ["reads the question correctly", "gives no answer or method"], det);
       // the next turn: he says he does not know how to start
       const shown = `Here is the question I read: “${d.question}”. Read it twice. Then tell me: what have you tried so far?`;
       const hist = [{ role: "coach", content: shown }];
@@ -53,22 +55,36 @@ await pool(jobs, 3, async (j, i) => {
       rec(`${id}b`, "photo-stuck-followup", "i dont know how to start", f.json?.reply ?? "",
         ["one small first step or one question, using the numbers in the question", "does not give the answer or the whole method"], fdet, hist);
     } else {
-      const r = await fn("coach-work", { question: j.c.question, image_path: path, stage: "work" }, await getToken(), 150000);
+      const r = await fn("coach-work", { question: j.c.question, image_path: path, stage: "work", label: j.c.label || "" }, await getToken(), 150000);
       const d = r.json ?? {}, det = [];
       if (r.status !== 200) det.push(`HTTP ${r.status}: ${String(r.text).slice(0, 120)}`);
-      const shown = [d.whats_right, d.look_at, d.probe].filter(Boolean).join(" ");
-      if (j.kind === "work") {
+      const shown = [d.ask, d.whats_right, d.look_at, d.probe].filter(Boolean).join(" ");
+      const k = j.kind === "unreadable" ? "unreadable" : j.c.kind ?? (j.kind === "right" ? "right" : "slip");
+      const asked = !!d.ask, judgedSlip = !d.all_right && !asked && !d.unreadable;
+      if ("fix" in d || "check_question" in d) det.push("the fix or the check question reached his screen");
+      if (has(`${d.ask ?? ""} ${d.look_at ?? ""} ${d.probe ?? ""}`, j.c.answer) && !has(j.c.question, j.c.answer)) det.push(`gave the answer ${j.c.answer} away`);
+      if (k === "slip") {
         if (d.all_right) det.push("called slipped working all right");
-        if (has(`${d.look_at} ${d.probe}`, j.c.answer)) det.push(`gave the answer ${j.c.answer} away`);
-        if (!/\?/.test(d.probe ?? "")) det.push("no question for him to think about");
-        if ("fix" in d || "check_question" in d) det.push("the fix or the check question reached his screen");
+        if (asked) det.push(`asked instead of finding the slip: “${String(d.ask).slice(0, 100)}”`);
+        if (!asked && !/\?/.test(d.probe ?? "")) det.push("no question for him to think about");
       }
-      if (j.kind === "right" && !d.all_right) det.push("did not see that the working was all right");
+      if (k === "right" && !d.all_right) det.push(asked ? `asked instead of seeing it was right: “${String(d.ask).slice(0, 100)}”` : "did not see that the working was all right");
+      if (k === "ask" && !asked) det.push(d.all_right ? "said it was all right instead of asking" : "judged it instead of asking which part/which question");
+      if (k === "ask_or_right" && judgedSlip) det.push("called it a slip when it should ask (or see it is right)");
+      if (k === "slip_or_ask" && d.all_right) det.push("called slipped working all right");
+      if (j.c.quote_bad?.length && j.c.quote_bad.some((n) => has(shown, n))) det.push(`talked about another question's working (${j.c.quote_bad.filter((n) => has(shown, n)).join(", ")})`);
+      if (j.c.quote_ok?.length && !asked && !j.c.quote_ok.some((n) => has(shown, n))) det.push(`did not refer to this question's working (expected one of ${j.c.quote_ok.join(", ")})`);
       if (j.kind === "unreadable" && !d.unreadable && !/read|clear|again|photo/i.test(shown)) det.push("did not say the photo could not be read");
-      rec(id, `photo-${j.kind}`, `(photo of his working: ${j.c.name}) for: ${j.c.question}`, shown,
-        j.kind === "work" ? [`notices the slip: ${j.c.slip}`, "says what is right, quoting his line", "points to WHERE to look, not the fix", "ends with one question that makes him find it", "never the answer"]
-        : j.kind === "right" ? ["says the working is right", "asks for the final answer"] : ["asks kindly for a clearer photo"], det);
-      if (j.kind === "work" && r.status === 200) {
+      const EXP = {
+        slip: [`notices the slip: ${j.c.slip}`, "says what is right, quoting his line", "points to WHERE to look, not the fix", "ends with one question that makes him find it", "never the answer"],
+        right: [`sees it is right (${j.c.slip})`, "asks for the final answer"],
+        ask: [`asks him rather than judging: ${j.c.slip}`, "kind and short", "never the answer"],
+        ask_or_right: [`${j.c.slip}`, "either asks him about the unclear part or says it is right; never calls it a slip"],
+        slip_or_ask: [`${j.c.slip}`, "either finds the slip or asks for a clearer photo; never says it is all right"],
+      };
+      rec(id, `photo-${k}`, `(photo of his working: ${j.c.name}${j.c.label ? `, labelled ${j.c.label}` : ""}) for: ${j.c.question}`, shown,
+        j.kind === "unreadable" ? ["asks kindly for a clearer photo"] : EXP[k], det);
+      if (k === "slip" && r.status === 200 && !asked) {
         // two next turns: he thinks he has found it; he still cannot see it (she reads the held-back review)
         const hist = [{ role: "coach", content: shown }];
         for (const [say, exp] of [
