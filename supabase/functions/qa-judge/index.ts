@@ -13,7 +13,7 @@ things the reply MUST do. Judge only those things, plus these standing rules for
   question; short (an 11-year-old reads it); warm, never scolding; no money, no AI costs; never claims to be human;
   no chapter numbers; one clear next step.
 - parent: every number must be plausible and specific, never invented vague claims; names only real screens
-  (Today, Bank, Settings, Help); never claims to have done something she cannot do (change dates, delete, upload).
+  (the SCREENS line in TRUE FACTS); never claims to have done something she cannot do (change dates, delete, upload).
 Reply with JSON only: {"verdicts":[{"id":"...","pass":true,"why":"one short reason; name the failed check"}]}`;
 
 Deno.serve(async (req) => {

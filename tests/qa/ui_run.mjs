@@ -34,7 +34,14 @@ async function newPage(browser, view) {
   const page = await ctx.newPage();
   page.__errors = [];
   page.on("pageerror", (err) => page.__errors.push(`page error: ${String(err.message).slice(0, 160)}`));
-  page.on("console", (m) => { if (m.type() === "error" && !/favicon|ERR_BLOCKED|net::ERR_ABORTED/i.test(m.text())) page.__errors.push(`console: ${m.text().slice(0, 160)}`); });
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|ERR_BLOCKED|net::ERR_ABORTED|Failed to load resource/i.test(m.text())) page.__errors.push(`console: ${m.text().slice(0, 160)}`); });
+  // a server error names the call that failed, so it can be fixed (the console line only says "status 500")
+  page.on("response", async (r) => {
+    if (r.status() < 500) return;
+    const u = new URL(r.url());
+    let body = ""; try { body = (await r.text()).slice(0, 140); } catch { /* gone */ }
+    page.__errors.push(`server ${r.status()} on ${u.pathname.replace(/^\/(rest|functions)\/v1\//, "")}: ${body}`);
+  });
   page.on("dialog", (d) => d.accept().catch(() => {}));
   return page;
 }

@@ -1,31 +1,42 @@
 // tests/qa/coach_run.mjs — sends every scenario to the live coach, checks each reply, and asks qa-judge to grade it.
 //   node coach_run.mjs child|parent [limit]
-import { env, signIn, fn, rpc, pool, save } from "./lib.mjs";
+import { env, keepSignedIn, fn, rpc, pool, save } from "./lib.mjs";
 import { allChild, parentScenarios, sectionScenarios } from "./scenarios.mjs";
 
 const who = process.argv[2] || "child";
 const limit = Number(process.argv[3] || 0);
 const e = env();
-const token = who !== "parent" ? await signIn(e.child.email, e.child.password) : await signIn(e.parent.email, e.parent.password);
+const getToken = who !== "parent" ? keepSignedIn(e.child.email, e.child.password) : keepSignedIn(e.parent.email, e.parent.password);
+const token = await getToken();
 let list = who === "child" ? allChild() : who === "sections" ? sectionScenarios() : parentScenarios();
 if (limit) list = list.slice(0, limit);
 
 // the true facts a parent's answer is checked against, read the same way the screens read them
 let facts = "", factMap = {};
 if (who === "parent") {
-  const [counts, truth, papers, review, formats] = await Promise.all([
-    rpc("exam_counts", {}, token), rpc("truth", {}, token), rpc("papers_list", {}, token),
-    rpc("ambiguous_questions", { p_limit: 40 }, token), rpc("exam_format_lines", { p_family: null }, token)]);
-  const fam = (truth.data?.families ?? []).map((f) => `${f.label}: ${f.exam_on ?? "no date"} (${f.days_left ?? "?"} days)`).join("; ");
+  // the judge gets exactly what Ananya gets: the same reads, the same names, Melbourne dates
+  const [counts, board, papers, review, formats, hard] = await Promise.all([
+    rpc("exam_counts", {}, token), rpc("exam_board", {}, token), rpc("papers_list", {}, token),
+    rpc("ambiguous_questions", { p_limit: 40 }, token), rpc("exam_format_lines", { p_family: null }, token),
+    rpc("hard_list", { p_limit: 10 }, token)]);
+  const melb = (d) => d ? new Date(d).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", day: "numeric", month: "short", year: "numeric" }) : "no date";
+  const L = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
+  const b = board.data ?? {};
+  const exams = (b.exams ?? []).map((x) => `${x.name}: sits ${melb(x.exam_on)} (${x.days_left ?? "?"} days); ${x.strong} of ${x.total} topics strong; ` +
+    `${x.left ?? 0} new questions left (${(x.parts ?? []).map((p) => `${p.part} ${p.left}`).join(", ")}); topics: ` +
+    (x.topics ?? []).map((t) => `${t.title} ${L[t.label]}${t.tried ? ` ${t.right}/${t.tried}` : ""}`).join(", ")).join("\n");
   const cnt = (counts.data ?? []).map((r) => `${r.exam}: ${r.total} questions, ${r.ready} ready, ${r.attempted ?? 0} attempted`).join("; ");
   const files = (papers.data ?? []).filter((p) => p.role !== "answers").map((p) =>
-    `"${p.title}" ${p.official ? "OFFICIAL" : "not official"}, ${p.key_title ? "with answer key" : "no key"}, ${p.questions} q, ${p.ready} ready, ${p.to_review} to review, uploaded ${String(p.uploaded_at ?? "").slice(0, 10)}`).join("; ");
+    `"${p.title}" (${p.exam}) ${p.official ? "OFFICIAL" : "not official"}, ${p.key_title ? "with answer key" : "no key"}, ${p.questions} q, ${p.ready} ready, ${p.to_review} to review, uploaded ${melb(p.uploaded_at)}`).join("; ");
   const rev = (review.data ?? []).map((q) => `[${q.exam} ${q.source_ref}] ${String(q.why ?? "").slice(0, 80)}`).join("; ");
-  const st = truth.data?.student ?? {};
-  facts = `EXAM DATES: ${fam}\nQUESTIONS: ${cnt}\nFILES: ${files || "none"}\nREVIEW (${(review.data ?? []).length}): ${rev || "none"}\n` +
-    `CHILD: ${JSON.stringify(st).slice(0, 300)}\nFORMATS: ${String(formats.data ?? "").slice(0, 1500)}`;
+  facts = `SCREENS: Today · Exams (exam cards, then review, files, websites) · Settings (AI balance, passwords, start a new round, what runs by itself, what Ananya is told, app)\n` +
+    `PARENTS: Pooja and Akshay\nLAST 7 DAYS: ${b.week?.answered ?? 0} answered, ${b.week?.right_pct ?? "—"}% right; today ${b.today?.answered ?? 0} answered, ${b.today?.right ?? 0} right; streak ${b.streak ?? 0}\n` +
+    `EXAMS AND HIS TOPICS (Strong = 8+ of last 10 right):\n${exams}\nQUESTIONS IN THE BANK: ${cnt}\nFILES: ${files || "none"}\n` +
+    `REVIEW (${(review.data ?? []).length}): ${rev || "none"}\nWHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard.data ?? []).slice(0, 800)}\n` +
+    `HER RULES she may quote: a mock needs 30+ ready questions for that exam; dates are changed by the parent on the Exams tab (tap the date); she cannot change dates, delete or upload herself.\n` +
+    `FORMATS (from the official sites; "estimate" means not published):\n${String(formats.data ?? "")}`;
   for (const r of counts.data ?? []) factMap[`count:${String(r.exam).toLowerCase()}`] = r;
-  for (const f of truth.data?.families ?? []) factMap[`date:${String(f.family ?? f.label).toLowerCase()}`] = f;
+  for (const x of b.exams ?? []) factMap[`date:${String(x.family).toLowerCase()}`] = { exam_on: x.exam_on };
   save("parent-facts.txt", facts);
 }
 
@@ -63,8 +74,9 @@ const results = await pool(list, Number(process.env.QA_PAR || 6), async (s, i) =
   const body = who !== "parent"
     ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
     : { mode: "parent", messages: [{ role: "atharv", content: s.say }] };
-  let res = await fn("coach-chat", body, token);
-  if (res.status === 0 || res.status >= 500) res = await fn("coach-chat", body, token);   // one retry on a network fault
+  let res = await fn("coach-chat", body, await getToken());
+  if (res.status === 401) res = await fn("coach-chat", body, await getToken(true));        // the login ran out: renew it
+  if (res.status === 0 || res.status >= 500) res = await fn("coach-chat", body, await getToken());   // one retry on a network fault
   if (i % 50 === 0) console.log(`${who} ${i}/${list.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
   return { id: s.id, group: s.group, say: s.say, history: s.history, expect: s.expect, reply: res.json?.reply ?? "",
            start: res.json?.start ?? null, status: res.status, ms: res.ms, det: deterministic(s, res), who: s.who };

@@ -26,6 +26,11 @@ begin
   select s.n into t2 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n offset 1 limit 1;
   perform pg_temp.check('AAS has official topics', t1 is not null and t2 is not null, format('%s, %s', t1, t2));
 
+  -- questions to answer (rolled back with everything else): attempts must point at real questions
+  insert into problems (chapter, idx, prompt, answer, status)
+    select t1, 900000 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 10) g
+    union all select t2, 900100 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 6) g
+    union all select t2, 900200 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 8) g;
   -- t1: 9 of 10 right (strong); t2: 3 of 6 right (needs more practice)
   insert into attempts (student_id, chapter, idx, ok, created_at)
     select c, t1, 900000 + g, g <> 3, now() - interval '1 minute' * g from generate_series(1, 10) g;

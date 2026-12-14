@@ -4,6 +4,9 @@ insert into profiles (student_id, name, username) values (:'child', 'QA Child', 
 insert into exam_calendar (student_id, exam, sits_on, date_status, target, note)
   select :'child', exam, sits_on, date_status, target, note from exam_calendar
    where student_id = (select student_id from guardians g join profiles p using (student_id) where p.name not like 'QA%' limit 1);
+-- the test child has already done his check-in, so the scenarios meet the everyday coach (not the first-day placement)
+insert into exam_mocks (student_id, kind, scope, total, pass_bar, started_at, submitted_at)
+values (:'child', 'placement', 'all', 10, 0, now() - interval '1 day', now() - interval '1 day');
 insert into guardians (parent_id, student_id)
   select :'parent', p.student_id from profiles p where p.name not like 'QA%' and p.student_id in (select student_id from guardians) limit 1;
 -- the AI limits are lifted for the run; the old values are kept to put back

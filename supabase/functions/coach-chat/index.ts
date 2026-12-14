@@ -150,8 +150,20 @@ and one concrete thing to do differently next week. Plain words, no jargon, no f
 // a model sometimes writes "\\n" as two characters inside its JSON: it must never reach his screen as "\n"
 function looseParse(raw: string): Record<string, any> {
   const j = looseParseRaw(raw);
-  if (typeof j?.say === "string") j.say = j.say.replace(/\\n/g, "\n");
+  if (typeof j?.say === "string") j.say = cleanSay(j.say);
   return j;
+}
+
+/* the words he sees: never a second JSON object folded inside, never a literal "\n" (quality run, Dec 2026:
+   24 replies showed {"say": …} and 22 showed \n on his screen) */
+function cleanSay(say: string): string {
+  let t = String(say ?? "");
+  const at = t.search(/\{\s*\\?"say\\?"\s*:/);
+  if (at >= 0) {
+    const before = t.slice(0, at).trim();
+    t = before || String(looseParseRaw(t.slice(at).replace(/\\"/g, '"')).say ?? "");
+  }
+  return t.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\n{3,}/g, "\n\n").trim();
 }
 
 function looseParseRaw(raw: string): Record<string, any> {
@@ -313,8 +325,10 @@ Reply with JSON only:
     }).join("\n");
     // his progress exactly as his Progress page and the parent's screens show it: one label per official topic
     let progressText = "not loaded";
+    let boardExams: any[] = [];
     try {
       const { data: bd } = await asUser.rpc("exam_board");
+      boardExams = bd?.exams ?? [];
       const L: Record<string, string> = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
       progressText = ((bd?.exams ?? []) as any[]).filter((e) => e.total).map((e) =>
         `${e.name} (${e.exam_on ? `sits ${melb(e.exam_on)}, ${e.days_left} days` : "no date"}; ${e.strong} of ${e.total} topics strong` +
@@ -454,10 +468,30 @@ Reply with JSON only:
     const YES_WORDS = new RegExp("^\\s*(o" + "k(ay)?|yes|yeah|yep|sure|ready|let'?s (go|start|do it)|go|start|just start|fine|sounds good)\\b", "i");
     const saidYes = YES_WORDS.test(lastHis)
       || /\b(let'?s go|i'?m ready|start now|let'?s start)\b/i.test(lastHis);
+    // the topic the conversation is about: an official topic of his exam named in the last few messages,
+    // else the chapter in hand, else the weakest topic of his nearest exam — a start button always names one
+    const topicFromTalk = (): number | null => {
+      const talk = (messages as Array<{ content: string }>).slice(-4).map((m) => String(m.content ?? "")).join(" ").toLowerCase();
+      const words = (t: string) => t.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((w) => w.length > 3);
+      let best: number | null = null, score = 0;
+      for (const [n, t] of Object.entries(topicMap)) {
+        if (t.subject === "writing") continue;
+        if (track && t.exam && t.exam !== track) continue;
+        const hit = words(t.title).filter((w) => talk.includes(w.replace(/s$/, ""))).length;
+        if (hit > score) { score = hit; best = Number(n); }
+      }
+      return best;
+    };
+    const weakestTopic = (): number | null => {
+      const ex = (boardExams ?? []).find((e: any) => e.family === track) ?? (boardExams ?? [])[0];
+      const t = ((ex?.topics ?? []) as any[]).filter((x) => topicMap[x.n]).sort((a, b) =>
+        (a.label === "strong" ? 1 : 0) - (b.label === "strong" ? 1 : 0) || (a.right / Math.max(1, a.tried)) - (b.right / Math.max(1, b.tried)))[0];
+      return t ? Number(t.n) : null;
+    };
     const fallbackStart = () => (mode === "reply" && saidYes && !onScreen?.prompt)
       ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
          : c.placement_due ? { action: "placement", chapter: null }
-         : { action: "quest", chapter: topicMap[Number(effChapter)] ? effChapter : null })
+         : { action: "quest", chapter: topicMap[Number(effChapter)] ? effChapter : (topicFromTalk() ?? weakestTopic()) })
       : null;
 
     const history = (messages as Array<{ role: string; content: string }>)
@@ -533,7 +567,7 @@ Reply with JSON only:
         await write("chat_messages").insert({
           student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
         });
-        return json({ reply: String(j.say) });
+        return json({ reply: cleanSay(String(j.say)) });
       }
     }
 
@@ -561,6 +595,9 @@ Reply with JSON only:
           }
           if (start && start.action === "quest" && topicMap[Number(start.chapter)]?.subject === "writing") {
             start = { ...start, action: "writing" };   // a writing topic is written, never served as questions
+          }
+          if (start && start.action === "quest" && !Number(start.chapter)) {
+            start = { ...start, chapter: topicFromTalk() ?? weakestTopic() };
           }
           if (start && start.action === "quest") {
             const n = Number(start.chapter);
@@ -591,7 +628,7 @@ Reply with JSON only:
           student_id: user.id, role: "coach", body: say,
           meta: { mode, track, plan },
         });
-        return json({ reply: say, plan });
+        return json({ reply: cleanSay(say), plan });
       }
     }
 
@@ -624,7 +661,7 @@ Reply with JSON only:
       const j = looseParse(reply);
       if (j.title) title = String(j.title).slice(0, 80);
     }
-    return json({ reply, title, start: fallbackStart() });
+    return json({ reply: cleanSay(reply), title, start: fallbackStart() });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

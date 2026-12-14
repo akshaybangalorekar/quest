@@ -20,6 +20,16 @@ export async function signIn(email, password) {
   return j.access_token;
 }
 
+/* a sign-in that renews itself: a run lasts hours and a login lasts one (the first run lost 1,200 replies to
+   "Invalid JWT" after the first hour). get(true) forces a fresh one. */
+export function keepSignedIn(email, password) {
+  let token = null, at = 0;
+  return async (force = false) => {
+    if (force || !token || Date.now() - at > 40 * 60 * 1000) { token = await signIn(email, password); at = Date.now(); }
+    return token;
+  };
+}
+
 export async function fn(name, body, token, timeoutMs = 120000) {
   const t0 = Date.now();
   try {
