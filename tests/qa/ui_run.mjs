@@ -47,13 +47,22 @@ async function newPage(browser, view) {
 }
 
 async function signIn(page, acc) {
-  await page.goto(APP + `?qa=${Date.now()}`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#email", { timeout: 30000 });
-  await page.fill("#email", acc.email);
-  await page.fill("#pw", acc.password);
-  await page.click('[data-action="signIn"]');
-  await page.waitForFunction(() => !document.getElementById("signin") || document.getElementById("signin").classList.contains("hidden"), null, { timeout: 45000 });
-  await page.waitForTimeout(2500);
+  // the auth server limits sign-ins per hour: wait a minute and try again before giving up
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.goto(APP + `?qa=${Date.now()}`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#email", { timeout: 30000 });
+      await page.fill("#email", acc.email);
+      await page.fill("#pw", acc.password);
+      await page.click('[data-action="signIn"]');
+      await page.waitForFunction(() => !document.getElementById("signin") || document.getElementById("signin").classList.contains("hidden"), null, { timeout: 45000 });
+      await page.waitForTimeout(2500);
+      return;
+    } catch (err) {
+      if (attempt >= 4) throw new Error(`could not sign in as ${acc.email.split("@")[0]}: ${String(err.message).slice(0, 120)}`);
+      await page.waitForTimeout(60000 * attempt);
+    }
+  }
 }
 
 async function inspect(page, child) {
@@ -320,6 +329,8 @@ try {
     }
     await page.context().close();
   }
+} catch (err) {
+  rec("all", "run", "the run stopped", [String(err?.message ?? err).slice(0, 240)]);   // still saved below
 } finally { await browser.close(); }
 
 const failed = results.filter((r) => r.issues.length);

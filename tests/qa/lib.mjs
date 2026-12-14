@@ -11,22 +11,36 @@ export const env = () => JSON.parse(fs.readFileSync(`${OUT}/env.json`, "utf8"));
 export const save = (name, data) => fs.writeFileSync(`${OUT}/${name}`, typeof data === "string" ? data : JSON.stringify(data, null, 2));
 
 export async function signIn(email, password) {
-  const r = await fetch(`${URL}/auth/v1/token?grant_type=password`, {
-    method: "POST", headers: { apikey: ANON, "content-type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
-  const j = await r.json();
-  if (!j.access_token) throw new Error(`sign-in failed for ${email}: ${JSON.stringify(j).slice(0, 200)}`);
-  return j.access_token;
+  return (await signInFull(email, password)).access_token;
 }
 
-/* a sign-in that renews itself: a run lasts hours and a login lasts one (the first run lost 1,200 replies to
-   "Invalid JWT" after the first hour). get(true) forces a fresh one. */
+/* the auth server limits sign-ins per hour: wait and try again rather than fail the whole step */
+async function signInFull(email, password, grant = "password", refresh = null) {
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    const r = await fetch(`${URL}/auth/v1/token?grant_type=${grant}`, {
+      method: "POST", headers: { apikey: ANON, "content-type": "application/json" },
+      body: JSON.stringify(grant === "refresh_token" ? { refresh_token: refresh } : { email, password }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (j.access_token) return j;
+    if (r.status === 429 || r.status >= 500) { await new Promise((ok) => setTimeout(ok, attempt * 30000)); continue; }
+    if (grant === "refresh_token") return signInFull(email, password);   // a refresh that fails: sign in again
+    throw new Error(`sign-in failed for ${email}: ${JSON.stringify(j).slice(0, 200)}`);
+  }
+  throw new Error(`sign-in for ${email} kept being refused (rate limit)`);
+}
+
+/* a sign-in that renews itself: a run lasts hours and a login lasts one. One renewal at a time (many parallel
+   requests used to sign in again each, which hit the auth server's hourly limit and stopped every later step);
+   renewals use the refresh token, not the password. */
 export function keepSignedIn(email, password) {
-  let token = null, at = 0;
+  let s = null, at = 0, pending = null;
   return async (force = false) => {
-    if (force || !token || Date.now() - at > 40 * 60 * 1000) { token = await signIn(email, password); at = Date.now(); }
-    return token;
+    const old = !s || Date.now() - at > 40 * 60 * 1000 || (force && Date.now() - at > 60 * 1000);
+    if (!old) return s.access_token;
+    if (!pending) pending = (s ? signInFull(email, password, "refresh_token", s.refresh_token) : signInFull(email, password))
+      .then((j) => { s = j; at = Date.now(); return j; }).finally(() => { pending = null; });
+    return (await pending).access_token;
   };
 }
 

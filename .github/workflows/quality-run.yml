@@ -64,32 +64,32 @@ jobs:
         continue-on-error: true
         run: |
           . "$QA_OUT/ids.sh"
-          psql "$NEW_DB" -v child="$CHILD_ID" -v parent="$PARENT_ID" -f tests/qa/rounds_test.sql | tee "$QA_OUT/rounds.txt"
+          psql "$NEW_DB" -v child="$CHILD_ID" -v parent="$PARENT_ID" -f tests/qa/rounds_test.sql 2>&1 | tee "$QA_OUT/rounds.txt"
           test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 child scenarios
         if: contains(fromJSON('["all","coach","coach-child"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs child
+        run: node tests/qa/coach_run.mjs child 2>&1 | tee "$QA_OUT/log-coach_run-child.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 parent scenarios
         if: contains(fromJSON('["all","coach","coach-parent"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs parent
+        run: node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 scenarios for reasoning, reading and writing
         if: contains(fromJSON('["all","coach","sections"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs sections
+        run: node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — child
         if: contains(fromJSON('["all","ui","ui-child"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/ui_run.mjs child
+        run: node tests/qa/ui_run.mjs child 2>&1 | tee "$QA_OUT/log-ui_run-child.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — parent
         if: contains(fromJSON('["all","ui","ui-parent"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/ui_run.mjs parent
+        run: node tests/qa/ui_run.mjs parent 2>&1 | tee "$QA_OUT/log-ui_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Uploads — one file, several files, photo, HTML, PDF, TXT
         if: contains(fromJSON('["all","ui","uploads"]'), inputs.which)
         continue-on-error: true
-        run: node tests/qa/ui_run.mjs uploads
+        run: node tests/qa/ui_run.mjs uploads 2>&1 | tee "$QA_OUT/log-ui_run-uploads.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Remove everything the run made and put the AI limits back
         if: always()
         run: |

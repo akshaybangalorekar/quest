@@ -19,18 +19,28 @@ create or replace function pg_temp.as_user(p uuid) returns void language sql as 
 do $$
 declare
   c uuid := current_setting('qa.child')::uuid; p uuid := current_setting('qa.parent')::uuid;
-  t1 int; t2 int; fam text; b json; e json; r json; rid bigint; ok boolean;
+  t1 int; t2 int; fam text; b json; e json; r json; rid bigint; ok boolean; rr record;
 begin
   -- two official AAS topics to work with
   select s.n into t1 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n limit 1;
   select s.n into t2 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n offset 1 limit 1;
   perform pg_temp.check('AAS has official topics', t1 is not null and t2 is not null, format('%s, %s', t1, t2));
 
-  -- questions to answer (rolled back with everything else): attempts must point at real questions
-  insert into problems (chapter, idx, prompt, answer, status)
-    select t1, 900000 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 10) g
-    union all select t2, 900100 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 6) g
-    union all select t2, 900200 + g, 'QA round question ' || g, '1', 'cleared' from generate_series(1, 8) g;
+  -- questions to answer (rolled back with everything else): attempts must point at real questions. The live table's
+  -- other required columns are copied from any real question, so the insert works whatever they are.
+  for rr in select x.g, x.t from (select generate_series(1, 10) as g, t1 as t
+                                   union all select generate_series(101, 106), t2
+                                   union all select generate_series(201, 208), t2) x loop
+    execute format('insert into problems (%s) select %s from problems limit 1',
+      (select string_agg(quote_ident(column_name), ', ') from information_schema.columns
+        where table_schema = 'public' and table_name = 'problems' and is_generated = 'NEVER' and column_default is distinct from 'nextval'),
+      (select string_agg(case column_name when 'chapter' then '$1' when 'idx' then '$2' when 'prompt' then '$3'
+                                          when 'status' then quote_literal('cleared') when 'paper_id' then 'null'
+                                          else quote_ident(column_name) end, ', ')
+         from information_schema.columns where table_schema = 'public' and table_name = 'problems' and is_generated = 'NEVER'
+           and column_default is distinct from 'nextval'))
+      using rr.t, 900000 + rr.g, 'QA round question ' || rr.g || ' ' || rr.t;
+  end loop;
   -- t1: 9 of 10 right (strong); t2: 3 of 6 right (needs more practice)
   insert into attempts (student_id, chapter, idx, ok, created_at)
     select c, t1, 900000 + g, g <> 3, now() - interval '1 minute' * g from generate_series(1, 10) g;
