@@ -1,0 +1,11 @@
+BEGIN
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 589e226e-d94d-4028-b9d8-b345123c13d2 | c2de85f9-53a5-4519-917f-a712fa99b3ec
+(1 row)
+
+DELETE 1
+INSERT 0 1
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
