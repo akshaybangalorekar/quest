@@ -1007,3 +1007,7 @@ button.rdPin{cursor:pointer}
 .wrText{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.55}
 
 button.go:disabled{background:var(--acc);border-color:var(--acc);color:#fff;opacity:.45}
+.partsLeft{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#previewBar{position:sticky;top:0;z-index:70;background:var(--acc-soft);color:var(--ink);padding:8px 16px;font-size:14px;
+  border-bottom:1px solid var(--line);text-align:center}
+button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-color:var(--acc);color:#fff}

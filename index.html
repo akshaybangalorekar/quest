@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.110.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.111.0">
 </head>
 <body>
 
@@ -23,6 +23,8 @@
 
 <div id="noteBar" class="bannerNote hidden" style="max-width:1080px;margin:0 auto;padding:0 22px"></div>
 
+<div id="previewBar" class="hidden" role="status">You are seeing Atharv's screen. Nothing you tap here changes his work.
+  <button class="linkBtn" data-action="exitPreview">← Back to your view</button> <span id="previewMsg"></span></div>
 <div id="powerBar" style="position:sticky;top:0;z-index:65;background:#fff;padding:6px 16px;border-bottom:1px solid var(--line)"></div>
 <div id="walletBanner" class="hidden" role="alert"></div>
 <div id="scanBanner" class="hidden" role="status"></div>
@@ -44,8 +46,7 @@
     </nav>
     <nav class="nav" id="navParent" style="display:none">
       <button class="out" data-nav="parent" data-action="goParent">Today</button>
-      <button class="out" data-nav="bank" data-action="openBank">Bank</button>
-      <button class="out" data-nav="pexams" data-action="openPExams">Exams</button>
+      <button class="out" data-nav="bank" data-action="openBank">Exams</button>
       <button class="out" data-nav="settings" data-action="openSettings">Settings</button>
     </nav>
     <button class="out" id="signOut" data-action="signOut" style="display:none">Sign out</button>
@@ -198,7 +199,7 @@
       <span class="sub" id="wrCount">0 words</span><span class="sub" id="wrClock"></span></div>
     <div class="bar" style="margin-top:10px;gap:8px">
       <button class="go" id="wrHand" data-action="handInWriting">Hand it in</button>
-      <button class="ghost" data-action="returnToSession">← Back to Ananya</button>
+      <button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button>
     </div>
     <div class="err" id="wrMsg"></div>
   </div>
@@ -214,7 +215,7 @@
   <div class="card"><div class="k">Question by question</div><table><tbody id="resItems"></tbody></table></div>
   <div class="card"><div class="bar">
     <button class="go hidden" id="nextPart" data-action="nextPart">Next part →</button>
-    <button class="ghost" data-action="returnToSession">← Back to Ananya</button>
+    <button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button>
     <button class="ghost" data-action="goLanding">Home</button>
   </div></div>
 </main>
@@ -258,12 +259,11 @@
 
 <!-- the question bank: what is in it, what waits for review, the files it came from -->
 <main id="bank" class="hidden">
-  <div class="card"><div class="illo illoSide" data-illo="review"></div>
-    <div class="big" style="font-size:22px">Exams and questions</div>
-    <div class="sub" id="pExamSum">Loading…</div>
-  </div>
+<div id="pexamList"><div class="card"><div class="sub">Loading…</div></div></div>
+<div class="secHead">Questions and sources</div>
+<div class="card" style="padding:12px 20px"><div class="sub" id="pExamSum">Loading…</div></div>
 
-  <div class="card"><details id="reviewFold">
+<div class="card"><details id="reviewFold">
     <summary class="foldHead">Waiting for your review <span class="chip amber" id="reviewCount" style="display:none"></span></summary>
     <div class="sub" style="margin:6px 0 8px">Never shown to him until you decide: use it, ask Ananya to fix it, or drop it.</div>
     <div id="ambiguousBox"><div class="sub">Loading…</div></div>
@@ -295,10 +295,6 @@
   </details></div>
 </main>
 
-<!-- parent exams: one card per exam -->
-<main id="pexams" class="hidden">
-  <div id="pexamList"><div class="card"><div class="sub">Loading…</div></div></div>
-</main>
 
 <!-- settings: one place for every setting -->
 <main id="settings" class="hidden">
@@ -463,7 +459,7 @@
     <div class="sub">One note per session, newest first. Tap one to read it again.</div>
   </div>
   <div class="card"><div id="journalList"><div class="sub">Loading…</div></div></div>
-  <div class="card backAnanya"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- the formula board -->
@@ -473,7 +469,7 @@
     <div class="sub">The board beside your desk. Tick a card once you have written it there, in your own hand.</div>
   </div>
   <div class="card"><div id="formulaList"><div class="sub">Loading…</div></div></div>
-  <div class="card backAnanya"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- how it is going -->
@@ -489,7 +485,7 @@
   <div id="dashExams"><div class="card"><div class="sub">Loading…</div></div></div>
   <div class="secHead">Work on next</div>
   <div class="card" id="workOn"><div class="sub">Loading…</div></div>
-  <div class="card"><button class="ghost" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <main id="chapter" class="hidden">
@@ -528,6 +524,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.110.0"></script>
+<script type="module" src="./assets/app.js?v=3.111.0"></script>
 </body>
 </html>
