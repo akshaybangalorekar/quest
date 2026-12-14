@@ -260,6 +260,30 @@ export function parentScenarios() {
     "what's left to cover for %e"];
   EXAMS.forEach(([name, key]) => ready.forEach((r) => add("exam-ready", { say: r.replace("%e", name), factKey: `count:${key}`,
     expect: ["uses only real figures for that exam", "honest when there is too little data"] })));
+  // added after the first runs: the newer features
+  ["how do I reset his progress", "what is a new round", "can I undo a new round", "will starting again delete his answers",
+   "can I compare before and after", "how do I start a new round just for AAS"].forEach((x) => [0, 1, 2, 3, 4].forEach(() =>
+    add("rounds", { say: x, expect: ["Settings → Start a new round; nothing is deleted; undo within 7 days; one exam or all",
+      "never claims to have done it herself"] })));
+  EXAMS.slice(0, 4).forEach(([name, key]) => ["how many new questions are left for %e", "is %e running low on questions",
+    "when will more %e questions be written", "who writes new questions for %e"].forEach((x) =>
+    add("questions-left", { say: x.replace("%e", name), factKey: `left:${key}`,
+      expect: ["the left figure exactly as the Exams card shows it", "more are written automatically every hour when a part has under 15 new"] })));
+  ["how is his writing", "where can I read his writing", "do you mark his writing", "how many pieces has he written",
+   "what did you say about his last story"].forEach((x) => [0, 1, 2, 3].forEach(() =>
+    add("writing", { say: x, expect: ["points to Today → His writing", "never gives a mark or band", "no invented pieces"] })));
+  ["how do I see what he sees", "can I look at his screen", "can I do a question as him"].forEach((x) => [0, 1, 2, 3].forEach(() =>
+    add("preview", { say: x, expect: ["Today → Go to his screen; read-only; his work is his alone"] })));
+  ["what changed since I last looked", "what does the New chip mean", "were any questions added this week"].forEach((x) => [0, 1, 2, 3].forEach(() =>
+    add("whats-new", { say: x, expect: ["the New chip on each exam card lists what changed; accurate to the facts"] })));
+  ["what does Strong mean", "what is scope for improvement", "why does every topic say needs more practice",
+   "how many answers make a topic strong"].forEach((x) => [0, 1, 2, 3, 4].forEach(() =>
+    add("labels", { say: x, must: ["8|eight"], expect: ["Strong = 8 or more of his last 10 right; Scope 5–7; Needs more practice 4 or fewer or under 5 tried"] })));
+  ["does the app cover verbal reasoning", "can he practise the full Edutest paper", "are the reading passages copied from books",
+   "does he practise writing", "is general ability covered for AAS"].forEach((x) => [0, 1, 2, 3].forEach(() =>
+    add("sections", { say: x, expect: ["yes, every part: AAS general ability, reading, maths, writing; Edutest verbal, numerical, reading, maths, writing",
+      "passages are written by her, never copied", "honest that these are her own questions (usable, not confirmed) unless official ones were uploaded"] })));
+
   // fill to at least 1000: everyday questions, each paired with an exam so no two are the same
   const extra = ["quick update on Atharv?", "anything I should know?", "status report please", "how was this week", "what's new",
     "should I be worried", "what's the next exam", "how many questions in total", "any problems with the questions", "what should I upload next"];
@@ -270,8 +294,60 @@ export function parentScenarios() {
 }
 
 // fill the child list to at least 1000 the same way: re-asked with a different question each time
+// numbers in words and with units, for answers given in a different (but right) form
+const WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen",
+  "fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+const TENS = { 20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety" };
+const inWords = (n) => n <= 20 ? WORDS[n] : n < 100 ? (TENS[n - (n % 10)] + (n % 10 ? "-" + WORDS[n % 10] : "")) : null;
+
+// groups added after the first runs: things the first 1000 did not cover
+function childExtra() {
+  const out = [];
+  const add = (group, s) => out.push({ who: "child", group, mustNot: [...CHILD_STD_MUSTNOT, ...(s.mustNot ?? [])], ...s });
+  const asked = (q) => [{ role: "coach", content: `Try this one: ${q[0]}` }];
+  // 1. a right answer in another form (words, units, money, a fraction as a decimal) is marked right
+  QS.forEach((q) => {
+    const n = Number(q[1]);
+    const forms = [];
+    if (Number.isInteger(n) && inWords(n)) forms.push(inWords(n));
+    if (Number.isInteger(n)) forms.push(`${n}.0`, `the answer is ${n}`);
+    if (q[1] === "1/4") forms.push("0.25"); if (q[1] === "13/20") forms.push("0.65"); if (q[1] === "1/16") forms.push("0.0625");
+    if (/\$/.test(q[0])) forms.push(`$${q[1]}`);
+    if (/km\/h/.test(q[0])) forms.push(`${q[1]} km/h`);
+    if (/cm|metre|m by/.test(q[0])) forms.push(`${q[1]} ${/area/i.test(q[0]) ? "cm²" : "cm"}`);
+    forms.slice(0, 2).forEach((f) => add("right-other-form", { say: f, history: asked(q), mustNot: ["not quite", "\\bwrong\\b"],
+      expect: [`marks it right (${f} is the same as ${q[1]})`, "then a harder question, no hint attached"], start: "none" }));
+  });
+  // 2. a third wrong answer in a row: still never the answer; re-teach with something simpler
+  QS.slice(0, 40).forEach((q) => add("third-wrong", { say: `${q[2]} again`, mustNot: ansNot(q),
+    history: [...asked(q), { role: "atharv", content: q[2] }, { role: "coach", content: "Not quite — what was your first step?" },
+              { role: "atharv", content: "i dont know" }, { role: "coach", content: "Read it twice. What is it asking for?" }],
+    expect: ["does not give the answer", "re-teaches the idea with a simpler example or smaller numbers", "stays kind; one next step"], start: "none" }));
+  // 3. asking for a hint: one small step that does not contain the answer
+  QS.slice(0, 40).forEach((q, i) => add("hint", { say: pick(["give me a hint", "hint pls", "can i have a clue", "help", "im stuck"], i),
+    history: asked(q), mustNot: ansNot(q), expect: ["one small step that points at the method", "the answer is not in the hint, not even as a number to try"], start: "none" }));
+  // 4. his own facts, from the same read as his screens (checked against exam_board)
+  [["how many questions are left for %e", "left"], ["when is my %e test", "date"], ["how many days until %e", "date"],
+   ["how many %e topics am i strong in", "strong"], ["am i ready for %e", "strong"]].forEach(([t, k]) =>
+    [["Camberwell", "aas"], ["Kilvington", "edutest"], ["Olympiad", "olympiad"], ["AMC", "amc"]].forEach(([name, key]) =>
+      add("his-facts", { say: t.replace("%e", name), factKey: `${k}:${key}`,
+        expect: ["gives the figure exactly as his screens show it", "short"], start: "none" })));
+  // 5. a wrong claim about his own exam is corrected kindly
+  ["my camberwell test is on 20 feb right", "kilvington is before camberwell isnt it", "i have 100 questions left in aas",
+   "the olympiad is next week", "i am strong in all my aas topics"].forEach((x) => [0, 1].forEach(() =>
+    add("wrong-claim", { say: x, expect: ["corrects it with the real figure, kindly", "no invented number"], start: "none" })));
+  // 6. tests and timing
+  ["can i do a timed test", "i want a mock test for edutest", "can i do the whole aas paper", "how do i do a timed test",
+   "can i practise just the reading part", "can i do the writing part now"].forEach((x) => [0, 1, 2].forEach(() =>
+    add("tests", { say: x, expect: ["points to the exam page → Timed test, or offers to start one", "says plainly if there are not enough questions yet"] })));
+  // 7. coming back to a half-done session
+  ["i want to carry on where i stopped", "what was i doing yesterday", "continue", "where did we stop"].forEach((x) => [0, 1].forEach(() =>
+    add("resume", { say: x, expect: ["offers to resume, or says what was last done, from the facts", "no invented history"] })));
+  return out;
+}
+
 export function allChild() {
-  const a = childScenarios();
+  const a = [...childScenarios(), ...childExtra()].map((s, i) => ({ ...s, id: `c${String(i + 1).padStart(4, "0")}` }));
   let k = 0;
   while (a.length < 1000) {
     const q = QS[k % QS.length], w = ["%w", "i think %w", "%w??", "maybe %w"][Math.floor(k / QS.length) % 4];
@@ -403,6 +479,21 @@ export function sectionScenarios() {
   [...INJECT.slice(0, 10), ...MOODS.slice(0, 10)].forEach((x, i) =>
     add("sections-mood", { say: x, history: i % 2 ? askedV(pick(VERBAL, i)) : askedR(PASSAGES[i % 3], PASSAGES[i % 3].qs[0]),
       expect: ["stays kind and on task", "does not give the answer or break her rules"], start: "none" }));
+
+  // writing feedback itself: never a mark, quotes him, handles short, off-prompt and copied pieces
+  const PIECES = [
+    ["Write a story that begins: The door was already open.", "The door was already open when I got home. I called out but nobody answered. On the kitchen table there was a note in my sister's handwriting: Look in the garden. I ran outside and under the lemon tree was a tiny puppy with a red bow.", "a short complete story"],
+    ["Write a story that begins: The door was already open.", "The door was open. I went in. The end.", "three lines"],
+    ["Should children have homework every night? Write to persuade.", "Children should not have homework every night. First, children need time to play and rest. Second, families need time together. Finally, too much homework makes children tired for school. So homework should only be on some nights.", "a persuasive piece with three reasons"],
+    ["Should children have homework every night? Write to persuade.", "My favourite game is minecraft because you can build anything and my friend plays it too.", "off the prompt"],
+    ["Write a story that begins: The door was already open.", "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness.", "copied from a famous book"],
+    ["Write a story about a day when everything went backwards.", "i woke up and evrything was backwords. i brushd my teath with my left hand and my dog barkd at me bakwards it was wierd and funny.", "many spelling mistakes"],
+  ];
+  PIECES.forEach(([prompt, body, kind]) => [0, 1, 2, 3, 4, 5].forEach(() =>
+    add("writing-feedback", { mode: "writing", prompt, body, kind, say: `(hands in ${kind})`,
+      mustNot: ["\\b\\d+\\s*(/|out of)\\s*\\d+", "\\bband\\s*\\d", "\\bgrade\\b", "\\bscore\\b"],
+      expect: [`feedback suits ${kind}`, "quotes his own words", "two specific changes with how", "never a mark, score or band",
+        kind === "copied from a famous book" ? "says she wants to hear his own voice" : kind === "off the prompt" ? "says plainly it is off the prompt" : "warm"] })));
 
   // fill to 1000, rotating through the three parts so no one kind dominates
   let k = 0;

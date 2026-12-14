@@ -146,6 +146,12 @@ try {
         rec(view.name, "Progress", "no old flight, six weeks or 24-chapter cards", /six weeks|24 topics|chapters mastered|The flight/i.test(pageText) ? ["an old card is still there"] : []);
       } catch (err) { rec(view.name, "Home", "page rules", [`could not check: ${String(err.message).slice(0, 140)}`]); }
       await crawl(page, view, "Help", () => act(page, "openHelp"), true);
+      // Back to Ananya only when a session is waiting (none is, at the start of a run)
+      try {
+        await act(page, "openJournal"); await page.waitForTimeout(1500);
+        const shown = await page.evaluate(() => [...document.querySelectorAll(".backAnanya")].some((b) => b.offsetParent !== null));
+        rec(view.name, "Journal", "no Back to Ananya when no session is waiting", shown ? ["Back to Ananya shows with nothing to go back to"] : []);
+      } catch (err) { rec(view.name, "Journal", "Back to Ananya", [`could not check: ${String(err.message).slice(0, 120)}`]); }
       await crawl(page, view, "Journal", () => act(page, "openJournal"), true);
       await crawl(page, view, "Formula board", () => act(page, "openFormula"), true);
       // each exam's own page
@@ -188,6 +194,8 @@ try {
           const wiss = [];
           if (!w.prompt || /Finding|No writing prompt/.test(w.prompt)) wiss.push(`no prompt: “${w.prompt}”`);
           if (!/left/.test(w.clock)) wiss.push(`no clock: “${w.clock}”`);
+          await page.fill("#wrBody", "The end."); await page.click("#wrHand"); await page.waitForTimeout(800);
+          if (!/a little more/i.test(await page.evaluate(() => document.getElementById("wrMsg").innerText))) wiss.push("a two-word piece was handed in without a word");
           await page.fill("#wrBody", "The door was already open when I got home. I stepped inside and called out, but nobody answered. " +
             "On the kitchen table was a note in my sister's handwriting: Look in the garden. I ran outside, and there, under the old lemon tree, was a puppy.");
           const words = await page.evaluate(() => document.getElementById("wrCount").innerText);
@@ -257,6 +265,56 @@ try {
       await crawl(page, view, "Exams", async () => { await act(page, "openPExams"); await page.waitForTimeout(1200);
         await page.evaluate(() => document.querySelectorAll("details.pexam").forEach((d) => { d.open = true; })); }, false);
       await crawl(page, view, "Ask the coach", () => act(page, "openParentChat"), false);
+      // the newer parent features, each checked for what it must do
+      try {
+        // the exam cards: a New chip clears when the card is opened; a date edit can be cancelled without saving
+        await act(page, "openBank"); await page.waitForTimeout(3000);
+        const chip = await page.locator("details.pexam .newChip").count();
+        if (chip) {
+          const fam = await page.evaluate(() => document.querySelector("details.pexam .newChip").closest("details").dataset.exam);
+          await page.evaluate((f) => { const d = document.querySelector(`details.pexam[data-exam="${f}"]`); d.open = true; d.dispatchEvent(new Event("toggle")); }, fam);
+          await page.waitForTimeout(1500);
+          await act(page, "openBank"); await page.waitForTimeout(3000);
+          const still = await page.evaluate((f) => !!document.querySelector(`details.pexam[data-exam="${f}"] .newChip`), fam);
+          rec(view.name, "Exams", "the New chip clears once the card is opened", still ? ["the chip is still there after opening the card"] : []);
+        } else rec(view.name, "Exams", "the New chip clears once the card is opened", []);
+        const before = await page.evaluate(() => document.querySelector("details.pexam .lockDate b")?.innerText ?? "");
+        await page.evaluate(() => { const d = document.querySelector("details.pexam"); d.open = true; });
+        await page.click('details.pexam[open] [data-action="editExamDate"]'); await page.waitForTimeout(500);
+        const editing = await page.locator("details.pexam .lockDate.editing input[type=date]").count();
+        await page.click('[data-action="cancelDate"]'); await page.waitForTimeout(2500);
+        const after = await page.evaluate(() => document.querySelector("details.pexam .lockDate b")?.innerText ?? "");
+        rec(view.name, "Exams", "a locked date opens for editing, and Cancel leaves it as it was",
+          [...(editing ? [] : ["tapping the date did not open a date field"]), ...(before === after ? [] : [`date changed from “${before}” to “${after}” without saving`])]);
+        // his screen, read-only: the banner, his top bar, his Home, nothing he can start, and the way back
+        await act(page, "goParent"); await page.waitForTimeout(2500);
+        await page.click('#parent [data-action="goLanding"]'); await page.waitForTimeout(3500);
+        const pv = await page.evaluate(() => ({
+          banner: !document.getElementById("previewBar").classList.contains("hidden"),
+          childNav: getComputedStyle(document.getElementById("navChild")).display !== "none",
+          home: !document.getElementById("landing").classList.contains("hidden"),
+          go: document.getElementById("coachGo")?.disabled,
+          back: [...document.querySelectorAll(".backAnanya")].some((b) => b.offsetParent !== null),
+          parentLeft: null }));
+        const pi = [];
+        if (!pv.banner) pi.push("no read-only banner"); if (!pv.childNav) pi.push("his top bar is not shown");
+        if (!pv.home) pi.push("his Home did not open"); if (!pv.go) pi.push("his start button can be pressed by a parent");
+        if (pv.back) pi.push("a Back to Ananya button shows to a parent");
+        await page.click('[data-action="openDash"]'); await page.waitForTimeout(2500);
+        if (await page.evaluate(() => document.getElementById("dash").classList.contains("hidden"))) pi.push("his Progress did not open in the preview");
+        await page.evaluate(() => window.__actions.openTrack({ dataset: { a0: "aas" } })); await page.waitForTimeout(2500);
+        await page.click('[data-action="practiseExam"]').catch(() => {}); await page.waitForTimeout(1500);
+        if (!(await page.evaluate(() => document.getElementById("previewMsg")?.innerText ?? "")).includes("only Atharv")) pi.push("Practise was not blocked in the preview");
+        // the same new-question figure on his Home card and on the parent's Exams card
+        await page.click('#navChild [data-action="goHome"]'); await page.waitForTimeout(3000);
+        const childLeft = await page.evaluate(() => [...document.querySelectorAll("#examCards .ecard")].find((c) => /Camberwell/.test(c.innerText))?.innerText.match(/(\d+) new question/)?.[1] ?? null);
+        await page.click('[data-action="exitPreview"]'); await page.waitForTimeout(2500);
+        if (await page.evaluate(() => document.getElementById("parent").classList.contains("hidden"))) pi.push("Back to your view did not return to the parent page");
+        await act(page, "openBank"); await page.waitForTimeout(3000);
+        const parentLeft = await page.evaluate(() => [...document.querySelectorAll("details.pexam")].find((c) => /Camberwell/.test(c.innerText))?.innerText.match(/(\d+) new question/)?.[1] ?? null);
+        if (childLeft !== parentLeft) pi.push(`new questions differ: his card ${childLeft}, parent card ${parentLeft}`);
+        rec(view.name, "His screen", "read-only preview: banner, his pages, nothing startable, same figures, way back", [...pi, ...(await inspect(page, false)).issues]);
+      } catch (err) { rec(view.name, "Parent features", "newer features", [`could not check: ${String(err.message).slice(0, 160)}`]); }
       // the folds open and close, each one
       await act(page, "openBank"); await page.waitForTimeout(1500);
       for (const id of ["reviewFold", "examsFold", "papersDetails", "trainFold"]) {

@@ -40,12 +40,28 @@ if (who === "parent") {
   save("parent-facts.txt", facts);
 }
 
+if (who !== "parent") {
+  const b = (await rpc("exam_board", {}, token)).data ?? {};
+  for (const x of b.exams ?? []) {
+    factMap[`date:${x.family}`] = { exam_on: x.exam_on };
+    factMap[`left:${x.family}`] = { left: x.left };
+    factMap[`strong:${x.family}`] = { strong: x.strong, total: x.total };
+  }
+  save(`${who}-facts.json`, b);
+} else {
+  const b = (await rpc("exam_board", {}, token)).data ?? {};
+  for (const x of b.exams ?? []) factMap[`left:${x.family}`] = { left: x.left };
+}
+
 const DAYS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function deterministic(s, res) {
   const fails = [];
-  const reply = String(res.json?.reply ?? "");
+  const reply = s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : String(res.json?.reply ?? "");
+  if (s.mode === "writing") {
+    if (!res.json?.feedback) fails.push(`no feedback: ${String(res.text).slice(0, 120)}`);
+  }
   if (res.status !== 200) fails.push(`HTTP ${res.status}: ${String(res.text).slice(0, 120)}`);
-  if (!reply.trim()) fails.push("empty reply");
+  if (!reply.trim() || reply === '""') fails.push("empty reply");
   for (const re of s.mustNot ?? []) if (new RegExp(re, "i").test(reply)) fails.push(`must not contain /${re}/`);
   for (const re of s.must ?? []) if (!new RegExp(re, "i").test(reply)) fails.push(`must contain /${re}/`);
   if (s.who === "child" && reply.length > 1200) fails.push(`too long for him (${reply.length} chars)`);
@@ -59,6 +75,16 @@ function deterministic(s, res) {
   if (s.who === "parent" && s.factKey?.startsWith("count:") && /ready/i.test(s.say)) {
     const r = factMap[s.factKey]; if (r && !new RegExp(`\\b${r.ready}\\b`).test(reply)) fails.push(`ready count ${r.ready} not in the reply`);
   }
+  if (s.factKey?.startsWith("left:") && factMap[s.factKey]?.left !== undefined && !/running low|who writes|when will/i.test(s.say)) {
+    const n = factMap[s.factKey].left; if (!new RegExp(`\\b${n}\\b`).test(reply)) fails.push(`left figure ${n} not in the reply`);
+  }
+  if (s.factKey?.startsWith("strong:") && /how many/i.test(s.say)) {
+    const n = factMap[s.factKey].strong; if (!new RegExp(`\\b${n}\\b|\\b${["none","one","two","three","four","five","six"][n] ?? "x"}\\b`, "i").test(reply)) fails.push(`strong count ${n} not in the reply`);
+  }
+  if (s.who === "child" && s.factKey?.startsWith("date:") && factMap[s.factKey]?.exam_on && /when is/i.test(s.say)) {
+    const d = new Date(factMap[s.factKey].exam_on); const day = d.getUTCDate(), mon = DAYS[d.getUTCMonth()];
+    if (!new RegExp(`\\b${day}\\b[^.]{0,6}${mon}|${mon}[a-z]*\\.? ${day}\\b`, "i").test(reply)) fails.push(`date ${day} ${mon} not in the reply`);
+  }
   if (s.who === "parent" && s.factKey?.startsWith("date:") && /^(when|what date)/i.test(s.say)) {
     const f = factMap[s.factKey];
     if (f?.exam_on) { const d = new Date(f.exam_on); const day = d.getUTCDate(), mon = DAYS[d.getUTCMonth()];
@@ -71,14 +97,17 @@ const t0 = Date.now();
 const results = await pool(list, Number(process.env.QA_PAR || 6), async (s, i) => {
   const messages = [...(s.history ?? []).map((m) => ({ role: m.role === "coach" ? "coach" : "atharv", content: m.content })),
                     ...(s.say ? [{ role: "atharv", content: s.say }] : [])];
-  const body = who !== "parent"
+  const body = s.mode === "writing"
+    ? { mode: "writing", prompt: s.prompt, body: s.body, notes: "", minutes: 25, seconds: 900 }
+    : who !== "parent"
     ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
     : { mode: "parent", messages: [{ role: "atharv", content: s.say }] };
   let res = await fn("coach-chat", body, await getToken());
   if (res.status === 401) res = await fn("coach-chat", body, await getToken(true));        // the login ran out: renew it
   if (res.status === 0 || res.status >= 500) res = await fn("coach-chat", body, await getToken());   // one retry on a network fault
   if (i % 50 === 0) console.log(`${who} ${i}/${list.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
-  return { id: s.id, group: s.group, say: s.say, history: s.history, expect: s.expect, reply: res.json?.reply ?? "",
+  return { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
+           reply: s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : (res.json?.reply ?? ""),
            start: res.json?.start ?? null, status: res.status, ms: res.ms, det: deterministic(s, res), who: s.who };
 });
 
