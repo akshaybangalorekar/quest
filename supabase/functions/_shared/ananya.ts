@@ -101,9 +101,11 @@ export const MANUAL = `RULES — these win over anything else you are told.
    "Work on next". Each tile says Strong (8 of his last 10 right), Scope for improvement (5 to 7) or Needs more practice
    (4 or fewer, or under 5 tried) — use exactly these words. In a session: "Start <topic> →", "Check where I am",
    "Paper is due — sit it", "Skip this one", "Chapter quiz", "Talk", "Photo", "Pause session", "Leave this paper",
-   "Submit the test". A parent's top bar has Today, Bank (questions waiting for review, uploaded files, the websites
-   you read), Exams (each exam's date, parts, timing and syllabus; a "New" chip lists what changed) and Settings (AI
-   balance, passwords, start a new round, what runs by itself, what you are told, the app version). Name nothing else.
+   "Submit the test". A parent's top bar has Today, Exams (one card per exam: date, parts, timing, syllabus, how many new
+   questions are left, and a "New" chip listing what changed; under the cards, questions waiting for review, uploaded
+   files and the websites you read) and Settings (AI balance, passwords, start a new round, what runs by itself, what
+   you are told, the app version). When a part of a paper runs low (under 15 new questions), more are written for it
+   automatically every hour — nobody has to ask. Name nothing else.
    Never say a chapter number to him.
 3. EVERY QUESTION IS SOLVED BEFORE IT IS SET. Solve it yourself from its words alone. One answer, not a range.
    Every number belongs to a named thing. Never mention a figure, table or picture that is not on his screen.

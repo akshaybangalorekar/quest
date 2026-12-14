@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.110.0";
+import * as data from "./data.js?v=3.111.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -307,9 +307,16 @@ export function registerActions(map) {
 window.__actions = ACTIONS;
 document.addEventListener("input", (e) => { if (e.target?.id === "wrBody") countWords(); });   // read-only view for the checks
 
+/* his screen, seen by a parent: looking around is fine, doing his work is not */
+const PREVIEW_OK = new Set(["goHome", "goLanding", "openDash", "openJournal", "openFormula", "openHelp", "openTrack",
+  "showParts", "exitPreview", "toggleOpen", "openTab", "openTimetable"]);
 function runAction(el) {
   const name = el.dataset.action;
   if (!name) return;
+  if (S.preview && !PREVIEW_OK.has(name)) {
+    if ($("previewMsg")) $("previewMsg").textContent = "— only Atharv can do that, from his own login.";
+    return;
+  }
   const fn = ACTIONS[name];
   if (!fn) { console.warn("no action registered for", name); return; }
   // a button that fails must say so — a silent dead button is the worst kind of failure
@@ -425,7 +432,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.110.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.111.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -591,6 +598,17 @@ function whenLine(e) {
   const left = e.days_left;
   return `${longDay(e.exam_on)} · ${left > 1 ? `${left} days to go` : left === 1 ? "tomorrow" : left === 0 ? "today" : "done"}`;
 }
+/* how many questions he has not tried yet; parts running low are being topped up every hour */
+function leftWord(e) {
+  const n = Number(e.left ?? 0);
+  const low = (e.parts ?? []).filter((p) => p.low).map((p) => p.part);
+  return `${n} new question${n === 1 ? "" : "s"} to try${low.length ? ` · more coming for ${low.join(", ")}` : ""}`;
+}
+function partsLeftHtml(e) {
+  const parts = e.parts ?? [];
+  if (!parts.length) return "";
+  return `<div class="partsLeft">${parts.map((p) => `<span class="chip ${p.low ? "amber" : "green"}">${esc(p.part)}: ${p.left} new${p.low ? " · more coming" : ""}</span>`).join("")}</div>`;
+}
 function practisedWord(e) {
   const n = e.days_since;
   return n === null || n === undefined ? "Not started" : n === 0 ? "Practised today" : n === 1 ? "Practised yesterday" : `Practised ${n} days ago`;
@@ -658,7 +676,7 @@ function examHead(e, extra) {
 
 /* Home: one card for hello and Ananya, then his exams */
 async function goLanding() {
-  if (S.isParent) { goParent(); return; }   // a parent never lands on the child's page
+  if (S.isParent && !S.preview) { goParent(); return; }   // a parent sees his page only as a read-only preview
   show("landing");
   const c = S.ctx ?? {};
   const myName = c.name ?? S.TR?.student?.name ?? S.profile?.name ?? "";
@@ -675,6 +693,7 @@ async function goLanding() {
       ${examHead(e, next && next.family === e.family ? `<span class="nextTag">Next up</span>` : "")}
       <div class="ebar"><i style="width:${pct}%"></i></div>
       <div class="erow"><span>${e.total ? `${e.strong} of ${e.total} topics strong` : "No topics yet"}</span><span>${esc(practisedWord(e))}</span></div>
+      <div class="erow"><span>${esc(leftWord(e))}</span></div>
     </button>`;
   }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
 }
@@ -695,7 +714,8 @@ async function askCoachWhatNow() {
     return;
   }
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = half ? "Resume where you left off →" : `Talk to ${COACH} →`;
+  go.textContent = S.preview ? `${COACH} talks with him from his login` : half ? "Resume where you left off →" : `Talk to ${COACH} →`;
+  go.disabled = !!S.preview;
   go.dataset.mode = half ? "resume" : "talk";
 }
 
@@ -748,16 +768,13 @@ async function paintTrackCard(id) {
       </div>
       <div id="partsBox" class="hidden" style="margin-top:12px"></div>
     </div>
+    <div class="card"><div class="foldHead">Questions to try</div>${partsLeftHtml(e)}</div>
     <div class="card"><div class="foldHead">Your topics <span class="sub">· ${e.strong} of ${e.total} strong</span></div>${tilesHtml(e.topics)}</div>
     <div class="card"><div class="foldHead">How the exam works</div>${paperHtml(e, p, false)}</div>`;
 }
 
 /* the parent's Exams page: the same cards, with the date editable and a parent's two tools */
-async function openPExams() {
-  if (!S.isParent) return goHome();
-  show("pexams");
-  await renderPExams();
-}
+async function openPExams() { return openBank(); }   // Exams and the bank are one tab
 async function renderPExams() {
   const box = $("pexamList");
   if (!box) return;
@@ -772,7 +789,9 @@ async function renderPExams() {
     const lines = items.map((i) => `${day(i.at)} · ${i.text}`);
     const chip = items.length ? `<span class="nextTag newChip" title="${esc(`Since you last looked:\n${lines.join("\n")}`)}">New · ${items.length}</span>` : "";
     return `<details class="card pexam" data-exam="${esc(e.family)}">
-      <summary style="cursor:pointer;list-style:none">${examHead(e, chip)}</summary>
+      <summary style="cursor:pointer;list-style:none">${examHead(e, chip)}
+        <div class="erow" style="margin-top:8px"><span>${esc(leftWord(e))}</span></div></summary>
+      ${partsLeftHtml(e)}
       ${items.length ? `<div class="newBox"><b>Since you last looked</b>${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div>` : ""}
       ${p?.paper ? `<div class="sub" style="margin-top:10px">${esc(p.paper)}</div>` : ""}
       ${paperHtml(e, p, true)}
@@ -827,7 +846,7 @@ async function openSettings() {
   if ($("helpVer")) $("helpVer").textContent = "v" + APP_VERSION;
   loadTraining().then(() => {
     const lim = S.limits ?? {};
-    const spent = Number(lim.spend_month ?? 0) * 1.18;
+    const spent = Number(lim.spend_month?.inr ?? 0) * 1.18;
     const cap = Number(lim.monthly_spend_cap_inr ?? 0);
     if ($("spendSum")) $("spendSum").textContent = `₹${Math.round(spent).toLocaleString("en-IN")} this month${cap ? ` of ₹${Math.round(cap).toLocaleString("en-IN")}` : ""}`;
   });
@@ -875,7 +894,7 @@ async function showParts(el) {
   S.parts = S.parts ?? {}; S.parts[fam] = parts;
   if (!parts.length) { box.innerHTML = `<div class="sub">This exam's parts are not known yet.</div>`; return; }
   box.innerHTML = parts.map((p, i) => `<div class="partRow">
-      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""}</div></div>
+      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""} · ${p.left ?? 0} new</div></div>
       <button class="ghost small" data-action="startPart" data-a0="${esc(fam)}" data-a1="${i}">Start</button></div>`).join("") +
     (parts.length > 1 ? `<button class="go wide" style="margin-top:10px" data-action="wholePaper" data-a0="${esc(fam)}">The whole paper, part by part →</button>` : "");
 }
@@ -1019,7 +1038,7 @@ function wireTestOptions() {
 
 /* old entry points, kept so every button that names them still lands in the right place */
 async function openTimetable() {
-  if (S.isParent) return openPExams();
+  if (S.isParent && !S.preview) return openPExams();
   const b = S.board ?? await loadBoard();
   const next = (b.exams ?? []).find((e) => e.exam_on && e.days_left >= 0) ?? (b.exams ?? [])[0];
   return next ? openTrack(next.family) : goLanding();
@@ -1293,7 +1312,7 @@ async function toggleTrainingSource(id, on) {
 
 async function openHelp() {
   // Help is his: how to talk to Ananya. A parent's equivalent is Settings.
-  if (S.isParent) return openSettings();
+  if (S.isParent && !S.preview) return openSettings();
   show("help");
 }
 
@@ -1304,8 +1323,10 @@ function paintNav(view) {
   const child = $("navChild"), parent = $("navParent");
   if (!child || !parent) return;
   const off = view === "signin" || view === "boot";
-  parent.style.display = !off && S.isParent ? "flex" : "none";
-  child.style.display = !off && S.isParent === false ? "flex" : "none";
+  // a parent previewing his screen gets his top bar, and the banner to come back
+  parent.style.display = !off && S.isParent && !S.preview ? "flex" : "none";
+  child.style.display = !off && (S.isParent === false || S.preview) ? "flex" : "none";
+  $("previewBar")?.classList.toggle("hidden", !S.preview);
   // a parent who opens his screen sees his bar too, so they can come back
   document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("on", b.dataset.nav === view));
   void signedIn;
@@ -1317,6 +1338,7 @@ async function openBank() {
   await goParent({ quiet: true });      // paints the exam counts and the files from the one read
   await ensureExamCounts();
   show("bank");
+  renderPExams();
   renderAmbiguous();
   loadTraining();
   loadPapersToRead();
@@ -1351,8 +1373,8 @@ async function renderScans() {
         "every Monday, about 7:35 am", when(siteLast), siteResult, "sites") +
     row("Reading an upload", "Reads the paper and its answer key, then solves every question again and compares it with the key.",
         "straight after each upload", reads[0] ? when(reads[0].uploaded) : "not yet", readResult, "") +
-    row("Keeping questions ready", "When an exam has fewer than 20 questions he has not tried, Ananya writes more and checks each one.",
-        "when he opens the app and an exam is running low", tp ? when(tp.last_run) : "not yet", topResult, "");
+    row("Keeping questions ready", "When any part of an exam has fewer than 15 questions he has not tried (3 prompts for writing), Ananya writes more for that part and checks each one — nearest exam first, two parts at a time.",
+        "every hour, at about 23 past", tp ? when(tp.last_run) : "not yet", topResult, "");
   const waiting = (f.exams ?? []).filter((e) => e.waiting).length;
   if ($("scanSum")) $("scanSum").textContent = waiting ? `${waiting} change${waiting === 1 ? "" : "s"} waiting for you` : "4 checks";
 }
@@ -1372,7 +1394,7 @@ function show(id) {
   S.view = id;
   if (!S.restoring) saveRoute();
   ["boot", "signin", "landing", "track", "session", "chapter", "exam", "results",
-   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "pexams", "writing"]
+   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "writing"]
     .forEach((m) => { const el = $(m); if (el) el.classList.add("hidden"); });
   const signing = id === "signin";
   document.body.classList.toggle("signing", signing);
@@ -1383,6 +1405,7 @@ function show(id) {
   paintExamTag(id);
   paintIllos();
   paintNav(id);
+  paintBackAnanya();
   window.scrollTo(0, 0);
 }
 
@@ -2353,27 +2376,6 @@ async function loadBanks() {
 }
 
 /* keep 20 untried questions in front of him, in the exams the coach writes for */
-let toppingUp = false;
-async function keepBankAhead() {
-  if (toppingUp) return;
-  toppingUp = true;
-  try {
-    const { data: trTop } = await sb.rpc("truth");
-    const short = trTop?.topup_needed ?? [];
-    for (const want of short) {
-      const { data: made, error } = await sb.functions.invoke("make-questions", {
-        body: { exam: want.exam, count: want.want ?? 20 },
-      });
-      let why = "";
-      if (error?.context) { try { const b = await error.context.clone().json(); why = [b?.error, b?.detail].filter(Boolean).join(": "); } catch (_) {} }
-      await sb.rpc("log_topup", {
-        p_exam: want.exam, p_asked: want.want ?? 20, p_made: made?.added ?? 0,
-        p_reason: error ? String(why || error.message).slice(0, 200) : (made?.rejected ? String(made.rejected) : "fewer than 20 left to try"),
-      });
-    }
-  } catch (_) { /* quietly try again next time */ }
-  toppingUp = false;
-}
 
 async function loadContext() {
   await loadBanks();
@@ -3738,7 +3740,7 @@ async function parentWeekly() {
 
 /* ------------------------------------------------------------- landing -- */
 function goHome() {
-  if (S.isParent) return goParent();
+  if (S.isParent && !S.preview) return goParent();
   return goLanding();
 }
 
@@ -3775,7 +3777,7 @@ async function refreshVisible() {
   try {
     if (S.isParent && !$("parent").classList.contains("hidden")) { await goParent(); return; }
     if (!$("track").classList.contains("hidden") && S.track) { await paintTrackCard(S.track); return; }
-    if (!$("pexams").classList.contains("hidden")) { await renderPExams(); return; }
+    if (S.isParent && !$("bank").classList.contains("hidden")) { await renderPExams(); return; }
     if (!$("help").classList.contains("hidden")) { await loadTraining(); return; }
     if (!$("pchat").classList.contains("hidden")) { await loadChat("pchatWrap", true); return; }
   } catch (_) {}
@@ -4473,7 +4475,7 @@ function sittingLine(f, fallbackWhen) {
 
 /* a question that has not been cleared against official material is labelled as such */
 function gateLabel(q) {
-  if (!S.isParent) return "";        // he sees the question, not our bookkeeping
+  if (!S.isParent || S.preview) return "";        // he sees the question, not our bookkeeping
   const st = String(q?.status ?? q?.gate_state ?? "");
   const src = String(q?.source_ref ?? "").trim();
   const where = src ? `from ${src}` : "source not recorded";
@@ -4800,8 +4802,10 @@ function returnToSession() {
   goLanding();
 }
 
+/* "Back to Ananya" only when a session is waiting for him; the top bar does the rest. Never for a parent. */
 function paintBackAnanya() {
-  const waiting = !!restorableSession();
+  const waiting = !S.isParent && !S.preview && !!restorableSession();
+  document.querySelectorAll(".backAnanyaCard").forEach((el) => { el.style.display = waiting ? "" : "none"; });
   document.querySelectorAll(".backAnanya").forEach((el) => { el.style.display = waiting ? "" : "none"; });
 }
 
@@ -5356,7 +5360,11 @@ registerActions({
   forgotPassword: (el) => forgotPassword(el),
   freshCopy: (el) => freshCopy(el),
   goHome: (el) => goHome(el),
-  goLanding: (el) => goLanding(el),
+  goLanding: (el) => {
+    if (S.isParent && !S.preview) { S.preview = true; return goLanding(el); }   // "Go to his screen": a read-only preview
+    return goLanding(el);
+  },
+  exitPreview: () => { S.preview = false; if ($("previewMsg")) $("previewMsg").textContent = ""; return goParent(); },
   goParent: (el) => goParent(el),
   leavePaper: (el) => leavePaper(el),
   openDash: (el) => openDash(el),
@@ -5641,7 +5649,7 @@ api = {
   askCoachWhatNow, runCoachPlan, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
-  openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, keepBankAhead, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
+  openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
 };
 } catch (e) { console.warn("handler list incomplete:", e.message); }
 for (const [k, v] of Object.entries(api)) if (typeof v === "function") window[k] = v;

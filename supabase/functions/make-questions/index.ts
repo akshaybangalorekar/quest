@@ -179,12 +179,14 @@ Deno.serve(async (req) => {
     if (!user) {
       const pre: any = await req.clone().json().catch(() => ({}));
       const { data: tok } = await admin.from("app_config").select("value").eq("key", "drain_token").maybeSingle();
-      const { data: who } = await admin.from("profiles").select("student_id").not("student_id", "is", null).limit(1).maybeSingle();
-      if (tok?.value && pre?.token === tok.value && who?.student_id) user = { id: who.student_id } as any;
+      // the child the scheduler names, or the first child a parent looks after (never a test account)
+      const named = pre?.student ? (await admin.from("profiles").select("student_id").eq("student_id", pre.student).maybeSingle()).data : null;
+      const first = named ?? (await admin.from("guardians").select("student_id").order("created_at").limit(1).maybeSingle()).data;
+      if (tok?.value && pre?.token === tok.value && first?.student_id) user = { id: first.student_id } as any;
     }
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { chapter, count = 6, exam = null, focus = null, subject = "maths" } = await req.json();
+    const { chapter, count = 6, exam = null, focus = null, subject = "maths", section = null, auto = false } = await req.json();
 
     // which exam a topic belongs to is strands.exam_id → exams.key (chapters.source is no longer the exam:
     // "book" now means an official topic, "upload" a holding tab)
@@ -205,8 +207,11 @@ Deno.serve(async (req) => {
       if (ids.length) {
         // an official maths topic of the exam with the fewest questions, so new ones spread rather than pile up —
         // never an upload's holding tab, never a verbal or reading section
-        const { data } = await admin.from("strands")
-          .select("n, title, source, practice, subject, exam_id").in("exam_id", ids).eq("source", "book")
+        let q = admin.from("strands")
+          .select("n, title, source, practice, subject, exam_id").in("exam_id", ids).eq("source", "book");
+        // a named part of the paper (the hourly top-up names one): only its topics
+        if (section) q = q.eq("section", String(section));
+        const { data } = await q
           .or(subject === "maths" ? "subject.is.null,subject.eq.maths" : `subject.eq.${String(subject).replace(/[^a-z]/g, "")}`)
           .not("title", "ilike", "%to be sorted%")
           .order("practice", { ascending: true, nullsFirst: true }).order("n", { ascending: true })
@@ -408,6 +413,10 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (auto) {   // the hourly top-up: say what came of it, where the parent's Settings shows the checks
+      await admin.from("question_topups").insert({ student_id: user.id, exam: `${examKey ?? exam} · ${section ?? ch.title}`,
+        asked_for: n, made: added, reason: `written automatically for ${String(ch.title).split(" · ").pop()}` });
+    }
     return json({ added, figures, difficulty, focus, chapter: ch.n });
   } catch (e) {
     return json({ error: String(e) }, 500);

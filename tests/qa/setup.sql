@@ -11,7 +11,7 @@ create table if not exists public.qa_saved_limits (key text primary key, value t
 alter table public.qa_saved_limits enable row level security;
 delete from public.qa_saved_limits where true;
 insert into public.qa_saved_limits select key, value from app_config where key in ('daily_call_cap', 'daily_spend_cap_inr', 'monthly_spend_cap_inr');
-insert into public.qa_saved_limits values ('__month_spend_before', coalesce((usage_limits()->>'spend_month'), '0')) on conflict (key) do update set value = excluded.value;
+insert into public.qa_saved_limits values ('__month_spend_before', coalesce((usage_limits()->'spend_month'->>'inr'), '0')) on conflict (key) do update set value = excluded.value;
 insert into app_config (key, value) values ('daily_call_cap', '100000'), ('daily_spend_cap_inr', '100000'), ('monthly_spend_cap_inr', '100000')
   on conflict (key) do update set value = excluded.value;
 -- remember where each topic's questions end, so questions written during the run can be removed afterwards

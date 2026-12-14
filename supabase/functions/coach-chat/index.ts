@@ -319,7 +319,8 @@ Reply with JSON only:
       progressText = ((bd?.exams ?? []) as any[]).filter((e) => e.total).map((e) =>
         `${e.name} (${e.exam_on ? `sits ${melb(e.exam_on)}, ${e.days_left} days` : "no date"}; ${e.strong} of ${e.total} topics strong` +
         `${e.round_from ? `; a NEW ROUND started ${melb(e.round_from)} — progress counts only from then, never quote older scores as current` : ""}): ` +
-        (e.topics ?? []).map((t: any) => `${t.title} — ${L[t.label] ?? t.label}${t.tried ? ` (${t.right} of last ${t.tried})` : ""}`).join("; ")).join("\n")
+        (e.topics ?? []).map((t: any) => `${t.title} — ${L[t.label] ?? t.label}${t.tried ? ` (${t.right} of last ${t.tried})` : ""}`).join("; ") +
+        `. New questions he has not tried: ${e.left ?? 0} (${(e.parts ?? []).map((p: any) => `${p.part} ${p.left}${p.low ? ", more being written" : ""}`).join("; ")})`).join("\n")
         + `\nLast 7 days: ${bd?.week?.answered ?? 0} answered, ${bd?.week?.right_pct ?? "—"}% right. Today: ${bd?.today?.answered ?? 0} answered, ${bd?.today?.right ?? 0} right.`;
     } catch (e) { console.error("exam board failed:", e); }
     const countLines = counts.map((r: any) => `- ${r.exam}: ${r.total} questions, ${r.ready} ready for him, ${r.attempted ?? 0} attempted`).join("\n");

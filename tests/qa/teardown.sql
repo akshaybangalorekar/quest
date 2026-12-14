@@ -30,7 +30,7 @@ end $$;
 do $$
 declare spent numeric;
 begin
-  spent := greatest(0, coalesce((usage_limits()->>'spend_month')::numeric, 0)
+  spent := greatest(0, coalesce((usage_limits()->'spend_month'->>'inr')::numeric, 0)
                      - coalesce((select value::numeric from qa_saved_limits where key = '__month_spend_before'), 0));
   delete from app_config where key in ('daily_call_cap', 'daily_spend_cap_inr', 'monthly_spend_cap_inr');
   insert into app_config (key, value) select key, value from qa_saved_limits where key not like '\_\_%';
