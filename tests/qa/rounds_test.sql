@@ -19,7 +19,7 @@ create or replace function pg_temp.as_user(p uuid) returns void language sql as 
 do $$
 declare
   c uuid := current_setting('qa.child')::uuid; p uuid := current_setting('qa.parent')::uuid;
-  t1 int; t2 int; fam text; b json; e json; r json; rid bigint; ok boolean; rr record;
+  t1 int; t2 int; fam text; b json; e json; r json; rid bigint; ok boolean; rr record; k int;
 begin
   -- two official AAS topics to work with
   select s.n into t1 from strands s join exams x on x.id = s.exam_id where x.key = 'aas' and s.source = 'book' order by s.n limit 1;
@@ -119,6 +119,29 @@ begin
     exists (select 1 from json_array_elements(exam_news()->'aas'->'items') i where i->>'text' like 'QA-news-paper uploaded%'));
   perform mark_exam_seen('aas');
   perform pg_temp.check('news: opening the card clears it', not (exam_news()::jsonb ? 'aas'));
+
+  -- the daily warm-up: tables marked here, labels from his answers, the parent cannot answer for him
+  perform pg_temp.as_user(c);
+  perform pg_temp.check('tables: 7 × 8 = 56 is marked right', record_table(7, 8, 56, 3));
+  perform pg_temp.check('tables: 7 × 8 = 54 is marked wrong', not record_table(7, 8, 54, 3));
+  for k in 1..10 loop perform record_table(17, 6, 102, 4); end loop;
+  perform pg_temp.check('tables: 10 of 10 right and quick makes 17× Strong',
+    (select x->>'label' from json_array_elements(practice_status()->'tables') x where (x->>'table')::int = 17) = 'strong');
+  for k in 1..10 loop perform record_table(19, 4, 76, 14); end loop;
+  perform pg_temp.check('tables: right but slow (14 s) is not Strong',
+    (select x->>'label' from json_array_elements(practice_status()->'tables') x where (x->>'table')::int = 19) = 'scope');
+  perform pg_temp.check('warm-up: 12 tables questions', json_array_length(warmup_plan()->'tables') = 12);
+  perform pg_temp.check('warm-up: every question is a table from 2 to 30',
+    not exists (select 1 from json_array_elements(warmup_plan()->'tables') x where (x->>'a')::int not between 2 and 30));
+  perform pg_temp.check('warm-up: formulas are due', json_array_length(warmup_plan()->'formulas') between 1 and 2);
+  perform record_formula((select id from formulas where name = 'Area of a triangle'), 'recall', true);
+  perform pg_temp.check('warm-up: a formula he just recalled is not due again today',
+    not exists (select 1 from json_array_elements(warmup_plan()->'formulas') x where x->>'name' = 'Area of a triangle'));
+  perform pg_temp.as_user(p);
+  begin perform record_table(2, 2, 4, 1); ok := false; exception when others then ok := true; end;
+  perform pg_temp.check('a parent cannot answer the warm-up for him', ok);
+  perform pg_temp.check('the parent reads the same tables as him',
+    (select x->>'label' from json_array_elements(practice_status()->'tables') x where (x->>'table')::int = 17) = 'strong');
 end $$;
 
 select case when ok then 'PASS' else 'FAIL' end as result, name, detail from qa_result order by n;

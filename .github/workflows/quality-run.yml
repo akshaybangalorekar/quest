@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: "all | rounds | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
+        description: "all | rounds | photos | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
         required: true
         default: all
 
@@ -78,6 +78,12 @@ jobs:
         if: contains(fromJSON('["all","coach","sections"]'), inputs.which)
         continue-on-error: true
         run: node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; test "${PIPESTATUS[0]}" = 0
+      - name: Photos of his page — stuck questions and his working
+        if: contains(fromJSON('["all","photos"]'), inputs.which)
+        continue-on-error: true
+        run: |
+          python3 tests/qa/make_photos.py qa-photos
+          QA_PHOTOS=qa-photos node tests/qa/photo_run.mjs 2>&1 | tee "$QA_OUT/log-photo_run.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — child
         if: contains(fromJSON('["all","ui","ui-child"]'), inputs.which)
         continue-on-error: true

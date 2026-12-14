@@ -3,12 +3,12 @@
 // Deploy:  supabase functions deploy doubt
 // Secret:  GROQ_API_KEY, GEMINI_API_KEY — see _shared/llm.ts
 //
-// POST { path: "<uid>/doubt-....jpg", exam?: "AAS numerical reasoning" }
-//   -> { question, answer, method, idea, strand, saved: true, chapter, idx }
+// POST { path: "<uid>/doubt-....jpg", exam?: "aas" }
+//   -> { question, topic, confident, saved, chapter, idx }   (never the answer or the method)
 //
-// Two jobs at once: help him now, and keep the question so it can be taught and
-// re-used later. Anything it saves is marked unverified, because it came off a
-// photograph.
+// Two jobs: read the question so Ananya can take him through it one step at a time — he must find the answer —
+// and keep it in the exam's holding tab as a draft, so the filing pass puts it in a topic and the checking pass
+// verifies it before it is ever served again. The answer it worked out is stored, marked as the coach's (llm).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -102,49 +102,44 @@ Deno.serve(async (req) => {
     }
     if (!j.question) return json({ error: "no question found in the photo" }, 422);
 
-    // ---- keep it: file it under that exam, in a strand chapter ----
-    const { data: bank } = await admin.from("exam_banks").select("exam, kind, chapter_from, chapter_to").eq("exam", exam).maybeSingle();
-    const kind = bank?.kind ?? "aas";
-    const strand = String(j.strand ?? "Mixed").slice(0, 40);
-    const title = `${exam} · ${strand}`;
-
-    let { data: ch } = await admin.from("chapters").select("n, practice").eq("title", title).maybeSingle();
-    if (!ch) {
-      const { data: used } = await admin.from("chapters").select("n").eq("source", kind).order("n", { ascending: false }).limit(1).maybeSingle();
-      const n = (used?.n ?? (bank?.chapter_from ?? 101) - 1) + 1;
-      const { data: made } = await admin.from("chapters")
-        .insert({ n, title, examples: 0, practice: 0, tier: 1, source: kind }).select("n, practice").single();
-      ch = made;
+    // ---- keep it: the exam's holding tab, as a draft (filed and checked by the usual passes) ----
+    const key = /edutest|elms/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas" : /amc/i.test(exam) ? "amc"
+      : /olympiad|apsmo/i.test(exam) ? "olympiad" : "aas";
+    const { data: ex } = await admin.from("exams").select("id, name").eq("key", key).maybeSingle();
+    let hold: number | null = null;
+    if (ex?.id) {
+      const holdTitle = `${key.charAt(0).toUpperCase() + key.slice(1)} · To be sorted`;
+      const { data: h } = await admin.from("strands").select("n").eq("exam_id", ex.id).eq("title", holdTitle).maybeSingle();
+      hold = h?.n ?? null;
+      if (!hold) {
+        const { data: top } = await admin.from("strands").select("n").order("n", { ascending: false }).limit(1).maybeSingle();
+        const n = Number(top?.n ?? 0) + 1;
+        const { error } = await admin.from("strands").insert({ n, exam_id: ex.id, title: holdTitle, source: "upload", subject: "maths" });
+        if (!error) hold = n;
+      }
     }
-    if (!ch) return json({ question: j.question, answer: j.answer, method: j.method, idea: j.idea, saved: false });
-
-    const { data: maxRow } = await admin.from("problems")
-      .select("idx").eq("chapter", ch.n).order("idx", { ascending: false }).limit(1).maybeSingle();
-    const idx = (maxRow?.idx ?? 0) + 1;
-
-    const { error: insErr } = await admin.from("problems").insert({
-      chapter: ch.n, idx, prompt: String(j.question).slice(0, 1000),
-      difficulty: 3, technique_tags: [strand], source: kind,
-    });
-    if (!insErr) {
-      await admin.from("problem_answers").insert({
-        chapter: ch.n, idx,
-        answer: `${j.answer ?? ""} — ${j.method ?? ""}`.trim(),
-        method: String(j.method ?? "").slice(0, 600),
-        answer_key: String(j.answer ?? "").trim() || null,
-        mark_mode: j.answer ? "auto" : "manual",
-        solved_by: "llm", verified: false,
+    let idx: number | null = null, saved = false;
+    if (hold) {
+      const { data: maxRow } = await admin.from("problems").select("idx").eq("chapter", hold).order("idx", { ascending: false }).limit(1).maybeSingle();
+      idx = Number(maxRow?.idx ?? 0) + 1;
+      const { error: insErr } = await admin.from("problems").insert({
+        chapter: hold, idx, prompt: String(j.question).slice(0, 1000), difficulty: 3,
+        technique_tags: [String(j.strand ?? "Mixed").slice(0, 40)], status: "draft",
+        status_note: "from a photo he took — waiting for the checker",
       });
-      await admin.from("exam_map").insert({ exam, chapter: ch.n, idx }).select().maybeSingle();
-      await admin.from("chapters").update({ practice: (ch.practice ?? 0) + 1 }).eq("n", ch.n);
+      if (!insErr) {
+        await admin.from("problem_answers").insert({
+          chapter: hold, idx, answer: `${j.answer ?? ""} — ${j.method ?? ""}`.trim(),
+          method: String(j.method ?? "").slice(0, 600), answer_key: String(j.answer ?? "").trim() || null,
+          mark_mode: "llm", solved_by: "llm", verified: false,
+        });
+        saved = true;
+      }
     }
 
-    return json({
-      question: String(j.question), answer: String(j.answer ?? ""),
-      method: String(j.method ?? ""), idea: String(j.idea ?? ""),
-      strand, confident: !!j.confident, saved: !insErr,
-      chapter: ch.n, idx,
-    });
+    // he gets the question back, never the answer: Ananya takes him through it
+    return json({ question: String(j.question), topic: String(j.strand ?? ""), confident: !!j.confident,
+                  saved, chapter: saved ? hold : null, idx: saved ? idx : null });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

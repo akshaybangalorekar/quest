@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.114.0";
+import * as data from "./data.js?v=3.115.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -305,7 +305,16 @@ export function registerActions(map) {
 }
 
 window.__actions = ACTIONS;
-document.addEventListener("input", (e) => { if (e.target?.id === "wrBody") countWords(); });   // read-only view for the checks
+document.addEventListener("input", (e) => { if (e.target?.id === "wrBody") countWords(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || S.view !== "warmup") return;
+  const it = S.wu?.items?.[S.wu.i];
+  if (!it) return;
+  e.preventDefault();
+  const next = document.querySelector('#wuArea [data-action="warmupNext"]');
+  if (next) return warmupNext();
+  if (e.target?.id === "wuAns") return it.kind === "recall" ? warmupReveal() : warmupCheck();
+});   // read-only view for the checks
 
 /* his screen, seen by a parent: looking around is fine, doing his work is not */
 const PREVIEW_OK = new Set(["goHome", "goLanding", "openDash", "openJournal", "openFormula", "openHelp", "openTrack",
@@ -432,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.114.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.115.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -683,6 +692,10 @@ async function goLanding() {
   $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
   askCoachWhatNow();
   const b = await loadBoard();
+  sb.rpc("practice_status").then(({ data }) => {
+    const n = data?.today?.tables ?? 0;
+    if ($("wuState")) $("wuState").textContent = n ? `· done today: ${data.today.right} of ${n} tables right` : "· tables to 30 and formulas · about 3 minutes";
+  });
   $("todayStats").innerHTML = statsHtml([[b.today?.answered ?? 0, "answered today"], [b.today?.right ?? 0, "right"],
     [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
   const exams = b.exams ?? [];
@@ -724,6 +737,7 @@ async function openDash() {
   show("dash");
   const b = await loadBoard();
   $("dashRoad").innerHTML = roadHtml(b, true);
+  paintPractice($("dashPractice"));
   $("weekStats").innerHTML = statsHtml([[b.week?.answered ?? 0, "answered"],
     [b.week?.right_pct === null || b.week?.right_pct === undefined ? "—" : `${b.week.right_pct}%`, "right"],
     [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
@@ -1040,6 +1054,171 @@ function wireTestOptions() {
       card.querySelectorAll("[data-fill]").forEach((x) => x.classList.toggle("on", x === b));
     };
   });
+}
+
+
+/* ============================================================================
+   DAILY WARM-UP — tables to 30 and the formulas due. One read (practice_status) for his Progress, the parent's
+   Today and Ananya; answers are marked on the server (record_table) or, for a formula he recalls, by him after seeing it.
+   ========================================================================== */
+async function startWarmup() {
+  show("warmup");
+  $("wuDone").classList.add("hidden");
+  $("wuQ").textContent = "One moment…"; $("wuArea").innerHTML = ""; $("wuMsg").textContent = ""; $("wuCount").textContent = "";
+  const { data: plan, error } = await sb.rpc("warmup_plan");
+  if (error || !plan) { $("wuQ").textContent = "The warm-up could not load just now."; return; }
+  const items = [...(plan.tables ?? []).map((t) => ({ kind: "table", a: t.a, b: t.b }))];
+  for (const f of plan.formulas ?? []) {
+    items.push({ kind: "recall", f });
+    const q = makeApply(f);
+    if (q) items.push({ kind: "use", f, q: q.q, ans: q.ans });
+  }
+  S.wu = { items, i: 0, results: [], started: 0 };
+  nextWarmup();
+}
+
+/* a formula question with fresh numbers: each placeholder is [from, to, step] or an expression in earlier ones */
+function makeApply(f) {
+  try {
+    const vals = {};
+    for (const [k, v] of Object.entries(f.vars ?? {})) {
+      if (Array.isArray(v)) { const [lo, hi, st] = v; const n = Math.floor((hi - lo) / st) + 1; vals[k] = lo + st * Math.floor(Math.random() * n); }
+      else vals[k] = Function(...Object.keys(vals), `return (${v});`)(...Object.values(vals));
+    }
+    const ans = Function(...Object.keys(vals), `return (${f.answer});`)(...Object.values(vals));
+    const q = String(f.apply_q).replace(/\{(\w+)\}/g, (_, k) => String(vals[k]));
+    return Number.isFinite(ans) ? { q, ans: Math.round(ans * 100) / 100 } : null;
+  } catch (_) { return null; }
+}
+
+function nextWarmup() {
+  const w = S.wu;
+  if (!w) return;
+  if (w.i >= w.items.length) return finishWarmup();
+  const it = w.items[w.i];
+  $("wuMsg").textContent = "";
+  $("wuCount").textContent = `${w.i + 1} of ${w.items.length}`;
+  w.started = Date.now();
+  $("wuQ").classList.toggle("long", it.kind === "use");
+  if (it.kind === "table") {
+    $("wuStage").textContent = "Warm-up · tables";
+    $("wuQ").textContent = `${it.a} × ${it.b}`;
+    $("wuHelp").textContent = "Type it and press Enter. Quick, but right first.";
+    $("wuArea").innerHTML = `<input id="wuAns" class="wuIn" inputmode="numeric" autocomplete="off" aria-label="Your answer">
+      <button class="go" data-action="warmupCheck">Check →</button>`;
+  } else if (it.kind === "recall") {
+    $("wuStage").textContent = "Warm-up · say the formula";
+    $("wuQ").textContent = it.f.name;
+    $("wuHelp").textContent = "Write the formula from memory, then look.";
+    $("wuArea").innerHTML = `<input id="wuAns" class="wuIn wide" autocomplete="off" aria-label="The formula">
+      <button class="go" data-action="warmupReveal">Show me →</button>`;
+  } else {
+    $("wuStage").textContent = "Warm-up · use it";
+    $("wuQ").textContent = it.q;
+    $("wuHelp").textContent = it.f.unit ? `Answer in ${it.f.unit}.` : "";
+    $("wuArea").innerHTML = `<input id="wuAns" class="wuIn" inputmode="decimal" autocomplete="off" aria-label="Your answer">
+      <button class="go" data-action="warmupCheck">Check →</button>`;
+  }
+  setTimeout(() => $("wuAns")?.focus(), 50);
+}
+
+async function warmupCheck() {
+  const w = S.wu, it = w?.items[w.i];
+  if (!it || w.busy) return;
+  const raw = String($("wuAns")?.value ?? "").replace(/[^0-9.\-]/g, "");
+  if (raw === "") { $("wuMsg").textContent = "Type a number first."; return; }
+  w.busy = true;
+  const secs = Math.round((Date.now() - w.started) / 100) / 10;
+  let ok = false, right = "";
+  if (it.kind === "table") {
+    const { data, error } = await sb.rpc("record_table", { p_a: it.a, p_b: it.b, p_given: Number(raw), p_seconds: secs });
+    ok = !error && data === true; right = String(it.a * it.b);
+  } else {
+    ok = Math.abs(Number(raw) - it.ans) < 0.011; right = String(it.ans);
+    await sb.rpc("record_formula", { p_formula: it.f.id, p_kind: "use", p_ok: ok });
+  }
+  w.results.push({ kind: it.kind, ok, secs, it });
+  $("wuMsg").innerHTML = ok ? `<b style="color:var(--ok)">Right.</b> ${secs}s` :
+    `<b style="color:var(--red)">Not quite.</b> ${it.kind === "table" ? `${it.a} × ${it.b} = ${right}` : `It is ${right}${it.f.unit ? " " + esc(it.f.unit) : ""} — ${esc(it.f.formula)}`}`;
+  $("wuArea").innerHTML = `<button class="go" data-action="warmupNext">${w.i + 1 >= w.items.length ? "Finish →" : "Next →"}</button>`;
+  w.busy = false;
+  setTimeout(() => document.querySelector('#wuArea [data-action="warmupNext"]')?.focus(), 30);
+}
+
+function warmupReveal() {
+  const it = S.wu?.items[S.wu.i];
+  if (!it) return;
+  $("wuMsg").innerHTML = `<b>${esc(it.f.formula)}</b>`;
+  $("wuArea").innerHTML = `<div class="bar" style="gap:8px"><button class="go" data-action="warmupSelf" data-a0="yes">I had it</button>
+    <button class="ghost" data-action="warmupSelf" data-a0="no">I missed it</button></div>`;
+}
+async function warmupSelf(el) {
+  const w = S.wu, it = w?.items[w.i];
+  if (!it) return;
+  const ok = el.dataset.a0 === "yes";
+  await sb.rpc("record_formula", { p_formula: it.f.id, p_kind: "recall", p_ok: ok });
+  w.results.push({ kind: "recall", ok, it });
+  w.i += 1; nextWarmup();
+}
+function warmupNext() { if (!S.wu) return; S.wu.i += 1; nextWarmup(); }
+
+async function finishWarmup() {
+  const r = S.wu?.results ?? [];
+  const t = r.filter((x) => x.kind === "table"), f = r.filter((x) => x.kind !== "table");
+  const avg = t.filter((x) => x.ok).length ? Math.round(10 * t.filter((x) => x.ok).reduce((a, x) => a + x.secs, 0) / t.filter((x) => x.ok).length) / 10 : null;
+  const missed = [...new Set(t.filter((x) => !x.ok).map((x) => `${x.it.a}×`))];
+  $("wuStage").textContent = "Warm-up done"; $("wuQ").textContent = "Well done."; $("wuHelp").textContent = ""; $("wuArea").innerHTML = ""; $("wuMsg").textContent = ""; $("wuCount").textContent = "";
+  const { data: ps } = await sb.rpc("practice_status");
+  $("wuDone").innerHTML = `<div class="stats">${statsHtml([[`${t.filter((x) => x.ok).length}/${t.length}`, "tables right"],
+      [avg === null ? "—" : `${avg}s`, "average"], [`${f.filter((x) => x.ok).length}/${f.length}`, "formulas"]])}</div>
+    ${missed.length ? `<div class="sub" style="margin-top:10px">These come back tomorrow: ${esc(missed.join(", "))}</div>` : ""}
+    <div style="margin-top:12px">${practiceHtml(ps)}</div>
+    <div class="bar" style="margin-top:12px"><button class="go" data-action="goHome">Back to Home</button></div>`;
+  $("wuDone").classList.remove("hidden");
+  S.wu = null;
+}
+
+/* tables 2–30 and the formulas, with the same three labels — his Progress and the parent's Today read this */
+function practiceHtml(ps) {
+  if (!ps) return `<div class="sub">Not loaded.</div>`;
+  const L = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
+  const tbl = ps.tables ?? [], fm = ps.formulas ?? [];
+  const n = (list, l) => list.filter((x) => x.label === l).length;
+  return `<div class="foldHead">Tables to 30 <span class="sub">· ${n(tbl, "strong")} of ${tbl.length} strong</span></div>
+    <div class="tblGrid">${tbl.map((t) => `<span class="tblChip t-${esc(t.label)}" title="${t.table}×: ${esc(L[t.label])}${t.tried ? ` · ${t.right} of last ${t.tried}${t.seconds ? ` · ${t.seconds}s` : ""}` : " · not tried yet"}">${t.table}</span>`).join("")}</div>
+    <div class="foldHead" style="margin-top:12px">Formulas <span class="sub">· ${n(fm, "strong")} of ${fm.length} strong</span></div>
+    <div class="sub">${fm.filter((f) => f.label !== "strong").slice(0, 6).map((f) => esc(f.name)).join(" · ") || "All strong."}${fm.filter((f) => f.label !== "strong").length > 6 ? " …" : ""}</div>
+    ${habitsHtml(ps.habits)}
+    <div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of last 10 right, and quick</span>
+      <span><i style="background:#F5EBD9"></i>Scope for improvement</span><span><i style="background:#EDE9DF"></i>Needs more practice</span></div>`;
+}
+function habitsHtml(h) {
+  if (!h || !h.multi_step) return `<div class="foldHead" style="margin-top:12px">Rough work</div><div class="sub">No questions with several steps this week yet.</div>`;
+  return `<div class="foldHead" style="margin-top:12px">Rough work <span class="sub">· last 7 days</span></div>
+    <div class="sub">Working shown on <b>${h.with_working} of ${h.multi_step}</b> questions with several steps ·
+      ${h.too_fast} answered in under 20 seconds${h.too_fast ? ` (${h.too_fast_wrong} of them wrong)` : ""} ·
+      ${h.calc_slips} calculation slip${h.calc_slips === 1 ? "" : "s"} found in his photos</div>`;
+}
+async function paintPractice(box) {
+  if (!box) return;
+  const { data } = await sb.rpc("practice_status");
+  box.innerHTML = practiceHtml(data);
+  return data;
+}
+
+/* a phone photo is made small enough to send quickly (and for the model to read), keeping it sharp */
+async function shrinkImage(file, max = 1800) {
+  try {
+    if (!/^image\//.test(file.type)) return file;
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    if (k === 1 && file.size < 1.5e6) return file;
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
+  } catch (_) { return file; }
 }
 
 /* old entry points, kept so every button that names them still lands in the right place */
@@ -1400,7 +1579,7 @@ function show(id) {
   S.view = id;
   if (!S.restoring) saveRoute();
   ["boot", "signin", "landing", "track", "session", "chapter", "exam", "results",
-   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "writing"]
+   "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "writing", "warmup"]
     .forEach((m) => { const el = $(m); if (el) el.classList.add("hidden"); });
   const signing = id === "signin";
   document.body.classList.toggle("signing", signing);
@@ -2984,6 +3163,7 @@ async function goParent(opts) {
   if (!fresh) await loadParent();
   loadBoard().then((b) => { if ($("pFlight")) $("pFlight").innerHTML = roadHtml(b, false); });
   loadParentWriting();
+  paintPractice($("pPractice"));
   if (!opts?.quiet) { show("parent"); S.view = "parent"; renderHard(); }
   const c = S.pctx ?? {};
   const me = (await sb.auth.getUser()).data?.user?.email ?? "";
@@ -4276,6 +4456,7 @@ function offerStart(start) {
     : a === "quiz" ? (topic ? `Start the ${topic} quiz →` : "Start the quiz →")
     : a === "paper" || a === "mock" ? "Start the paper →"
     : a === "writing" ? (topic ? `Start writing: ${topic} →` : "Start writing →")
+    : a === "warmup" ? "Start the warm-up →"
     : a === "resume" ? "Carry on where we stopped →"
     : topic ? `Start ${topic} →` : "Start →";
   const card = document.createElement("div");
@@ -4293,6 +4474,7 @@ async function beginPlanned() {
   if (p.action === "placement") return startPlacement();
   if (p.action === "mock") return startMock();
   if (p.action === "writing") return openWriting(p.chapter, null, S.track);
+  if (p.action === "warmup") return startWarmup();
   if (p.action === "paper") return startTest(null, 60);
   if (p.action === "quiz") return startTest(p.chapter || currentChapter(), 20);
   if (p.action === "resume" && restorableSession()) return resumeSession();
@@ -4644,15 +4826,35 @@ async function drawFigure(kind, key, targetId) {
     : `<div class="sub">There is no useful figure for this one — the words carry it.</div>`;
 }
 
+/* a question with more than one step: harder than "1", long, or with three or more numbers in it */
+function isMultiStep(q) {
+  const words = String(q?.prompt ?? "").trim().split(/\s+/).length;
+  const nums = (String(q?.prompt ?? "").match(/\d+(\.\d+)?/g) ?? []).length;
+  return Number(q?.difficulty ?? 1) >= 2 || words > 22 || nums >= 3;
+}
+
 async function check() {
   const q = S.script[S.si].data;
   const val = $("ans")?.value.trim();
   if (!val) return;
-  $("chk").disabled = true;
   const secs = Math.round((Date.now() - S.startedAt) / 1000);
+  const key = `${q.chapter}/${q.idx}`;
+  S.roughAsked = S.roughAsked ?? {}; S.workingFor = S.workingFor ?? {};
+  // ROUGH WORK: a multi-step question answered in under 20 seconds gets one gentle stop before it is marked
+  if (isMultiStep(q) && secs < 20 && !S.roughAsked[key] && !S.workingFor[key]) {
+    S.roughAsked[key] = true;
+    $("qfb").innerHTML = `<div class="fb nudge" id="roughNudge"><b>That was quick — ${secs} seconds.</b> This one has more than one step.
+      Did you write the steps down? Working shown earns extra XP, and it is how slips get caught.
+      <div class="bar" style="margin-top:8px;gap:8px">
+        <button class="go small" data-action="roughWrote">I wrote them — check it</button>
+        <button class="ghost small" data-action="takePhoto">Send a photo of my working</button>
+        <button class="ghost small" data-action="roughSkip">Check it anyway</button></div></div>`;
+    return;
+  }
+  $("chk").disabled = true;
   const { data, error } = await sb.rpc("submit_answer", {
     p_chapter: q.chapter, p_idx: q.idx, p_answer: val, p_hints: 0,
-    p_working: false, p_mode: S.workMode || "quest", p_seconds: secs, p_exam_id: null,
+    p_working: !!S.workingFor[key], p_mode: S.workMode || "quest", p_seconds: secs, p_exam_id: null,
   });
   $("chk").disabled = false;
   if (error) { $("qfb").innerHTML = `<div class="fb wrong">${esc(error.message)}</div>`; return; }
@@ -4685,11 +4887,12 @@ async function check() {
     S.rightRun = 0;
     S.missesHere = (S.missesHere ?? 0) + 1;
     // the method is not shown on the first miss — that would do the thinking for him
-    fb.innerHTML = S.missesHere >= 2
+    fb.innerHTML = S.missesHere >= 3
       ? `<div class="fb wrong"><b>Not yet.</b> Here is the way in:${rich(data.method ?? "")}</div>`
       : `<div class="fb wrong"><b>Not yet.</b> Have another look — ${COACH} has a question for you below.</div>`;
     bubble("think", "…");
-    const reply = await callCoach({ mode: "reply", note: `NEW ANSWER — respond to this one, not to anything earlier in the chat. He has just typed "${val}" in the answer box for the question on his screen, and the app marked it wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). Solve the question yourself first: if "${val}" is in fact right (the stored answer may be written differently), tell him plainly he is right, and that the app could not match it so a parent will check it. Otherwise: the book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
+    const rush = isMultiStep(q) && secs < 20 && !S.workingFor[key];
+    const reply = await callCoach({ mode: "reply", note: `NEW ANSWER — respond to this one, not to anything earlier in the chat. He has just typed "${val}" in the answer box for the question on his screen, and the app marked it wrong (${S.missesHere === 1 ? "first try" : "try " + S.missesHere}). He took ${secs} seconds${S.workingFor[key] ? " and says he wrote his working" : ""}.${rush ? " That is far too fast for a question with several steps and no working: say so kindly, and ask him to write each step on paper (or type them here) before he tries again — rule 23." : ""} Solve the question yourself first: if "${val}" is in fact right (the stored answer may be written differently), tell him plainly he is right, and that the app could not match it so a parent will check it. Otherwise: the book method is: ${data.method}. Find his exact slip and give the next step only, never the answer. Follow THE LADDER: once he gets it, give him one similar question here in the chat with new numbers before he moves on.` });
     document.querySelector(".msg.think")?.remove();
     if (reply) bubble("coach", reply, replySpoken);
   } else {
@@ -4906,11 +5109,6 @@ async function endSession() {
 
 /* --------------------------------------------------------------- photo -- */
 /* a question he cannot do: read it, help with it, and keep it */
-function examForDoubt() {
-  if (S.track === "edutest") return "Edutest numerical reasoning";
-  if (S.track === "icas") return "ICAS Maths";
-  return "AAS numerical reasoning";
-}
 
 /* One button. Mid-question a photo can only be his working, so she does not ask.
    Between questions — a fresh sheet, a new problem — she does. */
@@ -4936,78 +5134,65 @@ async function askDoubt(input) {
   const files = [...(input.files ?? [])];
   input.value = "";
   if (!files.length) return;
-
   if (!S.chat) S.chat = [];
   show("session");
   bubble("me", files.length > 1 ? `${files.length} photos of questions I'm stuck on` : "Here is one I'm stuck on");
-
   const { data: { user } } = await sb.auth.getUser();
-  const exam = examForDoubt();
-
+  const exam = S.track || "aas";
+  let first = null;
   for (let i = 0; i < files.length; i++) {
     const think = bubble("think", files.length > 1 ? `Reading photo ${i + 1} of ${files.length}…` : "Reading it…");
     try {
+      const file = await shrinkImage(files[i]);
       const path = `${user.id}/doubt-${Date.now()}-${i}.jpg`;
-      const up = await sb.storage.from("working").upload(path, files[i], { upsert: true, contentType: files[i].type || "image/jpeg" });
+      const up = await sb.storage.from("working").upload(path, file, { upsert: true, contentType: "image/jpeg" });
       if (up.error) throw new Error(up.error.message);
-
       const { data, error } = await sb.functions.invoke("doubt", { body: { path, exam } });
       think.remove();
-      if (error || data?.error) {
-        bubble("coach", "I could not read that one clearly. Try again in better light, with the page flat and the camera square to it.");
+      if (error || data?.error || !data?.question) {
+        bubble("coach", "I could not read that one clearly. Try again in good light, with the page flat and the camera straight above it.");
         continue;
       }
-
-      const lines = [];
-      if (files.length > 1) lines.push(`**Photo ${i + 1} · ${data.strand ?? "this one"}**`);
-      else lines.push(`**${data.strand ?? "This one"}**`);
-      if (data.idea) lines.push(`The thing to notice: ${data.idea}`);
-      if (data.method) lines.push(data.method);
-      if (data.answer) lines.push(`**Answer: ${data.answer}**`);
-      bubble("coach", lines.join("\n\n"));
-
-      if (data.confident === false) {
-        bubble("coach", "I am not certain I read every part of that one — check it against the photo before you trust my answer.");
-      }
-      S.chat.push({ role: "atharv", text: "I was stuck on: " + (data.question ?? "") });
-      S.chat.push({ role: "coach", text: data.method ?? "" });
-    } catch (e) {
-      think.remove();
-      bubble("coach", "That one did not work: " + e.message);
-    }
+      if (!first) first = data;
+    } catch (e) { think.remove(); bubble("coach", "That one did not work: " + e.message); }
   }
-
-  if (files.length) {
-    const saved = files.length;
-    bubble("coach", saved > 1
-      ? "I have put those in your bank too, so we can come back to them."
-      : "I have put it in your bank too, so we can come back to this kind of question later.");
-  }
+  if (!first) return;
+  // the question goes on his screen; Ananya takes him through it one step at a time — he finds the answer
+  S.onScreen = { chapter: first.chapter, idx: first.idx, prompt: first.question, kind: "photo" };
+  const msg = `Here is the question I read:\n\n“${first.question}”\n\n` +
+    (first.confident ? "" : "Some of it was hard to read — tell me if I have got any part wrong.\n\n") +
+    `Read it twice. Then tell me: what have you tried so far?` +
+    (files.length > 1 ? `\n\n(I have kept the other ${files.length - 1} too — we will do them one at a time.)` : "") +
+    (first.saved ? "\n\nI have kept it, so this kind of question comes back as practice." : "");
+  bubble("coach", msg);
+  S.chat.push({ role: "coach", text: msg });
 }
 
 async function uploadWorking(input) {
-  // she already knows which question he is on: no need to ask him in the message
-  const file = input.files?.[0];
-  if (!file) return;
-  const q = S.qs[S.i];
-  if (!q) return;
-  const { data: { user } } = await sb.auth.getUser();
-  const path = `${user.id}/ch${q.chapter}-q${q.idx}-${Date.now()}.jpg`;
-  const t = bubble("think", "Sending your working…");
-  const up = await sb.storage.from("working").upload(path, file, { upsert: true, contentType: file.type || "image/jpeg" });
-  if (up.error) { t.textContent = "Upload failed: " + up.error.message; return; }
-
-  const { data, error } = await sb.functions.invoke("coach-work", {
-    body: { chapter: q.chapter, idx: q.idx, image_path: path, stage: "work" },
-  });
-  t.remove();
-  if (error || data?.error) { bubble("coach", "I could not read that photo. Try again with more light, straight above the page."); return; }
-
-  bubble("coach",
-    `What is right: ${data.whats_right ?? "—"}\n\nWhere it slipped: ${data.slip ?? "—"}\n\n` +
-    `Another way: ${data.alternative ?? "—"}\n\nCheck yourself: ${data.check_question ?? "—"}\n\n` +
-    `Now you explain it: ${data.ask_teachback ?? "—"}`);
+  const raw = input.files?.[0];
   input.value = "";
+  if (!raw) return;
+  const q = S.qs?.[S.i];
+  const target = q ? { chapter: q.chapter, idx: q.idx } : S.onScreen?.prompt
+    ? (S.onScreen.chapter && S.onScreen.idx ? { chapter: S.onScreen.chapter, idx: S.onScreen.idx } : { question: S.onScreen.prompt }) : null;
+  if (!target) { bubble("coach", "Which question is this working for? Open the question first, then send the photo."); return; }
+  const { data: { user } } = await sb.auth.getUser();
+  const file = await shrinkImage(raw);
+  const path = `${user.id}/work-${Date.now()}.jpg`;
+  const t = bubble("think", "Reading your working…");
+  const up = await sb.storage.from("working").upload(path, file, { upsert: true, contentType: "image/jpeg" });
+  if (up.error) { t.textContent = "Upload failed: " + up.error.message; return; }
+  if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; }
+  const { data, error } = await sb.functions.invoke("coach-work", { body: { ...target, image_path: path, stage: "work" } });
+  t.remove();
+  if (error || data?.error) { bubble("coach", "I could not read that photo. Try again in good light, straight above the page."); return; }
+  if (data.unreadable) { bubble("coach", `${data.whats_right || "I could not read all of it."} Could you take it again, a little closer?`); return; }
+  const msg = data.all_right
+    ? `${data.whats_right}\n\n${data.probe || "What is your final answer?"}`
+    : `${data.whats_right}\n\n${data.look_at}\n\n${data.probe}`;
+  bubble("coach", msg.trim());
+  S.chat = S.chat ?? [];
+  S.chat.push({ role: "coach", text: msg.trim() });
 }
 
 /* ---------------------------------------------------------------- test -- */
@@ -5529,6 +5714,13 @@ registerActions({
   },
 
   openPExams: () => openPExams(),
+  roughWrote: () => { const q = S.script?.[S.si]?.data; if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; } return check(); },
+  roughSkip: () => check(),
+  startWarmup: () => startWarmup(),
+  warmupCheck: () => warmupCheck(),
+  warmupReveal: () => warmupReveal(),
+  warmupSelf: (el) => warmupSelf(el),
+  warmupNext: () => warmupNext(),
   showParts: (el) => showParts(el),
   startPart: (el) => { S.paperQueue = null; return startPart(el.dataset.a0, el.dataset.a1); },
   wholePaper: (el) => wholePaper(el.dataset.a0),

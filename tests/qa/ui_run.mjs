@@ -123,6 +123,42 @@ try {
       rec(view.name, "sign in", "sign in as the child", (await inspect(page, true)).issues);
       await crawl(page, view, "Home", () => act(page, "goHome"), true);
       await crawl(page, view, "Progress", () => act(page, "openDash"), true);
+      // the daily warm-up: tables marked right and wrong, a formula recalled and used, then the tables on Progress
+      try {
+        await act(page, "goHome"); await page.waitForTimeout(1500);
+        await page.click('[data-action="startWarmup"]'); await page.waitForTimeout(3000);
+        const wi = [];
+        const q1 = await page.evaluate(() => document.getElementById("wuQ").innerText);
+        const m = q1.match(/(\d+)\s*×\s*(\d+)/);
+        if (!m) wi.push(`the first question is not a table: “${q1}”`);
+        else {
+          await page.fill("#wuAns", String(Number(m[1]) * Number(m[2]))); await page.keyboard.press("Enter"); await page.waitForTimeout(2500);
+          if (!/Right/.test(await page.evaluate(() => document.getElementById("wuMsg").innerText))) wi.push(`${m[1]} × ${m[2]} = ${Number(m[1]) * Number(m[2])} was not marked right`);
+          await page.keyboard.press("Enter"); await page.waitForTimeout(800);
+          const q2 = (await page.evaluate(() => document.getElementById("wuQ").innerText)).match(/(\d+)\s*×\s*(\d+)/);
+          if (q2) {
+            await page.fill("#wuAns", String(Number(q2[1]) * Number(q2[2]) + 1)); await page.keyboard.press("Enter"); await page.waitForTimeout(2500);
+            const msg = await page.evaluate(() => document.getElementById("wuMsg").innerText);
+            if (!/Not quite/.test(msg) || !msg.includes(String(Number(q2[1]) * Number(q2[2])))) wi.push(`a wrong table answer did not show “Not quite” and the right product: “${msg}”`);
+          }
+        }
+        // through the rest: tables answered, a formula recalled (then "I had it"), a use question answered
+        for (let k = 0; k < 20; k++) {
+          const state = await page.evaluate(() => ({ stage: document.getElementById("wuStage").innerText, done: !document.getElementById("wuDone").classList.contains("hidden"),
+            next: !!document.querySelector('#wuArea [data-action="warmupNext"]'), self: !!document.querySelector('#wuArea [data-action="warmupSelf"]') }));
+          if (state.done) break;
+          if (state.next) { await page.click('#wuArea [data-action="warmupNext"]'); await page.waitForTimeout(700); continue; }
+          if (state.self) { await page.click('#wuArea [data-action="warmupSelf"][data-a0="yes"]'); await page.waitForTimeout(1200); continue; }
+          if (/formula/i.test(state.stage)) { await page.fill("#wuAns", "something"); await page.click('[data-action="warmupReveal"]'); await page.waitForTimeout(600); continue; }
+          await page.fill("#wuAns", "1"); await page.keyboard.press("Enter"); await page.waitForTimeout(2000);
+        }
+        const done = await page.evaluate(() => !document.getElementById("wuDone").classList.contains("hidden"));
+        if (!done) wi.push("the warm-up never reached its summary");
+        rec(view.name, "Warm-up", "tables marked right and wrong, formulas recalled and used, a summary at the end", [...wi, ...(await inspect(page, true)).issues]);
+        await act(page, "openDash"); await page.waitForTimeout(2500);
+        const chips = await page.evaluate(() => document.querySelectorAll("#dashPractice .tblChip").length);
+        rec(view.name, "Progress", "shows tables 2 to 30", chips === 29 ? [] : [`${chips} table chips, not 29`]);
+      } catch (err) { rec(view.name, "Warm-up", "daily warm-up", [`could not check: ${String(err.message).slice(0, 160)}`]); }
       // the rules his pages must keep
       try {
         await act(page, "goHome"); await page.waitForTimeout(1800);

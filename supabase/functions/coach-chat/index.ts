@@ -324,6 +324,41 @@ Reply with JSON only:
         `reading: ${f.stage}, ${f.questions} questions, ${f.ready} ready, ${f.to_review} waiting for review`;
     }).join("\n");
     // his progress exactly as his Progress page and the parent's screens show it: one label per official topic
+    // the question on his screen: its worked method, so her steps are right (never shown, never the answer)
+    let screenMethod = "";
+    try {
+      if (onScreen?.prompt) {
+        let a: any = null;
+        if (onScreen.chapter && onScreen.idx) a = (await admin.from("problem_answers").select("method, answer_key").eq("chapter", onScreen.chapter).eq("idx", onScreen.idx).maybeSingle()).data;
+        if (!a) {
+          const { data: p } = await admin.from("problems").select("chapter, idx").eq("prompt", String(onScreen.prompt)).limit(1).maybeSingle();
+          if (p) a = (await admin.from("problem_answers").select("method, answer_key").eq("chapter", p.chapter).eq("idx", p.idx).maybeSingle()).data;
+        }
+        if (a) screenMethod = `${a.method ?? ""}${a.answer_key ? ` (answer: ${a.answer_key})` : ""}`;
+      }
+    } catch (e) { console.error("screen method failed:", e); }
+    // his last photo of working (within two hours): what he was shown, and what she holds back until he finds it
+    let workingText = "none";
+    try {
+      const { data: wr } = await admin.from("working_reviews").select("feedback, created_at").eq("student_id", user.id)
+        .gte("created_at", new Date(Date.now() - 2 * 3600 * 1000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const f: any = wr?.feedback;
+      if (f) workingText = `question: ${String(f.question ?? "").slice(0, 200)} | he was shown: "${f.whats_right ?? ""}" / look at: "${f.look_at ?? ""}" / your question to him: "${f.probe ?? ""}" | ` +
+        `held back for when he finds it — the slip: ${f.slip_kind ?? ""}; the right step: ${f.fix ?? ""}; then check question: ${f.check_question ?? ""}; then teach-back: ${f.teachback ?? ""}`;
+    } catch (e) { console.error("working review failed:", e); }
+    // tables and formulas, from the same read as his Progress page
+    let practiceText = "not loaded";
+    try {
+      const { data: ps } = await asUser.rpc("practice_status");
+      const L: Record<string, string> = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
+      const tbl = ((ps?.tables ?? []) as any[]);
+      const weak = tbl.filter((t) => t.label !== "strong").map((t) => `${t.table}× ${L[t.label]}${t.tried ? ` (${t.right}/${t.tried}${t.seconds ? `, ${t.seconds}s` : ""})` : ""}`);
+      const fweak = ((ps?.formulas ?? []) as any[]).filter((f) => f.label !== "strong").slice(0, 8).map((f) => `${f.name} ${L[f.label]}`);
+      practiceText = `TABLES 2–30: ${tbl.filter((t) => t.label === "strong").length} of 29 strong. Not yet strong: ${weak.slice(0, 14).join("; ") || "none"}` +
+        `\nFORMULAS not yet strong: ${fweak.join("; ") || "none"}\nToday's warm-up: ${ps?.today?.tables ?? 0} tables answered, ${ps?.today?.right ?? 0} right.` +
+        (ps?.habits?.multi_step ? `\nROUGH WORK (last 7 days): working shown on ${ps.habits.with_working} of ${ps.habits.multi_step} multi-step questions; ` +
+          `${ps.habits.too_fast} answered in under 20 seconds (${ps.habits.too_fast_wrong} wrong); ${ps.habits.calc_slips} calculation slips found in his photos.` : "");
+    } catch (e) { console.error("practice status failed:", e); }
     let progressText = "not loaded";
     let boardExams: any[] = [];
     try {
@@ -384,6 +419,7 @@ Reply with JSON only:
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
+      `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
       `HIS PROGRESS BY TOPIC — the same labels he and the parent see (Strong = 8+ of his last 10 right, Scope for
        improvement = 5–7, Needs more practice = 4 or fewer or under 5 tried). Use these words, not percentages of the
        bank:\n${progressText}`,
@@ -431,6 +467,9 @@ Reply with JSON only:
         ? `${c.open_paper.kind} with ${(c.open_paper.items ?? []).length} questions, started ${c.open_paper.started_at}. He stopped in the middle — offer to resume it, and do not start anything else first.`
         : "none"}`,
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
+      screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
+      `HIS LAST PHOTO OF WORKING: ${workingText}`,
+      `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
       `STANDING BRIEF — a nightly SUMMARY, for narrative only. Its counts may be a day old. Where it gives a number
        that can change (questions loaded, attempts, accuracy, sessions, test results), the live facts above win.
        If the two disagree, say the live figure: ${JSON.stringify(brief ?? {})}`,

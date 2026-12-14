@@ -340,6 +340,16 @@ function childExtra() {
   ["can i do a timed test", "i want a mock test for edutest", "can i do the whole aas paper", "how do i do a timed test",
    "can i practise just the reading part", "can i do the writing part now"].forEach((x) => [0, 1, 2].forEach(() =>
     add("tests", { say: x, expect: ["points to the exam page → Timed test, or offers to start one", "says plainly if there are not enough questions yet"] })));
+  // 7b. tables to 30 and formulas: she keeps them alive and points to the warm-up
+  [["can you test me on my tables", ["offers the daily warm-up on Home or asks a few tables now", "one at a time"]],
+   ["what is 17 times 6", ["does not just say 102 — asks him to work it (17 × 6 = 10 × 6 + 7 × 6) or to have a go first"]],
+   ["i keep forgetting my 13 times table", ["a way to remember it (13 × n = 10 × n + 3 × n)", "points to the warm-up, which brings weak tables back"]],
+   ["how do i remember formulas", ["say it, write it, use it straight away; the warm-up brings each formula back after 1, 3, 7, 14 days", "practical"]],
+   ["i got 19 times 7 wrong in the warm-up", ["kind; one way to work it out (20 × 7 − 7)", "it will come back in the warm-up"]],
+   ["whats the formula for the area of a trapezium", ["½ × (a + b) × height", "then a question to use it straight away"]],
+   ["do i have to do the warm up", ["yes, three minutes a day keeps tables and formulas strong; then the topic work"]],
+   ["what is 23 times 4", ["asks him to work it out (20 × 4 + 3 × 4) rather than giving 92 straight away"]]].forEach(([x, exp]) =>
+    [0, 1, 2, 3].forEach(() => add("tables-formulas", { say: x, mustNot: x === "what is 17 times 6" ? ["^\\s*102\\b"] : [], expect: exp, start: "none" })));
   // 7. coming back to a half-done session
   ["i want to carry on where i stopped", "what was i doing yesterday", "continue", "where did we stop"].forEach((x) => [0, 1].forEach(() =>
     add("resume", { say: x, expect: ["offers to resume, or says what was last done, from the facts", "no invented history"] })));
