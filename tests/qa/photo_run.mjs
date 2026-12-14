@@ -101,14 +101,34 @@ await pool(jobs, 3, async (j, i) => {
   } catch (err) { rec(id, `photo-${j.kind}`, j.c.name, "", [], [`could not run: ${String(err.message).slice(0, 160)}`]); }
 });
 
+// the same mistake, again and again, is counted, and a parent can be shown his page for it (migration 182)
+try {
+  const rpc = async (name, args) => { const r = await fetch(`${URL}/rest/v1/rpc/${name}`, { method: "POST",
+    headers: { apikey: ANON, authorization: `Bearer ${await getToken()}`, "content-type": "application/json" }, body: JSON.stringify(args) });
+    return { status: r.status, json: await r.json().catch(() => null) }; };
+  const ms = await rpc("mistake_samples", { p_days: 180 });
+  const det = [];
+  const fams = Array.isArray(ms.json) ? ms.json : [];
+  if (ms.status !== 200) det.push(`mistake_samples: HTTP ${ms.status}`);
+  else if (!fams.some((f) => f.times >= 2)) det.push(`no mistake counted twice after ${jobs.length} photos: ${JSON.stringify(fams).slice(0, 200)}`);
+  const ex = fams.flatMap((f) => f.examples ?? [])[0];
+  if (fams.length && !ex) det.push("repeated mistakes but no example photo kept");
+  if (ex) {
+    const ph = await rpc("mistake_photo", { p_review: ex.id });
+    if (ph.status !== 200 || !String(ph.json ?? "").startsWith(e.child.id)) det.push(`the example photo could not be found: ${JSON.stringify(ph.json).slice(0, 120)}`);
+  }
+  results.push({ id: "ph-mistakes", group: "photo-mistake-count", say: "(after all the photos) which mistakes keep coming back?", reply: JSON.stringify(fams).slice(0, 400),
+    expect: [], det, history: [], who: "child", judge: { pass: det.length ? false : true, why: "checked by the script" } });
+} catch (err) { results.push({ id: "ph-mistakes", group: "photo-mistake-count", say: "", reply: "", expect: [], det: [String(err.message).slice(0, 160)], history: [], who: "child" }); }
+
 // grading, 6 at a time
 for (let i = 0; i < results.length; i += 6) {
   const b = results.slice(i, i + 6);
-  const items = b.filter((r) => r.reply).map((r) => ({ id: r.id, who: "child", history: r.history, say: r.say, reply: r.reply, expect: r.expect }));
+  const items = b.filter((r) => r.reply && !r.judge).map((r) => ({ id: r.id, who: "child", history: r.history, say: r.say, reply: r.reply, expect: r.expect }));
   if (!items.length) continue;
   const g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
   const v = new Map((g.json?.verdicts ?? []).map((x) => [String(x.id), x]));
-  for (const r of b) r.judge = v.get(r.id) ?? { pass: null, why: "not graded" };
+  for (const r of b) if (!r.judge) r.judge = v.get(r.id) ?? { pass: null, why: "not graded" };
 }
 const fail = (r) => r.det.length || r.judge?.pass === false;
 save("photos.json", { total: results.length, failed: results.filter(fail).length, results });

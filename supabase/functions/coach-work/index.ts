@@ -22,6 +22,9 @@ const CORS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const MODEL = "glm5.3-flash";
+const FAMILIES = ["calculation slip", "copied a number wrong", "misread the question", "forgot a step", "wrong operation",
+  "order of operations", "percentage of the wrong amount", "units not converted", "carrying or borrowing", "fractions",
+  "no working shown", "other"];
 
 const SYSTEM = `You are Ananya, a patient maths coach for an 11-year-old (Year 6) preparing for Australian scholarship
 tests. He rushes and does not re-read. He has sent a photo of his working on the question below.
@@ -35,6 +38,9 @@ Your job is to make him find his own slip, not to fix it for him.
   hour?"). Not a yes/no question. No hint that contains a number from the answer.
 - slip_kind: 3–6 words naming the kind of slip ("forgot to halve the base", "misread 'not blue'"). If his working is all
   right, "none".
+- slip_family: the kind of slip, copied EXACTLY from this list: "calculation slip", "copied a number wrong",
+  "misread the question", "forgot a step", "wrong operation", "order of operations", "percentage of the wrong amount",
+  "units not converted", "carrying or borrowing", "fractions", "no working shown", "other". "" if the working is right.
 - fix: one sentence on the right step (for the coach only; he does not see it).
 - check_question: a similar question with different numbers, same idea, one answer.
 - teachback: one question asking him to explain the method back in his own words.
@@ -62,7 +68,7 @@ HOW REAL PAGES LOOK — read them the way a teacher would:
 - Warm, plain, short (under 40 words a field). Australian spelling. Never mention being an AI.
 
 Reply with JSON only:
-{"found":"","ask":"","whats_right":"","look_at":"","probe":"","slip_kind":"","fix":"","check_question":"","teachback":"","unreadable":false}
+{"found":"","ask":"","whats_right":"","look_at":"","probe":"","slip_kind":"","slip_family":"","fix":"","check_question":"","teachback":"","unreadable":false}
 When "ask" is set, leave look_at, probe and slip_kind empty: nothing is judged until he answers.`;
 
 Deno.serve(async (req) => {
@@ -117,12 +123,19 @@ Deno.serve(async (req) => {
       for (const k of ["look_at", "probe", "ask"]) if (hit.test(String(fb[k] ?? ""))) fb[k] = k === "probe" ? "Read that line again slowly. What did the question ask you to do at that step?" : "Look again at the step where your numbers changed.";
     }
 
+    const asking = String(fb.ask ?? "").trim();
+    // the same mistake must be countable: one of a fixed list, or the database sorts his wording the same way
+    let family: string | null = null;
+    if (!asking && !fb.unreadable && fb.slip_kind && !/^none$/i.test(String(fb.slip_kind))) {
+      const f = String(fb.slip_family ?? "").toLowerCase().trim();
+      family = FAMILIES.includes(f) ? f : ((await admin.rpc("slip_of", { t: String(fb.slip_kind) })).data ?? null);
+    }
     const { data: row } = await admin.from("working_reviews").insert({
       student_id: me.id, chapter: chapter ?? 0, idx: idx ?? 0, image_path, stage, feedback: { ...fb, question: prompt }, model: MODEL,
+      slip_family: family,
     }).select("id").maybeSingle();
 
     // the kind of slip comes back as practice, the same way a kind of question he names does
-    const asking = String(fb.ask ?? "").trim();
     const kind = asking ? "" : String(fb.slip_kind ?? "").trim();
     if (kind && !/^none$/i.test(kind) && !fb.unreadable) {
       await asUser.rpc("note_difficulty", { p_words: `From his working${title ? ` (${title})` : ""}: ${kind}`, p_exam: null, p_who: "child" })

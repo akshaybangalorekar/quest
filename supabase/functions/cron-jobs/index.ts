@@ -61,6 +61,26 @@ Deno.serve(async (req) => {
     return json(out);
   }
 
+  // photos of his working are kept for 6 months: the files go, what was learnt from them (working_reviews) stays
+  if (body?.mode === "purge_working") {
+    let removed = 0, marked = 0;
+    for (let round = 0; round < 5; round++) {
+      const { data: names, error } = await admin.rpc("old_working_photos", { p_limit: 500 });
+      if (error) return json({ error: error.message, removed, marked }, 500);
+      const list = ((names ?? []) as any[]).map((x) => typeof x === "string" ? x : x.old_working_photos ?? Object.values(x)[0]).filter(Boolean);
+      if (!list.length) break;
+      for (let i = 0; i < list.length; i += 100) {
+        const part = list.slice(i, i + 100);
+        const { error: rmErr } = await admin.storage.from("working").remove(part);
+        if (rmErr) return json({ error: rmErr.message, removed, marked }, 500);
+        removed += part.length;
+        const { data: n } = await admin.rpc("photos_gone", { p_paths: part });
+        marked += Number(n ?? 0);
+      }
+    }
+    return json({ ok: true, removed, marked });
+  }
+
   // draw the figures: questions that name a drawing get one, and it is checked before it is kept
   if (body?.mode === "draw") {
     const limit = Number(body?.limit ?? 5);

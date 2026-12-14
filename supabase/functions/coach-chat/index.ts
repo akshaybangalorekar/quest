@@ -359,6 +359,14 @@ Reply with JSON only:
         (ps?.habits?.multi_step ? `\nROUGH WORK (last 7 days): working shown on ${ps.habits.with_working} of ${ps.habits.multi_step} multi-step questions; ` +
           `${ps.habits.too_fast} answered in under 20 seconds (${ps.habits.too_fast_wrong} wrong); ${ps.habits.calc_slips} calculation slips found in his photos.` : "");
     } catch (e) { console.error("practice status failed:", e); }
+    // the same kind of mistake, again and again, from the photos of his working (last 6 months)
+    let mistakesText = "none yet";
+    try {
+      const { data: ms } = await asUser.rpc("mistake_samples", { p_days: 180 });
+      const rows = ((ms ?? []) as any[]).slice(0, 6);
+      if (rows.length) mistakesText = rows.map((m) => `- ${m.mistake}: ${m.times} times (${m.first} to ${m.last})` +
+        ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
+    } catch (e) { console.error("mistake samples failed:", e); }
     let progressText = "not loaded";
     let boardExams: any[] = [];
     try {
@@ -420,6 +428,13 @@ Reply with JSON only:
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
+      `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
+       after 6 months; what was learnt from them is kept):\n${mistakesText}
+       When the parent asks what mistakes he makes, where he goes wrong, or for an example: name the repeated ones with
+       how many times and since when, say in one line what each looks like, and show his own page by putting the photo
+       token for one or two examples on a line of its own, exactly as written above (e.g. [[photo:123]]) — the app shows
+       the photo there. Use only tokens listed above; never invent one. If none are listed, say there are no photos of
+       repeated mistakes yet.`,
       `HIS PROGRESS BY TOPIC — the same labels he and the parent see (Strong = 8+ of his last 10 right, Scope for
        improvement = 5–7, Needs more practice = 4 or fewer or under 5 tried). Use these words, not percentages of the
        bank:\n${progressText}`,

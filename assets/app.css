@@ -1034,3 +1034,7 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .wuCard{padding:12px 18px}
 .wuQ.long{font-size:20px;font-weight:600}
 .fb.nudge{background:#F6EBDD;border:1px solid #EEDCB8;border-radius:12px;padding:10px 12px}
+
+/* his own page, shown to a parent as the example of a mistake he keeps making */
+.mistakePhoto { display: block; margin: 8px 0; color: var(--muted); font-size: 13px; }
+.mistakePhoto img { display: block; max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }

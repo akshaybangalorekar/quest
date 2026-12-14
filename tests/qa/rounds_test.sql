@@ -155,6 +155,23 @@ begin
   perform pg_temp.check('spoken: "fourteen" is not 40', normalize_answer('fourteen') <> normalize_answer('40'));
   perform pg_temp.check('spoken: "twenty four" is not 42', normalize_answer('twenty four') <> normalize_answer('42'));
   perform pg_temp.check('spoken: a word answer is unchanged', normalize_answer('Stone') = normalize_answer('stone'));
+  -- the same mistake twice is counted; the parent is shown his page; a photo older than 6 months is gone, its lesson stays
+  insert into working_reviews (student_id, chapter, idx, image_path, feedback, slip_family, created_at) values
+    (c, 0, 0, c::text || '/qa-w1.jpg', '{"question":"QA tri","slip_kind":"forgot to halve"}', 'forgot a step', now() - interval '3 days'),
+    (c, 0, 0, c::text || '/qa-w2.jpg', '{"question":"QA tri 2","slip_kind":"forgot to halve the base"}', 'forgot a step', now() - interval '1 day'),
+    (c, 0, 0, c::text || '/qa-w3.jpg', '{"question":"QA once","slip_kind":"copied 16 as 61"}', 'copied a number wrong', now());
+  perform pg_temp.as_user(p);
+  perform pg_temp.check('mistakes: the parent sees "forgot a step" twice',
+    exists (select 1 from json_array_elements(mistake_samples()) m where m->>'mistake' = 'forgot a step' and (m->>'times')::int >= 2));
+  perform pg_temp.check('mistakes: a mistake made once is not called repeated',
+    not exists (select 1 from json_array_elements(mistake_samples()) m where m->>'mistake' = 'copied a number wrong' and (m->>'times')::int < 2));
+  perform pg_temp.check('mistakes: the parent can open his page for it',
+    mistake_photo((select max(id) from working_reviews where student_id = c and image_path like '%qa-w2.jpg')) like '%qa-w2.jpg');
+  update working_reviews set photo_gone_at = now() where student_id = c and image_path like '%qa-w2.jpg';
+  perform pg_temp.check('mistakes: a deleted photo is not offered, but the mistake is still counted',
+    mistake_photo((select max(id) from working_reviews where student_id = c and image_path like '%qa-w2.jpg')) is null
+    and exists (select 1 from json_array_elements(mistake_samples()) m where m->>'mistake' = 'forgot a step' and (m->>'times')::int >= 2));
+  perform pg_temp.check('mistakes: an old wording is sorted into the same kind', slip_of('worked left to right, not × and ÷ first') = 'order of operations');
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);

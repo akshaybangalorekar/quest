@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.116.0";
+import * as data from "./data.js?v=3.117.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.116.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.117.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -3817,6 +3817,7 @@ async function loadChat(boxId, parentSide) {
       d.className = "msg " + role;
       d.innerHTML = formatCoachHtml(m.body);
       box.appendChild(d);
+      if (role === "coach") showMistakePhotos(d);
     } else {
       bubble(role, m.body);
     }
@@ -3839,8 +3840,26 @@ function pBubble(role, text) {
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
   $("pchatWrap").appendChild(d);
+  if (role === "coach") showMistakePhotos(d);
   stickBottom();
   return d;
+}
+
+/* [[photo:123]] in a coach message to a parent = his own page, from a mistake he keeps making. The database only
+   hands over a photo of HIS working, and only while it is kept (6 months); the picture is a short-lived private link. */
+function showMistakePhotos(el) {
+  if (!el || !/\[\[photo:\d+\]\]/.test(el.innerHTML)) return;
+  el.innerHTML = el.innerHTML.replace(/\[\[photo:(\d+)\]\]/g,
+    (_, id) => `<span class="mistakePhoto" data-review="${id}">Loading his page…</span>`);
+  el.querySelectorAll(".mistakePhoto").forEach(async (box) => {
+    try {
+      const { data: path } = await sb.rpc("mistake_photo", { p_review: Number(box.dataset.review) });
+      if (!path) { box.textContent = "(That photo is no longer kept — photos of his working are deleted after 6 months.)"; return; }
+      const { data: url } = await sb.storage.from("working").createSignedUrl(path, 3600);
+      if (!url?.signedUrl) { box.textContent = "(The photo could not be opened.)"; return; }
+      box.innerHTML = `<a href="${esc(url.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(url.signedUrl)}" alt="Atharv's working for this mistake" loading="lazy"></a>`;
+    } catch (_) { box.textContent = "(The photo could not be opened.)"; }
+  });
 }
 
 async function askParent(text) {
@@ -4361,7 +4380,7 @@ function formatCoachHtml(text) {
 }
 
 function bubble(role, text, spoken) {
-  if (role === "coach") text = cleanCoachText(String(text ?? "").replace(/\\n/g, "\n"));
+  if (role === "coach") text = cleanCoachText(String(text ?? "").replace(/\\n/g, "\n")).replace(/\[\[photo:\d+\]\]/g, "");
   const d = document.createElement("div");
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
