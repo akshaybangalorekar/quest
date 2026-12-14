@@ -40,6 +40,8 @@ jobs:
       - name: Install jq
         run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
 
+      - name: Build Ananya's manual from docs/coach-manual.md (the one source of how she behaves)
+        run: python3 tools/build_manual.py && python3 tools/build_manual.py --check
       - name: 5. Put the server code (edge functions) into the new project
         run: |
           open="check-figure cron-jobs draw-figure learn-exams login make-questions parse-page qa-judge read-paper train-coach"

@@ -123,6 +123,20 @@ try {
       rec(view.name, "sign in", "sign in as the child", (await inspect(page, true)).issues);
       await crawl(page, view, "Home", () => act(page, "goHome"), true);
       await crawl(page, view, "Progress", () => act(page, "openDash"), true);
+      // today's plan on his Home: a headline, items that each say why, and a Start (or Again) on each
+      try {
+        await act(page, "goHome"); await page.waitForTimeout(3500);
+        const pl = await page.evaluate(() => ({ head: document.querySelector("#planCard .planHead")?.innerText ?? "",
+          rows: document.querySelectorAll("#planCard .planRow").length,
+          whys: [...document.querySelectorAll("#planCard .planWhy")].filter((w) => w.innerText.replace(/^Why:\s*/, "").trim().length > 3).length,
+          btns: document.querySelectorAll("#planCard .planRow [data-action]").length, text: document.getElementById("planCard")?.innerText ?? "" }));
+        const pi = [];
+        if (!pl.head) pi.push(`no plan headline: “${pl.text.slice(0, 120)}”`);
+        if (pl.rows && pl.whys < pl.rows) pi.push(`${pl.rows - pl.whys} of ${pl.rows} plan items do not say why`);
+        if (pl.rows && !pl.btns) pi.push("no button on any plan item");
+        rec(view.name, "Home", "today's plan says what and why", pi);
+        void pl;
+      } catch (err) { rec(view.name, "Home", "today's plan", [String(err.message).slice(0, 160)]); }
       // the daily warm-up: tables marked right and wrong, a formula recalled and used, then the tables on Progress
       try {
         await act(page, "goHome"); await page.waitForTimeout(1500);
@@ -321,6 +335,11 @@ try {
       const page = await newPage(browser, view);
       await signIn(page, e.parent);
       rec(view.name, "sign in", "sign in as the parent", (await inspect(page, false)).issues);
+      try {
+        await page.waitForTimeout(4000);
+        const ph = await page.evaluate(() => document.querySelector("#pPlan .planHead")?.innerText ?? "");
+        rec(view.name, "Today", "his plan for today is shown, with reasons", ph ? [] : ["no plan on the parent's Today screen"]);
+      } catch (err) { rec(view.name, "Today", "his plan for today", [String(err.message).slice(0, 160)]); }
       await crawl(page, view, "Today", () => act(page, "goParent"), false);
       await crawl(page, view, "Bank", async () => { await act(page, "openBank"); await page.waitForTimeout(1200);
         await page.evaluate(() => document.querySelectorAll("#bank details").forEach((d) => (d.open = true))); }, false);

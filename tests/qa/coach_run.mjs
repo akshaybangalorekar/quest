@@ -55,6 +55,17 @@ if (who !== "parent") {
   for (const x of b.exams ?? []) factMap[`left:${x.family}`] = { left: x.left };
 }
 
+// today's plan, as Ananya gets it — the judge needs it to grade "what should I do next?" (child and parent)
+let planFacts = "";
+{
+  const pl = (await rpc("today_plan", {}, token)).data ?? {};
+  planFacts = `TODAY'S PLAN (what his Home and the parent's Today show): ${pl.headline ?? "none"}` + (pl.rule ? ` Today's rule: ${pl.rule}.` : "") +
+    (pl.items ?? []).map((it, k) => ` ${k + 1}. ${it.finished ? "[done] " : ""}${it.title} (about ${it.minutes} min) — why: ${it.why}.`).join("") +
+    (pl.next ? ` NEXT: ${pl.next.title}.` : " Everything is done today.");
+  save(`${who}-plan.txt`, planFacts);
+  if (who === "parent") facts += `\n${planFacts}`;
+}
+
 const DAYS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function deterministic(s, res) {
   const fails = [];
@@ -118,7 +129,7 @@ const batches = [];
 for (let i = 0; i < results.length; i += 6) batches.push(results.slice(i, i + 6));
 await pool(batches, Number(process.env.QA_PAR || 6), async (b) => {
   const items = b.filter((r) => r.reply).map((r) => ({ id: r.id, who: r.who, history: r.history, say: r.say || "(new session — he has not spoken yet)",
-    reply: r.reply, expect: r.expect, facts: who === "parent" ? facts : undefined }));
+    reply: r.reply, expect: r.expect, facts: who === "parent" ? facts : /^(plan|guard)/.test(String(r.group)) ? planFacts : undefined }));
   if (!items.length) return;
   let g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
   if (g.status !== 200) g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);

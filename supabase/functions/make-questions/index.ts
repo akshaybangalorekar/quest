@@ -14,6 +14,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch } from "./_shared/llm.ts";
 import { checkQuestion } from "./_shared/quality.ts";
+import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const MODEL = "glm5.3-flash";
 
@@ -299,7 +300,8 @@ Deno.serve(async (req) => {
         max_tokens: ch.subject === "reading" ? 6500 : 3600,
         messages: [
           { role: "system", content: PROMPT(String(focus ?? ch.title ?? "this topic"), difficulty, seeds, scope, ch.subject ?? "maths")
-              + ((ch.subject ?? "maths") === "maths" ? formatRule + materialNote : "") },
+              + ((ch.subject ?? "maths") === "maths" ? formatRule + materialNote : "")
+              + `\n\nEvery question, passage and prompt is for an eleven-year-old and must keep these:\n${GUARDRAILS}` },
           { role: "user", content:
             `Topic: ${String(ch.title).split(" · ").pop()} (${ch.title}). ` +
             `This is one of the official topics for this exam. ${ch.subject === "reading"

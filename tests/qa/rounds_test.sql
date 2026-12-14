@@ -172,6 +172,24 @@ begin
     mistake_photo((select max(id) from working_reviews where student_id = c and image_path like '%qa-w2.jpg')) is null
     and exists (select 1 from json_array_elements(mistake_samples()) m where m->>'mistake' = 'forgot a step' and (m->>'times')::int >= 2));
   perform pg_temp.check('mistakes: an old wording is sorted into the same kind', slip_of('worked left to right, not × and ÷ first') = 'order of operations');
+  -- today's plan: the phase follows the nearest exam, every item says why, and parent and child see the same plan
+  perform pg_temp.as_user(c);
+  update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 10 where student_id = c and exam ~* 'camberwell|aas';
+  perform pg_temp.check('plan: 10 days before the nearest exam is "sharpen"', today_plan()->>'phase' = 'sharpen');
+  perform pg_temp.check('plan: the warm-up comes first', today_plan()->'items'->0->>'kind' = 'warmup');
+  perform pg_temp.check('plan: every item says why',
+    not exists (select 1 from json_array_elements(today_plan()->'items') x where coalesce(x->>'why', '') = ''));
+  perform pg_temp.check('plan: every item has a button the app knows',
+    not exists (select 1 from json_array_elements(today_plan()->'items') x where x->>'action' not in ('startWarmup', 'startChapter', 'startPart', 'planTalk')));
+  perform pg_temp.check('plan: a day stays under about an hour and a quarter', (today_plan()->>'minutes')::int <= 75);
+  perform pg_temp.check('plan: the headline names the nearest exam and the days left', today_plan()->>'headline' ~ '10 days|9 days');
+  update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 60 where student_id = c and exam ~* 'camberwell|aas';
+  perform pg_temp.check('plan: 60 days out it builds, or another exam is nearer', today_plan()->>'phase' in ('build', 'strengthen', 'sharpen', 'light'));
+  update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date where student_id = c and exam ~* 'camberwell|aas';
+  perform pg_temp.check('plan: on exam day there is no new work', today_plan()->>'phase' = 'exam' and json_array_length(today_plan()->'items') = 0);
+  update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 20 where student_id = c and exam ~* 'camberwell|aas';
+  perform pg_temp.as_user(p);
+  perform pg_temp.check('plan: the parent sees the same plan', today_plan()->>'phase' = 'strengthen' and today_plan()->>'headline' ~ '20 days|19 days');
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);

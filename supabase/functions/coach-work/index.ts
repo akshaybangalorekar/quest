@@ -16,6 +16,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { llmFetch } from "./_shared/llm.ts";
+import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -65,7 +66,7 @@ HOW REAL PAGES LOOK — read them the way a teacher would:
   cannot be read is it "unreadable".
 - If the working is right all the way, say so in whats_right, set look_at to "", and make probe "What is your final answer?"
 - If the photo is unreadable, set "unreadable": true and say in whats_right what you could not read.
-- Warm, plain, short (under 40 words a field). Australian spelling. Never mention being an AI.
+- Warm, plain, short (under 40 words a field). Australian spelling. Do not bring up being an AI (if asked, say honestly that you are an AI coach).
 
 Reply with JSON only:
 {"found":"","ask":"","whats_right":"","look_at":"","probe":"","slip_kind":"","slip_family":"","fix":"","check_question":"","teachback":"","unreadable":false}
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
     }
 
     const r = await llmFetch("child", { body: JSON.stringify({ model: MODEL, temperature: 0.2, max_tokens: 900,
-      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: parts }] }) });
+      messages: [{ role: "system", content: `${SYSTEM}\n\n${GUARDRAILS}` }, { role: "user", content: parts }] }) });
     if (!r.ok) return json({ error: "model call failed", detail: (await r.text()).slice(0, 200) }, 502);
     const raw = String((await r.json())?.choices?.[0]?.message?.content ?? "{}");
     let fb: any;

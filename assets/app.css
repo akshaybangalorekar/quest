@@ -1038,3 +1038,13 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 /* his own page, shown to a parent as the example of a mistake he keeps making */
 .mistakePhoto { display: block; margin: 8px 0; color: var(--muted); font-size: 13px; }
 .mistakePhoto img { display: block; max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+
+/* today's plan: what to do and why, the same on his Home and the parent's Today */
+.planHead { font-size: 15px; line-height: 1.45; margin: 4px 0 10px; }
+.planRule { background: #F6EBDD; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 14px; }
+.planRow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.planRow.isDone b { color: var(--muted); text-decoration: line-through; }
+.planTick { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: #fff; font-size: 13px; }
+.planRow.isDone .planTick { background: var(--good); border-color: var(--good); }
+.planWhy { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.planDone { color: var(--good); font-size: 13px; white-space: nowrap; }

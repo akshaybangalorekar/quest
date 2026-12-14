@@ -367,6 +367,19 @@ Reply with JSON only:
       if (rows.length) mistakesText = rows.map((m) => `- ${m.mistake}: ${m.times} times (${m.first} to ${m.last})` +
         ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
     } catch (e) { console.error("mistake samples failed:", e); }
+    // TODAY'S PLAN: what to do today and why — the same plan his Home and the parent's Today screen show (rule 26)
+    let planText = "not loaded";
+    try {
+      const { data: pl } = await asUser.rpc("today_plan");
+      if (pl) planText = `${pl.headline}` + (pl.rule ? `\nToday's rule: ${pl.rule}` : "") +
+        ((pl.items ?? []) as any[]).map((it, k) => `\n${k + 1}. ${it.finished ? "[done] " : ""}${it.title} — about ${it.minutes} min` +
+          `${it.target > 1 ? ` (${Math.min(it.done ?? 0, it.target)} of ${it.target} done)` : ""} — why: ${it.why}` +
+          (it.kind === "warmup" ? ` — start: {"action":"warmup"}`
+            : it.kind === "topic" ? ` — start: {"action":"quest","chapter":${Number(it.a0)},"title":${JSON.stringify(String(it.title).split(" — ")[0])}}`
+            : it.kind === "timed" || it.kind === "writing" ? ` — start: {"action":"part","exam":${JSON.stringify(it.a0)},"part":${Number(it.a1)},"title":${JSON.stringify(it.title)}}`
+            : " — no button: talk it through")).join("") +
+        (pl.next ? `\nNEXT: ${pl.next.title}` : "\nEverything in today's plan is done.");
+    } catch (e) { console.error("today plan failed:", e); }
     let progressText = "not loaded";
     let boardExams: any[] = [];
     try {
@@ -427,6 +440,8 @@ Reply with JSON only:
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
+      `TODAY'S PLAN FOR HIM (worked out from the days left and his last 10 answers in every topic — rule 26; it is
+       what his Home and your Today screen show):\n${planText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}
@@ -484,6 +499,7 @@ Reply with JSON only:
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
+      `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
       `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
       `STANDING BRIEF — a nightly SUMMARY, for narrative only. Its counts may be a day old. Where it gives a number
        that can change (questions loaded, attempts, accuracy, sessions, test results), the live facts above win.
@@ -605,6 +621,27 @@ Reply with JSON only:
         // still wrong: say the truth in her voice rather than send the denial
         reply = `${env.sections.find((x) => x.key === "library")?.body ?? ""}\n\n` +
                 `${env.sections.find((x) => x.key === "bank")?.body ?? ""}`.trim();
+      }
+    }
+
+    // the second guard (redundancy behind the manual, G6): a reply to HIM never states the answer to the question on
+    // his screen, unless he has just said it himself. A reply that does is rewritten once; if it still does, he gets
+    // a safe first-step question instead.
+    if (!toParent) {
+      const full = (screenMethod.match(/\(answer: ([^)]+)\)/)?.[1] ?? "").trim();
+      const key = full.match(/^-?\$?\d[\d,]*(\.\d+)?(\/\d+)?/)?.[0]?.replace(/^\$/, "") ?? full;   // "63 cm²" is given away by "63"
+      const said = (t: string) => key && new RegExp(`(^|[^0-9a-z/.])${key.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}([^0-9a-z/.%]|$)`, "i").test(String(t ?? ""));
+      const lastHis = String([...(messages as any[])].reverse().find((m) => m.role === "atharv")?.content ?? "");
+      if (key && key.length <= 24 && said(reply) && !said(lastHis) && !said(String(onScreen?.prompt ?? ""))) {
+        console.warn("reply gave away the answer to the question on screen; rewriting");
+        let fixed = "";
+        try {
+          const fx = await llmFetch("child", { body: JSON.stringify({ ...body, messages: [...(body.messages ?? []),
+            { role: "assistant", content: reply },
+            { role: "user", content: `NO-GO: that reply gives away the answer (${key}). Rewrite it: same warmth, one small step or one question, and do not state ${key} or anything equal to it.` }] }) });
+          if (fx.ok) fixed = String((await fx.json())?.choices?.[0]?.message?.content ?? "").trim();
+        } catch (e) { console.error("answer guard rewrite failed:", e); }
+        reply = fixed && !said(fixed) ? fixed : "Let's take it one step at a time. What is the first thing the question asks you to find?";
       }
     }
 

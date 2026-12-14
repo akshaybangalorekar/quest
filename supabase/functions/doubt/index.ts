@@ -13,6 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch } from "./_shared/llm.ts";
+import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const MODEL = "glm5.3-flash";
 
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
         temperature: 0.2,
         max_tokens: 1200,
         messages: [
-          { role: "system", content: PROMPT },
+          { role: "system", content: `${PROMPT}\n\n${GUARDRAILS}` },
           {
             role: "user",
             content: [
