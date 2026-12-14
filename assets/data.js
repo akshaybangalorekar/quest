@@ -185,3 +185,4 @@ export const practice_status = (args) => call((a) => sb.rpc("practice_status", a
 export const mistake_samples = (args) => call((a) => sb.rpc("mistake_samples", a), args);
 export const mistake_photo = (args) => call((a) => sb.rpc("mistake_photo", a), args);
 export const today_plan = (args) => call((a) => sb.rpc("today_plan", a), args);
+export const report_question = (args) => call((a) => sb.rpc("report_question", a), args);

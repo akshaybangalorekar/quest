@@ -368,7 +368,7 @@ Reply with JSON only:
         ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
     } catch (e) { console.error("mistake samples failed:", e); }
     // TODAY'S PLAN: what to do today and why — the same plan his Home and the parent's Today screen show (rule 26)
-    let planText = "not loaded";
+    let planText = "not loaded", paceText = "no exam date set";
     try {
       const { data: pl } = await asUser.rpc("today_plan");
       if (pl) planText = `${pl.headline}` + (pl.rule ? `\nToday's rule: ${pl.rule}` : "") +
@@ -379,6 +379,7 @@ Reply with JSON only:
             : it.kind === "timed" || it.kind === "writing" ? ` — start: {"action":"part","exam":${JSON.stringify(it.a0)},"part":${Number(it.a1)},"title":${JSON.stringify(it.title)}}`
             : " — no button: talk it through")).join("") +
         (pl.next ? `\nNEXT: ${pl.next.title}` : "\nEverything in today's plan is done.");
+      if (pl?.pace?.note) paceText = pl.pace.note;
     } catch (e) { console.error("today plan failed:", e); }
     let progressText = "not loaded";
     let boardExams: any[] = [];
@@ -442,6 +443,7 @@ Reply with JSON only:
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
       `TODAY'S PLAN FOR HIM (worked out from the days left and his last 10 answers in every topic — rule 26; it is
        what his Home and your Today screen show):\n${planText}`,
+      `THE PACE (rule 26 — for parents only, never said to him): ${paceText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}
@@ -509,7 +511,7 @@ Reply with JSON only:
        with the facts above, the facts win and you say plainly that the earlier figure was wrong. A parent's
        separate conversation with you is not in here and you must never quote it to him: ${JSON.stringify(
          (isParentTurn ? c.recent_parent_chat : c.recent_chat) ?? []).slice(0, 900)}`,
-      `Today's plan: ${JSON.stringify(c.plan ?? [])}`,
+      // (the old lane plan is no longer given to her: TODAY'S PLAN above is the one plan — one source per fact)
       `Next session: ${JSON.stringify(c.next_session ?? {})}`,
       `Track he chose: ${track}.`,
       `Current chapter: ${effChapter ?? "none today"} — ${pack.title ?? c.chapter_title ?? ""} (${pack.source ?? "book"}).`,

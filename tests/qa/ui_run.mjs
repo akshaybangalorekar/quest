@@ -292,6 +292,13 @@ try {
           if (/^Right/.test(after.fb)) rec(view.name, "Question", "the clock stops once it is right", after.t1 === t2 ? [] : [`clock kept going: ${after.t1} → ${t2}`]);
           else rec(view.name, "Question", "a wrong answer gets feedback", after.fb ? [] : ["no feedback after Check"]);
           rec(view.name, "Question", "after Check", (await inspect(page, true)).issues);
+          // "Something wrong with this question?" opens the reasons (not sent: that would take a real question away)
+          try {
+            await page.evaluate(() => document.querySelector('[data-action="reportOpen"]')?.click());
+            await page.waitForTimeout(500);
+            const n = await page.evaluate(() => document.querySelectorAll('#reportBox [data-action="reportSend"]').length);
+            rec(view.name, "Question", "report a wrong question: the reasons appear", n >= 3 ? [] : [`${n} reasons shown`]);
+          } catch (err) { rec(view.name, "Question", "report a wrong question", [String(err.message).slice(0, 160)]); }
           // a photo of his working sent from the question card goes with THAT question (it used to lose the question)
           try {
             const img = `${process.env.QA_FILES || "qa-files"}/QA-photo.png`;

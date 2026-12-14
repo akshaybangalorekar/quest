@@ -12,6 +12,7 @@ named = set(re.findall(r'data-action="([A-Za-z_$][\w$]*)"', html + js))
 block_start = js.find("registerActions({")
 block = js[block_start: js.find("\n});", block_start)]
 wired = set(re.findall(r'^\s{2}([A-Za-z_$][\w$]*):', block, re.M))
+named |= {"startWarmup", "startChapter", "startPart", "planTalk"}   # today_plan() names these
 missing = sorted(named - wired)
 if missing: fails.append("actions with no handler: " + ", ".join(missing))
 
@@ -21,7 +22,7 @@ extra = sorted(a for a in wired if a not in defined and a not in
                {"pickFile","toggleOpen","padShift","wipe","openPad","toggleTrainingSource",
                 "removeAlertTo","pickOption","revealExample","startSolo","openTrack","startChapter",
                 "retryReading","dismissNote","deletePaper","openChapter","padKey"})
-INLINE = {"openParentHelp", "runScan", "toggleHard", "saveExamDate", "checkExamSites", "decideFormat", "openFormats", "uploadPaper", "readAgain", "beginPlanned", "openReview", "approveAmbiguous", "dismissJobBanner", "dismissScanBanner", "saveBalance", "saveLimits", "wipeHistory", "wipeQuestions", "walletRefilled", "skipProvisional", "fixAmbiguous", "dropAmbiguous", "noteDifficulty", "skipChapter", "keepOutOfTurn", "uploadStaged", "openTab", "toggleFileStatus", "startQuestion", "backToTopics", "cancelDate", "practiseExam", "startRound", "undoRound", "writeAgain", "exitPreview", "startWarmup", "warmupCheck", "warmupReveal", "warmupSelf", "warmupNext", "roughWrote", "roughSkip"}   # defined inside registerActions itself
+INLINE = {"openParentHelp", "runScan", "toggleHard", "saveExamDate", "checkExamSites", "decideFormat", "openFormats", "uploadPaper", "readAgain", "beginPlanned", "openReview", "approveAmbiguous", "dismissJobBanner", "dismissScanBanner", "saveBalance", "saveLimits", "wipeHistory", "wipeQuestions", "walletRefilled", "skipProvisional", "fixAmbiguous", "dropAmbiguous", "noteDifficulty", "skipChapter", "keepOutOfTurn", "uploadStaged", "openTab", "toggleFileStatus", "startQuestion", "backToTopics", "cancelDate", "practiseExam", "startRound", "undoRound", "writeAgain", "exitPreview", "startWarmup", "warmupCheck", "warmupReveal", "warmupSelf", "warmupNext", "roughWrote", "roughSkip", "planTalk", "reportOpen", "reportSend"}   # defined inside registerActions itself
 extra = [x for x in extra if x not in INLINE]
 if extra: fails.append("wired but not defined: " + ", ".join(extra))
 

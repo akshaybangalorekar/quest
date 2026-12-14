@@ -78,6 +78,34 @@ export async function checkQuestion(text: string, hasFigure: boolean, expected?:
   }
 }
 
+export const REVIEW = `You are the second, independent reviewer of a question for an 11-year-old (Year 6) sitting an
+Australian scholarship test. Someone else wrote it and a third person solved it; you look for anything that would make
+it unfair, confusing or wrong. Fail it if ANY of these is true:
+- more than one answer could be argued for, or the stored answer is not the single correct one;
+- a number, unit, name or condition needed to answer is missing, or the numbers contradict each other;
+- the wording would confuse a careful 11-year-old (double negatives, a word he would not know without it being
+  explained, a sentence that can be read two ways);
+- options: not exactly one correct option, two options mean the same thing, or the correct one stands out for a
+  reason other than the maths/reasoning;
+- the answer is not in the form the question asks for (units, simplest form, rounding);
+- reading: the answer is not supported by the passage, or needs knowledge from outside it;
+- it is not suitable for a child (scary, violent, adult, unkind, about money he has, about real people), or it is
+  not the topic it is filed under.
+Reply with JSON only: {"pass":true,"why":""} — "why" names the problem in one sentence when pass is false.`;
+
+/** the second key (no question goes in on one check alone): an independent reviewer looks for ambiguity,
+ *  missing data, bad options, the wrong form of answer, and anything unsuitable for a child */
+export async function reviewQuestion(q: string, answer: string, method: string, options?: string[], topic = ""): Promise<Verdict> {
+  try {
+    const opts = Array.isArray(options) && options.length ? `\nOptions: ${options.join(" | ")}` : "";
+    const v = jsonIn(await ask(REVIEW, `Topic: ${topic}\nQuestion: ${q}${opts}\nStored answer: ${answer}\nMethod: ${method}`, 0, 600));
+    if (!v) return { ok: false, retry: true, why: "the reviewer did not answer — it will be tried again" };
+    return v.pass === true || String(v.pass).toLowerCase() === "true" ? { ok: true, why: "" } : { ok: false, why: String(v.why ?? "the reviewer found a problem") };
+  } catch (_) {
+    return { ok: false, retry: true, why: "the reviewer did not answer — it will be tried again" };
+  }
+}
+
 /** check a batch, and report what was kept and what was held back */
 export async function checkBatch(rows: Array<{ q: string; hasFigure?: boolean }>) {
   const results: Verdict[] = [];

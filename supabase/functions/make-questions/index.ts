@@ -13,7 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch } from "./_shared/llm.ts";
-import { checkQuestion } from "./_shared/quality.ts";
+import { checkQuestion, reviewQuestion } from "./_shared/quality.ts";
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const MODEL = "glm5.3-flash";
@@ -353,6 +353,10 @@ Deno.serve(async (req) => {
       const v = await checkQuestion(q, hasFig, String((row as any).a ?? ""),
         Array.isArray((row as any).options) ? (row as any).options : undefined);
       if (!v.ok) continue;                                 // unverified is not good enough
+      // the second key: an independent reviewer, looking for ambiguity, bad options, the wrong form, anything unsuitable
+      const rv = await reviewQuestion(q, String((row as any).a ?? ""), String((row as any).m ?? ""),
+        Array.isArray((row as any).options) ? (row as any).options : undefined, String(ch.title ?? ""));
+      if (!rv.ok) { console.warn("held back by the reviewer:", rv.why); continue; }
       survivors.push(row);
     }
     rows.length = 0;
@@ -364,6 +368,7 @@ Deno.serve(async (req) => {
     let idx = maxRow?.idx ?? 0;
 
     let added = 0;
+    let seenPrompts: Set<string> | null = null;
     const drawn: Array<{ chapter: number; idx: number; prompt: string; what: string }> = [];
     for (const row of rows) {
       idx += 1;
@@ -371,11 +376,16 @@ Deno.serve(async (req) => {
       const fig = rowAny?.fig && typeof rowAny.fig === "object" ? rowAny.fig : null;
       if (fig && fig.what) drawn.push({ chapter: ch.n, idx, prompt: String(row.q), what: String(fig.what) });
 
-      // a question already in the bank is skipped, not added again
+      // a question already in the bank is skipped, not added again — also when only spacing, capitals or
+      // punctuation differ (the same question with new numbers is a new question, and is kept)
       const prompt = String(row.q).trim();
-      const { data: already } = await admin.from("problems").select("idx")
-        .eq("chapter", ch.n).eq("prompt", prompt).maybeSingle();
-      if (already) { idx -= 1; continue; }
+      const sameText = (t: string) => String(t ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (!seenPrompts) {
+        const { data: ex } = await admin.from("problems").select("prompt").eq("chapter", ch.n).limit(2000);
+        seenPrompts = new Set(((ex ?? []) as any[]).map((r) => sameText(r.prompt)));
+      }
+      if (seenPrompts.has(sameText(prompt))) { idx -= 1; continue; }
+      seenPrompts.add(sameText(prompt));
 
       const { error } = await admin.from("problems").insert({
         chapter: ch.n, idx, prompt,

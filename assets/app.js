@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.118.0";
+import * as data from "./data.js?v=3.119.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.118.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.119.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -706,6 +706,22 @@ async function goLanding() {
       <div class="erow"><span>${esc(leftWord(e))}</span></div>
     </button>`;
   }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+}
+
+/* "Something wrong with this question?" — off his list at once, onto the parent's review list with his reason */
+function reportOpen() {
+  const box = $("reportBox");
+  if (!box) return;
+  box.innerHTML = ["The answer is wrong", "Something is missing", "I can't understand the words", "The picture is wrong"]
+    .map((r) => `<button class="ghost small" data-action="reportSend" data-a0="${esc(r)}">${esc(r)}</button>`).join(" ");
+}
+async function reportSend(reason) {
+  const q = S.script?.[S.si]?.data;
+  if (!q?.chapter) return;
+  const { error } = await sb.rpc("report_question", { p_chapter: q.chapter, p_idx: q.idx, p_reason: reason });
+  $("reportBox").innerHTML = error ? `<span class="sub">That did not go through: ${esc(error.message)}</span>`
+    : `<span class="sub">Thanks — it has gone to your parent to check, and you won't see it again until it's fixed.</span>`;
+  if (!error) { setTimeout(() => { S.si += 1; nextStep(); }, 1200); }
 }
 
 /* TODAY'S PLAN — what to do today and why, worked out from the time left and how he is doing (today_plan()).
@@ -4778,7 +4794,8 @@ function showQuestion(q) {
       <button class="go small" id="chk" data-action="check">Check</button>
     </div>
     <div class="timer" id="qtimer">0:00</div>
-    <div id="qfb"></div>`;
+    <div id="qfb"></div>
+    <div class="reportRow"><button class="linkish" data-action="reportOpen">Something wrong with this question?</button><div id="reportBox"></div></div>`;
   $("chatWrap").appendChild(el);
   stickBottom();
   paintOptions(q);
@@ -5801,6 +5818,9 @@ registerActions({
   roughWrote: () => { const q = S.script?.[S.si]?.data; if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; } return check(); },
   roughSkip: () => check(),
   startWarmup: () => startWarmup(),
+  planTalk: (el) => planTalk(el.dataset.a0, el.dataset.a1),
+  reportOpen: () => reportOpen(),
+  reportSend: (el) => reportSend(el.dataset.a0),
   warmupCheck: () => warmupCheck(),
   warmupReveal: () => warmupReveal(),
   warmupSelf: (el) => warmupSelf(el),
@@ -5928,7 +5948,7 @@ api = {
   signIn, signOut, goLanding, openTrack, openChapter, startSession, check, advance, nextStep, drawFigure, revealExample, sendMe, endSession, uploadWorking,
   startQuiz, submitTest,
   goParent, goHome, openUpload, closeUpload, submitUpload, openParentChat, sendParent, parentWeekly, resetProgress, paintJobBanner,
-  askCoachWhatNow, runCoachPlan, planTalk, scanContent, applyContent, forgotPassword, saveNewPassword,
+  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
   openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount

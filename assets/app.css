@@ -1048,3 +1048,8 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .planRow.isDone .planTick { background: var(--good); border-color: var(--good); }
 .planWhy { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .planDone { color: var(--good); font-size: 13px; white-space: nowrap; }
+
+/* "Something wrong with this question?" */
+.reportRow { margin-top: 8px; }
+.reportRow .linkish { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.reportRow #reportBox { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

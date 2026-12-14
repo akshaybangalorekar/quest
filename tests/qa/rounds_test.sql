@@ -190,6 +190,27 @@ begin
   update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 20 where student_id = c and exam ~* 'camberwell|aas';
   perform pg_temp.as_user(p);
   perform pg_temp.check('plan: the parent sees the same plan', today_plan()->>'phase' = 'strengthen' and today_plan()->>'headline' ~ '20 days|19 days');
+  -- he does not practise every day: after a gap the plan welcomes him back, starts with a review, keeps it short
+  perform pg_temp.as_user(c);
+  update attempts set created_at = created_at - interval '12 days' where student_id = c;
+  update table_drill set at = at - interval '12 days' where student_id = c;
+  perform pg_temp.check('gap: after days away the plan says welcome back', today_plan()->>'headline' ~ '^Welcome back');
+  perform pg_temp.check('gap: it starts with a short review of the last topic',
+    exists (select 1 from json_array_elements(today_plan()->'items') x where x->>'kind' = 'review'));
+  perform pg_temp.check('gap: the day stays short after a gap', (today_plan()->>'minutes')::int <= 50);
+  perform pg_temp.as_user(p);
+  perform pg_temp.check('pace: the parent sees the pace against the days left', today_plan()->'pace'->>'note' ~ 'sessions before');
+  -- "something wrong with this question?": off his list at once, onto the parent's review list
+  perform pg_temp.as_user(c);
+  perform report_question((select chapter from problems where status in ('cleared','provisional') order by chapter, idx limit 1),
+                          (select idx from problems where status in ('cleared','provisional') order by chapter, idx limit 1), 'QA: the answer looks wrong');
+  perform pg_temp.check('report: the question is taken off his list',
+    (select status from problems p2 join question_reports r on r.chapter = p2.chapter and r.idx = p2.idx where r.reason = 'QA: the answer looks wrong' limit 1) = 'failed');
+  perform pg_temp.check('report: it is on the parent''s review list with his reason',
+    (select needs_parent(p2.status, p2.paper_id) and p2.status_note like 'Reported by%' from problems p2 join question_reports r on r.chapter = p2.chapter and r.idx = p2.idx
+      where r.reason = 'QA: the answer looks wrong' limit 1));
+  perform pg_temp.check('top-up: new questions are asked for below 20', pg_get_functiondef('public.run_topup(int)'::regprocedure) ~ 'else 20 end');
+  perform pg_temp.check('top-up: an answer pokes the top-up', exists (select 1 from pg_trigger where tgname = 'topup_after_answer'));
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);
