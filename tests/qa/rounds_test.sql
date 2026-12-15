@@ -211,6 +211,16 @@ begin
       where r.reason = 'QA: the answer looks wrong' limit 1));
   perform pg_temp.check('top-up: new questions are asked for below 20', pg_get_functiondef('public.run_topup(int)'::regprocedure) ~ 'else 20 end');
   perform pg_temp.check('top-up: an answer pokes the top-up', exists (select 1 from pg_trigger where tgname = 'topup_after_answer'));
+  -- the plan's weights come from evidence, each with a link, and from how he is doing in each part of the paper
+  perform pg_temp.check('evidence: every source has a link and says if it is official',
+    not exists (select 1 from json_array_elements(today_plan()->'basis'->'evidence') ev where coalesce(ev->>'url', '') !~ '^https://' or ev->>'kind' is null));
+  perform pg_temp.check('evidence: the parts of the paper and how he is doing in each are shown',
+    json_array_length(today_plan()->'basis'->'sections') > 0 and (today_plan()->'basis'->'sections'->0)::jsonb ? 'strong');
+  perform pg_temp.check('evidence: a day is between 30 and 75 minutes', (today_plan()->'basis'->>'daily_minutes')::int between 30 and 75);
+  perform pg_temp.check('evidence: a longer part of the paper counts at least as much as a shorter one',
+    (select coalesce(bool_and(case when (s1->>'minutes')::int > (s2->>'minutes')::int then (s1->>'weight')::numeric >= (s2->>'weight')::numeric else true end), true)
+       from json_array_elements(today_plan()->'basis'->'sections') s1, json_array_elements(today_plan()->'basis'->'sections') s2
+      where s1->>'minutes' is not null and s2->>'minutes' is not null));
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);

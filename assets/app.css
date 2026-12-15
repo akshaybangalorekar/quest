@@ -1053,3 +1053,9 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .reportRow { margin-top: 8px; }
 .reportRow .linkish { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
 .reportRow #reportBox { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+/* how the plan is worked out: his parts of the paper, and the sources with links */
+.basis summary { cursor: pointer; font-weight: 600; margin-top: 10px; }
+.evRow { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.evKind { flex: 0 0 auto; align-self: flex-start; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--ghost, #EDE9DF); color: var(--muted); }
+.evKind.isOfficial { background: #E3EDE1; color: var(--good); }

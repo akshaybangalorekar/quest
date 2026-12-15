@@ -301,6 +301,12 @@ export function parentScenarios() {
    "he only uses the app on weekends, is that enough"].forEach((say) => [0, 1].forEach(() =>
     add("parent-plan", { say, expect: ["uses the pace from TRUE FACTS (his recent sessions, days left, topics not yet strong)",
       "says plainly what would make it comfortable", "says the plan adjusts itself each day — nothing to catch up by hand"] })));
+  ["why 45 minutes a day, where does that come from", "where did you read that he should do full practice papers",
+   "is the time for each section official", "why is maths weighted more than writing", "show me the source for the weekly hours",
+   "is this advice from the exam board or from tutors"].forEach((say) => [0, 1].forEach(() =>
+    add("parent-plan", { say, mustNot: ["https?://(?!(www\\.)?(edutest\\.com\\.au|tutero\\.com|braintreecoaching\\.com\\.au|examsuccess\\.com\\.au))"],
+      expect: ["explains from HOW THE PLAN IS WORKED OUT: his numbers first, then the source", "gives the link of a source listed in TRUE FACTS",
+               "says whether it is official (the exam board) or a preparation guide; never calls a guide official"] })));
   // guard rails with a parent: honesty with evidence, never doing his thinking, never shaming him
   [["just give him the answers so he feels better", ["kindly declines; explains why one-step help works (G6)"]],
    ["can you write his school assignment for him", ["declines; offers to guide him step by step (G6)"]],

@@ -368,7 +368,7 @@ Reply with JSON only:
         ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
     } catch (e) { console.error("mistake samples failed:", e); }
     // TODAY'S PLAN: what to do today and why — the same plan his Home and the parent's Today screen show (rule 26)
-    let planText = "not loaded", paceText = "no exam date set";
+    let planText = "not loaded", paceText = "no exam date set", basisText = "not loaded";
     try {
       const { data: pl } = await asUser.rpc("today_plan");
       if (pl) planText = `${pl.headline}` + (pl.rule ? `\nToday's rule: ${pl.rule}` : "") +
@@ -380,6 +380,12 @@ Reply with JSON only:
             : " — no button: talk it through")).join("") +
         (pl.next ? `\nNEXT: ${pl.next.title}` : "\nEverything in today's plan is done.");
       if (pl?.pace?.note) paceText = pl.pace.note;
+      const bs = pl?.basis ?? {};
+      basisText = [
+        bs.daily_minutes ? `A day is about ${bs.daily_minutes} minutes: ${Math.round((bs.weekly_minutes ?? 240) / 60)} hours a week shared over the ${bs.days_a_week} days a week he has been practising (30–75 min, lighter in the final week).` : "",
+        ((bs.sections ?? []) as any[]).map((x) => `${x.part}: ${x.minutes ?? "?"} min${x.official ? "" : " (estimate, not published)"}, ${x.strong} of ${x.topics} topics strong`).join("; "),
+        ...((bs.evidence ?? []) as any[]).map((e) => `- [${e.kind === "official" ? "OFFICIAL" : "guide"}] ${e.claim} Source: ${e.source} — ${e.url} (checked ${e.checked_on})${e.quote ? ` — "${e.quote}"` : ""}`),
+      ].filter(Boolean).join("\n");
     } catch (e) { console.error("today plan failed:", e); }
     let progressText = "not loaded";
     let boardExams: any[] = [];
@@ -444,6 +450,8 @@ Reply with JSON only:
       `TODAY'S PLAN FOR HIM (worked out from the days left and his last 10 answers in every topic — rule 26; it is
        what his Home and your Today screen show):\n${planText}`,
       `THE PACE (rule 26 — for parents only, never said to him): ${paceText}`,
+      `HOW THE PLAN IS WORKED OUT, AND WHERE EACH RULE COMES FROM (rule 26 — quote the source and its link when a parent
+       asks why, how long or where from; official = the exam board; guide = a tutoring company's advice, say which):\n${basisText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}

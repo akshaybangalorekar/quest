@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.119.0";
+import * as data from "./data.js?v=3.120.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.119.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.120.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -752,7 +752,28 @@ function planHtml(p, readOnly) {
     <div class="planHead">${esc(p.headline ?? "")}</div>
     ${p.rule ? `<div class="planRule"><b>Today's rule:</b> ${esc(p.rule)}</div>` : ""}
     ${items.length ? items.map(row).join("") : `<div class="sub">Nothing planned today.</div>`}
-    ${items.length ? `<div class="sub" style="margin-top:6px">${left ? `${left} of ${items.length} still to do · about ${p.minutes} minutes in all` : "All done for today — well worked."}</div>` : ""}`;
+    ${items.length ? `<div class="sub" style="margin-top:6px">${left ? `${left} of ${items.length} still to do · about ${p.minutes} minutes in all` : "All done for today — well worked."}</div>` : ""}
+    ${readOnly && !S.preview ? basisHtml(p) : ""}`;
+}
+/* for a parent: how the plan is worked out, from his own results and from what the exam board and the guides say — with links */
+function basisHtml(p) {
+  const b = p.basis ?? {};
+  const secs = b.sections ?? [], ev = b.evidence ?? [];
+  if (!secs.length && !ev.length) return "";
+  const pct = (w) => w ? `${Math.round(w * 100)}%` : "—";
+  const total = secs.reduce((t, x) => t + (x.minutes || 0), 0);
+  const rows = secs.map((x) => `<tr><td>${esc(x.part)}</td><td>${x.minutes ? `${x.minutes} min${x.official ? "" : "<sup>e</sup>"}` : "—"}</td>
+      <td>${total && x.minutes ? Math.round((100 * x.minutes) / total) + "%" : "—"}</td><td>${x.topics ? `${x.strong} of ${x.topics} strong` : "—"}</td></tr>`).join("");
+  const kind = (k) => k === "official" ? "Official" : k === "forum" ? "Parents' forum" : "Preparation guide";
+  return `<details class="eFold basis"><summary>How this plan is worked out — and where it comes from</summary>
+    <div class="sub" style="margin:8px 0">From his results: each topic's label comes from his last 10 answers. From the time left: the nearer an exam, the more its topics count. From the paper: a bigger part of ${esc(b.exam ?? "the paper")} counts for more, and a part where most topics are already strong counts half.
+      ${b.daily_minutes ? ` A day is about ${b.daily_minutes} minutes: about ${Math.round((b.weekly_minutes ?? 240) / 60)} hours a week, shared over the ${b.days_a_week} days a week he has been practising (30 to 75 minutes; lighter in the final week).` : ""}</div>
+    ${rows ? `<table class="ptable"><tr><th>Part of ${esc(b.exam ?? "the paper")}</th><th>Time</th><th>Share</th><th>Him now</th></tr>${rows}</table>
+      ${secs.some((x) => !x.official) ? `<div class="estNote"><sup>e</sup> not published by the exam board: an estimate from a preparation guide.</div>` : ""}` : ""}
+    ${ev.map((e) => `<div class="evRow"><span class="evKind ${e.kind === "official" ? "isOfficial" : ""}">${esc(kind(e.kind))}</span>
+        <div><div>${esc(e.claim)}</div>${e.quote ? `<div class="sub">“${esc(e.quote)}”</div>` : ""}
+        <div class="sub"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.source)}</a> · checked ${esc(e.checked_on)}</div></div></div>`).join("")}
+  </details>`;
 }
 /* "Fix a habit" in the plan: Ananya opens with one question where that slip is easy to make, and asks for the working */
 function planTalk(kind, what) {

@@ -63,7 +63,9 @@ let planFacts = "";
     (pl.items ?? []).map((it, k) => ` ${k + 1}. ${it.finished ? "[done] " : ""}${it.title} (about ${it.minutes} min) — why: ${it.why}.`).join("") +
     (pl.next ? ` NEXT: ${pl.next.title}.` : " Everything is done today.");
   save(`${who}-plan.txt`, planFacts);
-  if (who === "parent") facts += `\n${planFacts}\nTHE PACE: ${pl.pace?.note ?? "no exam date set"}`;
+  if (who === "parent") facts += `\n${planFacts}\nTHE PACE: ${pl.pace?.note ?? "no exam date set"}\nHOW THE PLAN IS WORKED OUT: a day is ${pl.basis?.daily_minutes ?? "?"} min; ` +
+    (pl.basis?.sections ?? []).map((x) => `${x.part} ${x.minutes ?? "?"} min${x.official ? "" : " (estimate)"} ${x.strong}/${x.topics} strong`).join("; ") + "\nSOURCES: " +
+    (pl.basis?.evidence ?? []).map((e) => `[${e.kind}] ${e.claim} ${e.url}`).join(" | ");
 }
 
 const DAYS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
