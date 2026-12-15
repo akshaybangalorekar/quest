@@ -54,7 +54,9 @@ HOW REAL PAGES LOOK — read them the way a teacher would:
   If you cannot tell which block is for this question, set "ask" to one short question ("I can see working for 2, 3
   and 4 — which one is this question?"). If none of the page is for this question, set "ask" to say so kindly and ask
   for the right page. Fill "found" with the label you matched ("Q3"), or "".
-- Crossed-out or rubbed-out lines are not his working: read the last version that is not struck through.
+- Crossed-out or rubbed-out lines are not his working: read the last version that is not struck through. If he
+  crossed out a RIGHT line and kept a wrong one, that is the slip: say his crossed-out line was right, and point to
+  the line he kept instead.
 - Arrows, boxes and circles show his order and his final answer. Working may run down the margin or across columns.
 - Vertical sums (column addition, subtraction, long multiplication, bus-stop division) and stacked fractions are
   normal: read carries and borrows, they are where slips hide.
@@ -64,6 +66,11 @@ HOW REAL PAGES LOOK — read them the way a teacher would:
   bottom of your working — can you send the whole of it?").
 - Sideways or upside-down photos, shadows, a thumb at the edge: read what you can. Only if the working itself
   cannot be read is it "unreadable".
+- "ask" is ONLY for these three: you cannot tell which working is for this question, one digit that decides it is
+  unreadable, or the part you need is cut off (or not on the page). Everything else — including a question that makes
+  him think — goes in "probe". If you can read the working, judge it: never ask him to explain first.
+- "probe" is exactly ONE question, one sentence, ending with a question mark. Never two questions.
+- If only the answer is written (no steps), say so kindly in whats_right and use probe to ask for the steps.
 - If the working is right all the way, say so in whats_right, set look_at to "", and make probe "What is your final answer?"
 - If the photo is unreadable, set "unreadable": true and say in whats_right what you could not read.
 - Warm, plain, short (under 40 words a field). Australian spelling. Do not bring up being an AI (if asked, say honestly that you are an AI coach).
@@ -115,6 +122,11 @@ Deno.serve(async (req) => {
     let fb: any;
     try { fb = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); }
     catch { return json({ error: "could not read the working clearly" }, 422); }
+    // one question, never two (he answers the last one and skips the first)
+    if ((String(fb.probe ?? "").match(/\?/g) ?? []).length > 1) {
+      const qs = String(fb.probe).match(/[^?]*\?/g) ?? [];
+      fb.probe = (qs.find((q) => q.trim().length > 12) ?? qs[0] ?? fb.probe).trim();
+    }
 
     // the answer never reaches him in what he is shown, even if the model slipped it in
     const ans = method.match(/\(answer: ([^)]+)\)/)?.[1]?.trim();

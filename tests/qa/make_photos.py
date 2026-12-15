@@ -205,7 +205,7 @@ for n, q, lines, slip, ans in [
     ("work_calc", TRI, ["Area = 1/2 x base x height", "= 1/2 x 14 x 9", "= 1/2 x 136", "= 68 cm2"], "a calculation slip: 14 × 9 is not 136 (method right)", "63"),
     ("work_copy", ORD, ["61 x 3 = 183", "24 / 6 = 4", "48 + 183 - 4 = 227"], "copied 16 from the question as 61", "92"),
     ("work_onlyanswer", SPD, ["62.5 km/h"], "only the answer is written — no steps to check", "60")]:
-    work_page(n, lines, kind="neat"); work(n, q, "slip", slip, ans)
+    work_page(n, lines, kind="neat"); work(n, q, "ask_or_slip" if n == "work_onlyanswer" else "slip", slip, ans)
 for n, q, lines, ans in [("right_area", RECT, ["12 x 8", "= 96", "area = 96 m2"], "96"),
                          ("right_mean", MEAN, ["total = 5 x 16 = 80", "12+15+19+22 = 68", "80 - 68 = 12"], "12")]:
     work_page(n, lines, kind="neat"); work(n, q, "right", "all right", ans)

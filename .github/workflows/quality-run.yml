@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: "all | behaviour | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
+        description: "sample (quick: 2 of every kind, ~30 min) | all (everything) | behaviour | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
         required: true
         default: all
 
@@ -63,19 +63,27 @@ jobs:
           psql "$NEW_DB" -v ON_ERROR_STOP=1 -q -v child="$CHILD_ID" -v parent="$PARENT_ID" -v run="$GITHUB_RUN_ID" -f tests/qa/setup.sql
           python3 tests/qa/make_files.py "$QA_FILES"
       - name: Labels, new rounds and "what changed" (database checks, rolled back)
-        if: contains(fromJSON('["all","behaviour","rounds"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","behaviour","rounds"]'), env.WHICH)
         continue-on-error: true
         run: |
           . "$QA_OUT/ids.sh"
           psql "$NEW_DB" -v child="$CHILD_ID" -v parent="$PARENT_ID" -f tests/qa/rounds_test.sql 2>&1 | tee "$QA_OUT/rounds.txt"
           test "${PIPESTATUS[0]}" = 0
       - name: Ananya's manual is the one in force, and what he says — submit words, pauses, filler (no AI calls)
-        if: contains(fromJSON('["all","behaviour","speech"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","behaviour","speech"]'), env.WHICH)
         continue-on-error: true
         run: |
           python3 tools/build_manual.py --check 2>&1 | tee "$QA_OUT/log-manual.txt"; m=${PIPESTATUS[0]}
           node tests/qa/speech_unit.mjs 2>&1 | tee "$QA_OUT/log-speech.txt"; s=${PIPESTATUS[0]}
           test "$m" = 0 && test "$s" = 0
+      - name: Coach — a sample of every kind of conversation (2 of each group, child, parent and other parts)
+        if: env.WHICH == 'sample'
+        continue-on-error: true
+        run: |
+          QA_SAMPLE=2 node tests/qa/coach_run.mjs child 2>&1 | tee "$QA_OUT/log-coach_run-child.txt"; c=${PIPESTATUS[0]}
+          QA_SAMPLE=2 node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent.txt"; p=${PIPESTATUS[0]}
+          QA_SAMPLE=2 node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; x=${PIPESTATUS[0]}
+          test "$c" = 0 && test "$p" = 0 && test "$x" = 0
       - name: Coach — how he really behaves (speaking, rushing, rough work, what next, guard rails)
         if: env.WHICH == 'behaviour'
         continue-on-error: true
@@ -96,17 +104,18 @@ jobs:
         continue-on-error: true
         run: node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Photos of his page — stuck questions and his working
-        if: contains(fromJSON('["all","behaviour","photos"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","behaviour","photos"]'), env.WHICH)
         continue-on-error: true
         run: |
           python3 tests/qa/make_photos.py qa-photos
+          if [ "$WHICH" = "sample" ]; then export QA_SAMPLE=1; fi
           QA_PHOTOS=qa-photos node tests/qa/photo_run.mjs 2>&1 | tee "$QA_OUT/log-photo_run.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — child
-        if: contains(fromJSON('["all","ui","ui-child"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","ui","ui-child"]'), env.WHICH)
         continue-on-error: true
         run: node tests/qa/ui_run.mjs child 2>&1 | tee "$QA_OUT/log-ui_run-child.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — parent
-        if: contains(fromJSON('["all","ui","ui-parent"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","ui","ui-parent"]'), env.WHICH)
         continue-on-error: true
         run: node tests/qa/ui_run.mjs parent 2>&1 | tee "$QA_OUT/log-ui_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Uploads — one file, several files, photo, HTML, PDF, TXT

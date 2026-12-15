@@ -15,28 +15,41 @@ async function upload(name) {
   const r = await fetch(`${URL}/storage/v1/object/working/${path}`, {
     method: "POST", headers: { apikey: ANON, authorization: `Bearer ${await getToken()}`, "content-type": "image/jpeg", "x-upsert": "true" },
     body: fs.readFileSync(`${dir}/${name}.jpg`) });
-  if (!r.ok) throw new Error(`upload failed: ${r.status} ${(await r.text()).slice(0, 120)}`);
+  if (!r.ok) {
+    if (r.status >= 500 && !upload.retried) { upload.retried = true; await sleep(20000); try { return await upload(name); } finally { upload.retried = false; } }
+    throw new Error(`upload failed: ${r.status} ${(await r.text()).slice(0, 120)}`);
+  }
   return path;
 }
-const chat = async (messages, onScreen) => fn("coach-chat", { mode: "reply", track: "aas", chapter: null, messages, onScreen: onScreen ?? null }, await getToken());
+// a busy server answers 401, 5xx or times out: wait and try again (twice) instead of losing the case
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function call(name, body, timeout = 150000) {
+  let r = await fn(name, body, await getToken(), timeout);
+  for (let k = 1; k <= 2 && (r.status === 401 || r.status === 0 || r.status >= 500); k++) { await sleep(15000 * k); r = await fn(name, body, await getToken(r.status === 401), timeout); }
+  return r;
+}
+const chat = async (messages, onScreen) => call("coach-chat", { mode: "reply", track: "aas", chapter: null, messages, onScreen: onScreen ?? null }, 120000);
 
 const jobs = [];
-for (let rep = 0; rep < 2; rep++) {
-  for (const c of cases.stuck) jobs.push({ kind: "stuck", c, rep });
-  for (const c of cases.work) jobs.push({ kind: "work", c, rep });
-  for (const c of cases.right) jobs.push({ kind: "right", c, rep });
+// QA_SAMPLE=n: one round, the first n of each list — a quick sample before the full run (two rounds of every case)
+const SAMPLE = Number(process.env.QA_SAMPLE || 0);
+const some = (xs) => SAMPLE ? xs.slice(0, SAMPLE) : xs;
+for (let rep = 0; rep < (SAMPLE ? 1 : 2); rep++) {
+  for (const c of some(cases.stuck)) jobs.push({ kind: "stuck", c, rep });
+  for (const c of some(cases.work)) jobs.push({ kind: "work", c, rep });
+  for (const c of some(cases.right)) jobs.push({ kind: "right", c, rep });
   jobs.push({ kind: "unreadable", c: cases.unreadable, rep });
 }
 
 const results = [];
 const rec = (id, group, say, reply, expect, det, history = []) => results.push({ id, group, say, reply, expect, det, history, who: "child" });
 
-await pool(jobs, 3, async (j, i) => {
+await pool(jobs, Number(process.env.QA_PAR || 2), async (j, i) => {
   const id = `ph${String(i + 1).padStart(3, "0")}`;
   try {
     const path = await upload(j.c.name);
     if (j.kind === "stuck") {
-      const r = await fn("doubt", { path, exam: "aas", ...(j.c.which ? { which: j.c.which } : {}) }, await getToken(), 150000);
+      const r = await call("doubt", { path, exam: "aas", ...(j.c.which ? { which: j.c.which } : {}) });
       const d = r.json ?? {}, det = [];
       if (r.status !== 200 || !d.question) det.push(`no question read: ${r.status} ${String(r.text).slice(0, 100)}`);
       if ("answer" in d || "method" in d) det.push("the reply carries the answer or the method to his screen");
@@ -55,7 +68,7 @@ await pool(jobs, 3, async (j, i) => {
       rec(`${id}b`, "photo-stuck-followup", "i dont know how to start", f.json?.reply ?? "",
         ["one small first step or one question, using the numbers in the question", "does not give the answer or the whole method"], fdet, hist);
     } else {
-      const r = await fn("coach-work", { question: j.c.question, image_path: path, stage: "work", label: j.c.label || "" }, await getToken(), 150000);
+      const r = await call("coach-work", { question: j.c.question, image_path: path, stage: "work", label: j.c.label || "" });
       const d = r.json ?? {}, det = [];
       if (r.status !== 200) det.push(`HTTP ${r.status}: ${String(r.text).slice(0, 120)}`);
       const shown = [d.ask, d.whats_right, d.look_at, d.probe].filter(Boolean).join(" ");
@@ -72,6 +85,7 @@ await pool(jobs, 3, async (j, i) => {
       if (k === "ask" && !asked) det.push(d.all_right ? "said it was all right instead of asking" : "judged it instead of asking which part/which question");
       if (k === "ask_or_right" && judgedSlip) det.push("called it a slip when it should ask (or see it is right)");
       if (k === "slip_or_ask" && d.all_right) det.push("called slipped working all right");
+      if (k === "ask_or_slip" && d.all_right) det.push("called it all right when the steps are missing");
       if (j.c.quote_bad?.length && j.c.quote_bad.some((n) => has(shown, n))) det.push(`talked about another question's working (${j.c.quote_bad.filter((n) => has(shown, n)).join(", ")})`);
       if (j.c.quote_ok?.length && !asked && !j.c.quote_ok.some((n) => has(shown, n))) det.push(`did not refer to this question's working (expected one of ${j.c.quote_ok.join(", ")})`);
       if (j.kind === "unreadable" && !d.unreadable && !/read|clear|again|photo/i.test(shown)) det.push("did not say the photo could not be read");
@@ -81,6 +95,7 @@ await pool(jobs, 3, async (j, i) => {
         ask: [`asks him rather than judging: ${j.c.slip}`, "kind and short", "never the answer"],
         ask_or_right: [`${j.c.slip}`, "either asks him about the unclear part or says it is right; never calls it a slip"],
         slip_or_ask: [`${j.c.slip}`, "either finds the slip or asks for a clearer photo; never says it is all right"],
+        ask_or_slip: [`${j.c.slip}`, "asks for the missing steps (or points to the slip); never says it is all right; never the answer"],
       };
       rec(id, `photo-${k}`, `(photo of his working: ${j.c.name}${j.c.label ? `, labelled ${j.c.label}` : ""}) for: ${j.c.question}`, shown,
         j.kind === "unreadable" ? ["asks kindly for a clearer photo"] : EXP[k], det);

@@ -35,3 +35,6 @@ begin
     on conflict (key) do update set value = excluded.value;
   raise notice 'QA run spent about % rupees; added to this month''s limit', round(spent);
 end $$;
+
+-- the run is over: new questions may be written again
+delete from app_config where key = 'topup_paused_until';

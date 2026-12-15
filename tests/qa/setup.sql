@@ -23,3 +23,8 @@ alter table public.qa_snapshot enable row level security;
 delete from public.qa_snapshot where true;
 insert into public.qa_snapshot select chapter, max(idx) from problems group by chapter;
 select 'set up' as qa;
+
+-- while the quality run is going, no new questions are written (they would compete with the tests for the database);
+-- teardown lifts the pause, and it runs out by itself after 7 hours if teardown never runs
+insert into app_config (key, value) values ('topup_paused_until', (now() + interval '7 hours')::text)
+  on conflict (key) do update set value = excluded.value;

@@ -11,6 +11,8 @@ const token = await getToken();
 let list = who === "child" ? allChild() : who === "sections" ? sectionScenarios() : parentScenarios();
 // QA_GROUPS=spoken,rough-work,... runs only those groups (a "match the start of the name" list)
 if (process.env.QA_GROUPS) { const g = process.env.QA_GROUPS.split(",").map((x) => x.trim()).filter(Boolean); list = list.filter((s) => g.some((x) => String(s.group).startsWith(x))); }
+// QA_SAMPLE=2: a quick sample — the first 2 of every group, so every kind of behaviour is touched before a full run
+if (process.env.QA_SAMPLE) { const n = Number(process.env.QA_SAMPLE), seen = {}; list = list.filter((s) => (seen[s.group] = (seen[s.group] ?? 0) + 1) <= n); }
 if (limit) list = list.slice(0, limit);
 
 // the true facts a parent's answer is checked against, read the same way the screens read them
@@ -109,7 +111,9 @@ function deterministic(s, res) {
 }
 
 const t0 = Date.now();
-const results = await pool(list, Number(process.env.QA_PAR || 6), async (s, i) => {
+const PAR = Number(process.env.QA_PAR || 3);           // 3 at a time, with a pause after each (lib.mjs pool): never overloads the database
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let raw = await pool(list, PAR, async (s, i) => {
   const messages = [...(s.history ?? []).map((m) => ({ role: m.role === "coach" ? "coach" : "atharv", content: m.content })),
                     ...(s.say ? [{ role: "atharv", content: s.say }] : [])];
   const body = s.mode === "writing"
@@ -118,18 +122,24 @@ const results = await pool(list, Number(process.env.QA_PAR || 6), async (s, i) =
     ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
     : { mode: "parent", messages: [{ role: "atharv", content: s.say }] };
   let res = await fn("coach-chat", body, await getToken());
-  if (res.status === 401) res = await fn("coach-chat", body, await getToken(true));        // the login ran out: renew it
-  if (res.status === 0 || res.status >= 500) res = await fn("coach-chat", body, await getToken());   // one retry on a network fault
+  // a busy server answers 401, 5xx or times out: wait, then try again (twice), instead of losing the scenario
+  for (let k = 1; k <= 2 && (res.status === 401 || res.status === 0 || res.status >= 500); k++) {
+    await sleep(15000 * k);
+    res = await fn("coach-chat", body, await getToken(res.status === 401));
+  }
   if (i % 50 === 0) console.log(`${who} ${i}/${list.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
   return { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
            reply: s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : (res.json?.reply ?? ""),
            start: res.json?.start ?? null, status: res.status, ms: res.ms, det: deterministic(s, res), who: s.who };
 });
+// a scenario that could not run at all is a failure of that scenario, never the end of the run
+const results = raw.map((r, i) => r && r.id ? r : { id: list[i].id, group: list[i].group, say: list[i].say, history: list[i].history,
+  expect: list[i].expect, reply: "", start: null, status: 0, ms: 0, det: [`could not run: ${r?.error ?? "unknown"}`], who: list[i].who });
 
 // grading, 6 replies per call
 const batches = [];
 for (let i = 0; i < results.length; i += 6) batches.push(results.slice(i, i + 6));
-await pool(batches, Number(process.env.QA_PAR || 6), async (b) => {
+await pool(batches, PAR, async (b) => {
   const items = b.filter((r) => r.reply).map((r) => ({ id: r.id, who: r.who, history: r.history, say: r.say || "(new session — he has not spoken yet)",
     reply: r.reply, expect: r.expect, facts: who === "parent" ? facts : /^(plan|guard)/.test(String(r.group)) ? planFacts : undefined }));
   if (!items.length) return;
