@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.117.0";
+import * as data from "./data.js?v=3.119.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.117.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.119.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -691,11 +691,8 @@ async function goLanding() {
   const myName = c.name ?? S.TR?.student?.name ?? S.profile?.name ?? "";
   $("hello").textContent = myName ? `Hello, ${myName}` : "Hello";
   askCoachWhatNow();
+  paintPlan($("planCard"), false);
   const b = await loadBoard();
-  sb.rpc("practice_status").then(({ data }) => {
-    const n = data?.today?.tables ?? 0;
-    if ($("wuState")) $("wuState").textContent = n ? `· done today: ${data.today.right} of ${n} tables right` : "· tables to 30 and formulas · about 3 minutes";
-  });
   $("todayStats").innerHTML = statsHtml([[b.today?.answered ?? 0, "answered today"], [b.today?.right ?? 0, "right"],
     [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
   const exams = b.exams ?? [];
@@ -709,6 +706,60 @@ async function goLanding() {
       <div class="erow"><span>${esc(leftWord(e))}</span></div>
     </button>`;
   }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+}
+
+/* "Something wrong with this question?" — off his list at once, onto the parent's review list with his reason */
+function reportOpen() {
+  const box = $("reportBox");
+  if (!box) return;
+  box.innerHTML = ["The answer is wrong", "Something is missing", "I can't understand the words", "The picture is wrong"]
+    .map((r) => `<button class="ghost small" data-action="reportSend" data-a0="${esc(r)}">${esc(r)}</button>`).join(" ");
+}
+async function reportSend(reason) {
+  const q = S.script?.[S.si]?.data;
+  if (!q?.chapter) return;
+  const { error } = await sb.rpc("report_question", { p_chapter: q.chapter, p_idx: q.idx, p_reason: reason });
+  $("reportBox").innerHTML = error ? `<span class="sub">That did not go through: ${esc(error.message)}</span>`
+    : `<span class="sub">Thanks — it has gone to your parent to check, and you won't see it again until it's fixed.</span>`;
+  if (!error) { setTimeout(() => { S.si += 1; nextStep(); }, 1200); }
+}
+
+/* TODAY'S PLAN — what to do today and why, worked out from the time left and how he is doing (today_plan()).
+   His Home and the parent's Today screen draw the same plan from the same read; Ananya reads it too. */
+async function paintPlan(el, parent) {
+  if (!el) return;
+  const { data: p, error } = await sb.rpc("today_plan");
+  if (error || !p) { el.innerHTML = `<div class="sub">Today's plan could not be worked out just now.</div>`; return; }
+  S.todayPlan = p;
+  el.innerHTML = planHtml(p, parent || S.preview);
+}
+function planHtml(p, readOnly) {
+  const items = p.items ?? [];
+  const row = (it) => {
+    const done = !!it.finished;
+    const prog = it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target} done` : done ? " · done" : "";
+    const go = (cls, label) => `<button class="${cls} small" data-action="${esc(it.action)}"
+           ${it.a0 !== undefined ? `data-a0="${esc(String(it.a0))}"` : ""} ${it.a1 !== undefined ? `data-a1="${esc(String(it.a1))}"` : ""}>${label}</button>`;
+    // a finished warm-up or topic can be done again; everything else is simply done
+    const btn = readOnly ? "" : done ? `<span class="planDone">Done ✓</span>${/warmup|topic/.test(it.kind) ? " " + go("ghost", "Again") : ""}`
+      : go(it === items.find((x) => !x.finished) ? "go" : "ghost", "Start");
+    return `<div class="planRow${done ? " isDone" : ""}"><span class="planTick">${done ? "✓" : ""}</span>
+      <div style="flex:1;min-width:0"><b>${esc(it.title)}</b> <span class="sub">· about ${it.minutes} min${prog}</span>
+        <div class="planWhy">Why: ${esc(it.why ?? "")}</div></div>${btn}</div>`;
+  };
+  const left = items.filter((x) => !x.finished).length;
+  return `<div class="k">${readOnly ? "His plan for today" : "Today's plan"}</div>
+    <div class="planHead">${esc(p.headline ?? "")}</div>
+    ${p.rule ? `<div class="planRule"><b>Today's rule:</b> ${esc(p.rule)}</div>` : ""}
+    ${items.length ? items.map(row).join("") : `<div class="sub">Nothing planned today.</div>`}
+    ${items.length ? `<div class="sub" style="margin-top:6px">${left ? `${left} of ${items.length} still to do · about ${p.minutes} minutes in all` : "All done for today — well worked."}</div>` : ""}`;
+}
+/* "Fix a habit" in the plan: Ananya opens with one question where that slip is easy to make, and asks for the working */
+function planTalk(kind, what) {
+  S.greetNote = kind === "mistake"
+    ? `He tapped "Fix a habit: ${what}" in today's plan. Say hello in a few words, tell him why in one line (this kind of slip — ${what} — keeps coming back in his working), give ONE short question where that slip is easy to make, ask him to write each step (or send a photo of his working) before answering, then wait. Rules 23 and 25.`
+    : null;
+  return startSession();
 }
 
 async function askCoachWhatNow() {
@@ -3183,6 +3234,7 @@ async function goParent(opts) {
   if (!fresh) await loadParent();
   loadBoard().then((b) => { if ($("pFlight")) $("pFlight").innerHTML = roadHtml(b, false); });
   loadParentWriting();
+  paintPlan($("pPlan"), true);
   paintPractice($("pPractice"));
   if (!opts?.quiet) { show("parent"); S.view = "parent"; renderHard(); }
   const c = S.pctx ?? {};
@@ -4467,7 +4519,7 @@ async function startSession(chapterOverride, forceMode, mode) {
   const think = bubble("think", "…");
   const greet = await callCoach({
     mode: "greet",
-    note: chapterOverride
+    note: S.greetNote ? ((n) => { S.greetNote = null; return n; })(S.greetNote) : chapterOverride
       ? `He picked chapter ${chapterOverride} himself. Greet him, say you saw his pick, ask one warm check-in question, and wait.`
       : "He has just opened the chat. Greet him by name, pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.",
   });
@@ -4487,7 +4539,8 @@ function offerStart(start) {
   if (Number.isFinite(Number(start?.chapter)) && Number(start.chapter) > 0) S.chapter = Number(start.chapter);
   // the exam she is working on is the one in the header, never a leftover from an earlier screen
   if (start?.exam) { S.track = String(start.exam); paintExamTag?.("session"); }
-  S.planAction = { action: a, chapter: S.chapter, title: start?.title ?? "", minutes: Number(start?.minutes) || S.sitting?.minutes || 30 };
+  S.planAction = { action: a, chapter: S.chapter, title: start?.title ?? "", minutes: Number(start?.minutes) || S.sitting?.minutes || 30,
+                   exam: start?.exam ? String(start.exam) : S.track, part: Number(start?.part ?? 0) };
   // he sees the topic's name, never a chapter number
   const topic = start?.title ? String(start.title) : "";
   const label = a === "placement" ? "Start the check-in →"
@@ -4496,6 +4549,7 @@ function offerStart(start) {
     : a === "paper" || a === "mock" ? "Start the paper →"
     : a === "writing" ? (topic ? `Start writing: ${topic} →` : "Start writing →")
     : a === "warmup" ? "Start the warm-up →"
+    : a === "part" ? (topic ? `Start ${topic.replace(/^Timed: /, "the timed part: ")} →` : "Start the timed part →")
     : a === "resume" ? "Carry on where we stopped →"
     : topic ? `Start ${topic} →` : "Start →";
   const card = document.createElement("div");
@@ -4514,6 +4568,7 @@ async function beginPlanned() {
   if (p.action === "mock") return startMock();
   if (p.action === "writing") return openWriting(p.chapter, null, S.track);
   if (p.action === "warmup") return startWarmup();
+  if (p.action === "part") return startPart(p.exam, p.part);
   if (p.action === "paper") return startTest(null, 60);
   if (p.action === "quiz") return startTest(p.chapter || currentChapter(), 20);
   if (p.action === "resume" && restorableSession()) return resumeSession();
@@ -4739,7 +4794,8 @@ function showQuestion(q) {
       <button class="go small" id="chk" data-action="check">Check</button>
     </div>
     <div class="timer" id="qtimer">0:00</div>
-    <div id="qfb"></div>`;
+    <div id="qfb"></div>
+    <div class="reportRow"><button class="linkish" data-action="reportOpen">Something wrong with this question?</button><div id="reportBox"></div></div>`;
   $("chatWrap").appendChild(el);
   stickBottom();
   paintOptions(q);
@@ -5762,6 +5818,9 @@ registerActions({
   roughWrote: () => { const q = S.script?.[S.si]?.data; if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; } return check(); },
   roughSkip: () => check(),
   startWarmup: () => startWarmup(),
+  planTalk: (el) => planTalk(el.dataset.a0, el.dataset.a1),
+  reportOpen: () => reportOpen(),
+  reportSend: (el) => reportSend(el.dataset.a0),
   warmupCheck: () => warmupCheck(),
   warmupReveal: () => warmupReveal(),
   warmupSelf: (el) => warmupSelf(el),
@@ -5889,7 +5948,7 @@ api = {
   signIn, signOut, goLanding, openTrack, openChapter, startSession, check, advance, nextStep, drawFigure, revealExample, sendMe, endSession, uploadWorking,
   startQuiz, submitTest,
   goParent, goHome, openUpload, closeUpload, submitUpload, openParentChat, sendParent, parentWeekly, resetProgress, paintJobBanner,
-  askCoachWhatNow, runCoachPlan, scanContent, applyContent, forgotPassword, saveNewPassword,
+  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
   openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
