@@ -1,0 +1,40 @@
+# Photos of his page: 12/130 passed
+
+- **ph001 photo-stuck** — “(photo of: stuck1)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph002 photo-stuck** — “(photo of: stuck2)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph003 photo-stuck** — “(photo of: stuck3)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph002b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph004 photo-stuck** — “stuck4” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph001b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph003b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph006 photo-stuck** — “(photo of: stuck_which, he says “number 3”)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph007 photo-stuck** — “(photo of: stuck_screen)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph005 photo-stuck** — “(photo of: stuck_circled)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph007b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph008 photo-stuck** — “stuck_dark” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph006b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph009 photo-stuck** — “stuck_handcopy” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph005b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph011 photo-slip** — “(photo of his working: work_percent) for: A price rises from $24 to $30. What is the perce” → “Nice clear working — I can read every line. Before I check it: which price should the increase be compared to, the starting price or the new price?”
+  - asked instead of finding the slip: “Nice clear working — I can read every line. Before I check it: which price should the increase be co”; judge: Fails check (2): no specific line of his working is quoted as correct — only generic praise 'I can read every line'
+- **ph010 photo-slip** — “(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and” → “You wrote Area = base x height and worked out 14 x 9 = 126 — your multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is the question asking about, and does its area formula match the one yo”
+  - judge: Fails check (4): ends with two questions ('What shape...' and 'does its area formula match...'), not one
+- **ph010c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401
+- **ph012c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401

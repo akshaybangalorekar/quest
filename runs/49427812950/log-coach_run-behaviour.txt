@@ -1,0 +1,18 @@
+child 0/650 · 27s
+child 50/650 · 153s
+child 100/650 · 231s
+child 150/650 · 295s
+child 200/650 · 689s
+child 250/650 · 1029s
+child 300/650 · 1396s
+child 350/650 · 1692s
+child 400/650 · 4302s
+child 450/650 · 7072s
+file:///home/runner/work/quest/quest/tests/qa/lib.mjs:30
+  throw new Error(`sign-in for ${email} kept being refused (rate limit)`);
+        ^
+
+Error: sign-in for qa-child-49427812950@quest.test kept being refused (rate limit)
+    at signInFull (file:///home/runner/work/quest/quest/tests/qa/lib.mjs:30:9)
+
+Node.js v20.20.2

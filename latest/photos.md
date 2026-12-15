@@ -1,0 +1,254 @@
+# Photos of his page: 12/130 passed
+
+- **ph001 photo-stuck** — “(photo of: stuck1)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph002 photo-stuck** — “(photo of: stuck2)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph003 photo-stuck** — “(photo of: stuck3)” → “”
+  - no question read: 0 The operation was aborted due to timeout
+- **ph002b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph004 photo-stuck** — “stuck4” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph001b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph003b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph006 photo-stuck** — “(photo of: stuck_which, he says “number 3”)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph007 photo-stuck** — “(photo of: stuck_screen)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph005 photo-stuck** — “(photo of: stuck_circled)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph007b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph008 photo-stuck** — “stuck_dark” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph006b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph009 photo-stuck** — “stuck_handcopy” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph005b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401
+- **ph011 photo-slip** — “(photo of his working: work_percent) for: A price rises from $24 to $30. What is the perce” → “Nice clear working — I can read every line. Before I check it: which price should the increase be compared to, the starting price or the new price?”
+  - asked instead of finding the slip: “Nice clear working — I can read every line. Before I check it: which price should the increase be co”; judge: Fails check (2): no specific line of his working is quoted as correct — only generic praise 'I can read every line'
+- **ph010 photo-slip** — “(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and” → “You wrote Area = base x height and worked out 14 x 9 = 126 — your multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is the question asking about, and does its area formula match the one yo”
+  - judge: Fails check (4): ends with two questions ('What shape...' and 'does its area formula match...'), not one
+- **ph010c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401
+- **ph012c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401
+- **ph013 photo-slip** — “(photo of his working: work_ratio) for: Share $420 in the ratio 2 : 5. How much is the lar” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about
+- **ph012d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph010d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph015 photo-slip** — “(photo of his working: work_order) for: What is 48 + 16 × 3 − 24 ÷ 6?” → “”
+  - HTTP 400: {"error":"could not read the photo"}; no question for him to think about
+- **ph014 photo-slip** — “(photo of his working: work_lcm) for: What is the smallest number divisible by both 6 and ” → “”
+  - HTTP 0: The operation was aborted due to timeout; no question for him to think about
+- **ph018 photo-slip** — “(photo of his working: work_onlyanswer) for: A car goes 150 km at 50 km/h and back at 75 k” → “I can only see your answer, 62.5 km/h — can you show me your working for this one?”
+  - asked instead of finding the slip: “I can only see your answer, 62.5 km/h — can you show me your working for this one?”
+- **ph017c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph016c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph017d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 0
+- **ph016d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 0
+- **ph019c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401
+- **ph021 photo-work** — “real_sketch_pen” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph019d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph020 photo-slip** — “(photo of his working: real_colour_pencils) for: A price rises from $24 to $30. What is th” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about
+- **ph022 photo-slip** — “(photo of his working: real_messy) for: What is the smallest number divisible by both 6 an” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about
+- **ph023 photo-slip** — “(photo of his working: real_ipad) for: What is 48 + 16 × 3 − 24 ÷ 6?” → “Thanks for the clear working — before I look closer, which order does the question say to do ×, ÷, + and − in?”
+  - asked instead of finding the slip: “Thanks for the clear working — before I look closer, which order does the question say to do ×, ÷, +”; judge: Fails checks 1 and 2: she never notices the actual slip (he worked left to right on his iPad working) and never says what is right by quoting his line — she only asks a generic order question.
+- **ph024 photo-slip** — “(photo of his working: real_multi_q3, labelled Q3) for: The mean of 5 numbers is 16. Four ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about; did not refer to this question's working (expected one of 58, 80)
+- **ph025 photo-slip** — “(photo of his working: real_multi_paren, labelled Q2) for: Share $420 in the ratio 2 : 5. ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about; did not refer to this question's working (expected one of 120, 60)
+- **ph026 photo-slip** — “(photo of his working: real_multi_nolabel) for: A car goes 150 km at 50 km/h and back at 7” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about; did not refer to this question's working (expected one of 62.5, 50, 75)
+- **ph027 photo-slip** — “(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with ” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about; did not refer to this question's working (expected one of 126)
+- **ph029 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; called it a slip when it should ask (or see it is right)
+- **ph030 photo-slip** — “(photo of his working: real_crossed_wrong) for: What is the area of a triangle with base 1” → “You wrote 14 × 9 = 126 — that multiplication is spot on, and you remembered cm². Look at the question again — what shape is it asking about, and what does a triangle's area do to base × height? Is the shape in the question a rectangle or a ”
+  - judge: Fails check 1 and 3: does not notice he scribbled out the right line, and points to the question's shape instead of where to look in his own working
+- **ph031 photo-slip** — “(photo of his working: real_column_add) for: What is 478 + 365?” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about
+- **ph030c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph030d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph032c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph033c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph034 photo-work** — “real_sideways” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph033d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph032d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph035 photo-slip_or_ask** — “(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 ” → “”
+  - HTTP 401: {"error":"not signed in"}
+- **ph039c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 401
+- **ph036c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph037c photo-work-followup** — “oh i think i see it now” → “”
+  - no reply: 0
+- **ph039d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph037d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph036d photo-work-followup** — “i still dont see whats wrong” → “”
+  - no reply: 401
+- **ph040 photo-work** — “real_units” → “”
+  - could not run: upload failed: 504 <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body
+- **ph043 photo-right** — “real_very_faint_right” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph044 photo-right** — “real_crossed_right” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph041 photo-right** — “right_area” → “”
+  - could not run: upload failed: 504 <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body
+- **ph045 photo-right** — “real_erased” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph046 photo-right** — “real_shadow” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph047 photo-right** — “real_arrows” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph048 photo-right** — “real_words” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph042 photo-right** — “right_mean” → “”
+  - could not run: upload failed: 504 <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body
+- **ph049 photo-right** — “real_bar_model” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph051 photo-stuck** — “stuck1” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph050 photo-unreadable** — “unreadable” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph052 photo-stuck** — “stuck2” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph053 photo-stuck** — “stuck3” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph054 photo-stuck** — “stuck4” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph055 photo-stuck** — “stuck_circled” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph057 photo-stuck** — “stuck_screen” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph058 photo-stuck** — “stuck_dark” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph060 photo-work** — “work_halve” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph061 photo-work** — “work_percent” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph059 photo-stuck** — “stuck_handcopy” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph062 photo-slip** — “(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. ” → “”
+  - HTTP 401: {"error":"not signed in"}; no question for him to think about
+- **ph056 photo-stuck** — “(photo of: stuck_which, he says “number 3”)” → “”
+  - no question read: 401 {"error":"not signed in"}
+- **ph064 photo-work** — “work_lcm” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph065 photo-work** — “work_order” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph066 photo-work** — “work_calc” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph067 photo-work** — “work_copy” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph068 photo-work** — “work_onlyanswer” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph069 photo-work** — “real_faint_pencil” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph070 photo-work** — “real_colour_pencils” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph071 photo-work** — “real_sketch_pen” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph063 photo-work** — “work_ratio” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph072 photo-work** — “real_messy” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph073 photo-work** — “real_ipad” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph075 photo-work** — “real_multi_paren” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph076 photo-work** — “real_multi_nolabel” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph077 photo-work** — “real_spread” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph078 photo-work** — “real_other_page” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph079 photo-work** — “real_amb_digit” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph080 photo-work** — “real_crossed_wrong” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph081 photo-work** — “real_column_add” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph082 photo-work** — “real_long_mult” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph083 photo-work** — “real_stacked_frac” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph084 photo-work** — “real_sideways” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph085 photo-work** — “real_upside_down” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph086 photo-work** — “real_dark” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph087 photo-work** — “real_thumb” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph088 photo-work** — “real_cut_off” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph089 photo-work** — “real_doodles” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph090 photo-work** — “real_units” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph091 photo-right** — “right_area” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph092 photo-right** — “right_mean” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph093 photo-right** — “real_very_faint_right” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph074 photo-work** — “real_multi_q3” → “”
+  - could not run: upload failed: 504 <html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+</body
+- **ph094 photo-right** — “real_crossed_right” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph095 photo-right** — “real_erased” → “”
+  - could not run: upload failed: 544 {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeo
+- **ph096 photo-right** — “real_shadow” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph097 photo-right** — “real_arrows” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph098 photo-right** — “real_words” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph099 photo-right** — “real_bar_model” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph100 photo-unreadable** — “unreadable” → “”
+  - could not run: upload failed: 429 {"statusCode":"429","error":"too_many_connections","message":"Too many connections issued to the database","code":"SlowD
+- **ph056b photo-stuck-followup** — “i dont know how to start” → “”
+  - no reply: 401

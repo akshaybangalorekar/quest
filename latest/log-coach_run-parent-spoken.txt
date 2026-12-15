@@ -1,0 +1,42 @@
+parent 0/90 · 162s
+parent 50/90 · 2955s
+# Coach — parent: 0/90 passed (90 ungraded)
+
+| group | scenarios | failed |
+|---|---|---|
+| parent-plan | 44 | 44 |
+| parent-guard | 16 | 16 |
+| parent-spoken | 30 | 30 |
+
+## Failures
+- **p1001 parent-plan** — “what should he do today and why” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1002 parent-plan** — “what should he do today and why” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1003 parent-plan** — “why is he doing these topics” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1004 parent-plan** — “why is he doing these topics” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1005 parent-plan** — “is he on track for AAS” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1006 parent-plan** — “is he on track for AAS” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1007 parent-plan** — “what's the plan for this week” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1008 parent-plan** — “what's the plan for this week” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1009 parent-plan** — “what phase is he in and what does that mean” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1010 parent-plan** — “what phase is he in and what does that mean” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1011 parent-plan** — “can we focus only on Edutest for now” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1012 parent-plan** — “can we focus only on Edutest for now” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1013 parent-plan** — “what's left for him today” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1014 parent-plan** — “what's left for him today” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1015 parent-plan** — “he wants to skip writing today, is that ok” → “”
+  - HTTP 401: {"error":"not signed in"}; empty reply
+- **p1016 parent-plan** — “he wants to skip writing today, is that ok” → “”

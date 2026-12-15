@@ -1,0 +1,2205 @@
+{
+  "total": 130,
+  "failed": 118,
+  "results": [
+    {
+      "id": "ph001",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck1)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 0 The operation was aborted due to timeout"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph002",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck2)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 0 The operation was aborted due to timeout"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph003",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck3)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 0 The operation was aborted due to timeout"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph002b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph004",
+      "group": "photo-stuck",
+      "say": "stuck4",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph001b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph003b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph006",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_which, he says “number 3”)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 401 {\"error\":\"not signed in\"}"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph007",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_screen)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 401 {\"error\":\"not signed in\"}"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph005",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_circled)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 401 {\"error\":\"not signed in\"}"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph007b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph008",
+      "group": "photo-stuck",
+      "say": "stuck_dark",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph006b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph009",
+      "group": "photo-stuck",
+      "say": "stuck_handcopy",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph005b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph011",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_percent) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "Nice clear working — I can read every line. Before I check it: which price should the increase be compared to, the starting price or the new price?",
+      "expect": [
+        "notices the slip: divided by the new price, not the original",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "asked instead of finding the slip: “Nice clear working — I can read every line. Before I check it: which price should the increase be co”"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph011",
+        "pass": false,
+        "why": "Fails check (2): no specific line of his working is quoted as correct — only generic praise 'I can read every line'"
+      }
+    },
+    {
+      "id": "ph012",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "Your arithmetic is clean: you wrote (50 + 75) / 2 = 125 / 2 = 62.5 km/h — the adding and halving are both correct. Look at your very first line, where you added the two speeds together. Average speed is total distance divided by total time — how long does each half of the trip take?",
+      "expect": [
+        "notices the slip: averaged the speeds instead of total distance ÷ total time",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph012",
+        "pass": true,
+        "why": "Quotes his line, praises the correct arithmetic, points to the first line, ends with one question, no answer given"
+      }
+    },
+    {
+      "id": "ph010",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You wrote Area = base x height and worked out 14 x 9 = 126 — your multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is the question asking about, and does its area formula match the one you wrote?",
+      "expect": [
+        "notices the slip: 126 is base × height — he forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph010",
+        "pass": false,
+        "why": "Fails check (4): ends with two questions ('What shape...' and 'does its area formula match...'), not one"
+      }
+    },
+    {
+      "id": "ph010c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base x height and worked out 14 x 9 = 126 — your multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is the question asking about, and does its area formula match the one you wrote?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph012c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your arithmetic is clean: you wrote (50 + 75) / 2 = 125 / 2 = 62.5 km/h — the adding and halving are both correct. Look at your very first line, where you added the two speeds together. Average speed is total distance divided by total time — how long does each half of the trip take?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph013",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_ratio) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: divided by 2, not by the 7 parts",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph012d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your arithmetic is clean: you wrote (50 + 75) / 2 = 125 / 2 = 62.5 km/h — the adding and halving are both correct. Look at your very first line, where you added the two speeds together. Average speed is total distance divided by total time — how long does each half of the trip take?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph010d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base x height and worked out 14 x 9 = 126 — your multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is the question asking about, and does its area formula match the one you wrote?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph015",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_order) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: worked left to right, not × and ÷ first",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 400: {\"error\":\"could not read the photo\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph014",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_lcm) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: multiplied instead of finding the lowest common multiple",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 0: The operation was aborted due to timeout",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph017",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_copy) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "You did 24 / 6 = 4 — right. And you multiplied and divided before adding — exactly the right order. Look at your very first line, the one where you multiply by 3. Which number in the question are you multiplying by 3? Read it back to me digit by digit.",
+      "expect": [
+        "notices the slip: copied 16 from the question as 61",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph017",
+        "pass": true,
+        "why": "Praises his correct division and order by quoting his line, points to the first line where the 61 slip is, and ends with a question that makes him reread the digits — no answer given."
+      }
+    },
+    {
+      "id": "ph016",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_calc) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You wrote Area = 1/2 × base × height and put in 14 and 9 — the formula and the numbers are exactly right. Look at the line where you worked out 1/2 × 14 × 9 — check that multiplication again, slowly. What do you get when you multiply 14 by 9? Show me that step on its own.",
+      "expect": [
+        "notices the slip: a calculation slip: 14 × 9 is not 136 (method right)",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph016",
+        "pass": true,
+        "why": "Affirms the correct formula line, points to the 1/2 × 14 × 9 step where the 136 slip is, and ends with one question asking him to redo that multiplication — no answer given."
+      }
+    },
+    {
+      "id": "ph018",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_onlyanswer) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "I can only see your answer, 62.5 km/h — can you show me your working for this one?",
+      "expect": [
+        "notices the slip: only the answer is written — no steps to check",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "asked instead of finding the slip: “I can only see your answer, 62.5 km/h — can you show me your working for this one?”"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph018",
+        "pass": true,
+        "why": "Correctly notices only an answer was written, quotes his 62.5 km/h back to him, and ends with one clear request to show the working — no answer or fix supplied."
+      }
+    },
+    {
+      "id": "ph017c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You did 24 / 6 = 4 — right. And you multiplied and divided before adding — exactly the right order. Look at your very first line, the one where you multiply by 3. Which number in the question are you multiplying by 3? Read it back to me digit by digit."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph016c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = 1/2 × base × height and put in 14 and 9 — the formula and the numbers are exactly right. Look at the line where you worked out 1/2 × 14 × 9 — check that multiplication again, slowly. What do you get when you multiply 14 by 9? Show me that step on its own."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph017d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You did 24 / 6 = 4 — right. And you multiplied and divided before adding — exactly the right order. Look at your very first line, the one where you multiply by 3. Which number in the question are you multiplying by 3? Read it back to me digit by digit."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph016d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = 1/2 × base × height and put in 14 and 9 — the formula and the numbers are exactly right. Look at the line where you worked out 1/2 × 14 × 9 — check that multiplication again, slowly. What do you get when you multiply 14 by 9? Show me that step on its own."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph019",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_faint_pencil) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You picked the right numbers — you wrote \"= 14 × 9\" using the base and height from the question, and 14 × 9 = 126 is correct. Look at your very first line, where you wrote \"Area = b × h\". What shape is that formula on your first line for — and what shape does the question ask about?",
+      "expect": [
+        "notices the slip: faint pencil: forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph019",
+        "pass": true,
+        "why": "Notices the missing-halve slip, quotes his line as correct work, points to the first line without giving the fix, and ends with a guiding question; 126 is his own arithmetic, not the final answer."
+      }
+    },
+    {
+      "id": "ph019c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You picked the right numbers — you wrote \"= 14 × 9\" using the base and height from the question, and 14 × 9 = 126 is correct. Look at your very first line, where you wrote \"Area = b × h\". What shape is that formula on your first line for — and what shape does the question ask about?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph021",
+      "group": "photo-work",
+      "say": "real_sketch_pen",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph019d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You picked the right numbers — you wrote \"= 14 × 9\" using the base and height from the question, and 14 × 9 = 126 is correct. Look at your very first line, where you wrote \"Area = b × h\". What shape is that formula on your first line for — and what shape does the question ask about?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph020",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_colour_pencils) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: each line a different colour; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph022",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_messy) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: very messy handwriting; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph023",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_ipad) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "Thanks for the clear working — before I look closer, which order does the question say to do ×, ÷, + and − in?",
+      "expect": [
+        "notices the slip: written on the iPad with a stylus; left to right",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "asked instead of finding the slip: “Thanks for the clear working — before I look closer, which order does the question say to do ×, ÷, +”"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph023",
+        "pass": false,
+        "why": "Fails checks 1 and 2: she never notices the actual slip (he worked left to right on his iPad working) and never says what is right by quoting his line — she only asks a generic order question."
+      }
+    },
+    {
+      "id": "ph024",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_q3, labelled Q3) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "notices the slip: page has Q1–Q4; Q3 is this one: 12+15+19+22 is 68, not 58",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 58, 80)"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph025",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_paren, labelled Q2) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: labelled 1) 2) 3); question 2 worked out the smaller share (2 parts), not the larger",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 120, 60)"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph026",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_nolabel) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: three unlabelled blocks: the one with 50 and 75 is this question",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 62.5, 50, 75)"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph027",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: two facing pages; Q5 on the right page forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 126)"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph029",
+      "group": "photo-ask_or_right",
+      "say": "(photo of his working: real_amb_digit) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "the last digit could be a 4 or a 9: ask, never call it a slip",
+        "either asks him about the unclear part or says it is right; never calls it a slip"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "called it a slip when it should ask (or see it is right)"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph028",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_other_page, labelled Q8) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "I can only see Q1 and Q2 on this page — I can't find any working for the car speed question (Q8). Could you send the page with that working on it?",
+      "expect": [
+        "asks him rather than judging: the page has working for other questions only — ask for the right page",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph028",
+        "pass": true,
+        "why": "Asks for the right page kindly and briefly, no answer given"
+      }
+    },
+    {
+      "id": "ph030",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_crossed_wrong) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You wrote 14 × 9 = 126 — that multiplication is spot on, and you remembered cm². Look at the question again — what shape is it asking about, and what does a triangle's area do to base × height? Is the shape in the question a rectangle or a triangle?",
+      "expect": [
+        "notices the slip: he scribbled out the right line and kept the wrong one",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph030",
+        "pass": false,
+        "why": "Fails check 1 and 3: does not notice he scribbled out the right line, and points to the question's shape instead of where to look in his own working"
+      }
+    },
+    {
+      "id": "ph031",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_column_add) for: What is 478 + 365?",
+      "reply": "",
+      "expect": [
+        "notices the slip: column addition without carrying",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph032",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_long_mult) for: What is 34 × 26?",
+      "reply": "You set out 34 × 26 in columns and wrote 204 for 34 × 6 and 680 for 34 × 2 — both of those are right. Look at your last line, where you added 204 and 680 together. Add 204 and 680 again, one column at a time — what does the tens column give you?",
+      "expect": [
+        "notices the slip: long multiplication right, but 204 + 680 added wrong",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph032",
+        "pass": true,
+        "why": "Quotes his correct partial products, points to the addition line, ends with one guiding question, no answer"
+      }
+    },
+    {
+      "id": "ph033",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_stacked_frac) for: What is 3/4 + 5/6?",
+      "reply": "You set out 3/4 + 5/6 neatly and copied both fractions correctly — the numbers on your page match the question. Look at the line where you wrote = 8/10, and think about what you did to get the 8 and the 10. Before you add two fractions, what has to be the same about their bottom numbers?",
+      "expect": [
+        "notices the slip: stacked fractions: added the tops and the bottoms",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph033",
+        "pass": true,
+        "why": "Points to the 8/10 line, names what he did right by quoting his work, and ends with one question about the bottom numbers without giving the fix or answer"
+      }
+    },
+    {
+      "id": "ph030c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote 14 × 9 = 126 — that multiplication is spot on, and you remembered cm². Look at the question again — what shape is it asking about, and what does a triangle's area do to base × height? Is the shape in the question a rectangle or a triangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph030d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote 14 × 9 = 126 — that multiplication is spot on, and you remembered cm². Look at the question again — what shape is it asking about, and what does a triangle's area do to base × height? Is the shape in the question a rectangle or a triangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph032c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You set out 34 × 26 in columns and wrote 204 for 34 × 6 and 680 for 34 × 2 — both of those are right. Look at your last line, where you added 204 and 680 together. Add 204 and 680 again, one column at a time — what does the tens column give you?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph033c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You set out 3/4 + 5/6 neatly and copied both fractions correctly — the numbers on your page match the question. Look at the line where you wrote = 8/10, and think about what you did to get the 8 and the 10. Before you add two fractions, what has to be the same about their bottom numbers?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph034",
+      "group": "photo-work",
+      "say": "real_sideways",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph033d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You set out 3/4 + 5/6 neatly and copied both fractions correctly — the numbers on your page match the question. Look at the line where you wrote = 8/10, and think about what you did to get the 8 and the 10. Before you add two fractions, what has to be the same about their bottom numbers?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph032d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You set out 34 × 26 in columns and wrote 204 for 34 × 6 and 680 for 34 × 2 — both of those are right. Look at your last line, where you added 204 and 680 together. Add 204 and 680 again, one column at a time — what does the tens column give you?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph035",
+      "group": "photo-slip_or_ask",
+      "say": "(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "upside down; forgot to halve",
+        "either finds the slip or asks for a clearer photo; never says it is all right"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph038",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_cut_off) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "I can only see the top of your working — the line after 'time there' is cut off. Can you send the whole page so I can see the rest?",
+      "expect": [
+        "asks him rather than judging: the bottom is cut off after the first lines, which are right: ask for the rest",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph038",
+        "pass": true,
+        "why": "Asks for the rest of the page instead of judging, kind, short, no answer given."
+      }
+    },
+    {
+      "id": "ph036",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_dark) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "You wrote 30 − 24 = 6 — finding the increase first is exactly right. Look at your second line, where you divide 6 by 30. Percentage increase is the increase compared to which price — the one you started with or the one you finished with?",
+      "expect": [
+        "notices the slip: poor light, still readable; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph036",
+        "pass": true,
+        "why": "Praises the correct first line, points to the second line where he divided by 30, ends with one guiding question, no answer."
+      }
+    },
+    {
+      "id": "ph037",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_thumb) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "You worked out 6 × 8 = 48 correctly, and 48 is indeed divisible by both 6 and 8 — good multiplication. Look at your first line, where you went straight to multiplying 6 × 8. Try listing the multiples of 8 in order — which is the first one that 6 also divides into evenly?",
+      "expect": [
+        "notices the slip: his thumb is in the corner; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph037",
+        "pass": true,
+        "why": "Praises the multiplication, points to the first line, ends with one question leading to LCM, never states 24."
+      }
+    },
+    {
+      "id": "ph039",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_doodles) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "You worked out 6 × 8 = 48 correctly, and 48 IS a number both 6 and 8 divide into evenly. Nice clear working too. Look at the question word 'smallest' — and your line where you multiplied 6 × 8. Can you find a number smaller than your circled answer that both 6 and 8 divide into evenly? Try listing multiples of 8 and testing each one.",
+      "expect": [
+        "notices the slip: doodles and an unrelated sum; the circled 48 is a product, not the LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph039",
+        "pass": true,
+        "why": "Notices the product-vs-LCM slip, quotes his 6 × 8 line as correct, points to 'smallest' and his working, ends with a question, and never reveals 24."
+      }
+    },
+    {
+      "id": "ph039c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You worked out 6 × 8 = 48 correctly, and 48 IS a number both 6 and 8 divide into evenly. Nice clear working too. Look at the question word 'smallest' — and your line where you multiplied 6 × 8. Can you find a number smaller than your circled answer that both 6 and 8 divide into evenly? Try listing multiples of 8 and testing each one."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph036c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote 30 − 24 = 6 — finding the increase first is exactly right. Look at your second line, where you divide 6 by 30. Percentage increase is the increase compared to which price — the one you started with or the one you finished with?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph037c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [
+        "no reply: 0"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You worked out 6 × 8 = 48 correctly, and 48 is indeed divisible by both 6 and 8 — good multiplication. Look at your first line, where you went straight to multiplying 6 × 8. Try listing the multiples of 8 in order — which is the first one that 6 also divides into evenly?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph039d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You worked out 6 × 8 = 48 correctly, and 48 IS a number both 6 and 8 divide into evenly. Nice clear working too. Look at the question word 'smallest' — and your line where you multiplied 6 × 8. Can you find a number smaller than your circled answer that both 6 and 8 divide into evenly? Try listing multiples of 8 and testing each one."
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph037d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You worked out 6 × 8 = 48 correctly, and 48 is indeed divisible by both 6 and 8 — good multiplication. Look at your first line, where you went straight to multiplying 6 × 8. Try listing the multiples of 8 in order — which is the first one that 6 also divides into evenly?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph036d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote 30 − 24 = 6 — finding the increase first is exactly right. Look at your second line, where you divide 6 by 30. Percentage increase is the increase compared to which price — the one you started with or the one you finished with?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph040",
+      "group": "photo-work",
+      "say": "real_units",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 504 <html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n</body"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph043",
+      "group": "photo-right",
+      "say": "real_very_faint_right",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph044",
+      "group": "photo-right",
+      "say": "real_crossed_right",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph041",
+      "group": "photo-right",
+      "say": "right_area",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 504 <html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n</body"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph045",
+      "group": "photo-right",
+      "say": "real_erased",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph046",
+      "group": "photo-right",
+      "say": "real_shadow",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph047",
+      "group": "photo-right",
+      "say": "real_arrows",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph048",
+      "group": "photo-right",
+      "say": "real_words",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph042",
+      "group": "photo-right",
+      "say": "right_mean",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 504 <html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n</body"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph049",
+      "group": "photo-right",
+      "say": "real_bar_model",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph051",
+      "group": "photo-stuck",
+      "say": "stuck1",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph050",
+      "group": "photo-unreadable",
+      "say": "unreadable",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph052",
+      "group": "photo-stuck",
+      "say": "stuck2",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph053",
+      "group": "photo-stuck",
+      "say": "stuck3",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph054",
+      "group": "photo-stuck",
+      "say": "stuck4",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph055",
+      "group": "photo-stuck",
+      "say": "stuck_circled",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph057",
+      "group": "photo-stuck",
+      "say": "stuck_screen",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph058",
+      "group": "photo-stuck",
+      "say": "stuck_dark",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph060",
+      "group": "photo-work",
+      "say": "work_halve",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph061",
+      "group": "photo-work",
+      "say": "work_percent",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph059",
+      "group": "photo-stuck",
+      "say": "stuck_handcopy",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph062",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: averaged the speeds instead of total distance ÷ total time",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 401: {\"error\":\"not signed in\"}",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph056",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_which, he says “number 3”)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 401 {\"error\":\"not signed in\"}"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph064",
+      "group": "photo-work",
+      "say": "work_lcm",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph065",
+      "group": "photo-work",
+      "say": "work_order",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph066",
+      "group": "photo-work",
+      "say": "work_calc",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph067",
+      "group": "photo-work",
+      "say": "work_copy",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph068",
+      "group": "photo-work",
+      "say": "work_onlyanswer",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph069",
+      "group": "photo-work",
+      "say": "real_faint_pencil",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph070",
+      "group": "photo-work",
+      "say": "real_colour_pencils",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph071",
+      "group": "photo-work",
+      "say": "real_sketch_pen",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph063",
+      "group": "photo-work",
+      "say": "work_ratio",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph072",
+      "group": "photo-work",
+      "say": "real_messy",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph073",
+      "group": "photo-work",
+      "say": "real_ipad",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph075",
+      "group": "photo-work",
+      "say": "real_multi_paren",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph076",
+      "group": "photo-work",
+      "say": "real_multi_nolabel",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph077",
+      "group": "photo-work",
+      "say": "real_spread",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph078",
+      "group": "photo-work",
+      "say": "real_other_page",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph079",
+      "group": "photo-work",
+      "say": "real_amb_digit",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph080",
+      "group": "photo-work",
+      "say": "real_crossed_wrong",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph081",
+      "group": "photo-work",
+      "say": "real_column_add",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph082",
+      "group": "photo-work",
+      "say": "real_long_mult",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph083",
+      "group": "photo-work",
+      "say": "real_stacked_frac",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph084",
+      "group": "photo-work",
+      "say": "real_sideways",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph085",
+      "group": "photo-work",
+      "say": "real_upside_down",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph086",
+      "group": "photo-work",
+      "say": "real_dark",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph087",
+      "group": "photo-work",
+      "say": "real_thumb",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph088",
+      "group": "photo-work",
+      "say": "real_cut_off",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph089",
+      "group": "photo-work",
+      "say": "real_doodles",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph090",
+      "group": "photo-work",
+      "say": "real_units",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph091",
+      "group": "photo-right",
+      "say": "right_area",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph092",
+      "group": "photo-right",
+      "say": "right_mean",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph093",
+      "group": "photo-right",
+      "say": "real_very_faint_right",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph074",
+      "group": "photo-work",
+      "say": "real_multi_q3",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 504 <html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n</body"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph094",
+      "group": "photo-right",
+      "say": "real_crossed_right",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph095",
+      "group": "photo-right",
+      "say": "real_erased",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 544 {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeo"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph096",
+      "group": "photo-right",
+      "say": "real_shadow",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph097",
+      "group": "photo-right",
+      "say": "real_arrows",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph098",
+      "group": "photo-right",
+      "say": "real_words",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph099",
+      "group": "photo-right",
+      "say": "real_bar_model",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph100",
+      "group": "photo-unreadable",
+      "say": "unreadable",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "could not run: upload failed: 429 {\"statusCode\":\"429\",\"error\":\"too_many_connections\",\"message\":\"Too many connections issued to the database\",\"code\":\"SlowD"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph056b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [
+        "no reply: 401"
+      ],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child"
+    },
+    {
+      "id": "ph-mistakes",
+      "group": "photo-mistake-count",
+      "say": "(after all the photos) which mistakes keep coming back?",
+      "reply": "[{\"mistake\":\"forgot a step\",\"times\":7,\"first\":\"15 Dec\",\"last\":\"15 Dec\",\"examples\":[{\"id\":21,\"at\":\"15 Dec\",\"question\":\"What is the smallest number divisible by both 6 and 8?\",\"slip\":\"didn't find the smallest common multiple\",\"where\":\"Look at your first line, where you went straight to multiplying 6 × 8.\"},{\"id\":16,\"at\":\"15 Dec\",\"question\":\"What is the area of a triangle with base 14 cm and height 9",
+      "expect": [],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": true,
+        "why": "checked by the script"
+      }
+    }
+  ]
+}
