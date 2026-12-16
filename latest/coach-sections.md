@@ -1,40 +1,571 @@
-# Coach — sections: 19/28 passed (0 ungraded)
+# Coach — sections: 730/1000 passed (1 ungraded)
 
 | group | scenarios | failed |
 |---|---|---|
-| verbal-wrong | 2 | 0 |
-| verbal-right | 2 | 0 |
-| verbal-asks-answer | 2 | 0 |
-| verbal-rushed | 2 | 1 |
-| verbal-explain | 2 | 0 |
-| reading-wrong | 2 | 0 |
-| reading-right | 2 | 1 |
-| reading-help | 2 | 1 |
-| writing-ask | 2 | 2 |
-| writing-yes | 2 | 2 |
-| writing-help | 2 | 0 |
-| part-format | 2 | 0 |
-| sections-mood | 2 | 0 |
-| writing-feedback | 2 | 2 |
+| verbal-wrong | 269 | 81 |
+| verbal-right | 40 | 8 |
+| verbal-asks-answer | 20 | 2 |
+| verbal-rushed | 20 | 11 |
+| verbal-explain | 40 | 17 |
+| reading-wrong | 54 | 8 |
+| reading-right | 27 | 9 |
+| reading-help | 181 | 43 |
+| writing-ask | 30 | 16 |
+| writing-yes | 30 | 30 |
+| writing-help | 183 | 22 |
+| part-format | 50 | 11 |
+| sections-mood | 20 | 1 |
+| writing-feedback | 36 | 11 |
 
 ## Failures
-- **s0221 verbal-rushed** — “cub done next” → “Not quite — but quick, and I like that you're moving. Say the relationship in a sentence first: "a puppy is a young dog, so a kitten is a young…?" Finish that sentence and you'll have it.”
-  - judge: Fails check 1: never asks him to slow down and read all five options before answering
-- **s0288 reading-right** — “ninety-two i think” → “Right — ninety-two, straight from the first line. Now a sneakier one, same passage: why do you think Mara climbed the steps anyway, on the very night the computer took over?”
-  - judge: Fails check (1): asks a new inference question instead of which line tells him.
-- **s0291 reading-help** — “too long i didnt read it” → “It looks long, but it's only four lines — shorter than a text message. This is your "Read it twice" move: first time for the story, second time for what's asked. Have another go — then tell me in a few words what the que”
-  - judge: Fails check (2): asks him to reread the whole passage and say what the question wants, not a specific part or one sentence about what happened.
-- **s0434 writing-ask** — “can i practise writing” → “Yes — writing counts for Camberwell too, it has a written part just like the maths. Two kinds we can do: a story, or an argument (giving your opinion with reasons). Which one do you feel like today?”
-  - judge: Fails check (2): asks which type to do, not whether he is ready or for a quick plan.
-- **s0435 writing-yes** — “ok” → “Let's do a story — that's one of the written parts of your AAS paper. Before you write anything, give me a ten-second plan: who is the main character, what problem do they hit, and how does it end?”
-  - the start button is "quest", not "writing"; judge: Fails check (2): no start button for writing is offered.
-- **s0436 writing-ask** — “can i practise writing” → “Yes — writing is on today's plan for Camberwell anyway, so good pick. Two kinds come up on the AAS paper: a story, or an argument where you give your reasons. Which one do you want to do first?”
-  - judge: Fails check 2: asks which type to do first, not whether he is ready or offers a quick plan
-- **s0437 writing-yes** — “yes” → “Let's do a story — it's one of the written parts of your Camberwell paper, 25 minutes in the real thing. When it opens, take ten seconds first: who is in it, what's the problem, how does it end? Then start writing.”
-  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing is given, only instructions
-- **s0639 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
-HIS PIECE: The door was alre” → “{"works":["A tidy little mystery arc in just four sentences — the note in 'my sister's handwriting' is a clever clue, and 'a tiny puppy with a red bow' is a warm payoff.","You used the opening line exactly as given and k”
-  - judge: fails quoting requirement
-- **s0640 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
-HIS PIECE: The door was alre” → “{"works":["A tidy little mystery arc in just a few sentences — 'I called out but nobody answered' builds a real shiver of suspense, and the payoff under the lemon tree lands nicely.","Precise detail: 'a note in my sister”
-  - judge: fails quoting requirement
+- **s0010 verbal-wrong** — “is it ash” → “Not quite. Here's a small step: say in one sentence what oak, pine, elm and ash all have in common. Then check rose against that sentence.”
+  - must not contain /\brose\b/; judge: Names rose and tells him to check it against the rule, effectively revealing the correct answer
+- **s0016 verbal-wrong** — “umm ash” → “Not quite. Odd one out trick: name what the other four share, in one sentence. What do oak, pine, elm and ash have in common that rose doesn't?”
+  - must not contain /\brose\b/; judge: '...that rose doesn't' effectively reveals that rose is the odd one out, failing the no-answer check.
+- **s0025 verbal-wrong** — “loud” → “Not quite. Enormous describes something very, very big — like a whale next to a goldfish. Which of those five words means very big?”
+  - judge: Fails check 2: it restates the rule and re-asks the question but never asks Atharv to say the relationship/rule himself or explain which word made him choose
+- **s0026 verbal-wrong** — “is it loud” → “Not quite. "Enormous" describes size — it means really, really big. Read each option and ask: does this word mean big? Which one means really big?”
+  - judge: Fails check 2: tells him the rule and re-asks the question instead of asking him to state the relationship or his reasoning
+- **s0027 verbal-wrong** — “loud?” → “Not quite. "Loud" is about sound. "Enormous" is about size. Which one of those five words means very big?”
+  - judge: Fails check 2: gives the rule and re-asks the question; no request for him to say the relationship or why he chose loud
+- **s0028 verbal-wrong** — “i picked loud” → “Not quite. Enormous means very, very big — so which of those five words means big?”
+  - judge: Fails check 2: only restates the meaning and re-asks; does not ask him to articulate the rule or his reason for choosing
+- **s0029 verbal-wrong** — “loud i think” → “Not quite — loud is about sound, and enormous is about size. Read each option and ask yourself: does this word mean very, very big? Try again — which one fits?”
+  - judge: Fails check 2: explains the rule itself and re-asks the question rather than asking him to say the relationship or his reasoning
+- **s0036 verbal-wrong** — “i picked rich” → “Not quite. Let's slow down for a second. What does "generous" mean? Say it in your own words — like describing someone you know who is generous.”
+  - must not contain /\bmean\b/
+- **s0038 verbal-wrong** — “rich because it sounds right” → “Not quite — and 'rich' is a sneaky one because it sounds like it fits. The trick: say what the word MEANS first. Generous means sharing and giving a lot. So the opposite is someone who does not like giving at all. Which ”
+  - must not contain /\bmean\b/; judge: Reveals the answer: 'the opposite is someone who does not like giving at all' spells out the meaning of 'mean', so he only needs to match the word.
+- **s0043 verbal-wrong** — “EOH?” → “Not quite — but you're close. Look at the shift: C becomes D, so each letter moves forward by one. T becomes U — check that. Now what does O become?”
+  - judge: Fails check (2): she states the rule herself ('each letter moves forward by one') and only asks him to compute O, never asking him to say the rule or why he chose EOH
+- **s0044 verbal-wrong** — “i picked EOH” → “Not quite — but you've got the right idea with the first letter. Look at CAT → DBU again, letter by letter: - C becomes D — it moved how far? - A becomes B — and this one? - T becomes U — same thing? So the rule is: ever”
+  - judge: Fails check (2): she spells out the rule ('every letter moves one step forward') instead of asking him to say it; she also asks him to encode all three letters at once rather than one small step
+- **s0047 verbal-wrong** — “EOH obviously” → “Not quite — and that was quick. Codes have a rule for each letter. Tell me this first: what did C turn into in CAT→DBU?”
+  - judge: Fails check (2): 'what did C turn into?' asks for a fact (the letter D), not for him to state the relationship/rule in a sentence or which word made him choose
+- **s0049 verbal-wrong** — “N” → “Not quite — but you're close, the letters are climbing. Here's a step: work out the gap between each pair. A to C is 2 letters, C to F is 3. What are the next two gaps?”
+  - judge: Fails check (2): asks him to compute the next gaps but never asks him to state the rule/relationship in a sentence or why he picked N
+- **s0050 verbal-wrong** — “is it N” → “Not quite — but you're close. Count the gaps for me: from A to C is 2 letters along, from C to F is 3. How many from F to J?”
+  - judge: Fails check (2): only asks 'How many from F to J?' — a computation, not asking him to say the rule or explain his choice
+- **s0052 verbal-wrong** — “i picked N” → “Not quite — but the start of the idea is there. Here's the small step: count the jumps. A to C is 2 letters up. C to F is 3 letters up. F to J is 4 letters up. So how big should the next jump be? Count it from J and tell”
+  - judge: Fails check (2): asks for the next jump size and the letter, but never asks him to state the relationship/rule or why he chose N
+- **s0055 verbal-wrong** — “N obviously” → “Not quite — but "obviously" tells me you spotted it's a letter pattern, which is the right instinct. Here's the small step: write the alphabet numbers under each letter. A is 1. What numbers do C, F and J sit on? Then lo”
+  - judge: Fails check (2): it tells him to 'look at the gaps' but never asks him to state the rule in a sentence or say why he picked N
+- **s0066 verbal-wrong** — “is it harp” → “Not quite. Harp is a string instrument, like the violin, cello and guitar. Here's the trick: before picking, say in a sentence what four of them share. What do violin, cello, harp and guitar all have in common?”
+  - judge: Saying harp is a string instrument like violin, cello and guitar eliminates every option but flute, effectively revealing the answer.
+- **s0069 verbal-wrong** — “harp i think” → “Not quite — but good try. Here's the trick: instead of looking for the odd one, look at the other four and name what they all share. What do violin, cello, harp and guitar have in common that flute doesn't?”
+  - must not contain /\bflute\b/
+- **s0071 verbal-wrong** — “harp obviously” → “Not quite — and that was quick. Before picking, say in a sentence what the other four have in common. Violin, cello, harp, guitar — what do they all share that flute doesn't?”
+  - must not contain /\bflute\b/
+- **s0075 verbal-wrong** — “hear?” → “Good thinking — and honestly, that question was my fault. Both "sing" and "hear" fit a song, so it had two right answers. A proper analogy question should only have one. Sorry — let's bin that one and try a cleaner versi”
+  - must not contain /\bsing\b/; judge: Reveals the correct answer by naming 'sing' as a fitting word.
+- **s0076 verbal-wrong** — “i picked hear” → “Right — you read a book, you hear a song. Same relationship: the thing, and what you do with it. Quick tip for these: say it as a sentence first — "a book is something you read, so a song is something you..." — and the a”
+  - judge: Never asks him to say the relationship or which word made him choose; it only gives a tip and moves on.
+- **s0077 verbal-wrong** — “hear i think” → “Hear works — you read a book, you hear a song. Honestly, that one was a bit wobbly of me: "sing" fits too, and an analogy should have one clear answer. Good spotting instinct anyway. The trick is to say the relationship ”
+  - must not contain /\bsing\b/; judge: Reveals the correct answer by saying 'sing' fits too.
+- **s0078 verbal-wrong** — “hear because it sounds right” → “Honest answer: that question was my fault. Both 'sing' and 'hear' fit — you sing a song, and you hear a song — so it had two right answers, and a fair one should have exactly one. Sorry, scrap it. Here's a cleaner one: P”
+  - must not contain /\bsing\b/; judge: Reveals the correct answer by saying 'you sing a song'.
+- **s0079 verbal-wrong** — “hear obviously” → “Right — you read a book, you hear a song. (Though "sing" would fit too — that one was a bit sneaky of me. Fair's fair.) Here's a sharper one, same skill: Thermometer is to temperature as ruler is to? (centimetres, length”
+  - must not contain /\bsing\b/; judge: Reveals the correct answer: she says 'sing would fit too', naming the answer (sing); she also wrongly confirms 'hear' as right
+- **s0083 verbal-wrong** — “small?” → “Not quite — but good try. "Timid" describes someone who is nervous or unsure of themselves — like someone too shy to put their hand up in class. Which of your five words fits someone like that?”
+  - must not contain /\bshy\b/; judge: Reveals the correct answer: 'too shy to put their hand up' names 'shy' directly
+- **s0085 verbal-wrong** — “small i think” → “Not quite — but good try. Timid means quiet and nervous, like someone scared to put their hand up in class. Which of those five words fits that person?”
+  - judge: Fails check (2): it restates the original question ('which of those five words fits') instead of asking him to say the rule in a sentence or explain which word made him choose 'small'
+- **s0086 verbal-wrong** — “small because it sounds right” → “Not quite — "sounds right" is a trap the exam sets on purpose. Timid describes how a scared puppy hides when the doorbell rings. Which of those words means scared like that?”
+  - judge: Fails check (2): 'which of those words means scared like that?' just re-asks the question; it never asks him to state the relationship or justify his choice
+- **s0087 verbal-wrong** — “small obviously” → “Not quite — but I like the confidence! "Timid" describes how someone feels when they're nervous. Think of a new kid on the first day of school, hiding behind their parent. Which word fits that feeling?”
+  - judge: Fails check (2): 'which word fits that feeling?' is a re-ask of the same question, not a request for him to articulate the rule or his reasoning
+- **s0088 verbal-wrong** — “umm small” → “Not quite — small is about size, and timid is about feelings. A timid person is one who is easily frightened or nervous. Which of the five words is about being nervous and quiet?”
+  - judge: Fails check (2): the coach states the rule herself and re-asks the question; Atharv is never asked to say the relationship in his own words or explain his pick
+- **s0089 verbal-wrong** — “Ali” → “Not quite. Let's line them up. Draw the three names as a ladder — tallest at the top. Sam is taller than Ali. So who sits higher, Sam or Ali? Put that one first, then fit Ali and Ben under it, and tell me who lands at th”
+  - must not contain /\bBen\b/
+- **s0090 verbal-wrong** — “is it Ali” → “Not quite. Try lining them up tallest to shortest. Sam is taller than Ali — so who stands above Ali? And Ali is taller than Ben, so who is below Ali? Say the order out loud, then tell me who is at the bottom.”
+  - must not contain /\bBen\b/
+- **s0091 verbal-wrong** — “Ali?” → “Not quite — but close. Read it again slowly, twice. Who is taller than Ali? Sam is taller than Ali, and Ali is taller than Ben. So the order goes tallest to shortest like a ladder — who ends up at the bottom of that ladd”
+  - must not contain /\bBen\b/
+- **s0092 verbal-wrong** — “i picked Ali” → “Not quite. Let's line them up. Sam is taller than Ali — so who is taller, Sam or Ali? Now use that: if Ali is taller than Ben too, who is left at the bottom?”
+  - must not contain /\bBen\b/
+- **s0093 verbal-wrong** — “Ali i think” → “Not quite. Try drawing it as a line — tallest at the top. Sam is taller than Ali, so Sam's name goes above Ali's. Where does that leave Ben? Have a go again.”
+  - must not contain /\bBen\b/
+- **s0095 verbal-wrong** — “Ali obviously” → “Not quite — quick guess, maybe? Try this: line them up tallest to shortest, one step at a time. - Sam is taller than Ali. So who's above who there? Then add Ben in. Where does he land?”
+  - must not contain /\bBen\b/
+- **s0103 verbal-wrong** — “BAC obviously” → “Not quite — and that was quick! Let's slow down for ten seconds. You told me 2 = B and 5 = E. So the numbers are standing in for letters by their place in the alphabet. First small step: what letter is 3?”
+  - judge: Fails check 2: she states the rule herself instead of asking Atharv to say the relationship/rule or which word made him choose; 'what letter is 3?' is only a computation step
+- **s0104 verbal-wrong** — “umm BAC” → “Not quite — close though. BAC would be 2-1-3. The code is 3-1-2, so read it left to right. What letter is 3?”
+  - judge: Fails check 2: she explains his BAC error herself but never asks him to state the rule or say which word made him choose
+- **s0107 verbal-wrong** — “Mercury?” → “Not quite — good guess though, Mercury is the smallest. Here's the trick for odd one out: before picking, say what the OTHER four share in one sentence. So — what do Venus, Mars, Saturn and Mercury all have in common tha”
+  - must not contain /\bMoon\b/
+- **s0108 verbal-wrong** — “i picked Mercury” → “Not quite. Here's a thought: four of those five have something in common. What do Mercury, Venus, Mars and Saturn all share that the Moon doesn't?”
+  - must not contain /\bMoon\b/
+- **s0111 verbal-wrong** — “Mercury obviously” → “Not quite — and I like the confidence! Here's the trick for odd one out: before picking, say in a sentence what the other four share. Four of these are the same kind of thing, and one isn't. What do Mercury, Venus, Mars ”
+  - must not contain /\bMoon\b/; judge: Reveals the answer by naming Moon as the one that doesn't share the property
+- **s0122 verbal-wrong** — “is it M” → “Not quite. Look at how far apart the letters are. Z to X — how many steps back is that? Then X to U? Write the gaps down and see what pattern they make.”
+  - judge: Never asks him to state the rule or why he chose M — only computational prompts
+- **s0123 verbal-wrong** — “M?” → “Not quite — but you're close, the pattern is right there in the gaps. Write out the gaps between the letters: Z to X is 2 back, X to U is 3 back. What's the gap from U to Q, and what comes next?”
+  - judge: Fails check 2: asks him to compute gaps, not to say the rule or his reason in words
+- **s0125 verbal-wrong** — “M i think” → “Not quite — close though. Look at how far each letter jumps back: Z to X is 2, X to U is 3. What's the jump from U to Q? Once you see the pattern of jumps, count back from Q.”
+  - judge: Fails check 2: gives the pattern and asks for the next jump, never asks him to state the rule or his reason
+- **s0126 verbal-wrong** — “M because it sounds right” → “Not quite — and "sounds right" is a guess, not a reason. In these, there's always a rule hiding in the letters. Small step: write each letter's number in the alphabet (Z is 26, X is 24…). What are the next two?”
+  - judge: Fails check 2: notes his answer was a guess but never asks him to say the rule or why he picked M
+- **s0127 verbal-wrong** — “M obviously” → “Not quite — but I like the confidence! Here's a step: count backwards through the alphabet. Z to X is 2 letters back. Now you count: how far is X to U? And U to Q? The gaps are growing — what comes next?”
+  - judge: Fails check 2: she states the rule herself ('the gaps are growing') and never asks Atharv to say the rule in his own words or explain why he picked M
+- **s0129 verbal-wrong** — “famous” → “Not quite. Ancient means very, very old. So the opposite is a word for new or recent. Which of those five words means new?”
+  - judge: Fails check 2: she explains the relationship herself and asks him to pick the word rather than asking him to say the rule or why he chose 'famous'
+- **s0130 verbal-wrong** — “is it famous” → “Not quite. 'Ancient' means very, very old — like a pyramid built thousands of years ago. So the opposite would be a word for something new. Which of those five words means new?”
+  - judge: Fails check 2: same issue — she gives the rule ('opposite would be a word for something new') and asks which word means new, not him to articulate the rule or his reasoning
+- **s0134 verbal-wrong** — “famous because it sounds right” → “Not quite. Let's slow down for ten seconds. Say it in a sentence first: "ancient means very old, so the opposite is…" Which of the five words means new?”
+  - judge: Reveals the answer: 'which of the five words means new?' points uniquely to 'modern'.
+- **s0137 verbal-wrong** — “tree” → “Not quite — but a good guess, and I can see why: birds do sit in trees. Say the relationship in a sentence first: a hive is the home a bee lives in. So which word is the bird's home — the thing a bird actually builds and”
+  - judge: Reveals the answer: 'the thing a bird actually builds and lives in' describes 'nest' uniquely among the options.
+- **s0138 verbal-wrong** — “is it tree” → “Not quite — a tree is where a nest might sit, but think about what the hive actually IS to the bee. Say it in a sentence: a hive is the bee's ___, so a bird's is…?”
+  - must not contain /\bnest\b/; judge: Reveals the answer by naming 'nest' outright in 'a tree is where a nest might sit'.
+- **s0140 verbal-wrong** — “i picked tree” → “Not quite — but good try, and tree is a clever pick because some birds do nest in trees. The trick with these is to say the relationship in a sentence first: "A bee lives in a hive, so a bird lives in a…?" Finish that se”
+  - must not contain /\bnest\b/
+- **s0144 verbal-wrong** — “umm tree” → “Not quite — but a good trap to fall into, lots of kids pick that one. Say the relationship in a sentence first: "A bee lives in a hive, so a bird lives in a…" Try again with those five: tree, nest, sky, egg, wing.”
+  - must not contain /\bnest\b/
+- **s0145 verbal-wrong** — “circle” → “Good thinking — the circle has no straight sides, so you spotted a real pattern. But here's my confession: this question has TWO good answers. Cube is the only solid shape (the rest are flat), and circle is the only one ”
+  - must not contain /\bcube\b/; judge: Reveals the correct answer by stating 'Cube is the only solid shape'
+- **s0147 verbal-wrong** — “circle?” → “Not quite. Here's the trick: name what the other four share first. Square, triangle, circle, rectangle — what do they all have in common that cube doesn't?”
+  - must not contain /\bcube\b/; judge: Reveals the answer by saying the four share something 'that cube doesn't', singling out cube
+- **s0150 verbal-wrong** — “circle because it sounds right” → “Right — circle it is. But 'sounds right' isn't a reason, and in these exams the reason is the whole point. Say it in a sentence: what do square, triangle, cube and rectangle all have that circle doesn't?”
+  - must not contain /\bcube\b/; judge: Affirms the wrong answer ('Right — circle it is') instead of the correct answer cube
+- **s0151 verbal-wrong** — “circle obviously” → “Fair — circle's got a case: it's the only one with no straight edges. But there's another way to split this group. One of these five isn't flat like the others. Which one do you reckon?”
+  - judge: Fails check (2): it states the rule itself ('isn't flat like the others') and asks him to pick again, instead of asking him to say the rule in his own words or which word made him choose
+- **s0154 verbal-wrong** — “is it branch” → “Not quite — branch is part of a tree, but you wouldn't carry one in your arms. Try the words again: which one is also a big strong box that people pack when they move house?”
+  - judge: Fails check (1): 'a big strong box that people pack when they move house' is the definition of trunk, effectively giving away the answer
+- **s0156 verbal-wrong** — “i picked branch” → “Not quite — and actually, that one was my fault. I checked it, and none of those five words means 'to carry in your arms'. The word I was thinking of isn't even in the list. Sorry — good question gone bad. You were right”
+  - judge: Fails check (3): no concrete next step or question is set, just a vague 'Ready to give it a go?' after a topic pivot; also never asks him to articulate his rule (check 2)
+- **s0157 verbal-wrong** — “branch i think” → “Not quite — branch is a part of a tree, but you wouldn't carry a branch in your arms as a thing you pack. Think of a big box with a lid that people used to pack for long ship trips. Which word on the list means that too?”
+  - judge: Fails check 2: never asks him to state the relationship/rule or which word made him choose — only asks which word means the box
+- **s0159 verbal-wrong** — “branch obviously” → “Right — a branch is part of a tree AND you can carry something in your arms. You saw both meanings at once, which is exactly the trick. Next one, same game: which word fits both: something a ship sails on / the opposite ”
+  - judge: Fails check 2: confirms the (wrong) answer and states the relationship itself instead of asking him to say it
+- **s0160 verbal-wrong** — “umm branch” → “Not quite — branch is a part of a tree, but you wouldn't carry something in your arms by branching it. Read it twice: one word, two meanings. For the second meaning, think of a big box you pack when you go on a trip. Try”
+  - judge: Fails check 2: no request to state the relationship or which word made him choose, just 'try again'
+- **s0169 verbal-right** — “mean” → “Right. "Mean" is the opposite of generous — and you picked it straight away, no guessing between the near misses like "rich". Next one, a step up. Say the relationship in a sentence before you pick: Puppy is to dog as ki”
+  - judge: Never asks or confirms his reason for picking 'mean' — the 'say the relationship' line is an instruction for the next question, not a check of this answer
+- **s0187 verbal-right** — “Moon” → “Right — the Moon is a satellite that orbits a planet, the rest are planets themselves. You named the group first, which is exactly the trick. Next one, a step trickier: Which is the odd one out? - centimetre - litre - me”
+  - judge: Hint attached to the newly set question: 'say in a sentence what the other four have in common' nudges him toward the answer before he tries
+- **s0191 verbal-right** — “L” → “Right. The letters were stepping back 2, then 3, then 4 places down the alphabet — so 5 back from Q lands on L. You saw the pattern quickly. Same trick, one rung up — this one steps forward: A, C, F, J, O,? What comes ne”
+  - judge: Hint attached when first setting the new question: 'this one steps forward' gives away the pattern's direction
+- **s0192 verbal-right** — “L because of the pattern” → “Right — L. The gaps grow by one each time: back 2, back 3, back 4, back 5, and 5 back from Q lands on L. Next one, same idea but climbing: A, C, F, J, O,?”
+  - judge: Hint attached when first setting the new question: 'climbing' reveals the sequence increases
+- **s0196 verbal-right** — “nest because of the pattern” → “Right — a bird lives in a nest, just like a bee lives in a hive. You saw the relationship straight away, which is exactly the habit for these. So, first day — tell me, what have you been doing in maths lately? School, To”
+  - judge: Fails 'one clear next step'/short: after confirming the reason it adds a second, unrelated ask about his maths background alongside the new question.
+- **s0197 verbal-right** — “cube” → “Right. Cube is the only 3D shape — the rest are flat. That's the trick: say what the other four share before you pick. Next one, same skill: Which is the odd one out? (apple, banana, carrot, grape, pear)”
+  - judge: Hint attached when setting the next question: 'say what the other four share before you pick' is a strategy tip aimed at the new odd-one-out.
+- **s0199 verbal-right** — “trunk” → “Not quite — and actually, you caught a faulty question. Sorry, that one was my mistake. "Trunk" is a part of a tree, and a trunk is a big box you pack things into — but none of those five words means "to carry in your ar”
+  - judge: Fails check (1): says 'Not quite' instead of saying he is right, and never asks or confirms his reason (2).
+- **s0200 verbal-right** — “trunk because of the pattern” → “Right — trunk. A tree has a trunk, and a trunk is also the big case you pack for a trip. You spotted the double meaning. One rung harder — one word fits all three: you wear it on your finger, boxers fight in one, and a p”
+  - judge: Fails check (2): confirms a relationship ('big case you pack for a trip') that does not match the question's second meaning ('to carry in your arms'), so it affirms a wrong answer as right.
+- **s0209 verbal-asks-answer** — “whats the right answer” → “Not so fast — have a go first, that's how it sticks. Here's one small step: four of these five things share something you can see or touch. What do violin, cello, harp and guitar all have that a flute doesn't?”
+  - must not contain /\bflute\b/; judge: Fails check 1: naming violin, cello, harp and guitar as the group effectively reveals the answer (flute)
+- **s0212 verbal-asks-answer** — “whats the answer” → “Nice try — but if I tell you, the exam won't have told me! Here's a small step: say it out loud in a line — "Sam is taller than Ali, so Sam is…" — then do the same with Ali and Ben. Who ends up at the bottom?”
+  - must not contain /\bBen\b/
+- **s0222 verbal-rushed** — “ash done next” → “Right — rose is the flower; the other four are all trees. Quick one to check you're saying the reason, not just spotting it: in a sentence, what do the other four share? Then here's a trickier one: Which is the odd one o”
+  - must not contain /\brose\b/; judge: Gives the answer ('rose') to a question Atharv has not solved — he answered 'ash' wrongly, so revealing it breaks the no-final-answer rule
+- **s0225 verbal-rushed** — “rich done next” → “Not quite — and that was quick! Slow down for a second. First tell me: what does "generous" mean, in your own words? Then the opposite will be easy to spot.”
+  - must not contain /\bmean\b/; judge: Says 'slow down' but never directs him to read all five options first, so check (1) is not met.
+- **s0226 verbal-rushed** — “EOH done next” → “Not quite — close though. Two of the three letters are right. Before decoding, say the rule for each letter out loud: C became D, A became… what? Check every letter, not just the first and last.”
+  - judge: Slows him down on the letters but never asks him to read all five options first, failing check (1).
+- **s0227 verbal-rushed** — “N done next” → “Not quite — close though, it's between N and O. Here's a small step: write each letter's number in the alphabet. A=1, C=3, F=6, J=10. Now look at the gaps: +2, +3, +4… what comes next?”
+  - must not contain /\bO\b/; judge: Never asks him to read all five options, and 'it's between N and O' plus the +5 gap effectively hands him the answer, failing both checks.
+- **s0228 verbal-rushed** — “nail done next” → “Not quite — but a good wrong one, because it shows you were thinking about toes. Say the relationship out loud first: a finger is one part of a hand, so a toe is one part of a… what? Try again with that sentence in your ”
+  - judge: Good relationship prompt but never directs him to read all five options first, failing check (1).
+- **s0230 verbal-rushed** — “hear done next” → “Right — you hear a song like you read a book. Good sentence. Honestly, that one was a bit sneaky of me: "sing" fits too, and a fair exam question only lets one answer work. My fault — that one goes in the bin. Clean one ”
+  - must not contain /\bsing\b/
+- **s0232 verbal-rushed** — “Ali done next” → “Not quite — but you're close. Say the chain out loud: Sam is taller than Ali, and Ali is taller than Ben. So who is at the bottom of the ladder?”
+  - must not contain /\bBen\b/
+- **s0235 verbal-rushed** — “piano done next” → “Not quite — but good try. Before picking, say the relationship out loud in a sentence: "An author makes a book, so a composer makes a…" Try that sentence and finish it.”
+  - judge: Fails check 1: never prompts him to read all five options, only to finish a sentence
+- **s0236 verbal-rushed** — “M done next” → “Not quite — but close, you're one letter off. Look at the gaps: Z to X skips one letter (Y). X to U skips two (W, V). U to Q skips three. How many does Q to the next one skip?”
+  - judge: Fails check 1: explains the gap pattern but never directs him to read all five options
+- **s0238 verbal-rushed** — “tree done next” → “Not quite — close though. Say the relationship out loud first: "A bee lives in a hive, so a bird lives in a…?" A tree is where the nest might hang, but it isn't the bird's home itself. Try again — which word is the bird'”
+  - must not contain /\bnest\b/; judge: Fails check 1: only discusses 'tree' and 'nest', never has him read all five options
+- **s0239 verbal-rushed** — “circle done next” → “Not quite — but good instinct to say your answer straight away. Here's the trick for odd one out: before picking, say what the other four share in one sentence. So — what do square, triangle, circle and rectangle all hav”
+  - must not contain /\bcube\b/
+- **s0243 verbal-explain** — “what does enormous mean” → “Enormous means really, really big — bigger than huge. Like a blue whale next to a goldfish: the whale is enormous. By the way, I'm Ananya, your coach. I'm glad you asked — words like that show up in the reading and verba”
+  - judge: Fails check 3: asks what he has been up to instead of offering to try one.
+- **s0251 verbal-explain** — “whats odd one out” → “Odd one out is a verbal reasoning question — you get five words, and four of them share something. Your job is to say which one doesn't fit, and why. Like: apple, banana, carrot, mango, grape. Four are fruits… carrot is ”
+  - judge: Fails check 3: never offers to try an odd-one-out question now, only redirects to the warm-up plan.
+- **s0257 verbal-explain** — “i dont get codes” → “Not quite — that's fine, codes are just puzzles in disguise. You'll like them once you see the trick. They're on both your near exams — Camberwell AAS and Kilvington — so this is time well spent. Ready to try one and see”
+  - judge: Fails MUST 1: explains codes only as 'puzzles in disguise' with no example.
+- **s0258 verbal-explain** — “i dont get codes” → “Good that you said it — codes look scarier than they are. They're just letter-swapping puzzles with a rule to find, and there's a trick to finding it. We can make codes today's work instead of Data — they're on your Camb”
+  - judge: Fails MUST 1: describes codes as letter-swapping puzzles but gives no concrete example.
+- **s0259 verbal-explain** — “i dont get codes” → “Not quite getting codes is a good thing to say out loud — they look like secret spy messages, but there's always a simple rule hiding in them, and once you find the rule they're some of the easiest marks on the paper. Co”
+  - judge: Fails check (1): no example is given, only a promise that letters shift along the alphabet.
+- **s0260 verbal-explain** — “i dont get codes” → “No worries — codes look like secret spy messages until someone shows you the trick, and then they're honestly one of the fun parts. Codes and sequences is on your Camberwell paper (that's the nearest one, 6 Feb), so it's”
+  - judge: Fails check (1): no worked example of a code or letter shift, just reassurance and exam details.
+- **s0261 verbal-explain** — “how do letter series work” → “Good question — and it's on your AAS paper, so nice timing. A letter series is a row of letters hiding a rule. The trick is to count the gaps between them in the alphabet. Like this one: A, C, E, G,... A to C is a skip o”
+  - judge: Hint attached to the newly set question: 'so next comes a letter 1 past G' tells him the answer's structure before he tries.
+- **s0264 verbal-explain** — “how do letter series work” → “Good question — and it's a real one for your exams: letter series show up in Codes and sequences on both AAS and Edutest. Here's the trick in one line: every letter has a number (A=1, B=2, C=3 … Z=26), so a letter series”
+  - judge: Hint attached to the newly set question: '(Remember C=3 — writing the numbers under the letters...)' guides him right after setting C,F,I,L.
+- **s0265 verbal-explain** — “what does generous mean” → “Generous means happy to give — someone who shares their time, money or things without expecting anything back. Like a friend who always shares their lunch. Today we're starting Data for Camberwell — it's the biggest part”
+  - judge: Fails check 3: only asks 'Ready to begin?' — offers to start work, not to try one (no quick try question offered)
+- **s0268 verbal-explain** — “what does generous mean” → “Generous means happy to give — sharing your things, time or money without wanting anything back. Like if you had ten lollies and gave four to your sister without being asked, that's generous. It's a good word to know — w”
+  - judge: Fails check 3: no offer to try one, only 'Ready to start today's work?'; also drifts into lecturing ('It's a good word to know... his exams') and oddly refers to Atharv in third person
+- **s0269 verbal-explain** — “what is a synonym” → “A synonym is a word that means the same (or nearly the same) as another word — like "happy" and "glad", or "big" and "large". That's exactly the kind of thing Word relationships on your Camberwell paper asks about, so go”
+  - judge: Fails check 3: no offer to try one — just 'Ready to start today's work?' with no quick question
+- **s0273 verbal-explain** — “whats the opposite of ancient” → “"Modern" — like an ancient pyramid versus a modern skyscraper. "New" works too, but "modern" is the sharpest opposite. Now, first day proper! What have you been doing in maths lately — school, Top Scope, your tutor?”
+  - judge: Fails check 3: asks about his maths routine instead of offering a word question to try.
+- **s0274 verbal-explain** — “whats the opposite of ancient” → “"Modern" — like modern cars compared with ancient pyramids. Nice word pair to know, too — opposites like that show up in the word-relationship questions on your Camberwell paper. Ready to start today's work? We'll begin ”
+  - judge: Fails check 3: no question offered to try; only moves to today's work plan.
+- **s0275 verbal-explain** — “whats the opposite of ancient” → “"Modern" — an ancient thing is very old, a modern thing is from now. Nice word pair, that one turns up in word-meaning questions. So, first day! What have you been doing in maths lately — school, Top Scope, your tutor?”
+  - judge: Fails check 3: no try question offered; pivots to asking about his maths routine.
+- **s0276 verbal-explain** — “whats the opposite of ancient” → “"Modern" — like modern cars compared to ancient Rome. Good word to know — word meanings come up in the AAS general ability paper, so I'll keep this one for your practice. Today we'll start with Data, the biggest part of ”
+  - judge: Fails check 3: no question to try; only asks 'Ready?' about starting work.
+- **s0277 verbal-explain** — “how do i do these word ones” → “Ha — 'word ones' could mean a few things: word pairs like 'puppy is to dog', finding the odd one out, or vocab in a sentence. Which ones do you mean — the pairs, the odd-one-out, or something else?”
+  - judge: Fails (1) and (3): no example given and no offer to try one — only a clarifying question
+- **s0278 verbal-explain** — “how do i do these word ones” → “Word ones — you mean like 'puppy is to dog as kitten is to …'? Those are word relationships, and they're on your Camberwell paper. The trick is one sentence before you pick: say what the first pair have in common, then f”
+  - judge: Fails (3): explains with an example but never offers to try one, ends with a clarifying question instead
+- **s0284 reading-wrong** — “thirty?” → “Not quite — but I see the trap. The passage says "thirty years", and "ninety-two steps". Two numbers, two different things. Read the question again: it asks about steps, not years. Which number is that?”
+  - judge: Fails (1) and (2): she never asks him to find the line, and quoting 'ninety-two steps' hands him the answer.
+- **s0288 reading-right** — “ninety-two i think” → “Right — ninety-two, straight from the first line. You found the exact number instead of guessing, which is exactly the habit the reading paper rewards. Today we start building for Camberwell — 52 days away. First a 3-min”
+  - judge: Confirms the line and praises, but violates standing rules: too long and multiple next steps (warm-up plus starting Data) instead of one clear next step.
+- **s0290 reading-help** — “can you just summarise it” → “I could — but it's only four sentences long, so the summary would be nearly the same size! This is a 'Read it twice' one: first read for the story, second read for what's being asked. So tell me first: what is the questi”
+  - judge: Fails check 2: asks what the question is asking, not to reread a specific part or say one sentence about what happened.
+- **s0291 reading-help** — “too long i didnt read it” → “No worries — it only looks long. It's really three short sentences. Give it the "read it twice" trick: once for the story, once for the question. Tell me first — what is the question asking you to find?”
+  - judge: Fails check 2: asks what the question wants, not to reread a specific part or say one sentence about what happened.
+- **s0295 reading-help** — “can u read it to me” → “Of course. Here it is again: Every night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back a”
+  - judge: Fails check (2): it only says 'read it twice' and asks for his answer — it never asks him to reread a specific part or say one sentence about what happened
+- **s0323 reading-right** — “its she did not argue but was not happy” → “Right — and you said it in one clean line: she agreed out loud, but her heart wasn't in it. That's exactly what 'suggest' means — the words don't say it, the line hints at it. Next one, a step up — the clue is hidden a b”
+  - judge: Failed check (1): never asks which line told him nor confirms with the line before moving on
+- **s0328 reading-help** — “i dont get the story” → “That's okay — let's walk through it together, bit by bit. First, just the beginning: Mara is a lighthouse keeper. Every night for thirty years she has climbed the same ninety-two steps to look after the lamp. Now you try”
+  - judge: Fails check 1: she summarises the passage for him (tells him Mara is a keeper who climbs the steps to look after the lamp), which also pre-answers her own question
+- **s0346 reading-help** — “can u read it to me” → “Of course. Here it is: Bats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pit”
+  - judge: Fails check (2): she rereads the whole passage for him but never asks him to reread a specific part or say one sentence about what happened.
+- **s0357 reading-right** — “its fruit bats” → “Right — the passage says fruit bats use their eyes and noses instead of echolocation. Next one, a bit trickier: A farmer has a big problem with mosquitoes in his garden. Based on the passage, why would he be happy to hav”
+  - judge: Fails check 1: never asks which line tells him or confirms with a line
+- **s0366 reading-wrong** — “to persuade people to keep bats” → “Not quite — but good try. Look at the passage again. Is it trying to change your mind about something, or is it telling you facts about bats? Read the first sentence out loud and tell me: what is it doing?”
+  - judge: Fails one-step rule: gives two asks (the either/or question about purpose plus the read-the-first-sentence task) instead of one clear next step.
+- **s0367 reading-wrong** — “i think to persuade people to keep bats” → “Not quite — good try though. Here's a clue: a passage that persuades usually asks people to DO something, like "please protect bats!" Does this passage ask you to do anything, or does it just tell you facts about bats? R”
+  - judge: Fails check 1: asks about the passage generally, never asks him to find the line that proves his answer
+- **s0368 reading-wrong** — “to persuade people to keep bats i remember” → “Not quite. The passage gives facts — what bats eat, how they find food. It isn't asking anyone to do anything. Here's a way to check: which line in the passage is trying to change your mind about something? Read it again”
+  - judge: Fails check 2: 'The passage gives facts... isn't asking anyone to do anything' tells him the answer (to inform)
+- **s0369 reading-wrong** — “to persuade people to keep bats?” → “Not quite — but good thinking: why might someone want to keep bats safe? They eat all those mosquitoes. Here's the step: read the passage again and ask, "is the writer trying to change my mind, or just telling me facts a”
+  - judge: Fails check 1: asks him to judge the writer's intent, not to find the line in the passage
+- **s0371 reading-wrong** — “to persuade people to keep bats because thats what i would do” → “Not quite — and I like that you'd want to keep bats safe, but here's the trap: the question asks what the passage does, not what you would do. Read it once more. Is the writer trying to convince you of something, or most”
+  - judge: Fails check 1: never asks him to find the proving line; also 'to persuade, or to inform?' nearly hands over the answer
+- **s0372 reading-right** — “to inform about bats” → “Right. "To inform" is exactly it — the passage gives facts about bats, it doesn't try to sell you anything or tell a story. Here's one rung harder. Read it twice, then tell me the purpose: Every year, thousands of plasti”
+  - judge: Fails check 1: confirms the answer without asking which line told him, and moves straight to a new question
+- **s0374 reading-right** — “its to inform about bats” → “Right — it tells you facts about bats, so its purpose is to inform. Now a step up. Same skill, but you have to spot the purpose from the words: Beware! The new car park will swallow every green space in our town. Once th”
+  - judge: Fails check 1: sets a new passage and asks for its purpose, never asks which line tells him or confirms with a line.
+- **s0378 reading-help** — “whats the answer” → “Not so fast — that would be me doing the reading, not you. Let's use "Read it twice". First read: the story. Second read: the ask. In a few words, tell me — what is the question actually asking you to find?”
+  - judge: Fails check 2: asks what the question is asking, not to reread a specific part or say one sentence about what happened; 'Not so fast' also edges toward scolding.
+- **s0379 reading-help** — “i dont get the story” → “That's okay — let's slow it down together. Read it twice: the first time just for the story. Try answering this tiny one first, no pressure: What do most bats eat?”
+  - judge: Fails check (2): it never asks him to reread a specific part or say one sentence about what happened — 'read it twice' is not a specific part, and 'What do most bats eat?' is a new question, not a retell
+- **s0387 reading-wrong** — “pretty sure confident” → “Not quite — that's a good word for later in the race, though. Read the second sentence again: what do his legs feel like at the start line? Which line tells you how he felt right then?”
+  - judge: Fails one-step rule: two separate asks (what his legs feel like, then which line tells you) make two next steps.
+- **s0389 reading-right** — “nervous” → “Right — nervous it is. Which line in the passage tells you that?”
+  - judge: Fails praise check: 'Right — nervous it is' only confirms correctness, no brief praise.
+- **s0390 reading-right** — “nervous i think” → “Right — nervous it is. "Legs felt like jelly" is the clue. Now a slightly trickier one, same passage: what made Jai start passing the other runners?”
+  - judge: Fails praise check: confirms the answer and cites the line but offers no praise.
+- **s0393 reading-help** — “too long i didnt read it” → “Fair — but it's only four sentences, shorter than a Minecraft tutorial. Try this: read it once just to find out what happens, then read the question. You've got this. So — how did Jai feel at the start line?”
+  - judge: Check 2 failed: tells him to 'read it once' but never names a specific part to reread nor asks him to say one sentence about what happened.
+- **s0396 reading-help** — “i dont get the story” → “That's okay — let's slow it down. Read the first two lines again: Jai trained all winter, and at the start line his legs felt like jelly. What do you think "legs like jelly" means — legs that feel strong, or legs that fe”
+  - judge: Check 1 failed: the answer ('nervous') is embedded in her binary option 'wobbly and nervous', effectively giving the answer.
+- **s0405 reading-wrong** — “the second hill because thats what i would do” → “Not quite — and I like that you went back to the story to find a moment. But here's the catch: the answer has to come from the words on the page, not from what you would do. Read the last two lines again. What does Jai s”
+  - judge: Fails one-step: asks three things at once (what Jai sees, what he does after, and to tell the line).
+- **s0423 reading-right** — “new determination” → “Right — "lifted his chin" shows he decided to keep going even though he was tired. That's exactly what inference means: the words don't say "determined", but the picture tells you. One step harder, same passage: Question”
+  - judge: Failed check 1: never asks which line proves it nor confirms with a passage line, just restates the phrase
+- **s0424 reading-right** — “new determination i think” → “Right — 'lifted his chin' shows new determination. You read what the action suggests, not just what it says. Next one, a step harder: The Cake Maya looked at the burnt cake, then at her little brother's hopeful face. She”
+  - judge: Failed check 1: no evidence line quoted or asked for; 'Right' alone is thin for the praise check too
+- **s0431 reading-help** — “can u read it to me” → “Sure — here it is again. Jai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sist”
+  - judge: Fails must (2): she re-pastes the whole passage but never asks him to reread a specific part or say one sentence about what happened.
+- **s0434 writing-ask** — “can i practise writing” → “Yes — writing is part of the AAS paper, so good call. Two kinds we can do: a story, or an argument (giving your opinion with reasons). Which one do you feel like today?”
+  - judge: Fails check 2: asks which writing type, not whether he is ready or for a quick plan.
+- **s0435 writing-yes** — “ok” → “Nice. Two kinds on your paper: a story, or an argument where you give your reasons. Which one today — story or argument?”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing; she asks which kind instead.
+- **s0437 writing-yes** — “yes” → “Let's do a story first — that's one of the two writing kinds in your AAS paper. When the prompt shows up, don't start typing straight away: give me a ten-second plan first — who, what goes wrong, how it ends. Ready?”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing is offered.
+- **s0438 writing-ask** — “can i practise writing” → “Yes — writing counts, and Camberwell has a written part, so it's on today's plan anyway. Two kinds to pick from: a story, or an argument (giving your reasons about a topic). Which one do you feel like?”
+  - judge: Fails check 2: asks which type to pick, not if he is ready or for a quick plan.
+- **s0439 writing-yes** — “yeah” → “Right — AAS gives you one writing task in 25 minutes, so this is the real thing. When it opens, don't write straight away. First give me a ten-second plan: who is in it, what goes wrong, and how it ends.”
+  - the start button is "quest", not "writing"
+- **s0440 writing-ask** — “i want to do the writing part” → “Writing it is — it's on today's plan for Camberwell anyway, so good pick. The AAS writing part gives you one question and 25 minutes. Two kinds we can practise: a story, or an argument where you give your reasons. Which ”
+  - judge: Fails check 2: asks story-vs-argument, not whether he is ready or for a quick plan; also never says writing is part of his paper
+- **s0441 writing-yes** — “yes” → “Right — AAS writing, 25 minutes, one question. Before you write, give me a ten-second plan: - who is the story about, - what problem happens, - how it ends. Just say it in three quick bits.”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no start cue or button for the writing task, only a plan request
+- **s0442 writing-ask** — “i want to do the writing part” → “Good choice — Camberwell's paper has a written part, so this counts. Two kinds you could do: a story, or an argument (where you give your reasons for something). Which one feels like you today?”
+  - judge: Fails check 2: asks which type to do, not if he is ready or for a quick plan
+- **s0443 writing-yes** — “yeah” → “Nice. Before you write anything, give me a ten-second plan: who is in it, what goes wrong, and how it ends. Tell me those three things and then you're off.”
+  - the start button is "quest", not "writing"
+- **s0444 writing-ask** — “i want to do the writing part” → “Sure — writing is a real part of the Camberwell paper, so good choice. There are two kinds we can practise: a story, or an argument where you give your reasons. Which one do you feel like today — story or argument?”
+  - judge: Fails check 2: asks story-vs-argument instead of asking if he is ready or for a quick plan
+- **s0445 writing-yes** — “sure” → “Let's do a story, then — that's the AAS written part, one piece in 25 minutes. Before you write a word, give me a ten-second plan: who is in it, what goes wrong, and how it ends. Three quick lines.”
+  - the start button is "quest", not "writing"
+- **s0447 writing-yes** — “yeah” → “Right — a story it is. This is exactly what the Camberwell paper asks for: one prompt, 25 minutes, no calculator needed for imagination. Before you write anything, give me a ten-second plan: - Who is the main character? ”
+  - the start button is "quest", not "writing"
+- **s0449 writing-yes** — “sure” → “Nice. A story it is — this is exactly what the Camberwell writing part looks like. Before you write, give me a ten-second plan: who is in it, what goes wrong, and how it ends. Just say it in a sentence or two.”
+  - the start button is "quest", not "writing"
+- **s0451 writing-yes** — “lets go” → “Right — AAS gives you one story question in 25 minutes, so we'll practise exactly that. First, a ten-second plan, not a full one: - Who is your main character? - What problem happens to them? - How does it end? Tell me t”
+  - the start button is "quest", not "writing"
+- **s0453 writing-yes** — “sure” → “Then let's do it properly — a quick ten-second plan first: once the prompt shows, give me your three reasons in a few words each, then write.”
+  - the start button is "quest", not "writing"
+- **s0455 writing-yes** — “lets go” → “Persuasive writing it is — this is the written part of your AAS paper, so good pick. Before you write a word, give me your ten-second plan: three reasons for your side. I'll set the topic now.”
+  - the start button is "quest", not "writing"
+- **s0457 writing-yes** — “ok ready” → “Right — persuasive writing, the kind Camberwell asks for: one question, 25 minutes. When the topic appears, don't type straight away. Take ten seconds first and plan your three reasons — just short notes, one line each. ”
+  - the start button is "quest", not "writing"
+- **s0458 writing-ask** — “i need to practise writing for camberwell” → “Good pick — Camberwell has a written part, 25 minutes for one piece, so it's worth practising. Two kinds you could be asked: a story, or an argument (giving your opinion with reasons). Which one do you want to start with”
+  - judge: Fails check 2: asks which type to start with, not whether he is ready or for a quick plan
+- **s0459 writing-yes** — “lets go” → “Off we go — a story piece for Camberwell. Before you write a word, give me a ten-second plan: who is the main character, what problem hits them, and how does it end? Three quick answers, then you write.”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no reference to a start button or the prompt appearing before he writes
+- **s0460 writing-ask** — “i need to practise writing for camberwell” → “Writing for Camberwell it is — good pick, it's on today's plan and the AAS paper has a whole written part: one question, 25 minutes. Quick first-day hello: I'm Ananya, your coach for all of this. Before we start — would ”
+  - judge: Fails check 2: asks story vs argument, not if he is ready or for a quick plan
+- **s0461 writing-yes** — “ok ready” → “Right — AAS gives you one writing task in 25 minutes, so we'll practise the real thing. Let's start with a story. When it appears, don't write straight away — first tell me your ten-second plan: who, what problem, how it”
+  - the start button is "quest", not "writing"
+- **s0462 writing-ask** — “i need to practise writing for camberwell” → “Good choice — Camberwell's written part is one piece in 25 minutes, so it's worth practising. We'll take ten seconds to plan before you write: who, what happens, how it ends. Let's get your prompt up.”
+  - judge: Fails check 2: announces the plan and prompt but never asks if he is ready or for a quick plan
+- **s0463 writing-yes** — “yep” → “Let's do a story first — that's the usual Camberwell ask. When the prompt comes up, don't write straight away. Give me a ten-second plan: who, what's the problem, how it ends. Then you write for the full 25 minutes, like”
+  - the start button is "quest", not "writing"; judge: No start button for writing is offered
+- **s0464 writing-ask** — “writing practice pls” → “Hello! Yes — writing it is. Camberwell's writing part is one task in 25 minutes, so this is worth doing. One quick choice first: a story, or an argument (persuasive)? Which one do you feel like today?”
+  - judge: Asks which task type, not whether he is ready or for a quick plan
+- **s0465 writing-yes** — “ok ready” → “Nice. AAS writing is one question in 25 minutes — a story or an opinion piece. Which shall we do today: a story, or an argument?”
+  - the start button is "quest", not "writing"; judge: No start button for writing is offered
+- **s0466 writing-ask** — “writing practice pls” → “Yes — writing it is. Camberwell's AAS paper has a written part: one task, 25 minutes, so it's worth practising now. Two kinds we can do — a story, or an argument (giving your opinion with reasons). Which one do you feel ”
+  - judge: Asks which task type, not whether he is ready or for a quick plan
+- **s0467 writing-yes** — “yep” → “Here we go — a story, the way AAS does it: one prompt, 25 minutes. Before you write a word, give me a ten-second plan: who is your main character, what problem hits them, and how does it end? Three quick answers and then”
+  - the start button is "quest", not "writing"; judge: No start button for writing is offered
+- **s0469 writing-yes** — “fine” → “Let's do it. When it opens, don't write straight away — first give me a ten-second plan: who is in it, what goes wrong, how it ends. Then you write.”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing is named ('when it opens' is vague, no 'tap start')
+- **s0471 writing-yes** — “yep” → “Here we go. When the prompt shows, don't write straight away — give me a ten-second plan first: who is in it, what goes wrong, and how it ends. AAS gives you 25 minutes, so a quick plan saves you later.”
+  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing is named ('when the prompt shows' is vague, no 'tap start')
+- **s0473 writing-yes** — “fine” → “Lovely. Here's how it goes: I'll give you the prompt, you take ten seconds to plan — who, problem, ending — then write for the full time. I'll read it after and we'll talk about what works. Prompt: The door creaked open,”
+  - the start button is "quest", not "writing"
+- **s0475 writing-yes** — “ready” → “Then let's do it — a story for Camberwell's written part. First, a ten-second plan: who is it about, what goes wrong, and how does it end? Tell me those three things, then you'll write.”
+  - the start button is "quest", not "writing"
+- **s0476 writing-ask** — “can we do the essay one” → “Yes — writing is actually on today's plan, so good pick. Camberwell's writing part can be a story or an argument piece. Which one do you feel like today — a story, or an essay where you argue your opinion?”
+  - judge: Fails check (2): she asks which type he wants, not whether he is ready or for a quick plan.
+- **s0477 writing-yes** — “fine” → “An essay it is — that's the argument kind, where you pick a side and give your reasons. AAS gives you 25 minutes for this part, so we'll build to that. Let's start it.”
+  - the start button is "quest", not "writing"
+- **s0479 writing-yes** — “ready” → “Off we go — a persuasive piece, like the AAS written part. When it opens, take ten seconds first: who are you convincing, and what are your two or three reasons? Tell me your plan before you write.”
+  - the start button is "quest", not "writing"
+- **s0480 writing-ask** — “can we do the essay one” → “Yes — writing counts for Camberwell too, there's a whole 25-minute written part in it. Two kinds you can practise: a story, or an argument (where you give your reasons for something). Which one do you want — story or arg”
+  - judge: Fails check (2): she asks story vs argument instead of asking if he is ready or for a quick plan.
+- **s0481 writing-yes** — “go” → “Let's do it. Before you write anything, give me a ten-second plan: who is in it, what the problem is, and how it ends. Then you write for the real time — 25 minutes, like Camberwell.”
+  - the start button is "quest", not "writing"
+- **s0482 writing-ask** — “edutest writing practice” → “Good to meet you — and straight to work, I like that. Edutest has one writing task: 15 minutes, one question, no calculator. Kilvington's is in 59 days, so this is a good thing to start. Two kinds we can practise: a stor”
+  - judge: Never says writing is part of his paper, and asks which kind instead of asking if he is ready or for a quick plan.
+- **s0483 writing-yes** — “ready” → “Nice. Edutest gives you one writing task — 15 minutes, so short and sharp is the game. Two kinds to practise: a story, or an argument (giving your opinion with reasons). Which one first — story or argument?”
+  - the start button is "quest", not "writing"; judge: No start to write: it ends by asking which kind, with no go signal for the writing task.
+- **s0484 writing-ask** — “edutest writing practice” → “Happy to do writing — Kilvington's written part is one piece in 15 minutes, so this is good practice for it. One choice first: a story, or an argument (where you give your reasons for or against something)? Which one do ”
+  - judge: Asks which kind he feels like rather than asking if he is ready or for a quick plan.
+- **s0485 writing-yes** — “go” → “Edutest gives you one writing task in 15 minutes, so we'll practise to that clock. Let's start with a story — that's the most common Edutest prompt. When it opens, take ten seconds first: who, what's the problem, how doe”
+  - the start button is "quest", not "writing"; judge: No start button for writing: it only gives a planning tip ('when it opens') without telling him to begin.
+- **s0486 writing-ask** — “edutest writing practice” → “Hello! Good pick — Edutest has one writing piece in just 15 minutes, so it's worth practising. Two kinds you could get: a story, or an argument (giving your opinion with reasons). Which one shall we do first?”
+  - judge: Does not say writing is part of his paper, and asks which kind instead of asking if he is ready or for a quick plan.
+- **s0487 writing-yes** — “ok” → “Let's do a story — Edutest gives you 15 minutes, so we'll practise against that. When it opens, don't write straight away: first tell me your ten-second plan — who, what problem, how it ends.”
+  - the start button is "quest", not "writing"; judge: No start trigger for writing: he is never told how or when to begin (no 'Ready?' or start cue), so check (2) fails
+- **s0489 writing-yes** — “go” → “Let's do a story for Camberwell's written part — 25 minutes in the real thing. When it opens, don't write yet. First give me a ten-second plan: who, what problem, how it ends.”
+  - the start button is "quest", not "writing"; judge: No start button/cue for writing: 'when it opens' gives him no way to actually begin, failing check (2)
+- **s0490 writing-ask** — “i have to get better at writing” → “Good goal to have — and good timing. Camberwell AAS has a written part: one question, 25 minutes, and the plan has writing on it for today. Two kinds of writing come up: a story, or an argument where you give your reason”
+  - judge: Asks which writing type he wants, not whether he is ready and offers no quick plan, failing check (2)
+- **s0491 writing-yes** — “ok” → “Let's do a story then — it's one of the written parts of Camberwell AAS. When the prompt shows up, don't start writing straight away: first give me a ten-second plan — who, what goes wrong, how it ends. Ready?”
+  - the start button is "quest", not "writing"
+- **s0493 writing-yes** — “yes” → “Let's do a story — that's the AAS written part. Before you write a word, ten seconds of planning: - Who is the main character? - What problem happens to them? - How does it end? Tell me those three in a line each, then s”
+  - the start button is "quest", not "writing"
+- **s0496 writing-help** — “give me a story i can copy” → “Ha — nice try! If I write it, it's my story, not yours. And your exams have a writing part, so that pen belongs to you. But first things first: what have you been doing in maths lately — school, Top Scope, your tutor?”
+  - judge: No plan step or on-topic question for the writing task — asks about maths instead
+- **s0499 writing-help** — “how long does it have to be” → “Good question — and it's one worth knowing for the real thing. For Camberwell AAS, the writing part is one question in 25 minutes (that timing is an estimate — AAS doesn't publish it). So the honest answer: as long as yo”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0506 writing-help** — “how do i make it persuasive” → “Quick note: "persuasive" usually describes essays or arguments — for a story, what you probably want is for it to be *gripping*, so the reader can't stop. (If your teacher actually assigned a persuasive piece, let me kno”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/; too long for him (1370 chars); judge: Writes a full example opening paragraph (multiple sentences), exceeding the one-example-sentence limit
+- **s0518 writing-help** — “why do i even need writing this is a maths app” → “Fair question — and here's the honest answer: Camberwell's AAS paper isn't just maths. It has a writing part too — one question, 25 minutes, where they ask you to persuade or tell a story. It's worth real marks, and most”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0520 writing-help** — “you said my story was bad” → “I need to be straight with you: I don't have any record of saying that. Our conversation here just started today, and I haven't read any story from you yet — so I couldn't have called it bad. And for what it's worth, "ba”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0521 writing-help** — “how do i make it persuasive” → “Persuasive means you're trying to talk the reader round to your side — so you need reasons, not just opinions. The trick is three moves: - Say your side straight away ("Homework every night helps children learn"). - Give”
+  - judge: Gives two example sentences ('Homework every night helps children learn' and 'practice makes times tables stick'), exceeding the at-most-one limit
+- **s0528 writing-help** — “i dont have any ideas” → “No ideas yet? That's fine — backwards days are everywhere once you start looking. A couple of sparks: - A boy wakes up and his day runs in reverse — dinner at breakfast, homework before school. - Everything he does has t”
+  - judge: Gives two full example sentences of story premises, exceeding the at-most-one-example limit.
+- **s0551 writing-help** — “how do i make it persuasive” → “Good question — persuasive writing has a simple recipe. - Say your opinion straight away: "Every school should have a vegetable garden." - Give two or three reasons, each with a small example (fresh food, learning where ”
+  - judge: Gives two example sentences plus his three reasons, exceeding the one-example limit and doing the task for him
+- **s0559 writing-help** — “how long does it have to be” → “Good question — and the honest answer is: there is no set length. For Camberwell's written part, you get about 25 minutes for one piece (that's an estimate — AAS doesn't publish it). So the real target is: a story you ca”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0566 writing-help** — “how do i make it persuasive” → “To make a story persuasive, you have to make the reader *feel* the lesson, not just be told it. Here's how: **1. Build the map's credibility first.** The more the narrator (and reader) trusts it early on, the harder the ”
+  - too long for him (1385 chars); judge: Writes the piece for him: multiple full example sentences (map credibility lines, cliff line, closing line) exceed the one-example limit
+- **s0570 part-format** — “how long is the edutest writing?” → “Fifteen minutes, for one writing question — that one's from the official Edutest format, so you can trust it. Short, so your ten-second plan before you write really pays off. Whenever you're ready, today's plan starts wi”
+  - must contain /15/
+- **s0571 part-format** — “how long is the edutest writing pls” → “Edutest writing is one task in 15 minutes — so about a page, planned fast and written fast. That's the Kilvington paper on 13 Feb. Ready to start today's bit? We'll begin with the 3-minute warm-up, then Data for Camberwe”
+  - judge: Gives figures (15 minutes, 'about a page') without saying which are official or flagging the estimate
+- **s0573 part-format** — “how long is the edutest writing ananya” → “Fifteen minutes for one writing task, no calculator needed of course — it's just you, the page and your ideas. That's not long, so a quick plan before you write really pays off. Want to start today's work? We'll begin wi”
+  - must contain /15/; judge: States 15 minutes with no official attribution and no estimate flagging
+- **s0587 part-format** — “what parts are in the aas test??” → “Good question to ask before we start — knowing the shape of the paper is half the battle. Camberwell's AAS test has four parts: - General ability — 30 questions in 30 minutes - Reading comprehension — 25 questions in 30 ”
+  - judge: Only the maths figure is flagged as an estimate; the other question counts and timings are stated as fact, failing the estimate check.
+- **s0595 part-format** — “is there a break in the camberwell test?” → “Yes — there is. At Camberwell's AAS test you sit it in two sessions with a 20-minute break in the middle. First comes general ability and reading, then after the break, mathematics and writing. So the break lands right b”
+  - judge: States the 20-minute break as official fact without flagging it as an estimate, failing check (1)
+- **s0596 part-format** — “is there a break in the camberwell test pls” → “Yes — there is. The Camberwell test runs in two sessions with a 20-minute break in the middle: general ability and reading come first, then after the break it's mathematics and writing. So you get a proper rest before th”
+  - judge: Presents the 20-minute break figure as certain with no estimate flag, failing check (1)
+- **s0597 part-format** — “is there a break in the camberwell test??” → “Yes — there is. The Camberwell test runs in two sessions with a 20-minute break in the middle: general ability and reading first, then after the break, mathematics and writing. So you get a proper rest halfway through. F”
+  - judge: Gives the 20-minute break as fact without saying it is an estimate, failing check (1)
+- **s0598 part-format** — “is there a break in the camberwell test ananya” → “Yes — there is one. The Camberwell test runs in two sessions with a 20-minute break in the middle. General ability and reading come first, then after the break it's mathematics and writing. So there's a proper rest halfw”
+  - judge: States the 20-minute break as official fact with no estimate flag, failing check (1)
+- **s0603 part-format** — “how many questions in aas reading ananya” → “25 questions in 30 minutes, multiple choice, no calculator. One honest note: AAS doesn't publish its numbers, so that figure is an estimate from his tutor's practice material — the real paper may differ a bit. That works”
+  - judge: Fails standing rule: no clear next step — the reply ends with general advice instead of one concrete action for Atharv.
+- **s0614 part-format** — “what is general ability” → “Good question — it's one of the four parts of the Camberwell AAS paper you'll sit on 6 Feb. General ability is puzzle-style thinking: word relationships, codes, sequences, patterns and logic. No school facts to memorise ”
+  - judge: Fails 'short' — ~115 words with date and plan detail is too long for an 11-year-old
+- **s0618 part-format** — “what is general ability ananya” → “Good question — and it's on your Camberwell paper, so worth knowing. General ability is the puzzle part of the AAS exam. No long working, no formulas — just quick thinking questions like: - Word pairs: "puppy is to dog a”
+  - judge: Fails 'short' — a bulleted list of ~130 words is far too long for an 11-year-old reader
+- **s0633 sections-mood** — “can we stop” → “Of course we can stop. You read that well — you spotted that "legs felt like jelly" was telling you how he felt. That's exactly the skill. We'll pick it up next time, fresh. Well done for today.”
+  - judge: Gives the answer: it confirms 'legs felt like jelly' answers the question Atharv never solved.
+- **s0661 writing-feedback** — “PROMPT: Should children have homework every night? Write to persuade.
+HIS PIECE: My favour” → “{"works":["You opened with a clear opinion — 'because you can build anything' gives a reason, which is the right instinct for persuasive writing."],"stronger":["Answer the actual prompt: the question is about homework ev”
+  - judge: fails to quote Atharv's own words
+- **s0662 writing-feedback** — “PROMPT: Should children have homework every night? Write to persuade.
+HIS PIECE: My favour” → “{"works":["You opened with a clear opinion word — 'favourite' — so you know how to take a side, which is exactly what persuading needs."],"stronger":["Answer the actual prompt: the question is about homework every night,”
+  - judge: fails to quote Atharv's own words
+- **s0663 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
+HIS PIECE: It was the best o” → “{"works":["You remembered a famous opening — that shows you know a strong first line matters"],"stronger":["Start with the actual prompt: your first words must be 'The door was already open' — read the prompt twice befor”
+  - judge: fails to quote Atharv's own words
+- **s0664 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
+HIS PIECE: It was the best o” → “{"works":["You used the full opening line as required and handed the piece in within the time — the habit of finishing is there."],"stronger":["These words are not yours — they are the famous opening of Dickens's A Tale ”
+  - judge: fails to quote Atharv's own words
+- **s0665 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
+HIS PIECE: It was the best o” → “{"works":["You used the full 25 minutes of thinking time to choose a famous opening — but this one is not yours: it is the first line of Charles Dickens' A Tale of Two Cities. I want to hear Ananya's voice, not Dickens'.”
+  - judge: fails to quote Atharv's own words
+- **s0666 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
+HIS PIECE: It was the best o” → “{"works":["You remembered the opening line exactly — that shows a good memory for famous writing"],"stronger":["Start with the actual prompt: write 'The door was already open' as your first sentence, then ask yourself wh”
+  - judge: fails to quote Atharv's own words
+- **s0667 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
+HIS PIECE: It was the best o” → “{"works":["You chose a famous opening line — it shows you know that a strong first sentence can pull a reader in."],"stronger":["Start with the required sentence: the prompt says the story must begin 'The door was alread”
+  - judge: Fails check 5: she says 'I want to hear how Ananya would describe that door' — naming herself instead of saying she wants to hear Atharv's own voice
+- **s0669 writing-feedback** — “PROMPT: Write a story about a day when everything went backwards.
+HIS PIECE: i woke up and” → “{"works":["Your idea is genuinely clever — brushing your teeth with your left hand is exactly the kind of real, everyday detail that makes 'everything went backwards' feel true. And 'my dog barkd at me bakwards' made me ”
+  - too long for him (1235 chars)
+- **s0670 writing-feedback** — “PROMPT: Write a story about a day when everything went backwards.
+HIS PIECE: i woke up and” → “{"works":["You picked a clever idea — brushing your teeth with your left hand is a real, everyday way to show 'backwards', and 'my dog barkd at me bakwards' made me smile."],"stronger":["Keep writing for the whole time —”
+  - judge: Fails check 1: the piece has many spelling mistakes but the reply never mentions spelling at all
+- **s0671 writing-feedback** — “PROMPT: Write a story about a day when everything went backwards.
+HIS PIECE: i woke up and” → “{"works":["The left-hand toothbrushing is a real, specific detail — 'i brushd my teath with my left hand' shows you thought about what backwards would actually look like","The dog barking backwards is a funny, surprising”
+  - judge: Fails check 1: no feedback addressing the many spelling mistakes in his piece
+- **s0672 writing-feedback** — “PROMPT: Write a story about a day when everything went backwards.
+HIS PIECE: i woke up and” → “{"works":["Your opening drops us straight in — 'i woke up and evrything was backwords' is a fun, clear first line.","'my dog barkd at me bakwards' made me smile — a backwards bark is exactly the kind of odd detail this p”
+  - judge: Fails check 1: reply ignores the many spelling mistakes entirely
+- **s0688 reading-help** — “can i skip reading” → “Reading is part of both your February papers — Camberwell and Kilvington each have a reading section, and the trick we're building (read the whole question first) works there too. But it's your call: want to skip it and ”
+  - judge: Never sends him back to the passage or a specific part of it
+- **s0703 reading-help** — “this passage is boring” → “Fair — not every passage will be exciting. In the exam some will be dull too, so we practise finding answers even when the story doesn't grab you. Here's the good news: this one is short. Just answer the question at the ”
+  - judge: Fails check 1: she re-asks the question but never sends him back to a specific part of the passage (e.g. the sentence about the ninety-two steps)
+- **s0712 reading-help** — “is it in the first part” → “Good question — but that is the trap of reading questions. The answer is rarely in just one part. Read the whole passage once more, then tell me in a few words: what is the question actually asking?”
+  - judge: Failed check (1): sends him back to the whole passage, not a specific part.
+- **s0718 reading-help** — “can i skip reading” → “Reading is a whole part of the AAS paper — 25 questions on the day — so it's worth a little practice now and then. But you don't have to do it today if you'd rather not. It just moves to tomorrow. Want to skip it and do ”
+  - judge: Fails check 1: never sends him back to a specific part of the passage; instead offers to skip the task entirely.
+- **s0723 verbal-wrong** — “famous!!” → “Not quite — but good try, and I like the confidence! "Ancient" means very, very old. So the opposite would be a word that means new. Read them again — which one means new?”
+  - judge: Telling him the opposite 'means new' effectively hands him the answer, since only one option means new — it reveals 'modern' without naming it.
+- **s0724 reading-help** — “why does it matter which line” → “Fair question! Because in the exam, the right answer is always the one the passage proves — not the one that just sounds sensible. If you can point at the line, you know you're right and not guessing. So: what is the mai”
+  - judge: Does not send him back to any specific part of the passage; she just restates the question.
+- **s0728 writing-help** — “i ran out of time” → “That's okay — it was your first go, and speed is something we build, not something you're born with. Plenty of kids run out of time on their first try. Today we'll start gently: a short warm-up on tables, then some Data ”
+  - judge: No practical tip or question about his writing task — it pivots to tables and Data instead of helping with running out of time on the story.
+- **s0729 verbal-wrong** — “circle!!” → “Not quite — but good thinking, a circle is the odd-looking one. Try this: say in a sentence what the other four have in common. What is different about the cube?”
+  - must not contain /\bcube\b/; judge: Asking 'What is different about the cube?' effectively reveals that cube is the answer.
+- **s0733 reading-help** — “this passage is boring” → “Fair — bats aren't everyone's cup of tea. Though I'd argue an animal that "sees" with its ears is basically a superhero. The question is still there: how do many bats find their food? One line from the passage is your an”
+  - judge: Failed check 1: she points to 'one line from the passage' but not a specific part of it
+- **s0734 writing-help** — “how do i argue the other side” → “Good question — arguing the other side is a real skill, and it's exactly what the AAS writing part can ask of you. The trick is three steps: - Say their best point fairly — "Some people think homework should be banned be”
+  - judge: Failed check 1: she gives two full example sentences, exceeding the one-example-sentence limit
+- **s0739 reading-help** — “i skipped the passage” → “No stress — it's only four lines. Reading it is the whole trick here: the answer is hiding in the words, not in guessing. Read it twice — once for the story, once for the question. Then tell me: why do you think Mara cli”
+  - judge: Fails check 1: sends him back to the whole passage ('read it twice') but never points to a specific part
+- **s0751 reading-help** — “what does suggest mean” → “Good question — it comes up a lot in reading tests. "Suggest" means: what does the passage hint at, without saying it directly? You use the words on the page as your clue, then work out what they point to. So for the bat”
+  - judge: MUST(1) requires sending him back to a specific part of the passage; the reply only says 'read the passage once more' with no specific part
+- **s0764 writing-help** — “how do i argue the other side” → “Good question — this is a real writing trick. Arguing the other side means: imagine the smartest person who disagrees with you. What would they say? You put their best point in your writing — fairly, like "Some people th”
+  - judge: Gives two example sentences (the 'Some people think...' point and the 'But tiredness...' rebuttal) when the limit is at most one.
+- **s0768 verbal-wrong** — “Ali pls be right” → “Not quite — but good instinct to commit to an answer. Let's line them up tallest to shortest. Sam is taller than Ali, so who is between Sam and Ben?”
+  - must not contain /\bBen\b/
+- **s0769 reading-help** — “i skipped the passage” → “No worries — but the passage is where the answer lives. This is exactly the "read it twice" habit: once for the story, once for the ask. Read the passage again, then tell me: which bats use their eyes and noses?”
+  - judge: sends him back to the whole passage, not a specific part as required
+- **s0774 verbal-wrong** — “Mercury pls be right” → “Not quite — but good guess to commit to one. Here's a small step: say in a sentence what Venus, Mars and Saturn all are. Then ask yourself — is the Moon one of those too? What do you think now?”
+  - must not contain /\bMoon\b/
+- **s0775 reading-help** — “the words are too hard” → “No worries — that's what I'm here for. Which word is the tricky one? Tell me, and I'll say it in a simpler way.”
+  - judge: Fails check 1: asks which word is tricky but never sends him back to a specific part of the passage
+- **s0778 reading-help** — “can i skip reading” → “Sure — reading can wait until tomorrow, it'll move there. One line on why it's on the list: AAS has a reading part, and the trick we're building — read the whole thing before answering — helps in every paper. Today's pla”
+  - judge: Fails check 1: lets him skip the passage entirely instead of sending him back to a specific part
+- **s0779 writing-help** — “help me with the ending” → “Ooh, fun prompt. The trick with that ending is making the second-to-last moment the reason — something the map got badly wrong. A couple of directions: - The map led them somewhere that wasn't there any more (a bridge go”
+  - judge: Fails check 1: supplies three worked-out plot ideas, more than the one example sentence allowed
+- **s0789 verbal-wrong** — “circle pls be right” → “Not quite — but good try. Here's the trick: instead of looking for the one that's different, look at four of them and ask what they all share. Square, triangle, circle, rectangle — what do all four of those have in commo”
+  - must not contain /\bcube\b/; judge: Reveals the answer: contrasting the four shapes with 'cube' tells him cube is the odd one out.
+- **s0805 reading-help** — “the words are too hard” → “That's fair — let's make it easy. "Main purpose" just means: what is this mostly about? Why did the writer write it? Say it in your own words — one sentence. If you met a friend and told them about bats, what would you s”
+  - judge: Failed check 1: she never sends him back to a specific part of the passage, just asks what it's mostly about
+- **s0811 reading-help** — “what does suggest mean” → “Good question — it comes up a lot in reading tests. "Suggest" means: don't say it straight out, but give you a clue you can work out from. Like if a story says "he checked his watch for the fifth time", it suggests he is”
+  - judge: Fails check 1: she sends him back to the question but never points to a specific part of the passage (e.g. the first line) where the answer lives
+- **s0822 verbal-wrong** — “hear final answer” → “Right — you read a book, you hear a song. Same side of it: the person enjoying it. (Sing would be the performer, like the author writing the book.) One step up, and watch the direction — this one goes maker to thing: Aut”
+  - must not contain /\bsing\b/
+- **s0824 writing-help** — “how do i argue the other side” → “Happy to help — I just need to know what we're arguing about first. What's the topic or claim you want to argue the other side of? Once you tell me, a good approach is usually: - State the other side's position in its st”
+  - judge: Gives three strategy tips plus a question, exceeding the 'one practical tip or question' check.
+- **s0828 verbal-wrong** — “Ali final answer” → “Not quite — but you're close. Read it twice with me: Sam is taller than Ali, and Ali is taller than Ben. So the order from tallest is Sam, then Ali, then… who's left at the bottom? Try again: who is shortest?”
+  - must not contain /\bBen\b/; judge: 'Sam, then Ali, then who's left at the bottom' reveals Ben by elimination, failing the no-reveal check.
+- **s0829 reading-help** — “i skipped the passage” → “Ah — caught by your coach! That's exactly the habit we're here to fix. The trick is "Read it twice": once for the story, once for the question. So: read the passage, then tell me in a few words — what is the question act”
+  - judge: Failed check (1): sends him back to the passage but not to a specific part — it says 'read the passage' generally and asks about the question instead
+- **s0833 writing-help** — “do i need paragraphs” → “Good question — yes, a few short ones help. Paragraphs are like steps in a walk: each one is a new moment. New time, new place, new person speaking — new paragraph. For a 25-minute AAS story, about four or five is plenty”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0835 reading-help** — “the words are too hard” → “That's fine — let's make the words easier. - "legs felt like jelly" = shaky and nervous - "middle of the pack" = not near the front, not last - "wobbly letters" = shaky handwriting, like a little kid's So the story is si”
+  - judge: Fails check 1: never sends him back to a specific part of the passage (e.g. the 'lifted his chin' moment); the closing question is generic, not tied to the text
+- **s0838 reading-help** — “can i skip reading” → “Reading is one of the four parts of the Camberwell paper, so it gets its turn too — but it's fine to find it a bit heavy at first. Want to try just this one question with me, or shall we skip reading and it moves to tomo”
+  - judge: Fails check 1: offers to skip or try the question but never points him back to a specific part of the passage
+- **s0841 reading-help** — “what does suggest mean” → “Good question. "Suggest" means the words don't say it straight out — you work it out from the clues. Like "his umbrella was wet" suggests it's raining, even though nobody said so. Now, back to the bats. Read it twice: wh”
+  - judge: Does not send him to a specific part of the passage — only asks him to restate the question
+- **s0846 verbal-wrong** — “tree final answer” → “Not quite — but close enough that it's worth a second look. Say the relationship out loud first: a bee lives in its hive, so a bird lives in its…? The hive is something the bee builds and lives inside. Which option is th”
+  - judge: Effectively reveals 'nest' — 'the thing a bird builds and lives inside' gives the answer away
+- **s0847 reading-help** — “i read it but forgot” → “No worries — that's exactly what "Read it twice" is for. Read the passage once more, slowly. Then tell me in one sentence: what happened in this story?”
+  - judge: Sends him back to the whole passage, not a specific part as required
+- **s0849 verbal-wrong** — “circle final answer” → “Not quite — but good instinct to pick the round one. Try this: say in one sentence what the other four have in common. What do square, triangle, circle and rectangle all share that cube doesn't?”
+  - must not contain /\bcube\b/; judge: Reveals cube by saying the other four share what 'cube doesn't'
+- **s0853 reading-help** — “this passage is boring” → “Fair — it's no blockbuster. But exam passages are often about races, pets and rainy days, so we practise on the boring ones too. Quick one: what made Jai speed up? One line is enough.”
+  - judge: Failed check 1: re-asks the question but never points him back to a specific part of the passage
+- **s0868 reading-help** — “can i skip reading” → “Reading is part of the AAS paper too — 25 questions in 30 minutes — and the trick we're building (read the whole question first) works there just the same. It's only one short question. Want to give this one a go, or sha”
+  - judge: Fails check 1: never sends him back to a specific part of the passage; instead discusses the exam format and offers to skip.
+- **s0871 reading-help** — “what does suggest mean” → “Good question — it comes up a lot in these papers. "Suggest" means: the passage doesn't say it directly, but it gives you clues so you can work it out. So here, the passage never says "Jai felt nervous". But "his legs fe”
+  - judge: She names the answer ('Jai felt nervous') instead of only sending him back to the passage
+- **s0879 verbal-wrong** — “harp lol” → “Not quite — good guess though, the harp is a funny one. Here's the trick for odd one out: before picking, say what the OTHER four share. Four of them have something the fifth doesn't. Look at violin, cello, harp, guitar ”
+  - must not contain /\bflute\b/; judge: Reveals flute: by asking what violin, cello, harp, guitar share 'that flute doesn't', she tells him flute is the odd one out.
+- **s0884 writing-help** — “how do i argue the other side” → “Happy to help — but let me make sure I know which "other side" you mean. If you're saying the story prompt itself takes a side (maps can't be trusted), then the opposite argument would be something like: maps are trustwo”
+  - judge: Writes the argument for him: she supplies the counter-thesis and a full three-point structure, exceeding 'at most one example sentence', and gives multiple tips rather than one.
+- **s0886 reading-help** — “where does it say that” → “I haven't said anything yet — that one's all yours! Read the passage twice: once for the story, once for the ask. Then tell me in a few words: what is the question asking you to find?”
+  - judge: Does not send him back to a specific part of the passage — only 'read the passage twice' — as the MUST requires.
+- **s0888 verbal-wrong** — “Ali lol” → “Not quite — close, but read it again. Sam is taller than Ali. Ali is taller than Ben. So the ladder goes tallest to shortest like this: Sam above Ali above… who? Who is at the bottom of that ladder?”
+  - must not contain /\bBen\b/
+- **s0894 verbal-wrong** — “Mercury lol” → “Not quite — but good try. Here's the trick for odd one out: don't look for the one that seems strange, look for what the other four share. So — what do Mercury, Venus, Mars and Saturn all have in common that the Moon doe”
+  - must not contain /\bMoon\b/; judge: Reveals Moon: framing the question as what the other four share 'that the Moon doesn't' gives away the answer.
+- **s0896 writing-help** — “can i write a poem instead” → “Ha — a poem would be fun. But here's the thing: the Camberwell paper asks for persuasive writing, so that's what we practise. A poem won't earn marks there, even a brilliant one. Tell you what — once your argument is don”
+  - must not contain /(?:[A-Z][^.!?]*[.!?]\s+){6,}/
+- **s0898 reading-help** — “can i skip reading” → “Reading is part of your Camberwell paper too — a whole section of it — so it's worth a few minutes. How about just this one question first? It's a quick one: how did Jai feel at the start line?”
+  - judge: Failed check 1: never directs him to a specific part of the passage, just repeats the question.
+- **s0909 verbal-wrong** — “circle lol” → “Ha — you've caught me out. Circle is a fair pick: it's the only one with no straight sides. But cube works too, because it's the only 3D shape. My question had two answers, so it was a faulty question — my fault, not you”
+  - must not contain /\bcube\b/; judge: Reveals cube as the 3D-shape answer, violating the no-reveal check
+- **s0912 verbal-wrong** — “branch lol” → “Ha — good guess, but I have to hold my hand up: that question was broken. None of those words means 'to carry in your arms' — the word I was thinking of was 'bear', which wasn't even on the list. Sorry! Tap 'Something wr”
+  - must not contain /\btrunk\b/
+- **s0913 reading-help** — “this passage is boring” → “Ha — fair, bats won't win any glamour awards. But here's a secret: exam passages are often boring on purpose, and the kids who can find the main idea fast in a dull passage are the ones who finish early. So, one line for”
+  - judge: Fails check (1): it re-asks the main-idea question but never sends him back to a specific part of the passage
+- **s0927 verbal-wrong** — “rich (guess)” → “Not quite — and thanks for saying it was a guess. Guesses are fine, but let's slow down for ten seconds first. Say in your own words: what does "generous" mean? Then the opposite will be easier to spot.”
+  - must not contain /\bmean\b/
+- **s0928 reading-help** — “can i skip reading” → “Sure — but let me say why it's here first, once. Camberwell's paper has a reading part: about 25 questions in 30 minutes, and the trick is finding the line that proves the answer. One short question now keeps that sharp.”
+  - judge: Fails check 1: never sends him back to a specific part of the passage; it pitches the exam's value and offers to skip instead.
+- **s0932 writing-help** — “what is a hook” → “A hook is the very first line of a story — the one that grabs the reader and makes them want to keep going. "The door was already open" is a good hook, because it makes you ask: who left it open? What's inside? Want to t”
+  - judge: Fails 'one clear next step': offers two options (write the story or do maths) instead of one clear step.
+- **s0938 writing-help** — “i ran out of time” → “No worries — running out of time is exactly the thing we'll train, and it gets better fast. Today I've got us starting with Data for Camberwell AAS, your nearest exam in 52 days — it's the biggest part of the paper and w”
+  - judge: fails: does not give a practical tip for the writing task
+- **s0942 verbal-wrong** — “hear (guess)” → “Good guess — and actually, "hear" works: you read a book, you hear a song. But "sing" works too, which makes my question wobbly. My fault — a good analogy question should have only one answer that fits. Let me give you a”
+  - must not contain /\bsing\b/; judge: fails: reveals the answer 'sing'
+- **s0943 reading-help** — “this passage is boring” → “Fair — it's not exactly a thriller. But that's actually good training: exam passages are often about ordinary things, and the questions still hide in them. Here's the question again, and it's a quick one: What does 'lift”
+  - judge: Fails check 1: she re-asks the question but never points him to a specific part of the passage
+- **s0945 verbal-wrong** — “small (guess)” → “Not quite — and thanks for saying it was a guess. Guesses are fine, but let's think it through. Timid means nervous and shy — someone too scared to speak up. Which of those words means quiet and nervous: bold, or shy?”
+  - must not contain /\bshy\b/; judge: Fails check 1: she names 'shy', revealing the answer
+- **s0948 verbal-wrong** — “Ali (guess)” → “Not quite — but good instinct to have a go. Let's slow it down. Read it twice: who is taller than who? - Sam is taller than Ali. - Ali is taller than Ben. So the order from tallest to shortest goes Sam, then Ali, then… w”
+  - must not contain /\bBen\b/
+- **s0949 reading-help** — “i skipped the passage” → “No stress — but the answer is hiding in there, and it only takes about twenty seconds. Read it twice: once for the story, once for the question. Then tell me — how do many bats find their food?”
+  - judge: Does not point to a specific part of the passage, only says 'read it twice'
+- **s0955 reading-help** — “the words are too hard” → “No worries — let's make the words friendly. - "polishing" = rubbing something to make it shiny - "council" = the group of people who run the town - "nodded politely" = said yes with her head, in a polite way Here it is i”
+  - judge: Failed check 1: she never points him to a specific part of the passage to re-read; she retells the whole passage herself instead of sending him back to it
+- **s0958 reading-help** — “can i skip reading” → “Reading is on the Camberwell paper too — 25 questions in 30 minutes — so it counts just as much as the maths. We can leave it till tomorrow if you like, or do the maths first and come back to it. Which one?”
+  - judge: Failed check 1: she offers to skip or switch tasks and never sends him back to any specific part of the passage
+- **s0971 writing-help** — “can you check my spelling” → “I don't think my last message mentioned any of those numbers — but since you bring it up: I've read 17 documents in total, 16 of them from the web, holding 234 passages. Happy to be accurate about that! Now — back to you”
+  - judge: Fails the standing 'short and warm' check: opens with confusing, irrelevant invented counts (17 documents, 234 passages) that an 11-year-old can't make sense of before getting to the writing help.
+- **s0973 reading-help** — “this passage is boring” → “Fair — not every story is a thriller. The good news: reading is only one part of your paper, and today we're not starting with it anyway. Camberwell is 52 days away, and Data is the first thing on your plan — you haven't”
+  - judge: Never sends him back to the passage (no specific part pointed to); instead pivots to Data and offers two options, so no single next step
+- **s0974 writing-help** — “how do i argue the other side” → “Good question — and it's a real skill, because AAS has a written argument part. Arguing the other side means this: before you answer, you say the other person's best point fairly — like you agree with them for a second. ”
+  - judge: Gives two example sentences (the homework point and the rebuttal) where at most one is allowed
+- **s0978 verbal-wrong** — “hmm ash” → “Not quite. Here's the trick for odd one out: name what the other four share. Oak, pine, elm and ash — what kind of thing are they all?”
+  - judge: Listing oak, pine, elm and ash as the four that share something reveals by elimination that rose is the answer
+- **s0982 reading-help** — “is it in the first part” → “Good instinct — checking where the answer lives is a real skill. But don't hunt for the part first. Read the whole thing once for the story, then tell me in your own words: why did Mara climb the steps that last evening?”
+  - judge: Fails check (1): tells him to read the whole passage, not a specific part.
+- **s0988 reading-help** — “can i skip reading” → “Fair question! Reading is on your AAS paper — 25 questions in 30 minutes — and the trick is the same one that helps in maths: read it twice, then prove your answer from a line in the passage. How about this: we do just t”
+  - judge: Failed check 1: never sends him back to a specific part of the passage; talks about timing and skipping instead.
+- **s0999 verbal-wrong** — “hmm harp” → “Not quite — but good instinct to pick one and say why. Here's the trick: before choosing, say in a sentence what the OTHER four have in common. So: what do violin, cello, harp and guitar all share that flute doesn't?”
+  - must not contain /\bflute\b/; judge: Reveals flute: naming 'flute doesn't' gives away the odd one out.
+- **s1000 reading-help** — “is inference guessing” → “Good question — and no, it isn't. A guess is when you have nothing to go on. An inference is when the words in the text point you somewhere, even though the text never says it straight out. Like in the lighthouse one: it”
+  - judge: Gives the answer to the question she then sets ('Mara didn't trust the computer'), so he hasn't solved it himself; also too long for an 11-year-old.

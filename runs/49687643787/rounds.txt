@@ -1,0 +1,97 @@
+BEGIN
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 06a77b20-2dab-44f0-a2a9-de96ef79bb1e | 66b7f713-6953-4bf3-9cf9-dcbf3c9070fd
+(1 row)
+
+DELETE 1
+INSERT 0 1
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+ result |                                     name                                      |  detail  
+--------+-------------------------------------------------------------------------------+----------
+ PASS   | AAS has official topics                                                       | 198, 199
+ PASS   | child: the AAS card is there                                                  | 
+ PASS   | child: 9 of 10 right is Strong                                                | 
+ PASS   | child: 3 of 6 right is Needs more practice                                    | 
+ PASS   | child: the to-be-sorted tab is never a topic                                  | 
+ PASS   | child: today counts his answers                                               | 
+ PASS   | child: the weakest topic is on Work on next                                   | 
+ PASS   | child cannot start a round                                                    | 
+ PASS   | child sees no rounds view                                                     | 
+ PASS   | child sees no exam news                                                       | 
+ PASS   | parent sees the same board as the child                                       | 
+ PASS   | round: AAS strong count is 0 after a new round                                | 
+ PASS   | round: AAS shows when it counts from                                          | 
+ PASS   | round: other exams have no round                                              | 
+ PASS   | round: nothing was deleted                                                    | 
+ PASS   | round: 8 of 8 right since the round is Strong                                 | 
+ PASS   | round: the comparison shows 3/6 before and 8/8 now                            | 
+ PASS   | round: it can be undone                                                       | 
+ PASS   | undo: AAS counts from before the round again                                  | 
+ PASS   | two rounds: both in force                                                     | 
+ PASS   | every-exam round: no exam counts older answers                                | 
+ PASS   | undo is refused after 7 days                                                  | 
+ PASS   | the undo link is gone after 7 days                                            | 
+ PASS   | news: a new upload shows on the AAS card                                      | 
+ PASS   | news: opening the card clears it                                              | 
+ PASS   | tables: 7 × 8 = 56 is marked right                                            | 
+ PASS   | tables: 7 × 8 = 54 is marked wrong                                            | 
+ PASS   | tables: 10 of 10 right and quick makes 17× Strong                             | 
+ PASS   | tables: right but slow (14 s) is not Strong                                   | 
+ PASS   | warm-up: 12 tables questions                                                  | 
+ PASS   | warm-up: every question is a table from 2 to 30                               | 
+ PASS   | warm-up: formulas are due                                                     | 
+ PASS   | warm-up: a formula he just recalled is not due again today                    | 
+ PASS   | a parent cannot answer the warm-up for him                                    | 
+ PASS   | the parent reads the same tables as him                                       | 
+ PASS   | spoken: "Twenty three." = 23                                                  | 
+ PASS   | spoken: "it's 36" = 36                                                        | 
+ PASS   | spoken: "three quarters" = 3/4                                                | 
+ PASS   | spoken: "two and a half" = 2.5                                                | 
+ PASS   | spoken: "thirteen over twenty" = 13/20                                        | 
+ PASS   | spoken: "sixty kilometres an hour" = 60 km/h                                  | 
+ PASS   | spoken: "one hundred and fifty" = 150                                         | 
+ PASS   | spoken: "minus four" = -4                                                     | 
+ PASS   | spoken: "forty-five" = 45                                                     | 
+ PASS   | spoken: "fourteen" is not 40                                                  | 
+ PASS   | spoken: "twenty four" is not 42                                               | 
+ PASS   | spoken: a word answer is unchanged                                            | 
+ PASS   | mistakes: the parent sees "forgot a step" twice                               | 
+ PASS   | mistakes: a mistake made once is not called repeated                          | 
+ PASS   | mistakes: the parent can open his page for it                                 | 
+ PASS   | mistakes: a deleted photo is not offered, but the mistake is still counted    | 
+ PASS   | mistakes: an old wording is sorted into the same kind                         | 
+ PASS   | plan: 10 days before the nearest exam is "sharpen"                            | 
+ PASS   | plan: the warm-up comes first                                                 | 
+ PASS   | plan: every item says why                                                     | 
+ PASS   | plan: every item has a button the app knows                                   | 
+ PASS   | plan: a day stays under about an hour and a quarter                           | 
+ PASS   | plan: the headline names the nearest exam and the days left                   | 
+ PASS   | plan: 60 days out it builds, or another exam is nearer                        | 
+ PASS   | plan: on exam day there is no new work                                        | 
+ PASS   | plan: the parent sees the same plan                                           | 
+ PASS   | gap: after days away the plan says welcome back                               | 
+ PASS   | gap: it starts with a short review of the last topic                          | 
+ PASS   | gap: the day stays short after a gap                                          | 
+ PASS   | pace: the parent sees the pace against the days left                          | 
+ PASS   | report: the question is taken off his list                                    | 
+ PASS   | report: it is on the parent's review list with his reason                     | 
+ PASS   | top-up: new questions are asked for below 20                                  | 
+ PASS   | top-up: an answer pokes the top-up                                            | 
+ PASS   | evidence: every source has a link and says if it is official                  | 
+ PASS   | evidence: the parts of the paper and how he is doing in each are shown        | 
+ PASS   | evidence: a day is between 30 and 75 minutes                                  | 
+ PASS   | evidence: a longer part of the paper counts at least as much as a shorter one | 
+ PASS   | rough-work habits are counted for the parent                                  | 
+(74 rows)
+
+       summary       
+---------------------
+ 74 passed, 0 failed
+(1 row)
+
+DO
+ROLLBACK

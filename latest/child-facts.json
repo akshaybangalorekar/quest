@@ -307,7 +307,7 @@
       ],
       "strong": 0,
       "total": 14,
-      "ready": 111,
+      "ready": 113,
       "left": 109,
       "parts": [
         {
@@ -332,8 +332,8 @@
         },
         {
           "part": "Written expression",
-          "left": 2,
-          "low": true
+          "left": 4,
+          "low": false
         }
       ]
     },

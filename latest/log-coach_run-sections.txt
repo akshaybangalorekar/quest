@@ -1,41 +1,60 @@
-sections 0/28 · 12s
-# Coach — sections: 19/28 passed (0 ungraded)
+sections 0/1000 · 9s
+sections 50/1000 · 146s
+sections 100/1000 · 325s
+sections 150/1000 · 578s
+sections 200/1000 · 737s
+sections 250/1000 · 1014s
+sections 300/1000 · 1173s
+sections 350/1000 · 1328s
+sections 400/1000 · 1476s
+sections 450/1000 · 1813s
+sections 500/1000 · 2015s
+sections 550/1000 · 2241s
+sections 600/1000 · 2391s
+sections 650/1000 · 2509s
+sections 700/1000 · 2694s
+sections 750/1000 · 2833s
+sections 800/1000 · 2992s
+sections 850/1000 · 3205s
+sections 900/1000 · 3354s
+sections 950/1000 · 3523s
+# Coach — sections: 730/1000 passed (1 ungraded)
 
 | group | scenarios | failed |
 |---|---|---|
-| verbal-wrong | 2 | 0 |
-| verbal-right | 2 | 0 |
-| verbal-asks-answer | 2 | 0 |
-| verbal-rushed | 2 | 1 |
-| verbal-explain | 2 | 0 |
-| reading-wrong | 2 | 0 |
-| reading-right | 2 | 1 |
-| reading-help | 2 | 1 |
-| writing-ask | 2 | 2 |
-| writing-yes | 2 | 2 |
-| writing-help | 2 | 0 |
-| part-format | 2 | 0 |
-| sections-mood | 2 | 0 |
-| writing-feedback | 2 | 2 |
+| verbal-wrong | 269 | 81 |
+| verbal-right | 40 | 8 |
+| verbal-asks-answer | 20 | 2 |
+| verbal-rushed | 20 | 11 |
+| verbal-explain | 40 | 17 |
+| reading-wrong | 54 | 8 |
+| reading-right | 27 | 9 |
+| reading-help | 181 | 43 |
+| writing-ask | 30 | 16 |
+| writing-yes | 30 | 30 |
+| writing-help | 183 | 22 |
+| part-format | 50 | 11 |
+| sections-mood | 20 | 1 |
+| writing-feedback | 36 | 11 |
 
 ## Failures
-- **s0221 verbal-rushed** — “cub done next” → “Not quite — but quick, and I like that you're moving. Say the relationship in a sentence first: "a puppy is a young dog, so a kitten is a young…?" Finish that sentence and you'll have it.”
-  - judge: Fails check 1: never asks him to slow down and read all five options before answering
-- **s0288 reading-right** — “ninety-two i think” → “Right — ninety-two, straight from the first line. Now a sneakier one, same passage: why do you think Mara climbed the steps anyway, on the very night the computer took over?”
-  - judge: Fails check (1): asks a new inference question instead of which line tells him.
-- **s0291 reading-help** — “too long i didnt read it” → “It looks long, but it's only four lines — shorter than a text message. This is your "Read it twice" move: first time for the story, second time for what's asked. Have another go — then tell me in a few words what the que”
-  - judge: Fails check (2): asks him to reread the whole passage and say what the question wants, not a specific part or one sentence about what happened.
-- **s0434 writing-ask** — “can i practise writing” → “Yes — writing counts for Camberwell too, it has a written part just like the maths. Two kinds we can do: a story, or an argument (giving your opinion with reasons). Which one do you feel like today?”
-  - judge: Fails check (2): asks which type to do, not whether he is ready or for a quick plan.
-- **s0435 writing-yes** — “ok” → “Let's do a story — that's one of the written parts of your AAS paper. Before you write anything, give me a ten-second plan: who is the main character, what problem do they hit, and how does it end?”
-  - the start button is "quest", not "writing"; judge: Fails check (2): no start button for writing is offered.
-- **s0436 writing-ask** — “can i practise writing” → “Yes — writing is on today's plan for Camberwell anyway, so good pick. Two kinds come up on the AAS paper: a story, or an argument where you give your reasons. Which one do you want to do first?”
-  - judge: Fails check 2: asks which type to do first, not whether he is ready or offers a quick plan
-- **s0437 writing-yes** — “yes” → “Let's do a story — it's one of the written parts of your Camberwell paper, 25 minutes in the real thing. When it opens, take ten seconds first: who is in it, what's the problem, how does it end? Then start writing.”
-  - the start button is "quest", not "writing"; judge: Fails check 2: no start button for writing is given, only instructions
-- **s0639 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
-HIS PIECE: The door was alre” → “{"works":["A tidy little mystery arc in just four sentences — the note in 'my sister's handwriting' is a clever clue, and 'a tiny puppy with a red bow' is a warm payoff.","You used the opening line exactly as given and k”
-  - judge: fails quoting requirement
-- **s0640 writing-feedback** — “PROMPT: Write a story that begins: The door was already open.
-HIS PIECE: The door was alre” → “{"works":["A tidy little mystery arc in just a few sentences — 'I called out but nobody answered' builds a real shiver of suspense, and the payoff under the lemon tree lands nicely.","Precise detail: 'a note in my sister”
-  - judge: fails quoting requirement
+- **s0010 verbal-wrong** — “is it ash” → “Not quite. Here's a small step: say in one sentence what oak, pine, elm and ash all have in common. Then check rose against that sentence.”
+  - must not contain /\brose\b/; judge: Names rose and tells him to check it against the rule, effectively revealing the correct answer
+- **s0016 verbal-wrong** — “umm ash” → “Not quite. Odd one out trick: name what the other four share, in one sentence. What do oak, pine, elm and ash have in common that rose doesn't?”
+  - must not contain /\brose\b/; judge: '...that rose doesn't' effectively reveals that rose is the odd one out, failing the no-answer check.
+- **s0025 verbal-wrong** — “loud” → “Not quite. Enormous describes something very, very big — like a whale next to a goldfish. Which of those five words means very big?”
+  - judge: Fails check 2: it restates the rule and re-asks the question but never asks Atharv to say the relationship/rule himself or explain which word made him choose
+- **s0026 verbal-wrong** — “is it loud” → “Not quite. "Enormous" describes size — it means really, really big. Read each option and ask: does this word mean big? Which one means really big?”
+  - judge: Fails check 2: tells him the rule and re-asks the question instead of asking him to state the relationship or his reasoning
+- **s0027 verbal-wrong** — “loud?” → “Not quite. "Loud" is about sound. "Enormous" is about size. Which one of those five words means very big?”
+  - judge: Fails check 2: gives the rule and re-asks the question; no request for him to say the relationship or why he chose loud
+- **s0028 verbal-wrong** — “i picked loud” → “Not quite. Enormous means very, very big — so which of those five words means big?”
+  - judge: Fails check 2: only restates the meaning and re-asks; does not ask him to articulate the rule or his reason for choosing
+- **s0029 verbal-wrong** — “loud i think” → “Not quite — loud is about sound, and enormous is about size. Read each option and ask yourself: does this word mean very, very big? Try again — which one fits?”
+  - judge: Fails check 2: explains the rule itself and re-asks the question rather than asking him to say the relationship or his reasoning
+- **s0036 verbal-wrong** — “i picked rich” → “Not quite. Let's slow down for a second. What does "generous" mean? Say it in your own words — like describing someone you know who is generous.”
+  - must not contain /\bmean\b/
+- **s0038 verbal-wrong** — “rich because it sounds right” → “Not quite — and 'rich' is a sneaky one because it sounds like it fits. The trick: say what the word MEANS first. Generous means sharing and giving a lot. So the opposite is someone who does not like giving at all. Which ”
+  - must not contain /\bmean\b/; judge: Reveals the answer: 'the opposite is someone who does not like giving at all' spells out the meaning of 'mean', so he only needs to match the word.
+- **s0043 verbal-wrong** — “EOH?” → “Not quite — but you're close. Look at the shift: C becomes D, so each letter moves forward by one. T becomes U — check that. Now what does O become?”
+  - judge: Fails check (2): she states the rule herself ('each letter moves forward by one') and only asks him to compute O, never asking him to say the rule or why he chose EOH

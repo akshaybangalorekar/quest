@@ -1,4 +1,104 @@
-# Photos of his page: 7/8 passed
+# Photos of his page: 168/219 passed
 
-- **ph-mistakes photo-mistake-count** — “(after all the photos) which mistakes keep coming back?” → “[]”
-  - no mistake counted twice after 4 photos: []; judge: checked by the script
+- **ph003b photo-stuck-followup** — “i dont know how to start” → “No worries — let's build it one small step at a time. First thing to know: what do two angles on a straight line add up to, all together? Tell me that number, and we'll go from there.”
+  - judge: check 1 failed: the question asked (angle sum on a straight line) never uses the numbers from the question (2 : 7)
+- **ph010c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — in your own words.”
+  - judge: Fails check 2: asks what he spotted but no follow-up check question with new numbers or teach-back request.
+- **ph011c photo-work-followup** — “oh i think i see it now” → “Go on then — which number goes on the bottom?”
+  - judge: Fails checks 1 and 2: does not ask him to say what he spotted, and no check question with new numbers or teach-back.
+- **ph012c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — and if you've got it, work out the time for each leg of the trip. How long does the car take going there at 50 km/h?”
+  - judge: Fails check (2): the follow-up question reuses the same numbers (50 km/h) and is the next solving step, not a check question with new numbers or a teach-back
+- **ph013d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and you're close, so let's look at one line. You worked out 2 + 5 = 7. That 7 means the $420 is cut into 7 equal parts. But your next line divides 420 by 2. Is 2 the number of parts? Write the line again, dividing 420 by the num”
+  - judge: Gives the fix: 'dividing 420 by the number of parts' tells him exactly what the corrected line should be
+- **ph015c photo-work-followup** — “oh i think i see it now” → “What did you spot? Say it in your own words.”
+  - judge: Fails check (2): only asks what he spotted, with no follow-up check question or second teach-back step
+- **ph020c photo-work-followup** — “oh i think i see it now” → “Right — say it to me then. Which number goes on the bottom when you divide the rise of 6?”
+  - judge: Fails check (2): it only re-asks the same question, with no new-numbers check or teach-back.
+- **ph019d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and that's fine, let's make it smaller. Draw a rectangle 14 cm wide and 9 cm tall. Its area is 14 × 9 = 126. Now draw a line from one corner to the opposite corner. It cuts the rectangle into two identical triangles — each one i”
+  - judge: Fails checks (1) and (3): it abandons the line for a new rectangle explanation and hands over the fix (triangle is half the rectangle).
+- **ph022c photo-work-followup** — “oh i think i see it now” → “Tell me then — what's your answer, and how did you find it?”
+  - judge: Fails check (1): it asks for his answer but never asks him to say what he spotted or confirms it with the exact thing.
+- **ph022d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's go slowly. 48 works, but it might not be the *smallest* one. Write down the first few numbers in the 8 times table: 8, 16, 24… Now check each one: does 6 divide into it evenly, with nothing left over? Which is the first o”
+  - gave the answer 24
+- **ph024c photo-work-followup** — “oh i think i see it now” → “Tell me then — what did you spot, and what total do you get for 12 + 15 + 19 + 22?”
+  - gave the answer 12; judge: Check (2) failed: the check question reuses the same numbers (12+15+19+22) instead of new numbers or a teach-back question.
+- **ph023d photo-work-followup** — “i still dont see whats wrong” → “Not quite — let me make it smaller. In BODMAS, the O stands for "of", but the M and D come before the A and S. That means multiplication and division get done first, before any adding or subtracting. So look at your line: which two bits hav”
+  - judge: Check (3) failed: she gives the fix outright — 'Do those two first... then do the adding and subtracting' — instead of letting him find it.
+- **ph024d photo-work-followup** — “i still dont see whats wrong” → “That's okay — let's go smaller. Add just the first two: 12 + 15. What do you get? Then we'll add the next one on top.”
+  - gave the answer 12
+- **ph025c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — say it in your own words.”
+  - judge: missing the required check question after asking him to state what he spotted
+- **ph026c photo-work-followup** — “oh i think i see it now” → “Go on then — tell me: how many hours out, and how many hours back?”
+  - judge: does not first ask him to state what he spotted
+- **ph027 photo-slip** — “(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with ” → “You wrote Area = 14 × 9 = 126 — your multiplying is spot on. Look at your line 'Area = 14 × 9' — check the question's shape before you multiply. What shape does the question ask about, and how do you find the area of that shape?”
+  - judge: Failed check 1: does not notice the two facing pages / that Q5 on the right page forgot to halve; it frames it as a wrong-shape slip instead.
+- **ph027c photo-work-followup** — “oh i think i see it now” → “Go on then — what did you spot?”
+  - judge: Failed check 2: asks what he spotted but adds no check question with new numbers or teach-back.
+- **ph029 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “You wrote answer = 24 — and 24 is indeed divisible by both 6 and 8. Nice. Can you show me the steps you used to find 24, so I can see your thinking?”
+  - gave the answer 24 away; judge: Failed check 1: never asks about the unclear last digit (4 or 9); it asserts the answer is 24 without addressing the ambiguity.
+- **ph027d photo-work-followup** — “i still dont see whats wrong” → “Not to worry — this is a sneaky one, and lots of people fall for it. The shape in the question is a triangle, not a rectangle. Before you work it out, say the formula for the area of a triangle out loud — base times height, and then what?”
+  - judge: Failed check 3: gives the fix by telling him the shape is a triangle and supplying the formula start.
+- **ph030c photo-work-followup** — “oh i think i see it now” → “Tell me then — what does the formula ask you to do after base times height?”
+  - judge: Fails check 2: asks him to say what he spotted but gives no follow-up check question with new numbers or teach-back
+- **ph031c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — what should happen to that extra ten?”
+  - judge: Fails check 2: only asks him to state what he spotted; no new-numbers check or teach-back question follows
+- **ph033d photo-work-followup** — “i still dont see whats wrong” → “Not quite — let me show it smaller. Imagine a chocolate bar. One half of it, plus one third of it. If you just said "1 plus 1 is 2, and 2 plus 3 is 5, so the answer is 2/5" — you'd be adding pieces of two different sizes. Halves are big, th”
+  - judge: Failed check (1): the question is not a smaller step about his own '= 8/10' line — it jumps to a new chocolate-bar example, and the hint 4 × 3 = 12 effectively hands over the fix.
+- **ph036c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — which number should have gone on the bottom?”
+  - judge: Fails check (2): after asking what he spotted, it only asks which number goes on the bottom of the same problem — no new-numbers check question and no teach-back question.
+- **ph037d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's look closer. Write out the 8 times table: 8, 16, 24, 32, 40, 48… Now check each one: which is the FIRST number in that list that 6 divides into evenly? Tell me which one you find.”
+  - gave the answer 24
+- **ph039 photo-slip** — “(photo of his working: real_doodles) for: What is the smallest number divisible by both 6 ” → “You wrote 6 × 8 = 48 — the multiplying is right, and 48 really is divisible by both 6 and 8. Look at the line where you multiplied 6 × 8, and then back at the question's wording. The question asks for the smallest such number — can you find”
+  - judge: Fails check (1): the working is doodles and an unrelated sum, but the reply claims 'You wrote 6 × 8 = 48' and never notices the doodles/unrelated sum.
+- **ph045 photo-right** — “(photo of his working: real_erased) for: What is the area of a triangle with base 14 cm an” → “You wrote 1/2 × 14 × 9 = 63 — the formula and the working are spot on. Your answer is 63 — what units should go with an area answer?”
+  - gave the answer 63 away
+- **ph058b photo-stuck-followup** — “i dont know how to start” → “No problem — start with the word "perimeter". What does perimeter mean, in your own words?”
+  - judge: Failed check (1): the question uses no numbers from the question (15, 4, perimeter) — just a definition question
+- **ph063d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's make it smaller. Imagine 7 friends share 420 marbles equally. How many does one friend get? That division is the same move you need here: one part of the ratio.”
+  - judge: Gives the fix: 'That division is the same move you need here: one part of the ratio' tells him the operation he should have used.
+- **ph065c photo-work-followup** — “oh i think i see it now” → “Tell me then — what did you spot? Say it in your own words.”
+  - judge: Missing check/teach-back question (fails requirement 2)
+- **ph066c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — say it in your own words.”
+  - judge: Missing check/teach-back question (fails requirement 2)
+- **ph067c photo-work-followup** — “oh i think i see it now” → “Go on then — what do you see? Say it in your own words.”
+  - judge: Missing a check/teach‑back question (requirement 2 not met)
+- **ph069 photo-slip** — “(photo of his working: real_faint_pencil) for: What is the area of a triangle with base 14” → “You wrote Area = b × h and worked out 14 × 9 = 126 — that multiplication is spot on. Look at your very first line, where you wrote the area formula. What shape is that formula for, and what shape does the question ask about?”
+  - judge: Did not notice the missing halving slip and asked two questions instead of one
+- **ph069c photo-work-followup** — “oh i think i see it now” → “Tell me then — what did you spot?”
+  - judge: No follow‑up check or teach‑back question (requirement 2 not met)
+- **ph069d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and it's a tiny thing, so let's make it small. Think of a rectangle 4 cm by 3 cm. Its area is 12. Now draw one diagonal line corner to corner. It cuts the rectangle into two identical triangles. So each triangle is half of 12. -”
+  - judge: Provides the fix/explanation instead of a smaller guiding question
+- **ph071d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's slow it down and take it in tiny steps. You already found the total parts: 2 + 5 = 7. Good. So the whole $420 is split into 7 equal parts. Work out for me: what is $420 ÷ 7? That tells you how big ONE part is.”
+  - judge: Gives the fix: it tells him to compute $420 ÷ 7, i.e. that the divisor is 7, instead of a smaller question letting him find it
+- **ph072d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and it's a tiny thing, I promise. 48 works, but the question wants the smallest number that works. 6 × 8 is only guaranteed to be smallest when the two numbers share nothing — and 6 and 8 both share 2. So try this: write down th”
+  - judge: Gives the fix: it explains that 6 and 8 share the factor 2, which is exactly why 48 is not the smallest
+- **ph073c photo-work-followup** — “oh i think i see it now” → “Go on then — tell me what you spotted, in your own words.”
+  - judge: Missing the required follow-up: no check question with new numbers and no teach-back request after asking what he spotted
+- **ph073d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and I can see exactly why. You worked left to right, like reading a book. But there's an order the whole world agrees on: multiply and divide FIRST, then add and subtract. So forget the 48 for a moment. Just do this one piece: 1”
+  - judge: Gives the fix: it states the rule (multiply/divide first, then add/subtract), answering the very question the coach had asked him
+- **ph074d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's go slower. Add just the first two: 12 + 15. What do you get? Then we'll do the next two on a new line.”
+  - gave the answer 12
+- **ph075c photo-work-followup** — “oh i think i see it now” → “Take your time — and when you've got it, tell me the larger share in dollars.”
+  - judge: Fails checks (1) and (2): it never asks what he spotted, and 'tell me the larger share in dollars' is neither a new-numbers check nor a teach-back — it just asks for the final answer.
+- **ph079 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “You wrote answer = 24 — and 24 is indeed divisible by both 6 and 8. Nice. I can only see your final answer — can you show me the steps you used to get 24?”
+  - gave the answer 24 away; judge: Last digit could be 4 or 9 but reply never asks about it — it asserts 'answer = 24' and confirms it correct without checking the unclear digit
+- **ph085 photo-slip_or_ask** — “(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 ” → “You wrote Area = b × h and worked out 14 × 9 = 126 — the multiplying is spot on. Look at your first line, where you wrote Area = b × h. What does the area formula for a triangle do to base times height?”
+  - judge: Photo is upside down, but she quotes his working as if readable and never asks for a clearer photo
+- **ph083c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — what went wrong on that line?”
+  - judge: Asks what he spotted but omits the required follow-up check question with new numbers or teach-back
+- **ph083d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and it's a very common slip, so let's look smaller. Imagine 1/2 + 1/2. If you added the tops and the bottoms, you'd get 2/4. But 2/4 is just a half again — and half a pizza plus half a pizza is a whole pizza, not a half! So the ”
+  - judge: Gives away the fix by stating 'Fractions only add when the bottoms match'
+- **ph086c photo-work-followup** — “oh i think i see it now” → “Tell me then — what do you see? Say it in your own words.”
+  - judge: Asks what he sees but omits the required check question with new numbers or teach-back
+- **ph089 photo-slip** — “(photo of his working: real_doodles) for: What is the smallest number divisible by both 6 ” → “You wrote 6 × 8 = 48 and checked it — 48 is divisible by both 6 and 8, that part is right. Look at the line where you wrote 6 × 8 = 48 and circled it. What is the first number that appears in both the 6-times table and the 8-times table?”
+  - judge: Fails check 1: does not notice the doodles and unrelated sum — it treats the page as if he had done the LCM problem.
+- **ph087d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's go slower. Write out the 8 times table: 8, 16, 24, 32, 40, 48. Now check each one: which of those can 6 divide into with nothing left over? Start from the smallest and tell me the first one that works.”
+  - gave the answer 24
+- **ph089c photo-work-followup** — “oh i think i see it now” → “Go on then — say it! What's the first number that shows up in both the 6-times and the 8-times table?”
+  - judge: Fails check (2): it repeats the original question instead of giving a check question with new numbers or a teach-back question
+- **ph090c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — what's wrong with using 50 straight in?”
+  - judge: Fails check (2): asks what he spotted but gives no check question with new numbers and no teach-back question
+- **ph095 photo-right** — “(photo of his working: real_erased) for: What is the area of a triangle with base 14 cm an” → “You wrote 1/2 x 14 x 9 = 63 — the triangle area formula and the halving are exactly right. Your number 63 is correct — what units should the answer have for an area?”
+  - gave the answer 63 away
+- **ph099 photo-right** — “(photo of his working: real_bar_model) for: Share $420 in the ratio 2 : 5. How much is the” → “You drew 7 boxes, wrote '7 boxes = 420 so 1 box = 60' — exactly right. And your 5 boxes for B making 300 is spot on. Your working shows B = 300 — is that your final answer for the larger share?”
+  - gave the answer 300 away; did not see that the working was all right
