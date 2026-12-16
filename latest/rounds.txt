@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- aa11a9ea-d1db-487f-83b8-60fdd0ed192d | 3683a477-4f79-4e20-9657-39e3e43d634c
+ 3389e137-4adb-44c2-aa98-874ee60e3bdd | 43d640af-5949-47bc-88ea-51f5a255441b
 (1 row)
 
 DELETE 1
@@ -9,9 +9,6 @@ INSERT 0 1
 CREATE TABLE
 CREATE FUNCTION
 CREATE FUNCTION
-psql:tests/qa/rounds_test.sql:227: WARNING:  top-up after an answer was skipped: function bank_parts(uuid) does not exist
-psql:tests/qa/rounds_test.sql:227: WARNING:  top-up after an answer was skipped: function bank_parts(uuid) does not exist
-psql:tests/qa/rounds_test.sql:227: WARNING:  top-up after an answer was skipped: function bank_parts(uuid) does not exist
 DO
  result |                                     name                                      |  detail  
 --------+-------------------------------------------------------------------------------+----------

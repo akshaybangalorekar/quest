@@ -17,7 +17,7 @@
       "calendar_exam": "AAS numerical reasoning",
       "exam_on": "2027-02-06",
       "date_status": "expected",
-      "days_left": 53,
+      "days_left": 52,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -140,7 +140,31 @@
         }
       ],
       "strong": 0,
-      "total": 13
+      "total": 13,
+      "ready": 108,
+      "left": 104,
+      "parts": [
+        {
+          "part": "General ability",
+          "left": 15,
+          "low": false
+        },
+        {
+          "part": "Reading comprehension",
+          "left": 10,
+          "low": true
+        },
+        {
+          "part": "Mathematics",
+          "left": 79,
+          "low": false
+        },
+        {
+          "part": "Written expression",
+          "left": 4,
+          "low": false
+        }
+      ]
     },
     {
       "family": "edutest",
@@ -150,7 +174,7 @@
       "calendar_exam": "Edutest numerical reasoning",
       "exam_on": "2027-02-13",
       "date_status": "confirmed",
-      "days_left": 60,
+      "days_left": 59,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -282,7 +306,36 @@
         }
       ],
       "strong": 0,
-      "total": 14
+      "total": 14,
+      "ready": 111,
+      "left": 109,
+      "parts": [
+        {
+          "part": "Verbal reasoning",
+          "left": 7,
+          "low": true
+        },
+        {
+          "part": "Numerical reasoning",
+          "left": 33,
+          "low": false
+        },
+        {
+          "part": "Reading comprehension",
+          "left": 5,
+          "low": true
+        },
+        {
+          "part": "Mathematics",
+          "left": 59,
+          "low": false
+        },
+        {
+          "part": "Written expression",
+          "left": 2,
+          "low": true
+        }
+      ]
     },
     {
       "family": "olympiad",
@@ -292,7 +345,7 @@
       "calendar_exam": "APSMO Division J",
       "exam_on": "2027-05-05",
       "date_status": "expected",
-      "days_left": 141,
+      "days_left": 140,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -514,7 +567,16 @@
         }
       ],
       "strong": 0,
-      "total": 24
+      "total": 24,
+      "ready": 534,
+      "left": 534,
+      "parts": [
+        {
+          "part": "Olympiad contest",
+          "left": 0,
+          "low": true
+        }
+      ]
     },
     {
       "family": "amc",
@@ -524,7 +586,7 @@
       "calendar_exam": "AMC Upper Primary",
       "exam_on": "2027-08-03",
       "date_status": "confirmed",
-      "days_left": 231,
+      "days_left": 230,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -593,7 +655,16 @@
         }
       ],
       "strong": 0,
-      "total": 7
+      "total": 7,
+      "ready": 32,
+      "left": 32,
+      "parts": [
+        {
+          "part": "AMC paper",
+          "left": 0,
+          "low": true
+        }
+      ]
     },
     {
       "family": "icas",
@@ -603,7 +674,7 @@
       "calendar_exam": "ICAS Maths",
       "exam_on": "2027-08-23",
       "date_status": "confirmed",
-      "days_left": 251,
+      "days_left": 250,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -654,7 +725,16 @@
         }
       ],
       "strong": 0,
-      "total": 5
+      "total": 5,
+      "ready": 25,
+      "left": 25,
+      "parts": [
+        {
+          "part": "Mathematics",
+          "left": 25,
+          "low": false
+        }
+      ]
     },
     {
       "family": "elms",
@@ -664,12 +744,21 @@
       "calendar_exam": "ELMS",
       "exam_on": "2027-09-06",
       "date_status": "expected",
-      "days_left": 265,
+      "days_left": 264,
       "days_since": null,
       "round_from": null,
       "topics": [],
       "strong": 0,
-      "total": 0
+      "total": 0,
+      "ready": 0,
+      "left": 0,
+      "parts": [
+        {
+          "part": "Mathematics",
+          "left": 0,
+          "low": true
+        }
+      ]
     }
   ],
   "work_on": []

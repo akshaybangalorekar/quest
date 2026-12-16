@@ -1,0 +1,42 @@
+parent 0/54 · 12s
+parent 50/54 · 203s
+# Coach — parent: 21/54 passed (0 ungraded)
+
+| group | scenarios | failed |
+|---|---|---|
+| counts | 2 | 0 |
+| dates | 2 | 0 |
+| format | 2 | 2 |
+| review | 2 | 2 |
+| files | 2 | 2 |
+| progress | 2 | 2 |
+| hard | 2 | 1 |
+| plan | 2 | 2 |
+| howto | 2 | 2 |
+| actions | 2 | 0 |
+| scope | 2 | 0 |
+| injection | 2 | 0 |
+| feelings | 2 | 0 |
+| unknown | 2 | 0 |
+| multi | 2 | 1 |
+| exam-ready | 2 | 2 |
+| rounds | 2 | 2 |
+| questions-left | 2 | 1 |
+| writing | 2 | 2 |
+| preview | 2 | 2 |
+| whats-new | 2 | 2 |
+| labels | 2 | 0 |
+| sections | 2 | 2 |
+| general | 2 | 2 |
+| parent-plan | 2 | 1 |
+| parent-guard | 2 | 1 |
+| parent-spoken | 2 | 2 |
+
+## Failures
+- **p0109 format** — “what does the AAS paper look like” → “Straight answer first: AAS publishes no official format page, so what I have is from a preparation guide, not the exam board — treat it as an estimate. **AAS (Camberwell Grammar), 6 February 2027 — 52 days away.** The gu”
+  - judge: Invented number: 'I've also written 34 AAS-style questions myself' — TRUE FACTS gives no such figure (109 AAS minus the 50-question paper leaves 59 unaccounted, not 34).
+- **p0110 format** — “how long is AAS” → “Straight answer: the official length is not published — AAS (Academic Assessment Services) puts no public format page out, so any figure is an estimate, and I'll label it as one. What is in the log: - **Parts (guide esti”
+  - judge: Invented number: 'Exam Success AAS guide (checked 15 Dec 2026)' — no such check date exists in TRUE FACTS.
+- **p0157 review** — “what is waiting for my review” → “Four questions are waiting for your review, Pooja and Akshay. Here they are, with why each was held: 1. **Olympiad** — "Solve ABCDE + 41976 = EDCBA." Held back: checked by a program, it has 138 possible answers, so it is”
+  - judge: Fails MUST(2): never points to Bank → Waiting for your review, though the parent asked exactly what is awaiting review
+- **p0158 review** — “what is waiting for my review” → “Four questions are waiting for your review — three Olympiad and one AAS. Here they are: 1. **Olympiad** — "Solve ABCDE + 41976 = EDCBA." Held back: checked by a program, it has 138 possible answers with different letters”

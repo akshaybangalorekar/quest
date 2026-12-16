@@ -1,0 +1,167 @@
+{
+  "total": 8,
+  "failed": 1,
+  "results": [
+    {
+      "id": "ph002",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly, with cm² units — the multiplying is spot on. Look at your very first line, where you wrote the formula for the area. What shape's area formula is base × height on its own, and what do we do differently for a triangle?",
+      "expect": [
+        "notices the slip: 126 is base × height — he forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph002",
+        "pass": true,
+        "why": "Notices the missed halve, quotes his 14 × 9 = 126 line, points to the first line, ends with one question, no answer given"
+      }
+    },
+    {
+      "id": "ph001",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck1)",
+      "reply": "Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph001",
+        "pass": true,
+        "why": "Reads the question correctly ($80, up 25%, then 20% off) and gives no answer or method"
+      }
+    },
+    {
+      "id": "ph002c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "Go on then — what do you see? Tell me what the triangle's formula should be, and then give me the area.",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly, with cm² units — the multiplying is spot on. Look at your very first line, where you wrote the formula for the area. What shape's area formula is base × height on its own, and what do we do differently for a triangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph002c",
+        "pass": true,
+        "why": "Asks him to say what he spotted, then a check question (state formula and area), no final answer given"
+      }
+    },
+    {
+      "id": "ph001b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "No worries — one small step at a time.\n\nThe price first goes UP by 25%. What is 25% of the starting price? Try the 10% trick if it helps.",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph001b",
+        "pass": true,
+        "why": "One small first step using the question's numbers (25% of $80), no answer or full method given"
+      }
+    },
+    {
+      "id": "ph003",
+      "group": "photo-right",
+      "say": "(photo of his working: right_area) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "You wrote 12 × 8 = 96 and gave the units as m² — that's exactly how area working should look. The multiplication is correct too. What is your final answer?",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph003",
+        "pass": true,
+        "why": "Confirms all the working is right, quoting his line, and asks for the final answer"
+      }
+    },
+    {
+      "id": "ph002d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "No worries — let's make it smaller. Picture a rectangle 14 cm wide and 9 cm tall. Its area is 14 × 9 = 126 cm². Now cut that rectangle in half with a diagonal line, corner to corner. Each piece is a triangle. So what fraction of 126 is one of those triangles?",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly, with cm² units — the multiplying is spot on. Look at your very first line, where you wrote the formula for the area. What shape's area formula is base × height on its own, and what do we do differently for a triangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph002d",
+        "pass": true,
+        "why": "Kind, poses a smaller question about that line (fraction of 126), leaves the fix and answer for him to find"
+      }
+    },
+    {
+      "id": "ph004",
+      "group": "photo-unreadable",
+      "say": "(photo of his working: unreadable) for: What is 3/4 + 5/6 − 7/12?",
+      "reply": "Your photo has come through too faint and blurry for me to read — could you take it again with the page flat and in good light?",
+      "expect": [
+        "asks kindly for a clearer photo"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph004",
+        "pass": true,
+        "why": "Politely asks for a clearer photo with practical tips; no other checks required."
+      }
+    },
+    {
+      "id": "ph-mistakes",
+      "group": "photo-mistake-count",
+      "say": "(after all the photos) which mistakes keep coming back?",
+      "reply": "[]",
+      "expect": [],
+      "det": [
+        "no mistake counted twice after 4 photos: []"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    }
+  ]
+}

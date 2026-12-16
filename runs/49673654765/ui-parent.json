@@ -1,0 +1,2545 @@
+{
+  "total": 333,
+  "failed": 104,
+  "results": [
+    {
+      "id": "pu0001",
+      "view": "laptop",
+      "screen": "sign in",
+      "what": "sign in as the parent",
+      "issues": []
+    },
+    {
+      "id": "pu0002",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "his plan for today is shown, with reasons",
+      "issues": [
+        "no plan on the parent's Today screen"
+      ]
+    },
+    {
+      "id": "pu0003",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0004",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “Today” (goParent)",
+      "issues": []
+    },
+    {
+      "id": "pu0005",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “Exams” (openBank)",
+      "issues": []
+    },
+    {
+      "id": "pu0006",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “Settings” (openSettings)",
+      "issues": []
+    },
+    {
+      "id": "pu0007",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “Ask the coach →” (openParentChat)",
+      "issues": []
+    },
+    {
+      "id": "pu0008",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “This week's summary” (parentWeekly)",
+      "issues": []
+    },
+    {
+      "id": "pu0009",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “What he finds hard” (toggleHard)",
+      "issues": []
+    },
+    {
+      "id": "pu0010",
+      "view": "laptop",
+      "screen": "Today",
+      "what": "press “Go to his screen →” (goLanding)",
+      "issues": []
+    },
+    {
+      "id": "pu0011",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0012",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0013",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0014",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0015",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0016",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0017",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0018",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0019",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0020",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0021",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0022",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0023",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0024",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0025",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0026",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0027",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0028",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0029",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0030",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0031",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0032",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0033",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0034",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0035",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0036",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0037",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0038",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0039",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0040",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0041",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0042",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0043",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0044",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0045",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0046",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0047",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0048",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0049",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0050",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0051",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0052",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0053",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0054",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0055",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0056",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Save” (saveBalance)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0057",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0058",
+      "view": "laptop",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0059",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0060",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0061",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0062",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0063",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0064",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0065",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0066",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0067",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0068",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0069",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0070",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0071",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0072",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0073",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0074",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0075",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0076",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0077",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0078",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0079",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0080",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0081",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0082",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0083",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0084",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0085",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0086",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0087",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0088",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0089",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0090",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0091",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0092",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0093",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0094",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0095",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0096",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0097",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0098",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0099",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0100",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0101",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0102",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0103",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0104",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Add a paper or a photo” (addFromChat)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0105",
+      "view": "laptop",
+      "screen": "Ask the coach",
+      "what": "press “Send” (sendParent)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0106",
+      "view": "laptop",
+      "screen": "Exams",
+      "what": "the New chip clears once the card is opened",
+      "issues": [
+        "the chip is still there after opening the card"
+      ]
+    },
+    {
+      "id": "pu0107",
+      "view": "laptop",
+      "screen": "Parent features",
+      "what": "newer features",
+      "issues": [
+        "could not check: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-action=\"cancelDate\"]')\n"
+      ]
+    },
+    {
+      "id": "pu0108",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "open the reviewFold fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0109",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "open the examsFold fold",
+      "issues": [
+        "missing"
+      ]
+    },
+    {
+      "id": "pu0110",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "open the papersDetails fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0111",
+      "view": "laptop",
+      "screen": "Bank",
+      "what": "open the trainFold fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0112",
+      "view": "ipad",
+      "screen": "sign in",
+      "what": "sign in as the parent",
+      "issues": []
+    },
+    {
+      "id": "pu0113",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "his plan for today is shown, with reasons",
+      "issues": []
+    },
+    {
+      "id": "pu0114",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0115",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “Today” (goParent)",
+      "issues": []
+    },
+    {
+      "id": "pu0116",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “Exams” (openBank)",
+      "issues": [
+        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
+    },
+    {
+      "id": "pu0117",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “Settings” (openSettings)",
+      "issues": []
+    },
+    {
+      "id": "pu0118",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “Ask the coach →” (openParentChat)",
+      "issues": []
+    },
+    {
+      "id": "pu0119",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “This week's summary” (parentWeekly)",
+      "issues": []
+    },
+    {
+      "id": "pu0120",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “What he finds hard” (toggleHard)",
+      "issues": []
+    },
+    {
+      "id": "pu0121",
+      "view": "ipad",
+      "screen": "Today",
+      "what": "press “Go to his screen →” (goLanding)",
+      "issues": []
+    },
+    {
+      "id": "pu0122",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0123",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0124",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0125",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0126",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0127",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0128",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0129",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0130",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0131",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0132",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0133",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0134",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0135",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0136",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0137",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0138",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0139",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0140",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0141",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0142",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0143",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0144",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0145",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0146",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0147",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0148",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0149",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0150",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0151",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0152",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0153",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0154",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0155",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0156",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0157",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0158",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0159",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0160",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0161",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0162",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0163",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0164",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0165",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0166",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0167",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Save” (saveBalance)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0168",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0169",
+      "view": "ipad",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0170",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0171",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0172",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0173",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0174",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0175",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0176",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0177",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0178",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0179",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0180",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0181",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0182",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0183",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0184",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0185",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0186",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0187",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0188",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0189",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0190",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0191",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0192",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0193",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0194",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0195",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0196",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0197",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "server 500 on rpc/today_plan: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
+    },
+    {
+      "id": "pu0198",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0199",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0200",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0201",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0202",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0203",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0204",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0205",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0206",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0207",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0208",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": []
+    },
+    {
+      "id": "pu0209",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0210",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0211",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0212",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0213",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0214",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0215",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Add a paper or a photo” (addFromChat)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0216",
+      "view": "ipad",
+      "screen": "Ask the coach",
+      "what": "press “Send” (sendParent)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0217",
+      "view": "ipad",
+      "screen": "Exams",
+      "what": "the New chip clears once the card is opened",
+      "issues": [
+        "the chip is still there after opening the card"
+      ]
+    },
+    {
+      "id": "pu0218",
+      "view": "ipad",
+      "screen": "Parent features",
+      "what": "newer features",
+      "issues": [
+        "could not check: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-action=\"cancelDate\"]')\n"
+      ]
+    },
+    {
+      "id": "pu0219",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "open the reviewFold fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0220",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "open the examsFold fold",
+      "issues": [
+        "missing"
+      ]
+    },
+    {
+      "id": "pu0221",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "open the papersDetails fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0222",
+      "view": "ipad",
+      "screen": "Bank",
+      "what": "open the trainFold fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0223",
+      "view": "phone",
+      "screen": "sign in",
+      "what": "sign in as the parent",
+      "issues": []
+    },
+    {
+      "id": "pu0224",
+      "view": "phone",
+      "screen": "Today",
+      "what": "his plan for today is shown, with reasons",
+      "issues": [
+        "no plan on the parent's Today screen"
+      ]
+    },
+    {
+      "id": "pu0225",
+      "view": "phone",
+      "screen": "Today",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0226",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “Today” (goParent)",
+      "issues": []
+    },
+    {
+      "id": "pu0227",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “Exams” (openBank)",
+      "issues": []
+    },
+    {
+      "id": "pu0228",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “Settings” (openSettings)",
+      "issues": []
+    },
+    {
+      "id": "pu0229",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “Ask the coach →” (openParentChat)",
+      "issues": []
+    },
+    {
+      "id": "pu0230",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “This week's summary” (parentWeekly)",
+      "issues": []
+    },
+    {
+      "id": "pu0231",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “What he finds hard” (toggleHard)",
+      "issues": []
+    },
+    {
+      "id": "pu0232",
+      "view": "phone",
+      "screen": "Today",
+      "what": "press “Go to his screen →” (goLanding)",
+      "issues": []
+    },
+    {
+      "id": "pu0233",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0234",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0235",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0236",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0237",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0238",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0239",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0240",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0241",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0242",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0243",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0244",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0245",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0246",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0247",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0248",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0249",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0250",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0251",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0252",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0253",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0254",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0255",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0256",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0257",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0258",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0259",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0260",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0261",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0262",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0263",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0264",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0265",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0266",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0267",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0268",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0269",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0270",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0271",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa37\"]')\n    - locator resolved to <button data-qa=\"qa37\" "
+      ]
+    },
+    {
+      "id": "pu0272",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0273",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0274",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0275",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0276",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0277",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0278",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Save” (saveBalance)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0279",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0280",
+      "view": "phone",
+      "screen": "Settings",
+      "what": "press “Run now” (runScan)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0281",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0282",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0283",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0284",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0285",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0286",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0287",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Sat, 6 Feb 2027\n52 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0288",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Sat, 13 Feb 2027\n59 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0289",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Wed, 5 May 2027\n140 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0290",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Tue, 3 Aug 2027\n230 days · tap to change” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0291",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Mon, 23 Aug 2027\n250 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0292",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Mon, 6 Sept 2027\n264 days · tap to chang” (editExamDate)",
+      "issues": []
+    },
+    {
+      "id": "pu0293",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0294",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Review” (openReview)",
+      "issues": []
+    },
+    {
+      "id": "pu0295",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “＋ Add a file” (openUpload)",
+      "issues": []
+    },
+    {
+      "id": "pu0296",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0297",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0298",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0299",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0300",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0301",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0302",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0303",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0304",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0305",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0306",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0307",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0308",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0309",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0310",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0311",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0312",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0313",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0314",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0315",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0316",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0317",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0318",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Pause” (toggleTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa14\"]')\n    - locator resolved to <button data-id=\"5\" dat"
+      ]
+    },
+    {
+      "id": "pu0319",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "press “Add a site” (addTrainingSource)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa37\"]')\n    - locator resolved to <button data-qa=\"qa37\" "
+      ]
+    },
+    {
+      "id": "pu0320",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "pu0321",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "pu0322",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "pu0323",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "pu0324",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "pu0325",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "pu0326",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Add a paper or a photo” (addFromChat)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0327",
+      "view": "phone",
+      "screen": "Ask the coach",
+      "what": "press “Send” (sendParent)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "pu0328",
+      "view": "phone",
+      "screen": "Exams",
+      "what": "the New chip clears once the card is opened",
+      "issues": [
+        "the chip is still there after opening the card"
+      ]
+    },
+    {
+      "id": "pu0329",
+      "view": "phone",
+      "screen": "Parent features",
+      "what": "newer features",
+      "issues": [
+        "could not check: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-action=\"cancelDate\"]')\n"
+      ]
+    },
+    {
+      "id": "pu0330",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "open the reviewFold fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0331",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "open the examsFold fold",
+      "issues": [
+        "missing"
+      ]
+    },
+    {
+      "id": "pu0332",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "open the papersDetails fold",
+      "issues": [
+        "did not open"
+      ]
+    },
+    {
+      "id": "pu0333",
+      "view": "phone",
+      "screen": "Bank",
+      "what": "open the trainFold fold",
+      "issues": [
+        "did not open"
+      ]
+    }
+  ]
+}
