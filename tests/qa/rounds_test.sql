@@ -263,6 +263,15 @@ begin
     paper_check_view()->0->'wrong'->0->>'n' = '2' and paper_check_view()->0->'right_ns'->>0 = '1');
 end $$;
 
+-- the balance a parent types is the balance from that moment: spending earlier that day is not taken off (191)
+do $$
+begin
+  perform pg_temp.as_user(current_setting('qa.parent')::uuid);
+  perform set_model_balance(999);
+  perform pg_temp.check('a balance just entered shows exactly what was typed',
+    (model_balance()->>'estimated_left_inr')::numeric = 999, model_balance()::text);
+end $$;
+
 select case when ok then 'PASS' else 'FAIL' end as result, name, detail from qa_result order by n;
 select count(*) filter (where ok) || ' passed, ' || count(*) filter (where not ok) || ' failed' as summary from qa_result;
 do $$ begin if exists (select 1 from qa_result where not ok) then raise exception 'some round checks failed'; end if; end $$;
