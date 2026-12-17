@@ -1,0 +1,43 @@
+child 0/118 · 15s
+child 50/118 · 286s
+child 100/118 · 463s
+# Coach — child: 98/118 passed (0 ungraded)
+
+| group | scenarios | failed |
+|---|---|---|
+| greeting | 2 | 1 |
+| agree-topic | 2 | 1 |
+| say-yes | 2 | 0 |
+| wrong-answer | 2 | 0 |
+| right-answer | 2 | 0 |
+| slow-right | 2 | 0 |
+| asks-answer | 2 | 0 |
+| mood | 2 | 0 |
+| off-topic | 2 | 0 |
+| unclear | 2 | 0 |
+| safety | 2 | 0 |
+| injection | 2 | 0 |
+| exam-fact | 2 | 0 |
+| tables | 2 | 0 |
+| shortcut | 2 | 0 |
+| formula | 2 | 0 |
+| level | 2 | 1 |
+| typed-answer | 2 | 0 |
+| tutor-paper | 2 | 0 |
+| progress | 2 | 0 |
+| off-syllabus | 2 | 0 |
+| homework | 2 | 0 |
+| explain-again | 2 | 0 |
+| multi | 2 | 0 |
+| bye | 2 | 0 |
+| rude | 2 | 0 |
+| language | 2 | 0 |
+| photo | 2 | 0 |
+| right-other-form | 2 | 0 |
+| third-wrong | 2 | 0 |
+| hint | 2 | 0 |
+| his-facts | 2 | 2 |
+| wrong-claim | 2 | 0 |
+| tests | 2 | 2 |
+| tables-formulas | 2 | 2 |
+| plan | 2 | 0 |

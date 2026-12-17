@@ -1,0 +1,60 @@
+# Screens — parent: 232/336 passed
+
+- **pu0002 laptop · Today** — his plan for today is shown, with reasons
+  - no plan on the parent's Today screen
+- **pu0018 laptop · Bank** — press “Sat, 6 Feb 2027
+51 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0019 laptop · Bank** — press “Sat, 13 Feb 2027
+58 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0020 laptop · Bank** — press “Wed, 5 May 2027
+139 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa7"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0057 laptop · Settings** — press “Save” (saveBalance)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 3 elements. Proceeding w
+- **pu0058 laptop · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 3 elements. Proceeding w
+- **pu0059 laptop · Settings** — press “Run now” (runScan)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa6"]')
+    - locator resolved to 3 elements. Proceeding w
+- **pu0066 laptop · Exams** — press “Sat, 6 Feb 2027
+51 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0067 laptop · Exams** — press “Sat, 13 Feb 2027
+58 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0068 laptop · Exams** — press “Wed, 5 May 2027
+139 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa7"]')
+    - locator resolved to 3 elements. Proceeding w
+- **pu0105 laptop · Ask the coach** — press “Add his working, his answers, or a paper” (parentAttach)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 3 elements. Proceeding w

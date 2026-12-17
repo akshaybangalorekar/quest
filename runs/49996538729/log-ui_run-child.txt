@@ -1,0 +1,60 @@
+# Screens — child: 341/382 passed
+
+- **cu0021 laptop · Progress** — press “AAS
+51d” (openTrack)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **cu0035 laptop · Warm-up** — tables marked right and wrong, formulas recalled and used, a summary at the end
+  - the warm-up never reached its summary
+- **cu0047 laptop · Journal** — no Back to Ananya when no session is waiting
+  - Back to Ananya shows with nothing to go back to
+- **cu0054 laptop · Journal** — press “← Back to Ananya” (returnToSession)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w
+- **cu0061 laptop · Formula board** — press “← Back to Ananya” (returnToSession)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 3 elements. Proceeding w
+- **cu0068 laptop · Exam page aas** — press “Practise with Ananya →” (practiseExam)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 4 elements. Proceeding w
+- **cu0077 laptop · Exam page edutest** — press “Practise with Ananya →” (practiseExam)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 4 elements. Proceeding w
+- **cu0086 laptop · Exam page olympiad** — press “Practise with Ananya →” (practiseExam)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 4 elements. Proceeding w
+- **cu0097 laptop · Exam page amc** — press “Practise with Ananya →” (practiseExam)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 4 elements. Proceeding w
+- **cu0105 laptop · Exam page icas** — press “Practise with Ananya →” (practiseExam)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 4 elements. Proceeding w
+- **cu0124 laptop · Session** — the paperclip offers four choices
+  - choices: 
+- **cu0126 laptop · Session** — talk to Ananya
+  - page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#say')
+    - locator resolved to <textarea id="say" rows="1" readonly inputmode="none" a
+- **cu0146 ipad · Progress** — press “AAS
+51d” (openTrack)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
+    - locator resolved to 2 elements. Proceeding w

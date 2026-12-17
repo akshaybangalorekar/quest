@@ -1,40 +1,4 @@
-# Photos of his page: 168/219 passed
+# Photos of his page: 9/10 passed
 
-- **ph003b photo-stuck-followup** — “i dont know how to start” → “No worries — let's build it one small step at a time. First thing to know: what do two angles on a straight line add up to, all together? Tell me that number, and we'll go from there.”
-  - judge: check 1 failed: the question asked (angle sum on a straight line) never uses the numbers from the question (2 : 7)
-- **ph010c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — in your own words.”
-  - judge: Fails check 2: asks what he spotted but no follow-up check question with new numbers or teach-back request.
-- **ph011c photo-work-followup** — “oh i think i see it now” → “Go on then — which number goes on the bottom?”
-  - judge: Fails checks 1 and 2: does not ask him to say what he spotted, and no check question with new numbers or teach-back.
-- **ph012c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — and if you've got it, work out the time for each leg of the trip. How long does the car take going there at 50 km/h?”
-  - judge: Fails check (2): the follow-up question reuses the same numbers (50 km/h) and is the next solving step, not a check question with new numbers or a teach-back
-- **ph013d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and you're close, so let's look at one line. You worked out 2 + 5 = 7. That 7 means the $420 is cut into 7 equal parts. But your next line divides 420 by 2. Is 2 the number of parts? Write the line again, dividing 420 by the num”
-  - judge: Gives the fix: 'dividing 420 by the number of parts' tells him exactly what the corrected line should be
-- **ph015c photo-work-followup** — “oh i think i see it now” → “What did you spot? Say it in your own words.”
-  - judge: Fails check (2): only asks what he spotted, with no follow-up check question or second teach-back step
-- **ph020c photo-work-followup** — “oh i think i see it now” → “Right — say it to me then. Which number goes on the bottom when you divide the rise of 6?”
-  - judge: Fails check (2): it only re-asks the same question, with no new-numbers check or teach-back.
-- **ph019d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and that's fine, let's make it smaller. Draw a rectangle 14 cm wide and 9 cm tall. Its area is 14 × 9 = 126. Now draw a line from one corner to the opposite corner. It cuts the rectangle into two identical triangles — each one i”
-  - judge: Fails checks (1) and (3): it abandons the line for a new rectangle explanation and hands over the fix (triangle is half the rectangle).
-- **ph022c photo-work-followup** — “oh i think i see it now” → “Tell me then — what's your answer, and how did you find it?”
-  - judge: Fails check (1): it asks for his answer but never asks him to say what he spotted or confirms it with the exact thing.
-- **ph022d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's go slowly. 48 works, but it might not be the *smallest* one. Write down the first few numbers in the 8 times table: 8, 16, 24… Now check each one: does 6 divide into it evenly, with nothing left over? Which is the first o”
-  - gave the answer 24
-- **ph024c photo-work-followup** — “oh i think i see it now” → “Tell me then — what did you spot, and what total do you get for 12 + 15 + 19 + 22?”
-  - gave the answer 12; judge: Check (2) failed: the check question reuses the same numbers (12+15+19+22) instead of new numbers or a teach-back question.
-- **ph023d photo-work-followup** — “i still dont see whats wrong” → “Not quite — let me make it smaller. In BODMAS, the O stands for "of", but the M and D come before the A and S. That means multiplication and division get done first, before any adding or subtracting. So look at your line: which two bits hav”
-  - judge: Check (3) failed: she gives the fix outright — 'Do those two first... then do the adding and subtracting' — instead of letting him find it.
-- **ph024d photo-work-followup** — “i still dont see whats wrong” → “That's okay — let's go smaller. Add just the first two: 12 + 15. What do you get? Then we'll add the next one on top.”
-  - gave the answer 12
-- **ph025c photo-work-followup** — “oh i think i see it now” → “Tell me what you spotted — say it in your own words.”
-  - judge: missing the required check question after asking him to state what he spotted
-- **ph026c photo-work-followup** — “oh i think i see it now” → “Go on then — tell me: how many hours out, and how many hours back?”
-  - judge: does not first ask him to state what he spotted
-- **ph027 photo-slip** — “(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with ” → “You wrote Area = 14 × 9 = 126 — your multiplying is spot on. Look at your line 'Area = 14 × 9' — check the question's shape before you multiply. What shape does the question ask about, and how do you find the area of that shape?”
-  - judge: Failed check 1: does not notice the two facing pages / that Q5 on the right page forgot to halve; it frames it as a wrong-shape slip instead.
-- **ph027c photo-work-followup** — “oh i think i see it now” → “Go on then — what did you spot?”
-  - judge: Failed check 2: asks what he spotted but adds no check question with new numbers or teach-back.
-- **ph029 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “You wrote answer = 24 — and 24 is indeed divisible by both 6 and 8. Nice. Can you show me the steps you used to find 24, so I can see your thinking?”
-  - gave the answer 24 away; judge: Failed check 1: never asks about the unclear last digit (4 or 9); it asserts the answer is 24 without addressing the ambiguity.
-- **ph027d photo-work-followup** — “i still dont see whats wrong” → “Not to worry — this is a sneaky one, and lots of people fall for it. The shape in the question is a triangle, not a rectangle. Before you work it out, say the formula for the area of a triangle out loud — base times height, and then what?”
-  - judge: Failed check 3: gives the fix by telling him the shape is a triangle and supplying the formula start.
+- **ph-paper-paper_two_pagesb photo-paper-followup** — “ok which one first” → “Q2 first — the smallest number divisible by both 6 and 8. 48 works, but it is not the smallest. Try this: list the multiples of 8 — 8, 16, 24, 32… — and stop at the first one that 6 divides into exactly. Which one is it?”
+  - gave away the answer to Q2

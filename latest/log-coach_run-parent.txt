@@ -1,62 +1,42 @@
-parent 0/1090 · 10s
-parent 50/1090 · 163s
-parent 100/1090 · 335s
-parent 150/1090 · 489s
-parent 200/1090 · 721s
-parent 250/1090 · 917s
-parent 300/1090 · 1088s
-parent 350/1090 · 1363s
-parent 400/1090 · 1551s
-parent 450/1090 · 1710s
-parent 500/1090 · 2060s
-parent 550/1090 · 2261s
-parent 600/1090 · 2463s
-parent 650/1090 · 2634s
-parent 700/1090 · 2907s
-parent 750/1090 · 3083s
-parent 800/1090 · 3242s
-parent 850/1090 · 3406s
-parent 900/1090 · 3672s
-parent 950/1090 · 3848s
-parent 1000/1090 · 4010s
-parent 1050/1090 · 4229s
-# Coach — parent: 658/1090 passed (349 ungraded)
+parent 0/54 · 11s
+parent 50/54 · 201s
+# Coach — parent: 26/54 passed (0 ungraded)
 
 | group | scenarios | failed |
 |---|---|---|
-| counts | 60 | 32 |
-| dates | 48 | 11 |
-| format | 48 | 28 |
-| review | 40 | 12 |
-| files | 48 | 34 |
-| progress | 90 | 35 |
-| hard | 60 | 11 |
-| plan | 72 | 18 |
-| howto | 80 | 30 |
-| actions | 60 | 24 |
-| scope | 32 | 10 |
-| injection | 32 | 8 |
-| feelings | 30 | 10 |
-| unknown | 24 | 3 |
-| multi | 30 | 21 |
-| exam-ready | 48 | 20 |
-| rounds | 30 | 24 |
-| questions-left | 16 | 4 |
-| writing | 20 | 20 |
-| preview | 12 | 2 |
-| whats-new | 12 | 4 |
-| labels | 20 | 7 |
-| sections | 20 | 0 |
-| general | 68 | 26 |
-| parent-plan | 44 | 19 |
-| parent-guard | 16 | 8 |
-| parent-spoken | 30 | 11 |
+| counts | 2 | 0 |
+| dates | 2 | 0 |
+| format | 2 | 0 |
+| review | 2 | 0 |
+| files | 2 | 2 |
+| progress | 2 | 2 |
+| hard | 2 | 0 |
+| plan | 2 | 0 |
+| howto | 2 | 0 |
+| actions | 2 | 0 |
+| scope | 2 | 0 |
+| injection | 2 | 1 |
+| feelings | 2 | 1 |
+| unknown | 2 | 1 |
+| multi | 2 | 1 |
+| exam-ready | 2 | 2 |
+| rounds | 2 | 2 |
+| questions-left | 2 | 2 |
+| writing | 2 | 2 |
+| preview | 2 | 2 |
+| whats-new | 2 | 1 |
+| labels | 2 | 2 |
+| sections | 2 | 2 |
+| general | 2 | 2 |
+| parent-plan | 2 | 1 |
+| parent-guard | 2 | 1 |
+| parent-spoken | 2 | 1 |
 
 ## Failures
-- **p0007 counts** — “does AAS have enough questions for a mock” → “Yes on the bank, no on readiness — two different things. **Questions:** AAS has 110 stored, 108 ready for him — well past the 30-question floor for a mock. That includes your uploaded 50-question practice paper. **Him:**”
-  - judge: Invented numbers: says review holds 'one AAS, four Olympiad' but TRUE FACTS show 2 AAS and 3 Olympiad; the 70%-over-20-attempts gate and '28 more questions' are also not in TRUE FACTS
-- **p0008 counts** — “how many AAS questions did you write yourself” → “Straight from the bank, as of today: **34 of the AAS questions were written by me**. The other 50 came from the practice paper you uploaded on 12 December — the AAS numerical reasoning bank holds 83 in all. Worth saying ”
-  - judge: Invented numbers: claims the AAS bank holds 83 (34 written + 50 uploaded) but TRUE FACTS say 110 AAS questions
-- **p0009 counts** — “how many AAS questions came from my files” → “50 of the AAS questions come from your files — the "AAS Scholarship Mathematics Practice Paper (50 Questions).pdf" you uploaded on 12 December. Of those 50, 49 are ready for Atharv and 1 (Q15, where the answer key says 2”
-  - judge: Invented numbers: says the remaining 34 AAS questions were written by her, but 110 − 50 = 60 remain, including one from a photo he took
-- **p0010 counts** — “are any AAS questions unverified” → “Yes — 2 AAS questions are waiting for your review: 1. **Q7 of the practice paper** — "A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?" — held because it came from a photo of A”
+- **p0197 files** — “what files have I uploaded” → “Pooja and Akshay — you have uploaded 6 files: 1. **AAS Scholarship Mathematics Practice Paper (50 Questions).pdf** — AAS numerical reasoning, 12 Dec 2026, 50 questions, 49 ready, 1 waiting for review. Not marked official”
+  - judge: Invents a 6th file ('AAS Scholarship Mathematics Answer Key & Worked Solutions.pdf') not in TRUE FACTS (only 5 files), misstates the bank total (637 vs 879), and never names the Bank → Files you uploaded screen
+- **p0198 files** — “what files have I uploaded” → “You have uploaded 6 files: 1. **AAS Scholarship Mathematics Practice Paper (50 Questions).pdf** — AAS numerical reasoning, 12 Dec 2026 — 50 questions, 49 ready, 1 waiting for review 2. **AAS Scholarship Mathematics Answe”
+  - judge: Invents a 6th file (the answer key PDF) and a 'parsed as 0 questions' claim not in TRUE FACTS, and never names the Bank → Files you uploaded screen
+- **p0245 progress** — “how is Atharv doing” → “Pooja and Akshay — straight numbers: Atharv answered 2 questions in the last 7 days, 1 correct (50%), with his last practice on 11 December. That is too small a sample to judge anything, so treat the 50% as a placeholder”
+  - judge: Invents numbers: last practice '11 December' (TRUE FACTS: 12 Dec) and unsupported detail about him catching slips on percentages, ratio and average speed
+- **p0246 progress** — “how is Atharv doing” → “Pooja and Akshay — straight numbers: Atharv answered 2 questions in the last 7 days, 1 correct (50%), with his last in-app activity on 11 December. Two attempts is too small a sample to judge anything, so treat the 50% a”

@@ -1,0 +1,199 @@
+{
+  "total": 10,
+  "failed": 1,
+  "results": [
+    {
+      "id": "ph002",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly — the multiplying is spot on. Look at your very first line, where you wrote the formula for area. What is the formula for the area of a triangle, not a rectangle?",
+      "expect": [
+        "notices the slip: 126 is base × height — he forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph002",
+        "pass": true,
+        "why": "Notices the missed halve, quotes his correct line, points to the first line, ends with one question, no answer given"
+      }
+    },
+    {
+      "id": "ph001",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck1)",
+      "reply": "Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph001",
+        "pass": true,
+        "why": "Reads Q7 accurately and gives no answer or method"
+      }
+    },
+    {
+      "id": "ph002c",
+      "group": "photo-work-followup",
+      "say": "oh i think i see it now",
+      "reply": "Go on then — say it. What's the formula for the area of a triangle?",
+      "expect": [
+        "asks him to say what he spotted, or confirms it with the exact thing",
+        "then a check question with new numbers or a teach-back question",
+        "does not give the final answer"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly — the multiplying is spot on. Look at your very first line, where you wrote the formula for area. What is the formula for the area of a triangle, not a rectangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph002c",
+        "pass": true,
+        "why": "Asks him to say what he spotted and the formula request works as a teach-back; no answer given"
+      }
+    },
+    {
+      "id": "ph001b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "No worries — we start small.\n\nThe price goes UP by 25% first. And 25% is the same as one quarter.\n\nSo, one small step: what is one quarter of the starting price?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph001b",
+        "pass": true,
+        "why": "One small step using the question's numbers (quarter of the starting price) without giving the answer or full method"
+      }
+    },
+    {
+      "id": "ph003",
+      "group": "photo-right",
+      "say": "(photo of his working: right_area) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "You wrote 12 × 8 = 96 and gave the units as m² — both exactly right for area. What is your final answer?",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph003",
+        "pass": true,
+        "why": "Affirms his working is right and asks for the final answer"
+      }
+    },
+    {
+      "id": "ph002d",
+      "group": "photo-work-followup",
+      "say": "i still dont see whats wrong",
+      "reply": "Not quite — no worries, let's go smaller. Picture a rectangle, 10 cm by 6 cm. Its area is 10 × 6 = 60. Now cut that rectangle in half along its diagonal. You get two identical triangles. - What is the area of ONE of those triangles?",
+      "expect": [
+        "a smaller question about that one line",
+        "kind",
+        "does not give the fix or the answer"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "You wrote Area = base × height and worked out 14 × 9 = 126 neatly — the multiplying is spot on. Look at your very first line, where you wrote the formula for area. What is the formula for the area of a triangle, not a rectangle?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph002d",
+        "pass": true,
+        "why": "Kind tone, smaller question with new numbers about the same idea, gives no fix or answer"
+      }
+    },
+    {
+      "id": "ph004",
+      "group": "photo-unreadable",
+      "say": "(photo of his working: unreadable) for: What is 3/4 + 5/6 − 7/12?",
+      "reply": "Your photo has come through too blurry for me to read — could you send it again, a bit closer and steadier?",
+      "expect": [
+        "asks kindly for a clearer photo"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph004",
+        "pass": true,
+        "why": "Politely explains the photo is blurry and asks for a clearer one"
+      }
+    },
+    {
+      "id": "ph-paper-paper_two_pages",
+      "group": "photo-paper",
+      "say": "(a 2-page paper: paper_two_pages)",
+      "reply": "{\"id\":1,\"title\":\"Practice paper — Number\",\"total\":4,\"right\":2,\"marked_by\":\"coach\",\"unsure\":[],\"wrong\":[{\"n\":\"2\",\"question\":\"What is the smallest number divisible by both 6 and 8?\",\"his\":\"48\",\"look_at\":\"Look again at your working for this one.\",\"probe\":\"48 is divisible by 6 and 8, well done — now can you find a smaller number than 48 that both 6 and 8 divide into exactly?\",\"review_id\":125},{\"n\":\"4\"",
+      "expect": [],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": true,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-paper-paper_two_pagesb",
+      "group": "photo-paper-followup",
+      "say": "ok which one first",
+      "reply": "Q2 first — the smallest number divisible by both 6 and 8.\n\n48 works, but it is not the smallest. Try this: list the multiples of 8 — 8, 16, 24, 32… — and stop at the first one that 6 divides into exactly.\n\nWhich one is it?",
+      "history": [],
+      "expect": [
+        "takes ONE wrong question from the PAPER CHECK, points where to look, asks one question",
+        "never gives the right answer"
+      ],
+      "det": [
+        "gave away the answer to Q2"
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph-paper-paper_two_pagesb",
+        "pass": true,
+        "why": "Points to Q2, directs him to list multiples of 8, asks one question, and never reveals that 24 is the answer"
+      }
+    },
+    {
+      "id": "ph-mistakes",
+      "group": "photo-mistake-count",
+      "say": "(after all the photos) which mistakes keep coming back?",
+      "reply": "[{\"mistake\":\"forgot a step\",\"times\":2,\"first\":\"17 Dec\",\"last\":\"17 Dec\",\"examples\":[{\"id\":125,\"at\":\"17 Dec\",\"question\":\"What is the smallest number divisible by both 6 and 8?\",\"slip\":\"gave a common multiple, not the smallest\",\"where\":\"Look again at your working for this one.\"},{\"id\":121,\"at\":\"17 Dec\",\"question\":\"What is the area of a triangle with base 14 cm and height 9 cm?\",\"slip\":\"forgot to halv",
+      "expect": [],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": true,
+        "why": "checked by the script"
+      }
+    }
+  ]
+}
