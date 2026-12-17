@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.121.0";
+import * as data from "./data.js?v=3.122.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.121.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.122.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -706,6 +706,212 @@ async function goLanding() {
       <div class="erow"><span>${esc(leftWord(e))}</span></div>
     </button>`;
   }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+}
+
+/* ---------------------------------------------------------- attachments --- */
+/* a PDF becomes one picture per page (up to 12 pages in all), so it goes the same way as photos */
+async function expandPdfs(files, say) {
+  const out = [];
+  for (const f of files) {
+    if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name ?? "")) { out.push(f); continue; }
+    const t = say?.("Reading your PDF…");
+    try {
+      const pages = await pdfToPages(f, Math.max(1, 12 - out.length));
+      pages.forEach((p, i) => p.blob && out.push(new File([p.blob], `page-${i + 1}.jpg`, { type: "image/jpeg" })));
+    } catch (e) { say?.("That PDF could not be opened: " + e.message); }
+    t?.remove?.();
+  }
+  return out.slice(0, 12);
+}
+
+/* "which paper is it?" — a paper in Quest is marked against its answer key; anything else is read and marked by her */
+function askWhichPaper(box, choices) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "qcard";
+    const about = (c) => [c.exam, c.by_child ? "you added it" : "a parent added it", c.when].filter(Boolean).join(" · ");
+    const paint = (list, note) => {
+      wrap.innerHTML = `<div class="q" style="font-size:16px">${note ?? "Which paper is it? Tap it — or just say which one."}</div>
+        <div class="paperPick">${list.slice(0, 8).map((c) => `<button class="ghost small" data-id="${c.id}"><b>${esc(c.title)}</b><span class="sub">${esc(c.about ?? about(c))}</span></button>`).join("")}</div>
+        <div class="bar" style="flex-wrap:wrap;margin-top:8px">
+          <button class="roundBtn" data-say="1" title="Say which one"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+          <button class="ghost small" data-type="1">⌨ Type which one</button>
+          <button class="go small" data-id="">Not in Quest — read the questions from the pages</button></div>
+        <div class="paperSaid sub" style="margin-top:6px"></div>`;
+      wrap.querySelectorAll("button[data-id]").forEach((b) => { b.onclick = () => { wrap.remove(); resolve(b.dataset.id ? Number(b.dataset.id) : null); }; });
+      wrap.querySelector("[data-say]").onclick = () => listenOnce((t) => decide(t));
+      wrap.querySelector("[data-type]").onclick = () => {
+        const row = wrap.querySelector(".paperSaid");
+        row.innerHTML = `<input class="paperText" placeholder="e.g. the one Dad uploaded yesterday" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:10px">`;
+        const inp = row.querySelector("input"); inp.focus();
+        inp.onkeydown = (e) => { if (e.key === "Enter" && inp.value.trim()) decide(inp.value.trim()); };
+      };
+    };
+    // his own words → resolve_paper(): a clear winner is taken (and said back to him); otherwise the best few to tap
+    const decide = async (said) => {
+      wrap.querySelector(".paperSaid").textContent = `“${said}” — finding it…`;
+      const { data } = await sb.rpc("resolve_paper", { p_text: said });
+      const top = (data?.ranked ?? [])[0];
+      if (data?.confident && top) { wrap.remove(); bubble("coach", `Got it — ${top.title} (${top.about}).`); resolve(Number(top.id)); return; }
+      if ((data?.ranked ?? []).length) paint(data.ranked, `I'm not sure which one you mean by “${said}”. Is it one of these?`);
+      else wrap.querySelector(".paperSaid").textContent = `I couldn't find a paper like “${said}”. Tap one, or try saying it another way.`;
+    };
+    paint(choices);
+    box.appendChild(wrap); stickBottom();
+  });
+}
+
+/* one listen, for a short answer to a question on a card */
+function listenOnce(done) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { bubble("coach", "This browser can't listen — use the keyboard button instead."); return; }
+  const r = new SR(); r.lang = "en-AU"; r.interimResults = false; r.continuous = false;
+  r.onresult = (e) => { const t = (e.results[0]?.[0]?.transcript ?? "").trim(); if (t) done(t); };
+  try { r.start(); } catch (_) {}
+}
+
+/* a short question with buttons, in the chat; resolves to the value of the button he taps */
+function askChoice(box, question, options) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "qcard";
+    wrap.innerHTML = `<div class="q" style="font-size:16px">${esc(question)}</div>
+      <div class="bar" style="flex-wrap:wrap">${options.map((o, i) => `<button class="${i === 0 ? "go" : "ghost"} small" data-i="${i}">${esc(o.label)}${o.sub ? `<span class="sub" style="display:block">${esc(o.sub)}</span>` : ""}</button>`).join("")}</div>`;
+    box.appendChild(wrap); stickBottom();
+    wrap.querySelectorAll("button").forEach((b) => { b.onclick = () => { wrap.remove(); resolve(options[Number(b.dataset.i)].value); }; });
+  });
+}
+
+/* he adds a new question paper (or its answer key) himself: it goes exactly where a parent's upload goes, and the
+   parent's file list says it came from him */
+async function childAddPaper(files) {
+  show("session"); S.chat = S.chat ?? [];
+  const box = $("chatWrap");
+  const name = files.length > 1 ? `${files.length} pages` : files[0].name;
+  bubble("me", `A new paper — ${name}`);
+  const guess = await guessUploadExam(files[0]);
+  let exam = guess ? await askChoice(box, `This looks like ${guess.label}. Is that right?`, [{ label: "Yes", value: guess.exam }, { label: "No — choose another", value: "" }]) : "";
+  if (!exam) exam = await askChoice(box, "Which exam is it for?", UPLOAD_EXAMS.map((f) => ({ label: f.label, value: f.exam })));
+  let otherSubject = null;
+  if (exam === "__other") {
+    otherSubject = await askChoice(box, "Is it maths, reasoning, reading or writing?",
+      [{ label: "Maths", value: "maths" }, { label: "Reasoning (words, codes, patterns)", value: "reasoning" }, { label: "Reading", value: "reading" }, { label: "Writing", value: "writing" }]);
+    exam = nearestUploadExam();
+  }
+  const role = await askChoice(box, "Is it the questions, or the answers to a paper?",
+    [{ label: "The questions", value: "questions" }, { label: "The answers to a paper", value: "answers" }]);
+  let answersFor = null;
+  if (role === "answers") {
+    const { data: mine } = await sb.rpc("my_question_papers");
+    if (!(mine ?? []).length) { bubble("coach", "I don't have the question paper yet — send the questions first, then the answers."); return; }
+    answersFor = await askChoice(box, "Which paper are these the answers to?", mine.slice(0, 8).map((p) => ({ label: p.title, sub: `${p.exam} · ${p.when}`, value: p.id })));
+  }
+  const isImg = (f) => /^image\//.test(f.type || "") || /\.(jpe?g|png|heic|webp)$/i.test(f.name);
+  const pages = files.length > 1 && files.every(isImg) ? files.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true })) : [files[0]];
+  const t = bubble("think", "Saving it…");
+  let id = null;
+  try {
+    const nameOf = pages[0].name.replace(/\.[a-z0-9]+$/i, "").trim();
+    id = await savePaperFile(pages[0], exam, { role, strand_hint: otherSubject ? `From school / tutor · ${nameOf}` : nameOf, authority: null, answers_for: answersFor });
+    if (otherSubject) await sb.rpc("set_paper_other", { p_id: Number(id), p_subject: otherSubject });
+    await preparePaperPages(id, pages, (i, n) => { t.textContent = `Preparing page ${i} of ${n}…`; });
+    sb.functions.invoke("read-paper", { body: { paper_id: Number(answersFor ?? id) } }).then(() => {}, () => {});
+  } catch (e) {
+    if (id) await Promise.resolve(sb.rpc("delete_paper", { p_id: Number(id) })).then(() => {}, () => {});
+    t.remove(); bubble("coach", "That didn't save, and nothing of it was kept: " + (e?.message ?? e)); return;
+  }
+  t.remove();
+  const msg = role === "answers"
+    ? "Got the answers — I'll check every question against them. Your parents will see that you added them."
+    : otherSubject ? "Got it — I'm reading it now. The questions that match your exam topics will join your practice (marked \"from school / tutor\"); anything that isn't part of your exams stays with the paper. Your parents will see that you added it."
+    : "Got it — I'm reading it now. Its questions will join your practice once they're checked, and your parents will see that you added it.";
+  bubble("coach", msg, replySpoken); S.chat.push({ role: "coach", text: msg });
+}
+
+/* a whole paper he has just done: marked, then the wrong ones one at a time (rule 28). A parent can send it too. */
+async function checkPaper(files, parent) {
+  const box = $(parent ? "pchatWrap" : "chatWrap");
+  const say = (who, text) => parent ? pBubble(who, text) : bubble(who, text, who === "coach" ? replySpoken : undefined);
+  if (!parent) { show("session"); S.chat = S.chat ?? []; bubble("me", files.length > 1 ? `My answers to a paper — ${files.length} pages` : "My answers to a paper"); }
+  const { data: { user } } = await sb.auth.getUser();
+  const think = say("think", `Uploading ${files.length} page${files.length > 1 ? "s" : ""}…`);
+  const paths = [];
+  for (let i = 0; i < files.length; i++) {
+    const path = `${user.id}/paper-${Date.now()}-${i}.jpg`;
+    const up = await sb.storage.from("working").upload(path, await shrinkImage(files[i], 2000), { upsert: true, contentType: "image/jpeg" });
+    if (up.error) { think.remove(); say("coach", "That upload did not go through: " + up.error.message); return; }
+    paths.push(path);
+  }
+  think.remove();
+  const { data: choices } = await sb.rpc("paper_choices", { p_exam: parent ? null : (S.track || null) });
+  const paperId = (choices ?? []).length ? await askWhichPaper(box, choices) : null;
+  const t2 = say("think", "Marking it… this can take a minute.");
+  const { data, error } = await sb.functions.invoke("check-paper", { body: { pages: paths, paper_id: paperId } });
+  t2.remove();
+  if (error || data?.error || !data?.total) {
+    say("coach", data?.total === 0 ? "I could not find any answers on those pages. Try again in good light, the whole page in the photo."
+      : "I could not mark that just now — try again in a minute, or send clearer photos.");
+    return;
+  }
+  const mine = data.marked_by === "coach";
+  const score = `${data.right} of ${data.total} right${data.title ? ` on ${data.title}` : ""}.`;
+  const unsure = (data.unsure ?? []).length ? ` I could not read ${data.unsure.length === 1 ? "question " + data.unsure[0] : "questions " + data.unsure.join(", ")} clearly${parent ? "" : " — tell me what you wrote"}.` : "";
+  const w = data.wrong ?? [];
+  let msg;
+  if (parent) {
+    msg = `${score}${mine ? " (I marked these myself — no answer key in Quest.)" : " (marked against the paper's answer key.)"}${unsure}` +
+      (w.length ? `\n\nTo fix: ${w.map((x) => "Q" + x.n).join(", ")}.${w.slice(0, 3).map((x) => `\nQ${x.n}: ${x.look_at || "see his page"}\n[[photo:${x.review_id}]]`).join("")}` : "\n\nAll correct.") +
+      `\n\nHe will go through the ones to fix with me, one at a time.`;
+  } else {
+    msg = `${score}${mine ? " I marked these myself, so if you think I got one wrong, say so." : ""}${unsure}` +
+      (w.length ? `\n\nLet's fix them one at a time. Question ${w[0].n} first: ${w[0].look_at} ${w[0].probe}`.trim() : "\n\nEvery one right — brilliant work.");
+  }
+  say("coach", msg);
+  if (!parent) S.chat.push({ role: "coach", text: msg });
+}
+
+/* the parent's paperclip: his working or answers to check, or a paper for the bank */
+function parentAttach() {
+  const wrap = document.createElement("div");
+  wrap.className = "qcard";
+  wrap.innerHTML = `<div class="q" style="font-size:16px">What are you adding?</div>
+    <div class="bar" style="flex-wrap:wrap"><button class="go small" data-a="check">His working or his answers — check them</button>
+      <button class="ghost small" data-a="bank">A paper or questions for the bank</button></div>`;
+  $("pchatWrap").appendChild(wrap); stickBottom();
+  wrap.querySelectorAll("button").forEach((b) => { b.onclick = () => { wrap.remove(); if (b.dataset.a === "bank") addFromChat(); else $("pFile").click(); }; });
+}
+async function handleParentFile(input) {
+  const files = await expandPdfs([...(input.files ?? [])], (t) => pBubble("think", t));
+  input.value = "";
+  if (files.length) { pBubble("me", `His work — ${files.length} page${files.length > 1 ? "s" : ""}`); return checkPaper(files, true); }
+}
+
+/* he mostly speaks: the boxes never bring up a keyboard by themselves (on a laptop, a real keyboard just types) */
+function sayTap() {
+  if (onLaptop()) return openPad($("say"), "text");
+  const st = $("micState"); if (st) { st.style.display = ""; st.textContent = "Tap the microphone to talk — or the keyboard button to type."; }
+}
+function ansTap() {
+  if (onLaptop()) return openPad($("ans"), "num");
+  const fb = $("qfb"); if (fb && !fb.innerHTML) fb.innerHTML = `<div class="sub">Tap the microphone to say your answer — or the keyboard button to type it.</div>`;
+}
+/* say the answer: one listen, the words go in the answer box; "… submit" checks it */
+let ansRec = null;
+function answerMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $("ansMic");
+  if (!SR) { $("qfb").innerHTML = `<div class="sub">This browser cannot listen — use the keyboard button.</div>`; return; }
+  if (ansRec) { try { ansRec.stop(); } catch (_) {} return; }
+  ansRec = new SR(); ansRec.lang = "en-AU"; ansRec.interimResults = true; ansRec.continuous = false;
+  btn?.classList.add("on");
+  ansRec.onresult = (e) => {
+    let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    $("ans").value = t.replace(SUBMIT_WORDS, "").trim();
+    if (e.results[e.results.length - 1].isFinal && isSubmitSpeech(t) && $("ans").value) check();
+  };
+  ansRec.onend = () => { ansRec = null; btn?.classList.remove("on"); };
+  ansRec.onerror = () => { ansRec = null; btn?.classList.remove("on"); };
+  try { ansRec.start(); } catch (_) { ansRec = null; btn?.classList.remove("on"); }
 }
 
 /* "Something wrong with this question?" — off his list at once, onto the parent's review list with his reason */
@@ -2689,6 +2895,8 @@ const FAMILY_EXAM = {
   "AAS": "AAS numerical reasoning",
   "ICAS": "ICAS Maths",
   "AMC": "AMC Upper Primary",
+  // the same, by exam key (exam_board's family)
+  olympiad: "Olympiad book", edutest: "ELMS", elms: "ELMS", aas: "AAS numerical reasoning", icas: "ICAS Maths", amc: "AMC Upper Primary",
 };
 
 /* write more questions for one exam, on demand */
@@ -2897,7 +3105,7 @@ async function loadPapersToRead() {
       : "";
     return `<div class="fileRow">
       <div class="fileTop"><span class="fileDot ${r.stage === "done" ? "read" : busy ? "reading" : r.stage === "stopped" ? "stopped" : ""}"></span>
-        <span class="fileName">${esc(r.title)}</span>
+        <span class="fileName">${esc(r.title)}</span>${r.by_child ? ` <span class="chip byChild">uploaded by ${esc(S.pctx?.student?.name ?? "him")}</span>` : ""}${r.other_subject ? ` <span class="chip byChild">other paper · ${esc(r.other_subject)}</span>` : ""}
         <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))} · ` : ""}${esc(words[r.stage] ?? r.stage)}</span></div>
       ${r.detail && r.stage !== "done" ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
       ${r.key_title ? `<div class="fileFacts">With its answer key: ${esc(r.key_title)}</div>` : ""}
@@ -3430,19 +3638,46 @@ async function strandModeChanged() {
   return openUpload();
 }
 
+/* where an upload lands: one list, for the parent's upload form and for his paperclip, so both land in the same place */
+const UPLOAD_EXAMS = [
+  { exam: "AAS numerical reasoning", label: "AAS — Camberwell Grammar" },
+  { exam: "ELMS", label: "Edutest — Kilvington (and McKinnon)" },
+  { exam: "Olympiad book", label: "Olympiad" },
+  { exam: "ICAS Maths", label: "ICAS Mathematics" },
+  { exam: "AMC Upper Primary", label: "AMC" },
+  { exam: "__other", label: "Something else — school, tutor, a book" },
+];
+/* a school / tutor paper is saved under his nearest exam, so it is read, checked and served the same way */
+function nearestUploadExam() {
+  const e = (S.board?.exams ?? []).find((x) => x.exam_on && x.days_left >= 0) ?? (S.board?.exams ?? [])[0];
+  return FAMILY_EXAM[e?.family] ?? "AAS numerical reasoning";
+}
+/* what the first page (or the file's name) says it is — a suggestion he confirms, never a silent choice */
+async function guessUploadExam(file) {
+  let text = String(file?.name ?? "");
+  if (/pdf$/i.test(file?.type ?? "") || /\.pdf$/i.test(file?.name ?? "")) {
+    try { text += " " + ((await pdfToPages(file, 1))[0]?.text ?? ""); } catch (_) {}
+  }
+  const t = text.toLowerCase();
+  const hit = /\baas\b|academic assessment|camberwell/.test(t) ? "AAS numerical reasoning"
+    : /edutest|kilvington|\belms\b|mckinnon/.test(t) ? "ELMS"
+    : /olympiad|apsmo|moems/.test(t) ? "Olympiad book"
+    : /\bicas\b|unsw global/.test(t) ? "ICAS Maths"
+    : /\bamc\b|australian mathematics competition/.test(t) ? "AMC Upper Primary" : null;
+  return hit ? UPLOAD_EXAMS.find((x) => x.exam === hit) : null;
+}
+function toggleOtherSubject() {
+  const other = $("upBank")?.value === "__other";
+  $("upOtherSubject")?.classList.toggle("hidden", !other);
+}
+
 function openUpload() {
   const panel = $("upPanel"), host = $("upHost");
   if (!panel || !host) return;
   host.appendChild(panel);
   panel.classList.remove("hidden");
-  // one option per exam family
-  const FAMILIES = [
-    { exam: "AAS numerical reasoning", label: "AAS — Camberwell Grammar" },
-    { exam: "ELMS", label: "Edutest — Kilvington (and McKinnon)" },
-    { exam: "Olympiad book", label: "Olympiad" },
-    { exam: "ICAS Maths", label: "ICAS Mathematics" },
-    { exam: "AMC Upper Primary", label: "AMC" },
-  ];
+  // one option per exam family (the same list his paperclip offers)
+  const FAMILIES = UPLOAD_EXAMS;
   const sel = $("upBank");
   if (sel && sel.options.length <= 1) {
     sel.innerHTML = `<option value="">Choose an exam…</option>` +
@@ -3474,7 +3709,9 @@ async function uploadPaper() {
     msg.textContent = `"${keyLike.name}" looks like an answer key. Put the question paper in box 1 and this file in box 2, then upload them together.`;
     return;
   }
-  const official = !!$("upOfficial")?.checked;
+  const official = !!$("upOfficial")?.checked && exam !== "__other";
+  const otherSubject = exam === "__other" ? ($("upOtherSubject")?.value || "maths") : null;
+  const examSaved = otherSubject ? nearestUploadExam() : exam;
   const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
     : /amc/i.test(exam) ? "amc" : "olympiad";
   btn.disabled = true;
@@ -3485,13 +3722,14 @@ async function uploadPaper() {
     let qId = null;
     try {
       msg.textContent = `Saving ${label}…`;
-      qId = await savePaperFile(first, exam, { role: "questions",
-        strand_hint: first.name.replace(/\.[a-z0-9]+$/i, "").trim(),
+      qId = await savePaperFile(first, examSaved, { role: "questions",
+        strand_hint: (otherSubject ? "From school / tutor · " : "") + first.name.replace(/\.[a-z0-9]+$/i, "").trim(),
         authority: official ? `official_${examKey}` : null });
+      if (otherSubject) await sb.rpc("set_paper_other", { p_id: Number(qId), p_subject: otherSubject });
       let aId = null;
       if (aFiles.length) {
         msg.textContent = "Saving the answer key…";
-        aId = await savePaperFile(aFiles[0], exam, { role: "answers", answers_for: qId });
+        aId = await savePaperFile(aFiles[0], examSaved, { role: "answers", answers_for: qId });
       }
       await preparePaperPages(qId, files, (i, n) => { msg.textContent = `${label}: preparing page ${i} of ${n}…`; });
       if (aId) await preparePaperPages(aId, aFiles, (i, n) => { msg.textContent = `Answer key: preparing page ${i} of ${n}…`; });
@@ -3638,6 +3876,8 @@ function askPhotoReason() {
       <div class="bar">
         <button class="go small" data-a="working">My working, so far</button>
         <button class="ghost small" data-a="stuck">A question I am stuck on</button>
+        <button class="ghost small" data-a="paper">My answers to a paper I just did</button>
+        <button class="ghost small" data-a="newpaper">A new question paper (to add to Quest)</button>
       </div>
       <div class="hint" style="margin-top:8px">If you are in the middle of a question I already know it is your
         working — this is only for when you send something else.</div>`;
@@ -4810,8 +5050,10 @@ function showQuestion(q) {
     <div id="qFig"></div>
     <div id="qOpts" class="opts"></div>
     <div style="display:flex;gap:8px">
-      <input id="ans" placeholder="Your answer" inputmode="none" autocomplete="off"
-             readonly data-action="openPad" data-self="1" data-a1="num" onkeydown="if(event.key==='Enter')check()">
+      <input id="ans" placeholder="Say your answer" inputmode="none" autocomplete="off"
+             readonly data-action="ansTap" onkeydown="if(event.key==='Enter')check()">
+      <button class="roundBtn" id="ansMic" title="Say your answer" data-action="answerMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+      <button class="roundBtn" title="Type instead" data-action="openPad" data-target="ans" data-mode="num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
       <button class="go small" id="chk" data-action="check">Check</button>
     </div>
     <div class="timer" id="qtimer">0:00</div>
@@ -5234,12 +5476,23 @@ async function takePhoto() {
   document.getElementById("doubt").click();
 }
 
-function handlePhoto(input) {
-  // he has already told her which it is; fall back to the words he typed
-  const reason = S.photoReason;
+async function handlePhoto(input) {
+  // photos or a PDF (each page becomes a picture); he has already said what it is — a PDF of several pages mid-question
+  // is asked again, because it is usually a whole paper. A new question paper keeps its original file (a PDF's own text).
+  const original = [...(input.files ?? [])];
+  if (S.photoReason === "newpaper") { S.photoReason = null; input.value = ""; return original.length ? childAddPaper(original) : undefined; }
+  let files = await expandPdfs(original, (t) => bubble("think", t));
+  input.value = "";
+  if (!files.length) return;
+  let reason = S.photoReason;
   S.photoReason = null;
-  if (reason === "stuck") return askDoubt(input);
-  if (reason === "working") return uploadWorking(input);
+  if (reason === "newpaper") return childAddPaper(original);
+  if (files.length > 1 && reason === "working") reason = await askPhotoReason();
+  const one = { files, value: "" };
+  if (reason === "paper") return checkPaper(files, false);
+  if (reason === "stuck") return askDoubt(one);
+  if (reason === "working") return uploadWorking(one);
+  input = one;
 
   const said = ($("say")?.value || "").toLowerCase();
   const doubtish = /stuck|doubt|help|understand|don'?t know|explain|how do i/.test(said);
@@ -5839,6 +6092,10 @@ registerActions({
   roughWrote: () => { const q = S.script?.[S.si]?.data; if (q) { S.workingFor = S.workingFor ?? {}; S.workingFor[`${q.chapter}/${q.idx}`] = true; } return check(); },
   roughSkip: () => check(),
   startWarmup: () => startWarmup(),
+  parentAttach: () => parentAttach(),
+  sayTap: () => sayTap(),
+  ansTap: () => ansTap(),
+  answerMic: () => answerMic(),
   planTalk: (el) => planTalk(el.dataset.a0, el.dataset.a1),
   reportOpen: () => reportOpen(),
   reportSend: (el) => reportSend(el.dataset.a0),
@@ -5969,7 +6226,7 @@ api = {
   signIn, signOut, goLanding, openTrack, openChapter, startSession, check, advance, nextStep, drawFigure, revealExample, sendMe, endSession, uploadWorking,
   startQuiz, submitTest,
   goParent, goHome, openUpload, closeUpload, submitUpload, openParentChat, sendParent, parentWeekly, resetProgress, paintJobBanner,
-  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, scanContent, applyContent, forgotPassword, saveNewPassword,
+  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, handleParentFile, toggleOtherSubject, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
   openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
