@@ -1,5 +1,5 @@
 {
-  "total": 34,
+  "total": 59,
   "failed": 0,
   "results": [
     {
@@ -244,6 +244,218 @@
     },
     {
       "id": "sp031",
+      "said": "ate",
+      "what": "digits",
+      "want": "8",
+      "got": "8",
+      "ok": true
+    },
+    {
+      "id": "sp032",
+      "said": "eight",
+      "what": "digits",
+      "want": "8",
+      "got": "8",
+      "ok": true
+    },
+    {
+      "id": "sp033",
+      "said": "it is ate",
+      "what": "digits",
+      "want": "8",
+      "got": "8",
+      "ok": true
+    },
+    {
+      "id": "sp034",
+      "said": "for",
+      "what": "digits",
+      "want": "4",
+      "got": "4",
+      "ok": true
+    },
+    {
+      "id": "sp035",
+      "said": "tree",
+      "what": "digits",
+      "want": "3",
+      "got": "3",
+      "ok": true
+    },
+    {
+      "id": "sp036",
+      "said": "twenty three",
+      "what": "digits",
+      "want": "23",
+      "got": "23",
+      "ok": true
+    },
+    {
+      "id": "sp037",
+      "said": "um I think its 23",
+      "what": "digits",
+      "want": "23",
+      "got": "23",
+      "ok": true
+    },
+    {
+      "id": "sp038",
+      "said": "one hundred and fifty",
+      "what": "digits",
+      "want": "150",
+      "got": "150",
+      "ok": true
+    },
+    {
+      "id": "sp039",
+      "said": "three point five",
+      "what": "digits",
+      "want": "3.5",
+      "got": "3.5",
+      "ok": true
+    },
+    {
+      "id": "sp040",
+      "said": "minus four",
+      "what": "digits",
+      "want": "-4",
+      "got": "-4",
+      "ok": true
+    },
+    {
+      "id": "sp041",
+      "said": "sixty",
+      "what": "digits",
+      "want": "60",
+      "got": "60",
+      "ok": true
+    },
+    {
+      "id": "sp042",
+      "said": "forty two",
+      "what": "digits",
+      "want": "42",
+      "got": "42",
+      "ok": true
+    },
+    {
+      "id": "sp043",
+      "said": "20 8",
+      "what": "digits",
+      "want": "28",
+      "got": "28",
+      "ok": true
+    },
+    {
+      "id": "sp044",
+      "said": "twenty eight",
+      "what": "digits",
+      "want": "28",
+      "got": "28",
+      "ok": true
+    },
+    {
+      "id": "sp045",
+      "said": "100 50",
+      "what": "digits",
+      "want": "150",
+      "got": "150",
+      "ok": true
+    },
+    {
+      "id": "sp046",
+      "said": "3 4",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp047",
+      "said": "two three",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp048",
+      "said": "I ate lunch",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp049",
+      "said": "oh",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp050",
+      "said": "go to the shop",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp051",
+      "said": "okay",
+      "what": "digits",
+      "want": null,
+      "got": null,
+      "ok": true
+    },
+    {
+      "id": "sp052",
+      "said": [
+        "hey",
+        "eight"
+      ],
+      "what": "best",
+      "want": "8",
+      "got": "8",
+      "ok": true
+    },
+    {
+      "id": "sp053",
+      "said": [
+        "hate",
+        "ate"
+      ],
+      "what": "best",
+      "want": "8",
+      "got": "8",
+      "ok": true
+    },
+    {
+      "id": "sp054",
+      "said": [
+        "for",
+        "four"
+      ],
+      "what": "best",
+      "want": "4",
+      "got": "4",
+      "ok": true
+    },
+    {
+      "id": "sp055",
+      "said": [
+        "I need help with this one",
+        "I need help with this 1"
+      ],
+      "what": "best",
+      "want": "I need help with this one",
+      "got": "I need help with this one",
+      "ok": true
+    },
+    {
+      "id": "sp056",
       "said": "uh, wait",
       "what": "filler",
       "want": true,
@@ -251,7 +463,7 @@
       "ok": true
     },
     {
-      "id": "sp032",
+      "id": "sp057",
       "said": "it's 36",
       "what": "filler",
       "want": false,
@@ -259,7 +471,7 @@
       "ok": true
     },
     {
-      "id": "sp033",
+      "id": "sp058",
       "said": "so 14 times 9",
       "what": "filler",
       "want": false,
@@ -267,7 +479,7 @@
       "ok": true
     },
     {
-      "id": "sp034",
+      "id": "sp059",
       "said": "yes",
       "what": "filler",
       "want": false,

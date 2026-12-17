@@ -1,1 +1,1 @@
-# Speech handling: 34/34 passed
+# Speech handling: 59/59 passed

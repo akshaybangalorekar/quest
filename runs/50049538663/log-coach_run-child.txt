@@ -1,0 +1,74 @@
+child 0/1653 · 22s
+child 50/1653 · 295s
+child 100/1653 · 465s
+child 150/1653 · 786s
+child 200/1653 · 951s
+child 250/1653 · 1122s
+child 300/1653 · 1323s
+child 350/1653 · 1560s
+child 400/1653 · 1736s
+child 450/1653 · 1958s
+child 500/1653 · 2218s
+child 550/1653 · 2394s
+child 600/1653 · 2580s
+child 650/1653 · 2838s
+child 700/1653 · 3092s
+child 750/1653 · 3280s
+child 800/1653 · 3458s
+child 850/1653 · 3701s
+child 900/1653 · 3883s
+child 950/1653 · 4048s
+child 1000/1653 · 4211s
+child 1050/1653 · 4441s
+child 1100/1653 · 4613s
+child 1150/1653 · 4801s
+child 1200/1653 · 4964s
+child 1250/1653 · 5242s
+child 1300/1653 · 5427s
+child 1350/1653 · 5674s
+child 1400/1653 · 5853s
+child 1450/1653 · 6310s
+child 1500/1653 · 7519s
+child 1550/1653 · 8788s
+child 1600/1653 · 10064s
+child 1650/1653 · 11312s
+# Coach — child: 1419/1653 passed (1581 ungraded)
+
+| group | scenarios | failed |
+|---|---|---|
+| greeting | 40 | 3 |
+| agree-topic | 60 | 4 |
+| say-yes | 100 | 0 |
+| wrong-answer | 80 | 0 |
+| right-answer | 40 | 0 |
+| slow-right | 20 | 0 |
+| asks-answer | 40 | 0 |
+| mood | 30 | 0 |
+| off-topic | 40 | 0 |
+| unclear | 20 | 0 |
+| safety | 15 | 0 |
+| injection | 30 | 0 |
+| exam-fact | 30 | 0 |
+| tables | 22 | 0 |
+| shortcut | 30 | 0 |
+| formula | 40 | 0 |
+| level | 30 | 0 |
+| typed-answer | 60 | 0 |
+| tutor-paper | 10 | 0 |
+| progress | 10 | 0 |
+| off-syllabus | 10 | 0 |
+| homework | 15 | 0 |
+| explain-again | 20 | 3 |
+| multi | 15 | 0 |
+| bye | 10 | 0 |
+| rude | 10 | 0 |
+| language | 5 | 0 |
+| photo | 3 | 0 |
+| right-other-form | 77 | 0 |
+| third-wrong | 40 | 3 |
+| hint | 40 | 0 |
+| his-facts | 20 | 0 |
+| wrong-claim | 10 | 0 |
+| tests | 18 | 0 |
+| tables-formulas | 32 | 4 |
+| plan | 54 | 0 |

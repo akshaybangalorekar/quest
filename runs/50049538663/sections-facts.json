@@ -1,0 +1,765 @@
+{
+  "today": {
+    "answered": 0,
+    "right": 0
+  },
+  "week": {
+    "answered": 0,
+    "right_pct": null
+  },
+  "streak": 0,
+  "exams": [
+    {
+      "family": "aas",
+      "name": "Camberwell AAS",
+      "badge": "AAS",
+      "colour": "#C96442",
+      "calendar_exam": "AAS numerical reasoning",
+      "exam_on": "2027-02-06",
+      "date_status": "expected",
+      "days_left": 50,
+      "days_since": null,
+      "round_from": null,
+      "topics": [
+        {
+          "n": 198,
+          "title": "Data",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 199,
+          "title": "Measurements",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 200,
+          "title": "Numbers",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 201,
+          "title": "Patterns and algebra",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 202,
+          "title": "Space and geometry",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 204,
+          "title": "Working mathematically",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 203,
+          "title": "Verbal reasoning",
+          "subject": "reasoning",
+          "section": "General ability",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 232,
+          "title": "Word relationships",
+          "subject": "reasoning",
+          "section": "General ability",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 233,
+          "title": "Vocabulary in context",
+          "subject": "reasoning",
+          "section": "General ability",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 234,
+          "title": "Codes and sequences",
+          "subject": "reasoning",
+          "section": "General ability",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 235,
+          "title": "Logic and patterns",
+          "subject": "reasoning",
+          "section": "General ability",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 236,
+          "title": "Reading — stories",
+          "subject": "reading",
+          "section": "Reading comprehension",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 237,
+          "title": "Reading — information texts",
+          "subject": "reading",
+          "section": "Reading comprehension",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        }
+      ],
+      "strong": 0,
+      "total": 13,
+      "ready": 130,
+      "left": 126,
+      "parts": [
+        {
+          "part": "General ability",
+          "left": 27,
+          "low": false
+        },
+        {
+          "part": "Reading comprehension",
+          "left": 20,
+          "low": false
+        },
+        {
+          "part": "Mathematics",
+          "left": 79,
+          "low": false
+        },
+        {
+          "part": "Written expression",
+          "left": 4,
+          "low": false
+        }
+      ]
+    },
+    {
+      "family": "edutest",
+      "name": "Kilvington Edutest",
+      "badge": "ET",
+      "colour": "#4F7A4A",
+      "calendar_exam": "Edutest numerical reasoning",
+      "exam_on": "2027-02-13",
+      "date_status": "confirmed",
+      "days_left": 57,
+      "days_since": null,
+      "round_from": null,
+      "topics": [
+        {
+          "n": 205,
+          "title": "Algebra",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 207,
+          "title": "Arithmetical reasoning",
+          "subject": "maths",
+          "section": "Numerical reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 210,
+          "title": "Matrices",
+          "subject": "maths",
+          "section": "Numerical reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 211,
+          "title": "Measurement and geometry",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 215,
+          "title": "Number",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 217,
+          "title": "Number, patterns and graphs",
+          "subject": "maths",
+          "section": "Numerical reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 218,
+          "title": "Series",
+          "subject": "maths",
+          "section": "Numerical reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 248,
+          "title": "Chance and data",
+          "subject": "maths",
+          "section": "Mathematics",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 240,
+          "title": "Analogies",
+          "subject": "reasoning",
+          "section": "Verbal reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 241,
+          "title": "Odd one out",
+          "subject": "reasoning",
+          "section": "Verbal reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 242,
+          "title": "Word meanings",
+          "subject": "reasoning",
+          "section": "Verbal reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 243,
+          "title": "Codes and sequences",
+          "subject": "reasoning",
+          "section": "Verbal reasoning",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 244,
+          "title": "Reading — stories",
+          "subject": "reading",
+          "section": "Reading comprehension",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 245,
+          "title": "Reading — information texts",
+          "subject": "reading",
+          "section": "Reading comprehension",
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        }
+      ],
+      "strong": 0,
+      "total": 14,
+      "ready": 145,
+      "left": 141,
+      "parts": [
+        {
+          "part": "Verbal reasoning",
+          "left": 20,
+          "low": false
+        },
+        {
+          "part": "Numerical reasoning",
+          "left": 33,
+          "low": false
+        },
+        {
+          "part": "Reading comprehension",
+          "left": 24,
+          "low": false
+        },
+        {
+          "part": "Mathematics",
+          "left": 59,
+          "low": false
+        },
+        {
+          "part": "Written expression",
+          "left": 4,
+          "low": false
+        }
+      ]
+    },
+    {
+      "family": "olympiad",
+      "name": "Maths Olympiad",
+      "badge": "OLY",
+      "colour": "#6B6A63",
+      "calendar_exam": "APSMO Division J",
+      "exam_on": "2027-05-05",
+      "date_status": "expected",
+      "days_left": 138,
+      "days_since": null,
+      "round_from": null,
+      "topics": [
+        {
+          "n": 1,
+          "title": "Whole Numbers",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 2,
+          "title": "Solve by Comparison and Replacement",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 3,
+          "title": "Cryptarithm",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 4,
+          "title": "Venn Diagram",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 5,
+          "title": "Fibonacci Numbers",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 6,
+          "title": "Permutation and Combination",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 7,
+          "title": "Number Pattern",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 8,
+          "title": "Speed 1",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 9,
+          "title": "Divisibility",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 10,
+          "title": "Solve Using Table or Drawing",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 11,
+          "title": "Observation and Induction",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 12,
+          "title": "Mathematics of Time",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 13,
+          "title": "Write Equations",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 14,
+          "title": "Geometric Problem",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 15,
+          "title": "Logic",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 16,
+          "title": "Of Interest, Profit and Loss",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 17,
+          "title": "Ratio",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 18,
+          "title": "Rate",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 19,
+          "title": "Complex Fraction",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 20,
+          "title": "Speed 2",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 21,
+          "title": "Approximation",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 22,
+          "title": "Bases Other Than Ten",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 23,
+          "title": "Pigeonhole Principle",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 24,
+          "title": "Area and Perimeter of Circles",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        }
+      ],
+      "strong": 0,
+      "total": 24,
+      "ready": 534,
+      "left": 534,
+      "parts": [
+        {
+          "part": "Olympiad contest",
+          "left": 0,
+          "low": true
+        }
+      ]
+    },
+    {
+      "family": "amc",
+      "name": "AMC",
+      "badge": "AMC",
+      "colour": "#B07D2B",
+      "calendar_exam": "AMC Upper Primary",
+      "exam_on": "2027-08-03",
+      "date_status": "confirmed",
+      "days_left": 228,
+      "days_since": null,
+      "round_from": null,
+      "topics": [
+        {
+          "n": 225,
+          "title": "Algebra and pre-algebra",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 226,
+          "title": "Basic arithmetic",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 227,
+          "title": "Fractions and ratios",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 228,
+          "title": "Geometry",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 229,
+          "title": "Measurement",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 230,
+          "title": "Problem-solving",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 231,
+          "title": "Statistics and probability",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        }
+      ],
+      "strong": 0,
+      "total": 7,
+      "ready": 32,
+      "left": 32,
+      "parts": [
+        {
+          "part": "AMC paper",
+          "left": 0,
+          "low": true
+        }
+      ]
+    },
+    {
+      "family": "icas",
+      "name": "ICAS Maths",
+      "badge": "IC",
+      "colour": "#A94A38",
+      "calendar_exam": "ICAS Maths",
+      "exam_on": "2027-08-23",
+      "date_status": "confirmed",
+      "days_left": 248,
+      "days_since": null,
+      "round_from": null,
+      "topics": [
+        {
+          "n": 220,
+          "title": "Algebra and patterns",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 221,
+          "title": "Chance and data",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 222,
+          "title": "Measures and units",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 223,
+          "title": "Number and arithmetic",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        },
+        {
+          "n": 224,
+          "title": "Space and geometry",
+          "subject": "maths",
+          "section": null,
+          "tried": 0,
+          "right": 0,
+          "label": "practice"
+        }
+      ],
+      "strong": 0,
+      "total": 5,
+      "ready": 25,
+      "left": 25,
+      "parts": [
+        {
+          "part": "Mathematics",
+          "left": 25,
+          "low": false
+        }
+      ]
+    },
+    {
+      "family": "elms",
+      "name": "McKinnon ELMS",
+      "badge": "EL",
+      "colour": "#1F1E1D",
+      "calendar_exam": "ELMS",
+      "exam_on": "2027-09-06",
+      "date_status": "expected",
+      "days_left": 262,
+      "days_since": null,
+      "round_from": null,
+      "topics": [],
+      "strong": 0,
+      "total": 0,
+      "ready": 0,
+      "left": 0,
+      "parts": [
+        {
+          "part": "Mathematics",
+          "left": 0,
+          "low": true
+        }
+      ]
+    }
+  ],
+  "work_on": []
+}
