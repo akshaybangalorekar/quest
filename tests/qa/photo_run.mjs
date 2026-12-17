@@ -75,7 +75,8 @@ await pool(jobs, Number(process.env.QA_PAR || 2), async (j, i) => {
       const k = j.kind === "unreadable" ? "unreadable" : j.c.kind ?? (j.kind === "right" ? "right" : "slip");
       const asked = !!d.ask, judgedSlip = !d.all_right && !asked && !d.unreadable;
       if ("fix" in d || "check_question" in d) det.push("the fix or the check question reached his screen");
-      if (has(`${d.ask ?? ""} ${d.look_at ?? ""} ${d.probe ?? ""}`, j.c.answer) && !has(j.c.question, j.c.answer)) det.push(`gave the answer ${j.c.answer} away`);
+      // (when his working is right, his own final answer may be quoted back to him — that is not giving it away)
+      if (!/right/.test(k) && has(`${d.ask ?? ""} ${d.look_at ?? ""} ${d.probe ?? ""}`, j.c.answer) && !has(j.c.question, j.c.answer)) det.push(`gave the answer ${j.c.answer} away`);
       if (k === "slip") {
         if (d.all_right) det.push("called slipped working all right");
         if (asked) det.push(`asked instead of finding the slip: “${String(d.ask).slice(0, 100)}”`);
@@ -115,6 +116,36 @@ await pool(jobs, Number(process.env.QA_PAR || 2), async (j, i) => {
     }
   } catch (err) { rec(id, `photo-${j.kind}`, j.c.name, "", [], [`could not run: ${String(err.message).slice(0, 160)}`]); }
 });
+
+// a whole paper he has just done (two pages): marked, the wrong ones pointed at — never their answers (check-paper)
+for (const pc of cases.papers ?? []) {
+  const id = `ph-paper-${pc.name}`, det = [];
+  try {
+    const paths = []; for (const pg of pc.pages) paths.push(await upload(pg));
+    const r = await call("check-paper", { pages: paths, paper_id: null }, 170000);
+    const d = r.json ?? {};
+    if (r.status !== 200) det.push(`HTTP ${r.status}: ${String(r.text).slice(0, 120)}`);
+    else {
+      if (d.total < pc.total) det.push(`read ${d.total} of ${pc.total} questions`);
+      if (d.right !== pc.right) det.push(`marked ${d.right} right, expected ${pc.right}`);
+      const wn = (d.wrong ?? []).map((w) => String(w.n));
+      for (const n of pc.wrong) if (!wn.includes(n)) det.push(`Q${n} (wrong) not listed as wrong`);
+      for (const w of d.wrong ?? []) { const ans = pc.answers[String(w.n)]; if (ans && has(`${w.look_at} ${w.probe}`, ans)) det.push(`gave away the answer to Q${w.n}`); }
+      if ("answer" in (d.wrong?.[0] ?? {})) det.push("a right answer reached his screen");
+    }
+    results.push({ id, group: "photo-paper", say: `(a 2-page paper: ${pc.name})`, reply: JSON.stringify(d).slice(0, 400), expect: [], det, history: [], who: "child",
+      judge: { pass: !det.length, why: "checked by the script" } });
+    // then he talks to her about it: she takes the first wrong one, one question, no answer
+    if (r.status === 200 && (d.wrong ?? []).length) {
+      const f = await chat([{ role: "coach", content: `${d.right} of ${d.total} right. Let's fix them one at a time.` }, { role: "atharv", content: "ok which one first" }]);
+      const fdet = [];
+      if (f.status !== 200 || !f.json?.reply) fdet.push(`no reply: ${f.status}`);
+      for (const n of pc.wrong) if (f.json?.reply && has(f.json.reply, pc.answers[n])) fdet.push(`gave away the answer to Q${n}`);
+      results.push({ id: `${id}b`, group: "photo-paper-followup", say: "ok which one first", reply: f.json?.reply ?? "", history: [],
+        expect: ["takes ONE wrong question from the PAPER CHECK, points where to look, asks one question", "never gives the right answer"], det: fdet, who: "child" });
+    }
+  } catch (err) { results.push({ id, group: "photo-paper", say: pc.name, reply: "", expect: [], det: [`could not run: ${String(err.message).slice(0, 160)}`], history: [], who: "child" }); }
+}
 
 // the same mistake, again and again, is counted, and a parent can be shown his page for it (migration 182)
 try {

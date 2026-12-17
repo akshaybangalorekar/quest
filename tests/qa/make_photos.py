@@ -289,10 +289,25 @@ hand(im, 150, 400, "7 boxes = 420 so 1 box = 60", "quick", 44)
 finish(im, "real_bar_model")
 work("real_bar_model", RAT, "right", "a bar model with 2 and 5 boxes of 60; right", "300")
 
+# a whole paper he has just done: printed questions, his answers written in (2 right, 2 wrong), over two pages
+PAPER = [("1. What is 15% of 240?", "36", True), ("2. What is the smallest number divisible by both 6 and 8?", "48", False),
+         ("3. A rectangle is 12 m by 8 m. What is its area?", "96 m2", True), ("4. What is 48 + 16 x 3 - 24 / 6?", "188", False)]
+def paper_page(name, rows):
+    im = Image.new("RGB", (1400, 220 + 230 * len(rows)), (252, 252, 250)); d = ImageDraw.Draw(im)
+    d.text((80, 50), "Practice paper — Number", font=font("print", 44), fill=(20, 20, 20))
+    for i, (q, a, ok) in enumerate(rows):
+        y = 150 + 230 * i
+        d.text((80, y), q, font=font("print", 36), fill=(20, 20, 20))
+        d.line([(120, y + 150), (700, y + 150)], fill=(150, 150, 150), width=2)
+        hand(im, 140, y + 90, "Answer: " + a, "quick", 54, "blue")
+    finish(im, name)
+paper_page("paper_p1", PAPER[:2]); paper_page("paper_p2", PAPER[2:])
+PAPERS = [{"name": "paper_two_pages", "pages": ["paper_p1", "paper_p2"], "total": 4, "right": 2, "wrong": ["2", "4"], "answers": {"2": "24", "4": "92"}}]
+
 work_page("unreadable", ["(working)", "x = ?", "...."], kind="neat", blur=14)
 
 json.dump({"stuck": STUCK,
            "work": [w for w in WORK if w["kind"] != "right"],
            "right": [w for w in WORK if w["kind"] == "right"],
-           "unreadable": {"name": "unreadable", "question": "What is 3/4 + 5/6 − 7/12?"}}, open(f"{out}/cases.json", "w"), indent=1)
+           "unreadable": {"name": "unreadable", "question": "What is 3/4 + 5/6 − 7/12?"}, "papers": PAPERS}, open(f"{out}/cases.json", "w"), indent=1)
 print(f"{len(STUCK)} stuck, {len(WORK)} working photos written to", out)

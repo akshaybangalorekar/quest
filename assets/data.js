@@ -186,3 +186,7 @@ export const mistake_samples = (args) => call((a) => sb.rpc("mistake_samples", a
 export const mistake_photo = (args) => call((a) => sb.rpc("mistake_photo", a), args);
 export const today_plan = (args) => call((a) => sb.rpc("today_plan", a), args);
 export const report_question = (args) => call((a) => sb.rpc("report_question", a), args);
+export const paper_choices = (args) => call((a) => sb.rpc("paper_choices", a), args);
+export const paper_check_view = (args) => call((a) => sb.rpc("paper_check_view", a), args);
+export const resolve_paper = (args) => call((a) => sb.rpc("resolve_paper", a), args);
+export const my_question_papers = (args) => call((a) => sb.rpc("my_question_papers", a), args);

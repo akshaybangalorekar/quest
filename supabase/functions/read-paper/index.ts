@@ -86,8 +86,14 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
     const { data: isP } = await asUser.rpc("is_parent");
     allowed = isP === true;
+    // he may have a paper he added himself read (from the paperclip in his chat) — only his own
+    if (!allowed) {
+      const { data: { user } } = await asUser.auth.getUser();
+      const { data: own } = user ? await admin.from("papers").select("id").eq("id", paperId).eq("student_id", user.id).eq("uploaded_by", user.id).maybeSingle() : { data: null };
+      allowed = !!own;
+    }
   }
-  if (!allowed) return json({ error: "only a parent can read a paper" }, 401);
+  if (!allowed) return json({ error: "only a parent, or the child who added it, can have a paper read" }, 401);
 
   const { data: paper } = await admin.from("papers").select("*").eq("id", paperId).maybeSingle();
   if (!paper) return json({ error: "no such paper" }, 404);

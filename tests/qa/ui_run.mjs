@@ -123,6 +123,11 @@ try {
       rec(view.name, "sign in", "sign in as the child", (await inspect(page, true)).issues);
       await crawl(page, view, "Home", () => act(page, "goHome"), true);
       await crawl(page, view, "Progress", () => act(page, "openDash"), true);
+      // the paperclip takes photos AND PDFs, and lets him choose a file (no camera-only)
+      try {
+        const at = await page.evaluate(() => { const i = document.getElementById("doubt"); return { accept: i?.accept ?? "", capture: i?.hasAttribute("capture") }; });
+        rec(view.name, "Session", "the paperclip takes a photo or a PDF", /pdf/.test(at.accept) && /image/.test(at.accept) && !at.capture ? [] : [`accept “${at.accept}”${at.capture ? ", camera only" : ""}`]);
+      } catch (err) { rec(view.name, "Session", "the paperclip", [String(err.message).slice(0, 160)]); }
       // today's plan on his Home: a headline, items that each say why, and a Start (or Again) on each
       try {
         await act(page, "goHome"); await page.waitForTimeout(3500);
@@ -268,12 +273,29 @@ try {
         const start = await page.$('[data-action="startQuestion"]');
         if (start) {
           await start.click(); await page.waitForTimeout(5000);
-          await page.click("#ans"); await page.keyboard.type("12");
+          // he mostly speaks: tapping the answer box or the chat box must not bring up a keyboard (on a touch screen)
+          const touch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
+          if (touch) {
+            await page.click("#ans"); await page.waitForTimeout(400);
+            const padUp = await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden") || document.activeElement?.id === "ans" && !document.getElementById("ans").readOnly);
+            rec(view.name, "Question", "tapping the answer box brings up no keyboard", padUp ? ["a keyboard came up without the keyboard button"] : []);
+            await page.click("#say").catch(() => {}); await page.waitForTimeout(300);
+            const padUp2 = await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden"));
+            rec(view.name, "Session", "tapping the chat box brings up no keyboard", padUp2 ? ["a keyboard came up without the keyboard button"] : []);
+          }
+          rec(view.name, "Question", "the answer has a microphone and a keyboard button",
+            await page.evaluate(() => !!document.querySelector('[data-action="answerMic"]') && !!document.querySelector('[data-action="openPad"][data-target="ans"]')) ? [] : ["missing"]);
+          // the keyboard button, then 1 and 2 (the on-screen pad on a touch screen, the real keyboard on a laptop)
+          await page.click('[data-action="openPad"][data-target="ans"]'); await page.waitForTimeout(400);
+          if (await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden"))) {
+            for (const k of ["1", "2"]) await page.click(`#pad [data-action="padKey"][data-a0="${k}"]`);
+          } else await page.keyboard.type("12");
           const v = await page.evaluate(() => ({ ans: document.getElementById("ans")?.value, say: document.getElementById("say")?.value,
             active: document.activeElement?.id, timer: document.getElementById("qtimer")?.textContent }));
           const iss = [];
           if (v.ans !== "12") iss.push(`typing went somewhere else: answer box “${v.ans}”, chat box “${v.say}”, focus on #${v.active}`);
-          rec(view.name, "Question", "tap the answer box and type 12", iss);
+          rec(view.name, "Question", "the keyboard button, then type 12", iss);
+          await page.evaluate(() => document.querySelector('#pad [data-action="padDone"]')?.click());
           rec(view.name, "Question", "the question clock is labelled", /on this one/.test(v.timer ?? "") ? [] : [`clock reads “${v.timer}”`]);
           await page.click("#chk"); await page.waitForTimeout(2500);
           // a quick answer to a question with several steps asks for rough work first; "Check it anyway" goes on
@@ -319,6 +341,36 @@ try {
           } catch (err) { rec(view.name, "Question", "photo of working from the card", [String(err.message).slice(0, 160)]); }
         } else rec(view.name, "Question", "open a question from an exam page", ["no question to start on the first exam page"]);
       } catch (err) { rec(view.name, "Question", "answer a question", [String(err.message).slice(0, 160)]); }
+      // his paperclip, outside a question: four choices; "a new question paper" asks which exam and questions/answers,
+      // then saves it where a parent's uploads go (the parent's list says it came from him — checked in rounds_test)
+      try {
+        await act(page, "goHome"); await page.waitForTimeout(1500);
+        await page.evaluate(() => [...document.querySelectorAll("[data-action]")].find((b) => /Talk to Ananya/i.test(b.innerText))?.click());
+        await page.waitForTimeout(12000);
+        await page.evaluate(() => document.querySelector('.roundBtn[data-action="takePhoto"]')?.click()); await page.waitForTimeout(800);
+        const opts = await page.evaluate(() => [...document.querySelectorAll("#chatWrap .qcard button[data-a]")].map((b) => b.dataset.a));
+        rec(view.name, "Session", "the paperclip offers four choices", ["working", "stuck", "paper", "newpaper"].every((x) => opts.includes(x)) ? [] : [`choices: ${opts.join(", ")}`]);
+        if (opts.includes("newpaper")) {
+          const chooser = page.waitForEvent("filechooser", { timeout: 15000 }).catch(() => null);
+          await page.click('#chatWrap .qcard button[data-a="newpaper"]');
+          const fc = await chooser;
+          if (!fc) rec(view.name, "Session", "add a new question paper", ["no file picker opened"]);
+          else {
+            await fc.setFiles(`${process.env.QA_FILES || "qa-files"}/QA-photo.png`); await page.waitForTimeout(1200);
+            const exams = await page.evaluate(() => document.querySelectorAll("#chatWrap .qcard:last-child button").length);
+            const ex = [];
+            if (exams < 5) ex.push(`${exams} exams offered`);
+            await page.click("#chatWrap .qcard:last-child button[data-i='0']"); await page.waitForTimeout(600);
+            const roleQ = await page.evaluate(() => document.querySelector("#chatWrap .qcard:last-child .q")?.innerText ?? "");
+            if (!/questions, or the answers/i.test(roleQ)) ex.push(`no questions-or-answers question: “${roleQ.slice(0, 80)}”`);
+            await page.click("#chatWrap .qcard:last-child button[data-i='0']");
+            await page.waitForFunction(() => /reading it now|didn't save/i.test(document.getElementById("chatWrap")?.innerText ?? ""), null, { timeout: 90000 }).catch(() => {});
+            const said = await page.evaluate(() => document.getElementById("chatWrap")?.innerText.slice(-400) ?? "");
+            if (!/reading it now/i.test(said)) ex.push(`not saved: “${said.slice(-160)}”`);
+            rec(view.name, "Session", "add a new question paper from the paperclip", ex);
+          }
+        }
+      } catch (err) { rec(view.name, "Session", "the paperclip's four choices", [String(err.message).slice(0, 160)]); }
       // talking to Ananya: she speaks first, then answers
       try {
         await act(page, "goHome"); await page.waitForTimeout(1500);
@@ -346,6 +398,11 @@ try {
         await page.waitForTimeout(4000);
         const ph = await page.evaluate(() => document.querySelector("#pPlan .planHead")?.innerText ?? "");
         rec(view.name, "Today", "his plan for today is shown, with reasons", ph ? [] : ["no plan on the parent's Today screen"]);
+        // the parent's chat paperclip: his work to check (photo or PDF), or a paper for the bank
+        await page.evaluate(() => document.querySelector('[data-action="openParentChat"]')?.click()); await page.waitForTimeout(2500);
+        await page.evaluate(() => document.querySelector('[data-action="parentAttach"]')?.click()); await page.waitForTimeout(500);
+        const pa = await page.evaluate(() => ({ n: document.querySelectorAll("#pchatWrap .qcard button").length, accept: document.getElementById("pFile")?.accept ?? "" }));
+        rec(view.name, "Chat", "the paperclip offers his work to check or a paper for the bank", pa.n >= 2 && /pdf/.test(pa.accept) ? [] : [`${pa.n} choices, accept “${pa.accept}”`]);
       } catch (err) { rec(view.name, "Today", "his plan for today", [String(err.message).slice(0, 160)]); }
       await crawl(page, view, "Today", () => act(page, "goParent"), false);
       await crawl(page, view, "Bank", async () => { await act(page, "openBank"); await page.waitForTimeout(1200);

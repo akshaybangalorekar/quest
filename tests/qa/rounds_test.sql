@@ -221,6 +221,30 @@ begin
     (select coalesce(bool_and(case when (s1->>'minutes')::int > (s2->>'minutes')::int then (s1->>'weight')::numeric >= (s2->>'weight')::numeric else true end), true)
        from json_array_elements(today_plan()->'basis'->'sections') s1, json_array_elements(today_plan()->'basis'->'sections') s2
       where s1->>'minutes' is not null and s2->>'minutes' is not null));
+  -- "which paper?" in his own words, and papers he added himself show as his on the parent's list
+  perform pg_temp.as_user(c);
+  insert into papers (id, student_id, uploaded_by, exam, title, path, role, created_at) values
+    (990001, c, p, 'AAS numerical reasoning', 'QA-Camberwell practice 3.pdf', c::text || '/qa-1.pdf', 'questions', (((now() at time zone 'Australia/Melbourne')::date - 1) + time '09:10') at time zone 'Australia/Melbourne'),
+    (990002, c, c, 'ELMS', 'QA-Kilvington mock B.pdf', c::text || '/qa-2.pdf', 'questions', (((now() at time zone 'Australia/Melbourne')::date - 1) + time '19:20') at time zone 'Australia/Melbourne'),
+    (990003, c, p, 'AAS numerical reasoning', 'QA-AAS sample paper.pdf', c::text || '/qa-3.pdf', 'questions', (((now() at time zone 'Australia/Melbourne')::date - 3) + time '16:00') at time zone 'Australia/Melbourne');
+  create temp table qa_pq on commit drop as select * from problems where status in ('cleared', 'provisional') limit 1;
+  insert into problems select (q).* from (select (jsonb_populate_record(null::problems, to_jsonb(x) || jsonb_build_object('idx', 990000 + i, 'paper_id', 990000 + i, 'prompt', 'QA paper q ' || i))) as q
+                                            from qa_pq x, generate_series(1, 3) i) z;
+  insert into problem_answers (chapter, idx, answer_key) select chapter, 990000 + i, '7' from qa_pq, generate_series(1, 3) i on conflict do nothing;
+  perform pg_temp.check('which paper: "the one I gave you yesterday" is the one he added yesterday', (resolve_paper('the one i gave you yesterday')->>'best')::bigint = 990002);
+  perform pg_temp.check('which paper: "yesterday''s AAS paper"', (resolve_paper('yesterday''s aas paper')->>'best')::bigint = 990001);
+  perform pg_temp.check('which paper: "the last paper my dad uploaded"', (resolve_paper('the last paper my dad uploaded')->>'best')::bigint = 990001);
+  perform pg_temp.check('which paper: "yesterday morning"', (resolve_paper('yesterday morning')->>'best')::bigint = 990001);
+  perform pg_temp.check('which paper: "the kilvington one"', (resolve_paper('the kilvington one')->>'best')::bigint = 990002);
+  perform pg_temp.check('which paper: "the AAS paper from 3 days ago"', (resolve_paper('the aas paper from 3 days ago')->>'best')::bigint = 990003);
+  perform pg_temp.check('which paper: by its name', (resolve_paper('camberwell practice 3')->>'best')::bigint = 990001);
+  perform pg_temp.check('which paper: a vague "that paper" is not taken as certain', (resolve_paper('that paper')->>'confident')::boolean = false);
+  perform pg_temp.check('his own papers are listed for an answer key', json_array_length(my_question_papers()) >= 3);
+  perform pg_temp.as_user(p);
+  perform pg_temp.check('the parent''s list shows the paper he added himself',
+    exists (select 1 from json_array_elements(papers_list()) x where (x->>'id')::bigint = 990002 and (x->>'by_child')::boolean));
+  perform pg_temp.check('a parent''s upload is not marked as his',
+    exists (select 1 from json_array_elements(papers_list()) x where (x->>'id')::bigint = 990001 and not (x->>'by_child')::boolean));
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);

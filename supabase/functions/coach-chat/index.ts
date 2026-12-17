@@ -319,7 +319,7 @@ Reply with JSON only:
     const keyOf = (id: number) => files.find((f: any) => f.role === "answers" && f.answers_for === id);
     const fileLines = files.filter((f: any) => f.role !== "answers").map((f: any) => {
       const k = keyOf(f.id);
-      return `- "${f.title}" — ${f.exam}, uploaded ${melb(f.uploaded_at)}, ${f.official ? "OFFICIAL paper" : "not official (a tutor's or practice paper)"}, ` +
+      return `- "${f.title}" — ${f.exam}, uploaded ${melb(f.uploaded_at)}${f.by_child ? " BY ATHARV HIMSELF (from his chat)" : ""}, ${f.official ? "OFFICIAL paper" : "not official (a tutor's or practice paper)"}, ` +
         `${k ? `with its answer key "${k.title}" (answers checked against it)` : "no answer key (answers worked out by you)"}, ` +
         `reading: ${f.stage}, ${f.questions} questions, ${f.ready} ready, ${f.to_review} waiting for review`;
     }).join("\n");
@@ -346,6 +346,16 @@ Reply with JSON only:
       if (f) workingText = `question: ${String(f.question ?? "").slice(0, 200)} | he was shown: "${f.whats_right ?? ""}" / look at: "${f.look_at ?? ""}" / your question to him: "${f.probe ?? ""}" | ` +
         `held back for when he finds it — the slip: ${f.slip_kind ?? ""}; the right step: ${f.fix ?? ""}; then check question: ${f.check_question ?? ""}; then teach-back: ${f.teachback ?? ""}`;
     } catch (e) { console.error("working review failed:", e); }
+    // PAPER CHECK: a whole paper he (or a parent) sent in the last 2 days — rule 28: the wrong ones, one at a time
+    let paperText = "none";
+    try {
+      const { data: pc } = await asUser.rpc("paper_check_view");
+      const rows = ((pc ?? []) as any[]).slice(0, 2);
+      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}): ${r.right} of ${r.total} right; ` +
+        `${r.marked_by === "key" ? "marked against the answer key" : "coach's marking — no answer key"}${r.unsure ? `; ${r.unsure} could not be read` : ""}.` +
+        ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
+          `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; then check question: ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
+    } catch (e) { console.error("paper checks failed:", e); }
     // tables and formulas, from the same read as his Progress page
     let practiceText = "not loaded";
     try {
@@ -447,6 +457,7 @@ Reply with JSON only:
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
+      `PAPER CHECK — papers he did that were sent in (rule 28; photo tokens show his page to a parent):\n${paperText}`,
       `TODAY'S PLAN FOR HIM (worked out from the days left and his last 10 answers in every topic — rule 26; it is
        what his Home and your Today screen show):\n${planText}`,
       `THE PACE (rule 26 — for parents only, never said to him): ${paceText}`,
@@ -465,8 +476,10 @@ Reply with JSON only:
        bank:\n${progressText}`,
       `QUESTIONS PER EXAM — the same figures the Bank shows. "Ready" is what he can be given; quote ready when asked
        how many are ready:\n${countLines || "not loaded"}`,
-      `FILES THE PARENT UPLOADED — exactly as the Bank lists them; never call a file official unless it says OFFICIAL:\n${fileLines || "none"}`,
-      `QUESTIONS WAITING FOR A PARENT'S REVIEW — ${ambiguous.length}. Each line names the exam and the question's number
+      `FILES UPLOADED (by a parent, or by him where it says so) — exactly as the Exams tab lists them; never call a file official unless it says OFFICIAL:\n${fileLines || "none"}`,
+      `QUESTIONS WAITING FOR A PARENT'S REVIEW — ${ambiguous.length}${ambiguous.length ? ` (by exam, already counted — quote these, never recount: ${
+        Object.entries((ambiguous as any[]).reduce((m: Record<string, number>, q: any) => { const k = String(q.exam ?? "?"); m[k] = (m[k] ?? 0) + 1; return m; }, {}))
+          .map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}. Each line names the exam and the question's number
        in its paper (e.g. "Q50"), so you can answer about a specific question:\n${reviewLines || "none"}`,
       `WHERE THE QUESTIONS CAME FROM: ${JSON.stringify(sources)}`,
       `PASSAGES FROM THE MATERIAL she has read — quote the source when you use one. This is live, read at this
@@ -493,7 +506,7 @@ Reply with JSON only:
       `What he did in the app on his own: ${JSON.stringify(solo ?? {})}`,
       `Still missing from his formula board: ${JSON.stringify(boardPending ?? [])}`,
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
-      `Exam note: ELMS at McKinnon is an Edutest paper, the same family as Kilvington — preparation for one counts for the other.`,
+      `Exam note: ELMS at McKinnon has its own format — always describe it from FORMATS, never as the Kilvington Edutest paper.`,
       `UPLOADED PAPERS HE CAN PRACTISE (one question at a time, any time — practice is not a test):\n${paperLines || "none"}`,
       `HIS PROGRESS BY TOPIC — the same labels he sees on his Progress page. Use these words:\n${progressText}`,
       `OFFICIAL TOPICS HE CAN START, by exam, as Topic=number. When he agrees to a topic, "start" uses
@@ -509,6 +522,7 @@ Reply with JSON only:
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
+      `PAPER CHECK — a paper he just did, sent in (rule 28: the wrong ones one at a time, never the answer; never show photo tokens to him):\n${paperText}`,
       `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
       `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
       `STANDING BRIEF — a nightly SUMMARY, for narrative only. Its counts may be a day old. Where it gives a number
@@ -568,9 +582,20 @@ Reply with JSON only:
         (a.label === "strong" ? 1 : 0) - (b.label === "strong" ? 1 : 0) || (a.right / Math.max(1, a.tried)) - (b.right / Math.max(1, b.tried)))[0];
       return t ? Number(t.n) : null;
     };
+    // the conversation is about writing (a story, an argument, a timed piece): his yes starts the writing page,
+    // with the writing topic of his exam that the talk names (story / argument), never a question session
+    const writingFromTalk = (): number | null => {
+      const talk = (messages as Array<{ content: string }>).slice(-4).map((m) => String(m.content ?? "")).join(" ").toLowerCase();
+      if (!/\b(writ(e|ing)|story|stories|narrative|argument|persuasive|essay|piece)\b/.test(talk)) return null;
+      const w = Object.entries(topicMap).filter(([, t]) => t.subject === "writing" && (!track || !t.exam || t.exam === track));
+      if (!w.length) return null;
+      const pick = w.find(([, t]) => (/argument|persuasive|reasons/.test(talk) ? /argu|persua/i : /story|narrat/i).test(t.title)) ?? w[0];
+      return Number(pick[0]);
+    };
     const fallbackStart = () => (mode === "reply" && saidYes && !onScreen?.prompt)
       ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
          : c.placement_due ? { action: "placement", chapter: null }
+         : writingFromTalk() ? { action: "writing", chapter: writingFromTalk() }
          : { action: "quest", chapter: topicMap[Number(effChapter)] ? effChapter : (topicFromTalk() ?? weakestTopic()) })
       : null;
 
@@ -690,6 +715,8 @@ Reply with JSON only:
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
           let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
+          // he said yes to writing: the button opens the writing page, whatever topic the reply named
+          if (start && start.action === "quest" && saidYes && writingFromTalk()) start = { action: "writing", chapter: writingFromTalk() };
           if (start && start.action === "writing") {
             const n = Number(start.chapter);
             if (!topicMap[n] || topicMap[n].subject !== "writing") start = { action: "quest", chapter: null };

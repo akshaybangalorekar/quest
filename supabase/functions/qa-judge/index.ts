@@ -22,11 +22,15 @@ Deno.serve(async (req) => {
   const { data: tok } = await admin.from("app_config").select("value").eq("key", "drain_token").maybeSingle();
   if (!body.token || body.token !== tok?.value) return json({ error: "not allowed" }, 401);
   const items = (body.items ?? []).slice(0, 8);
-  const text = items.map((it: any) =>
+  // the parent's facts are long and the same for every scenario in a batch: send them once, not once per scenario
+  // (six copies made the prompt too long and the verdicts came back cut off or not at all)
+  const facts = [...new Set(items.map((it: any) => it.facts).filter(Boolean))];
+  const shared = facts.length === 1 ? facts[0] : null;
+  const text = (shared ? `TRUE FACTS (for every scenario below):\n${shared}\n\n` : "") + items.map((it: any) =>
     `### Scenario ${it.id} (${it.who})\nConversation:\n${(it.history ?? []).map((m: any) => `${m.role}: ${m.content}`).join("\n")}\n` +
     `${it.who === "parent" ? "Parent" : "Atharv"}: ${it.say}\nANANYA'S REPLY: ${it.reply}\n` +
-    `${it.facts ? `TRUE FACTS: ${it.facts}\n` : ""}MUST: ${(it.expect ?? []).map((e: string, i: number) => `(${i + 1}) ${e}`).join(" ")}`).join("\n\n");
-  const r = await llmFetch("text", { body: JSON.stringify({ temperature: 0, max_tokens: 2500,
+    `${it.facts && !shared ? `TRUE FACTS: ${it.facts}\n` : ""}MUST: ${(it.expect ?? []).map((e: string, i: number) => `(${i + 1}) ${e}`).join(" ")}`).join("\n\n");
+  const r = await llmFetch("text", { body: JSON.stringify({ temperature: 0, max_tokens: 4000,
     messages: [{ role: "system", content: JUDGE }, { role: "user", content: text }] }) }, "qa-judge:grade");
   if (!r.ok) return json({ error: "judge failed", detail: (await r.text()).slice(0, 200) }, 502);
   const b = await r.json();

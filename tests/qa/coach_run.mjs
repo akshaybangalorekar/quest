@@ -138,13 +138,20 @@ const results = raw.map((r, i) => r && r.id ? r : { id: list[i].id, group: list[
 
 // grading, 6 replies per call
 const batches = [];
-for (let i = 0; i < results.length; i += 6) batches.push(results.slice(i, i + 6));
+const PER = who === "parent" ? 4 : 6;                    // parent replies are long: fewer per grading call
+for (let i = 0; i < results.length; i += PER) batches.push(results.slice(i, i + PER));
 await pool(batches, PAR, async (b) => {
   const items = b.filter((r) => r.reply).map((r) => ({ id: r.id, who: r.who, history: r.history, say: r.say || "(new session — he has not spoken yet)",
     reply: r.reply, expect: r.expect, facts: who === "parent" ? facts : /^(plan|guard)/.test(String(r.group)) ? planFacts : undefined }));
   if (!items.length) return;
   let g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
   if (g.status !== 200) g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
+  // still nothing: grade them one at a time rather than leave them ungraded
+  if (g.status !== 200 || !(g.json?.verdicts ?? []).length) {
+    const v1 = [];
+    for (const it of items) { const one = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items: [it] }, null, 180000); v1.push(...(one.json?.verdicts ?? [])); }
+    g = { status: 200, json: { verdicts: v1 } };
+  }
   const v = new Map((g.json?.verdicts ?? []).map((x) => [String(x.id), x]));
   for (const r of b) r.judge = v.get(r.id) ?? { pass: null, why: g.status === 200 ? "not graded" : `judge failed: ${String(g.text).slice(0, 80)}` };
 });
