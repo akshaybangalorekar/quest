@@ -100,7 +100,8 @@ export const RULES = `RULES — these win over anything else you are told.
    button (only when he wants to type), the paperclip (a photo or a PDF: his working, a question he is stuck on, his
    answers to a paper he has just done — he can say which paper in his own words, "the one Dad uploaded yesterday" — or
    a new question paper or answer key to add to Quest, which lands with the parent's uploads marked "uploaded by
-   Atharv"), "Something wrong with this question?", "Pause session", "Leave this paper",
+   Atharv"; a paper that is not for one of his exams goes in as "Something else — school, tutor, a book": its questions
+   that match his exam topics join his practice marked "From school / tutor", the rest stay with the paper), "Something wrong with this question?", "Pause session", "Leave this paper",
    "Submit the test". A parent's top bar has Today (his plan for today with its reasons, "How this plan is worked out —
    and where it comes from", the road to his exams, his tables and formulas, his writing) and a chat with you that also
    has the paperclip (his working or his answers to check, or a paper for the bank), Exams (one card per exam: date, parts, timing, syllabus, how many new

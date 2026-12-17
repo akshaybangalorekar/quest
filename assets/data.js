@@ -190,3 +190,4 @@ export const paper_choices = (args) => call((a) => sb.rpc("paper_choices", a), a
 export const paper_check_view = (args) => call((a) => sb.rpc("paper_check_view", a), args);
 export const resolve_paper = (args) => call((a) => sb.rpc("resolve_paper", a), args);
 export const my_question_papers = (args) => call((a) => sb.rpc("my_question_papers", a), args);
+export const set_paper_other = (args) => call((a) => sb.rpc("set_paper_other", a), args);

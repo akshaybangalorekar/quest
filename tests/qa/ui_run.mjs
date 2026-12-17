@@ -357,9 +357,10 @@ try {
           if (!fc) rec(view.name, "Session", "add a new question paper", ["no file picker opened"]);
           else {
             await fc.setFiles(`${process.env.QA_FILES || "qa-files"}/QA-photo.png`); await page.waitForTimeout(1200);
-            const exams = await page.evaluate(() => document.querySelectorAll("#chatWrap .qcard:last-child button").length);
+            const exams = await page.evaluate(() => [...document.querySelectorAll("#chatWrap .qcard:last-child button")].map((b) => b.innerText));
             const ex = [];
-            if (exams < 5) ex.push(`${exams} exams offered`);
+            if (exams.length < 6) ex.push(`${exams.length} exams offered`);
+            if (!exams.some((t) => /something else/i.test(t))) ex.push("no “Something else — school, tutor, a book” choice");
             await page.click("#chatWrap .qcard:last-child button[data-i='0']"); await page.waitForTimeout(600);
             const roleQ = await page.evaluate(() => document.querySelector("#chatWrap .qcard:last-child .q")?.innerText ?? "");
             if (!/questions, or the answers/i.test(roleQ)) ex.push(`no questions-or-answers question: “${roleQ.slice(0, 80)}”`);

@@ -255,13 +255,19 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
 
     // ---------------- filing: each question into one of the exam's official topics (25 per call) ----------------
     if (st.stage === "filing") {
-      const { data: mine } = await admin.from("problems").select("chapter, idx, prompt").eq("paper_id", paperId).limit(400);
+      const { data: mine0 } = await admin.from("problems").select("chapter, idx, prompt, status, status_note").eq("paper_id", paperId).limit(400);
+      // a question already found to fit none of his exam topics stays with the paper and is not offered again
+      const mine = (mine0 ?? []).filter((q: any) => !(q.status === "failed" && /^Not part of his exam topics/.test(String(q.status_note ?? ""))));
+      const other = paper.other_subject ? String(paper.other_subject) : "";
       const chs = [...new Set((mine ?? []).map((q: any) => q.chapter))];
       const { data: here } = chs.length ? await admin.from("strands").select("n, title, source, exam_id").in("n", chs) : { data: [] as any[] };
       const holding = new Set((here ?? []).filter((t: any) => t.source !== "book").map((t: any) => t.n));
       const examId = (here ?? [])[0]?.exam_id;
-      const { data: topics } = examId ? await admin.from("strands").select("n, title").eq("exam_id", examId).eq("source", "book")
-        .not("title", "ilike", "%verbal%").not("title", "ilike", "%reading%").order("n") : { data: [] as any[] };
+      // a school / tutor paper is filed only into its own subject's topics; an exam paper into the maths topics as before
+      const { data: topics } = !examId ? { data: [] as any[] } : other
+        ? await admin.from("strands").select("n, title").eq("exam_id", examId).eq("source", "book").eq("subject", other).not("title", "ilike", "%to be sorted%").order("n")
+        : await admin.from("strands").select("n, title").eq("exam_id", examId).eq("source", "book")
+            .not("title", "ilike", "%verbal%").not("title", "ilike", "%reading%").order("n");
       const todo = (mine ?? []).filter((q: any) => holding.has(q.chapter)).slice(0, 25);
       if (!todo.length || !(topics ?? []).length) {
         const { count: ready } = await admin.from("problems").select("idx", { count: "exact", head: true })
@@ -272,14 +278,20 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
         return json({ ok: true, stage: "done" });
       }
       const names = (topics ?? []).map((t: any) => String(t.title).split(" · ").pop());
-      const out = await ask("text", `You sort maths questions into the official topics of one exam. For each question pick
-exactly one topic from this list, copied exactly: ${names.join(" | ")}.
+      const out = await ask("text", `You sort questions into the official topics of one exam. For each question pick
+exactly one topic from this list, copied exactly: ${names.join(" | ")}.${other ? `
+These questions come from a school or tutor sheet, not the exam: if a question fits none of the topics, give "none".` : ""}
 Reply with JSON only: {"items":[{"i":1,"topic":"..."}]}`,
         todo.map((q: any, i: number) => `${i + 1}. ${String(q.prompt).slice(0, 300)}`).join("\n"), "read-paper:file", 2500);
       const pick = new Map((out?.items ?? []).map((r: any) => [Number(r.i), String(r.topic ?? "").trim().toLowerCase()]));
       let moved = 0;
       for (let i = 0; i < todo.length; i++) {
         const want = pick.get(i + 1);
+        if (other && want === "none") {
+          await admin.from("problems").update({ status: "failed", status_note: "Not part of his exam topics — kept with the school / tutor paper, not used for practice" })
+            .eq("chapter", todo[i].chapter).eq("idx", todo[i].idx);
+          moved++; continue;
+        }
         const t = (topics ?? []).find((x: any) => String(x.title).split(" · ").pop()!.toLowerCase() === want);
         if (!t) continue;
         const { data: nx } = await admin.rpc("next_question_idx", { p_chapter: t.n });

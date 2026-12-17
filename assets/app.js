@@ -789,7 +789,15 @@ async function childAddPaper(files) {
   const box = $("chatWrap");
   const name = files.length > 1 ? `${files.length} pages` : files[0].name;
   bubble("me", `A new paper — ${name}`);
-  const exam = await askChoice(box, "Which exam is it for?", UPLOAD_EXAMS.map((f) => ({ label: f.label, value: f.exam })));
+  const guess = await guessUploadExam(files[0]);
+  let exam = guess ? await askChoice(box, `This looks like ${guess.label}. Is that right?`, [{ label: "Yes", value: guess.exam }, { label: "No — choose another", value: "" }]) : "";
+  if (!exam) exam = await askChoice(box, "Which exam is it for?", UPLOAD_EXAMS.map((f) => ({ label: f.label, value: f.exam })));
+  let otherSubject = null;
+  if (exam === "__other") {
+    otherSubject = await askChoice(box, "Is it maths, reasoning, reading or writing?",
+      [{ label: "Maths", value: "maths" }, { label: "Reasoning (words, codes, patterns)", value: "reasoning" }, { label: "Reading", value: "reading" }, { label: "Writing", value: "writing" }]);
+    exam = nearestUploadExam();
+  }
   const role = await askChoice(box, "Is it the questions, or the answers to a paper?",
     [{ label: "The questions", value: "questions" }, { label: "The answers to a paper", value: "answers" }]);
   let answersFor = null;
@@ -803,7 +811,9 @@ async function childAddPaper(files) {
   const t = bubble("think", "Saving it…");
   let id = null;
   try {
-    id = await savePaperFile(pages[0], exam, { role, strand_hint: pages[0].name.replace(/\.[a-z0-9]+$/i, "").trim(), authority: null, answers_for: answersFor });
+    const nameOf = pages[0].name.replace(/\.[a-z0-9]+$/i, "").trim();
+    id = await savePaperFile(pages[0], exam, { role, strand_hint: otherSubject ? `From school / tutor · ${nameOf}` : nameOf, authority: null, answers_for: answersFor });
+    if (otherSubject) await sb.rpc("set_paper_other", { p_id: Number(id), p_subject: otherSubject });
     await preparePaperPages(id, pages, (i, n) => { t.textContent = `Preparing page ${i} of ${n}…`; });
     sb.functions.invoke("read-paper", { body: { paper_id: Number(answersFor ?? id) } }).then(() => {}, () => {});
   } catch (e) {
@@ -813,6 +823,7 @@ async function childAddPaper(files) {
   t.remove();
   const msg = role === "answers"
     ? "Got the answers — I'll check every question against them. Your parents will see that you added them."
+    : otherSubject ? "Got it — I'm reading it now. The questions that match your exam topics will join your practice (marked \"from school / tutor\"); anything that isn't part of your exams stays with the paper. Your parents will see that you added it."
     : "Got it — I'm reading it now. Its questions will join your practice once they're checked, and your parents will see that you added it.";
   bubble("coach", msg, replySpoken); S.chat.push({ role: "coach", text: msg });
 }
@@ -2884,6 +2895,8 @@ const FAMILY_EXAM = {
   "AAS": "AAS numerical reasoning",
   "ICAS": "ICAS Maths",
   "AMC": "AMC Upper Primary",
+  // the same, by exam key (exam_board's family)
+  olympiad: "Olympiad book", edutest: "ELMS", elms: "ELMS", aas: "AAS numerical reasoning", icas: "ICAS Maths", amc: "AMC Upper Primary",
 };
 
 /* write more questions for one exam, on demand */
@@ -3092,7 +3105,7 @@ async function loadPapersToRead() {
       : "";
     return `<div class="fileRow">
       <div class="fileTop"><span class="fileDot ${r.stage === "done" ? "read" : busy ? "reading" : r.stage === "stopped" ? "stopped" : ""}"></span>
-        <span class="fileName">${esc(r.title)}</span>${r.by_child ? ` <span class="chip byChild">uploaded by ${esc(S.pctx?.student?.name ?? "him")}</span>` : ""}
+        <span class="fileName">${esc(r.title)}</span>${r.by_child ? ` <span class="chip byChild">uploaded by ${esc(S.pctx?.student?.name ?? "him")}</span>` : ""}${r.other_subject ? ` <span class="chip byChild">other paper · ${esc(r.other_subject)}</span>` : ""}
         <span class="filePages">${r.uploaded_at ? `uploaded ${esc(new Date(r.uploaded_at).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }))} · ` : ""}${esc(words[r.stage] ?? r.stage)}</span></div>
       ${r.detail && r.stage !== "done" ? `<div class="fileFacts">${esc(r.detail)}</div>` : ""}
       ${r.key_title ? `<div class="fileFacts">With its answer key: ${esc(r.key_title)}</div>` : ""}
@@ -3632,7 +3645,31 @@ const UPLOAD_EXAMS = [
   { exam: "Olympiad book", label: "Olympiad" },
   { exam: "ICAS Maths", label: "ICAS Mathematics" },
   { exam: "AMC Upper Primary", label: "AMC" },
+  { exam: "__other", label: "Something else — school, tutor, a book" },
 ];
+/* a school / tutor paper is saved under his nearest exam, so it is read, checked and served the same way */
+function nearestUploadExam() {
+  const e = (S.board?.exams ?? []).find((x) => x.exam_on && x.days_left >= 0) ?? (S.board?.exams ?? [])[0];
+  return FAMILY_EXAM[e?.family] ?? "AAS numerical reasoning";
+}
+/* what the first page (or the file's name) says it is — a suggestion he confirms, never a silent choice */
+async function guessUploadExam(file) {
+  let text = String(file?.name ?? "");
+  if (/pdf$/i.test(file?.type ?? "") || /\.pdf$/i.test(file?.name ?? "")) {
+    try { text += " " + ((await pdfToPages(file, 1))[0]?.text ?? ""); } catch (_) {}
+  }
+  const t = text.toLowerCase();
+  const hit = /\baas\b|academic assessment|camberwell/.test(t) ? "AAS numerical reasoning"
+    : /edutest|kilvington|\belms\b|mckinnon/.test(t) ? "ELMS"
+    : /olympiad|apsmo|moems/.test(t) ? "Olympiad book"
+    : /\bicas\b|unsw global/.test(t) ? "ICAS Maths"
+    : /\bamc\b|australian mathematics competition/.test(t) ? "AMC Upper Primary" : null;
+  return hit ? UPLOAD_EXAMS.find((x) => x.exam === hit) : null;
+}
+function toggleOtherSubject() {
+  const other = $("upBank")?.value === "__other";
+  $("upOtherSubject")?.classList.toggle("hidden", !other);
+}
 
 function openUpload() {
   const panel = $("upPanel"), host = $("upHost");
@@ -3672,7 +3709,9 @@ async function uploadPaper() {
     msg.textContent = `"${keyLike.name}" looks like an answer key. Put the question paper in box 1 and this file in box 2, then upload them together.`;
     return;
   }
-  const official = !!$("upOfficial")?.checked;
+  const official = !!$("upOfficial")?.checked && exam !== "__other";
+  const otherSubject = exam === "__other" ? ($("upOtherSubject")?.value || "maths") : null;
+  const examSaved = otherSubject ? nearestUploadExam() : exam;
   const examKey = /aas/i.test(exam) ? "aas" : /elms|edutest/i.test(exam) ? "edutest" : /icas/i.test(exam) ? "icas"
     : /amc/i.test(exam) ? "amc" : "olympiad";
   btn.disabled = true;
@@ -3683,13 +3722,14 @@ async function uploadPaper() {
     let qId = null;
     try {
       msg.textContent = `Saving ${label}…`;
-      qId = await savePaperFile(first, exam, { role: "questions",
-        strand_hint: first.name.replace(/\.[a-z0-9]+$/i, "").trim(),
+      qId = await savePaperFile(first, examSaved, { role: "questions",
+        strand_hint: (otherSubject ? "From school / tutor · " : "") + first.name.replace(/\.[a-z0-9]+$/i, "").trim(),
         authority: official ? `official_${examKey}` : null });
+      if (otherSubject) await sb.rpc("set_paper_other", { p_id: Number(qId), p_subject: otherSubject });
       let aId = null;
       if (aFiles.length) {
         msg.textContent = "Saving the answer key…";
-        aId = await savePaperFile(aFiles[0], exam, { role: "answers", answers_for: qId });
+        aId = await savePaperFile(aFiles[0], examSaved, { role: "answers", answers_for: qId });
       }
       await preparePaperPages(qId, files, (i, n) => { msg.textContent = `${label}: preparing page ${i} of ${n}…`; });
       if (aId) await preparePaperPages(aId, aFiles, (i, n) => { msg.textContent = `Answer key: preparing page ${i} of ${n}…`; });
@@ -6186,7 +6226,7 @@ api = {
   signIn, signOut, goLanding, openTrack, openChapter, startSession, check, advance, nextStep, drawFigure, revealExample, sendMe, endSession, uploadWorking,
   startQuiz, submitTest,
   goParent, goHome, openUpload, closeUpload, submitUpload, openParentChat, sendParent, parentWeekly, resetProgress, paintJobBanner,
-  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, handleParentFile, scanContent, applyContent, forgotPassword, saveNewPassword,
+  askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, handleParentFile, toggleOtherSubject, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
   openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount

@@ -243,6 +243,11 @@ begin
   perform pg_temp.as_user(p);
   perform pg_temp.check('the parent''s list shows the paper he added himself',
     exists (select 1 from json_array_elements(papers_list()) x where (x->>'id')::bigint = 990002 and (x->>'by_child')::boolean));
+  perform set_paper_other(990002, 'maths');
+  perform pg_temp.check('a school / tutor paper shows as an other paper, with its subject',
+    exists (select 1 from json_array_elements(papers_list()) x where (x->>'id')::bigint = 990002 and x->>'other_subject' = 'maths'));
+  begin perform set_paper_other(990002, 'science'); ok := false; exception when others then ok := true; end;
+  perform pg_temp.check('an other paper''s subject must be one he practises', ok);
   perform pg_temp.check('a parent''s upload is not marked as his',
     exists (select 1 from json_array_elements(papers_list()) x where (x->>'id')::bigint = 990001 and not (x->>'by_child')::boolean));
   perform pg_temp.check('rough-work habits are counted for the parent',

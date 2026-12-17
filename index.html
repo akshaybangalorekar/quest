@@ -408,7 +408,9 @@
   <div class="sub" style="margin:4px 0 12px">Put the paper <b>and</b> its answer key in this one upload, so every answer
     is checked against the key. It is read on the server — you can close the app once it says "reading".</div>
   <label class="k">Exam</label>
-  <select id="upBank" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"></select>
+  <select id="upBank" onchange="toggleOtherSubject()" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"></select>
+  <select id="upOtherSubject" class="hidden" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px">
+    <option value="maths">Maths</option><option value="reasoning">Reasoning (words, codes, patterns)</option><option value="reading">Reading</option><option value="writing">Writing</option></select>
   <label class="k">1. The question paper <span class="sub">(PDF, photo, web page or text — several photos of one paper together are read as its pages; several other files become separate papers)</span></label>
   <input type="file" id="upQ" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm,.txt" style="margin-bottom:12px">
   <label class="k">2. Its answer key <span class="sub">(if you have one — matched to the questions by number)</span></label>
