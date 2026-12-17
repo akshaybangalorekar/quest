@@ -372,6 +372,37 @@ try {
           }
         }
       } catch (err) { rec(view.name, "Session", "the paperclip's four choices", [String(err.message).slice(0, 160)]); }
+      // his answers to a paper (the marking itself is tested for real in the photo run; here its reply is fixed):
+      // every question with ✓ / ✗ and the blank ones listed, the score never opens with a bare number, no "Question Q1",
+      // no "you are taking your time" check-in while it is marked, and the first one to fix said to him ("you")
+      try {
+        const mock = { id: null, title: "Mock paper", total: 3, right: 0, marked_by: "key", paper_total: 5, blank: ["4", "5"], missed_pages: [],
+          items: [{ n: "1", his: "3", right: false }, { n: "2", his: "4", right: false }, { n: "3", his: "", right: null }], unsure: ["3"],
+          wrong: [{ n: "1", question: "q1", his: "3", look_at: "Look at your first line.", probe: "What did you multiply by?", review_id: null },
+                  { n: "2", question: "q2", his: "4", look_at: "Look at the units.", probe: "Which unit does it ask for?", review_id: null }] };
+        await page.route("**/functions/v1/check-paper", async (r) => { await new Promise((z) => setTimeout(z, 4000)); await r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(mock) }); });
+        await page.evaluate(() => document.querySelector('.roundBtn[data-action="takePhoto"]')?.click()); await page.waitForTimeout(800);
+        const chooser = page.waitForEvent("filechooser", { timeout: 15000 }).catch(() => null);
+        await page.click('#chatWrap .qcard button[data-a="paper"]');
+        const fc = await chooser;
+        const ex = [];
+        if (!fc) ex.push("no file picker opened");
+        else {
+          await fc.setFiles(`${process.env.QA_FILES || "qa-files"}/QA-photo.png`);
+          await page.waitForFunction(() => document.querySelector("#chatWrap .paperPick") || /Marking it/i.test(document.getElementById("chatWrap")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+          await page.evaluate(() => document.querySelector("#chatWrap .paperPick button")?.click());
+          await page.waitForFunction(() => /Right|To fix/.test(document.getElementById("chatWrap")?.innerText ?? ""), null, { timeout: 60000 }).catch(() => {});
+          const said = await page.evaluate(() => document.getElementById("chatWrap")?.innerText.slice(-900) ?? "");
+          if (!/To fix[^\n]*Q1, Q2/.test(said)) ex.push("the wrong ones are not listed by number");
+          if (!/Not answered[^\n]*Q4, Q5/.test(said)) ex.push("the blank ones are not listed");
+          if (!/You answered 3 of the 5 questions/.test(said)) ex.push("no plain score line");
+          if (/Question Q/.test(said)) ex.push("“Question Q…” doubled");
+          if (/taking your time/i.test(said)) ex.push("the check-in nudge appeared while marking");
+          if (!/Question 1 first/.test(said)) ex.push("does not start on question 1");
+        }
+        await page.unroute("**/functions/v1/check-paper");
+        rec(view.name, "Session", "his answers to a paper: every question listed with ✓ / ✗", ex);
+      } catch (err) { rec(view.name, "Session", "his answers to a paper", [String(err.message).slice(0, 160)]); }
       // talking to Ananya: she speaks first, then answers
       try {
         await act(page, "goHome"); await page.waitForTimeout(1500);

@@ -253,6 +253,14 @@ begin
   perform pg_temp.check('rough-work habits are counted for the parent',
     (practice_status()->'habits') is not null and (practice_status()->'habits'->>'multi_step') is not null
     and (practice_status()->'habits'->>'too_fast') is not null and (practice_status()->'habits'->>'calc_slips') is not null);
+  -- a paper check keeps every question: the right ones, the wrong ones in question order, and the blank ones (190)
+  insert into paper_checks (student_id, total, right_, marked_by, items, paper_total, blank)
+    values (coalesce(viewing_student(), auth.uid()), 3, 1, 'key',
+            '[{"n":"10","his":"4","right":false},{"n":"2","his":"5","right":false},{"n":"1","his":"36","right":true}]', 50, '{18,29}');
+  perform pg_temp.check('a paper check lists the blank ones and the paper''s size',
+    (paper_check_view()->0->>'paper_total')::int = 50 and json_array_length(paper_check_view()->0->'blank') = 2);
+  perform pg_temp.check('a paper check lists the wrong ones in question order, and the right ones',
+    paper_check_view()->0->'wrong'->0->>'n' = '2' and paper_check_view()->0->'right_ns'->>0 = '1');
 end $$;
 
 select case when ok then 'PASS' else 'FAIL' end as result, name, detail from qa_result order by n;

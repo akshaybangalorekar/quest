@@ -28,3 +28,28 @@ select 'set up' as qa;
 -- teardown lifts the pause, and it runs out by itself after 7 hours if teardown never runs
 insert into app_config (key, value) values ('topup_paused_until', (now() + interval '7 hours')::text)
   on conflict (key) do update set value = excluded.value;
+
+-- a Quest paper for the answer-sheet test (photo run): 12 questions, numbered in source_ref the way read-paper writes them
+-- ("<title> · Q7" — a title holding "(12 Questions)" once made every question number 12). Draft, so nobody is served
+-- them; teardown removes it with its questions (title QA-%).
+select set_config('qa.child', :'child', false), set_config('qa.run', :'run', false);
+do $$
+declare v_paper bigint; v_ch int; v_idx int; i int;
+  qs text[] := array['What is 15% of 240?', 'What is the lowest common multiple of 6 and 16?', 'A rectangle is 12 m by 8 m. What is its area in m²?',
+                     'What is 200 − 12?', 'What is 3 cubed?', 'What is 45 ÷ 3?', 'What is 2 cubed?', 'What is 5 cubed?',
+                     'A car goes 300 km in 5 hours. What is its average speed in km/h?', 'What is 63 ÷ 9?', 'What is 9 × 5?', 'What is the square root of 144?'];
+  ks text[] := array['36', '48', '96', '188', '27', '15', '8', '125', '60', '7', '45', '12'];
+begin
+  select s.n into v_ch from strands s join exams e on e.id = s.exam_id where e.key = 'aas' and s.source = 'book' order by s.n limit 1;
+  if v_ch is null then raise notice 'no AAS topic: answer-sheet paper not made'; return; end if;
+  insert into papers (student_id, uploaded_by, exam, title, path, pages, questions)
+    values (current_setting('qa.child')::uuid, current_setting('qa.child')::uuid, 'aas', 'QA-Answer sheet paper (12 Questions)', '', 1, 12)
+    returning id into v_paper;
+  for i in 1 .. 12 loop
+    select coalesce(max(idx), 0) + 1 into v_idx from problems where chapter = v_ch;
+    insert into problems (chapter, idx, prompt, difficulty, technique_tags, source, status, source_ref, paper_id, paper_page)
+      values (v_ch, v_idx, format('%s [QA %s · %s]', qs[i], current_setting('qa.run'), i), 2, array['qa'], 'aas', 'draft',
+              format('QA-Answer sheet paper (12 Questions) · Q%s', i), v_paper, 1);
+    insert into problem_answers (chapter, idx, answer, answer_key) values (v_ch, v_idx, ks[i], ks[i]);
+  end loop;
+end $$;

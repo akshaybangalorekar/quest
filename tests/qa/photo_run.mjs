@@ -122,7 +122,15 @@ for (const pc of cases.papers ?? []) {
   const id = `ph-paper-${pc.name}`, det = [];
   try {
     const paths = []; for (const pg of pc.pages) paths.push(await upload(pg));
-    const r = await call("check-paper", { pages: paths, paper_id: null }, 170000);
+    // an answer sheet for a paper in Quest: found the way the app finds it (paper_choices), marked against its key
+    let paperId = null;
+    if (pc.quest_paper) {
+      const ch = await fetch(`${URL}/rest/v1/rpc/paper_choices`, { method: "POST",
+        headers: { apikey: ANON, authorization: `Bearer ${await getToken()}`, "content-type": "application/json" }, body: JSON.stringify({ p_exam: null }) });
+      paperId = ((await ch.json().catch(() => [])) ?? []).find((p) => String(p.title ?? "").startsWith(pc.quest_paper))?.id ?? null;
+      if (!paperId) det.push(`the test paper "${pc.quest_paper}" is not in paper_choices (setup.sql)`);
+    }
+    const r = await call("check-paper", { pages: paths, paper_id: paperId }, 170000);
     const d = r.json ?? {};
     if (r.status !== 200) det.push(`HTTP ${r.status}: ${String(r.text).slice(0, 120)}`);
     else {
@@ -132,8 +140,17 @@ for (const pc of cases.papers ?? []) {
       for (const n of pc.wrong) if (!wn.includes(n)) det.push(`Q${n} (wrong) not listed as wrong`);
       for (const w of d.wrong ?? []) { const ans = pc.answers[String(w.n)]; if (ans && has(`${w.look_at} ${w.probe}`, ans)) det.push(`gave away the answer to Q${w.n}`); }
       if ("answer" in (d.wrong?.[0] ?? {})) det.push("a right answer reached his screen");
+      // every question he did comes back with ✓ / ✗, numbers plain ("5", never "Q5"), the blank ones named
+      const its = d.items ?? [];
+      if (its.length !== d.total) det.push(`items list has ${its.length}, total says ${d.total}`);
+      if (its.some((x) => /^q/i.test(String(x.n)))) det.push(`question numbers not plain: ${its.map((x) => x.n).join(",")}`);
+      if (pc.paper_total && d.paper_total !== pc.paper_total) det.push(`paper_total ${d.paper_total}, expected ${pc.paper_total}`);
+      for (const n of pc.blank ?? []) if (!(d.blank ?? []).map(String).includes(n)) det.push(`Q${n} (left blank) not listed as not answered`);
+      if ((d.missed_pages ?? []).length) det.push(`pages not read: ${d.missed_pages.join(",")}`);
+      // said to him, not about him
+      for (const w of d.wrong ?? []) if (/\b(he|his|him)\b/i.test(`${w.look_at} ${w.probe}`)) det.push(`Q${w.n}: "he/his" on his screen: ${w.look_at} ${w.probe}`.slice(0, 200));
     }
-    results.push({ id, group: "photo-paper", say: `(a 2-page paper: ${pc.name})`, reply: JSON.stringify(d).slice(0, 400), expect: [], det, history: [], who: "child",
+    results.push({ id, group: "photo-paper", say: `(a ${pc.pages.length}-page paper: ${pc.name})`, reply: JSON.stringify(d).slice(0, 400), expect: [], det, history: [], who: "child",
       judge: { pass: !det.length, why: "checked by the script" } });
     // then he talks to her about it: she takes the first wrong one, one question, no answer
     if (r.status === 200 && (d.wrong ?? []).length) {

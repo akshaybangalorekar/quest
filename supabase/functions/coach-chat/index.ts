@@ -27,7 +27,9 @@ const CORS = {
 
 
 const BANNED: [RegExp, string][] = [
-  [/the paper ?clip|paper ?clip/gi, "the Photo button"],
+  // the button is the paperclip (a photo or a PDF); "the Photo button" no longer exists
+  [/\b(tap|press|use) (on )?(the )?photo( button)?\b(?! of)/gi, "$1 the paperclip"],
+  [/\bthe photo button\b/gi, "the paperclip"],
   [/call it a day/gi, "pause for now"],
   [/tap (the )?draw it|press draw it|the draw it button/gi, "look at the figure"],
   [/tap to hear me (say|read) it again/gi, "read it again"],
@@ -78,7 +80,11 @@ question. Work on it with him — never ask him to photograph it, and never say 
 Read it, name what it is asking, and give the next step.
 
 Only if nothing is open on his screen, and he is stuck on something from a book or a paper, ask him
-to tap Photo — one line: "Show me it — tap Photo and take a picture." Then wait.
+to tap the paperclip — one line: "Show me it — tap the paperclip and take a photo." Then wait.
+
+If he says he has done a paper and wants to share his answers (or send a PDF), one line: "Send it through — tap the
+paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was."
+A PDF is fine — never tell him to photograph a PDF he already has.
 
 If he is asking something else entirely, reply with plain text and no JSON. Answer what he just said or did, in two or three short
 sentences, then give him the next single step or ask one question.`,
@@ -351,7 +357,10 @@ Reply with JSON only:
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
       const rows = ((pc ?? []) as any[]).slice(0, 2);
-      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}): ${r.right} of ${r.total} right; ` +
+      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}): ${r.total} answered` +
+        `${r.paper_total ? ` of ${r.paper_total} questions` : ""}, ${r.right} right` +
+        `${(r.right_ns ?? []).length ? ` (right: ${(r.right_ns as string[]).map((n) => "Q" + n).join(", ")})` : ""}` +
+        `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
         `${r.marked_by === "key" ? "marked against the answer key" : "coach's marking — no answer key"}${r.unsure ? `; ${r.unsure} could not be read` : ""}.` +
         ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
           `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; then check question: ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");

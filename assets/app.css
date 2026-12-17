@@ -280,7 +280,9 @@ h1{font-size:17px;letter-spacing:-.01em}
   padding:2px 4px 8px}
 #padKeys{display:grid;gap:6px}
 .pkRow{display:flex;gap:6px}
-.pkGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pkGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.roundBtn.numBtn{font-size:13px;font-weight:700;letter-spacing:.02em}
+.roundBtn.clearBtn{font-size:15px;color:var(--muted)}
 .pkRow .pk{flex:1}
 .pk{background:#f6f5fb;border:1px solid var(--line);border-radius:9px;padding:0;height:42px;min-width:0;
   font:inherit;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;

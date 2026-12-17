@@ -304,6 +304,28 @@ def paper_page(name, rows):
 paper_page("paper_p1", PAPER[:2]); paper_page("paper_p2", PAPER[2:])
 PAPERS = [{"name": "paper_two_pages", "pages": ["paper_p1", "paper_p2"], "total": 4, "right": 2, "wrong": ["2", "4"], "answers": {"2": "24", "4": "92"}}]
 
+# his answer sheet for a Quest paper (the AAS PDF Pooja sent): no questions on it — ruled notebook pages, the number in
+# the margin, working, the final answer boxed. 12 questions over 3 pages; Q5 and Q10 wrong, Q12 left blank.
+SHEET = [("1.", ["15% of 240", "= 24 + 12"], "36"), ("2.", ["6 = 2x3   16 = 2x2x2x2"], "48"), ("3.", ["12 x 8"], "96"),
+         ("4.", ["200 - 12"], "188"), ("5.", ["3 x 3 x 3", "= 3 x 7"], "21"), ("6.", ["45 / 3"], "15"), ("7.", ["2x2x2"], "8"),
+         ("8.", ["5 x 5 x 5", "= 25 x 5"], "125"), ("9.", ["300 / 5"], "60"), ("10.", ["63 / 9"], "9"), ("11.", ["9 x 5"], "45"), ("12.", [], None)]
+def sheet_page(name, rows, top=""):
+    im = paper("ruled", 1400, 1900); d = ImageDraw.Draw(im)
+    if top: hand(im, 900, 40, top, "quick", 40)
+    y = 140
+    for n, work_lines, ans in rows:
+        hand(im, 40, y, n, "quick", 46)
+        for k, ln in enumerate(work_lines): hand(im, 220, y + k * 80, ln, "quick", 46)
+        if ans is not None:
+            yy = y + max(1, len(work_lines)) * 80
+            ex = hand(im, 260, yy, ans, "quick", 52)
+            d.rectangle([240, yy - 12, ex + 24, yy + 70], outline=INK["pencil"], width=4)
+        y += 120 + max(1, len(work_lines)) * 80 + (90 if ans is not None else 0)
+    finish(im, name)
+sheet_page("sheet_p1", SHEET[:4], "12/12/26 practice paper"); sheet_page("sheet_p2", SHEET[4:8]); sheet_page("sheet_p3", SHEET[8:])
+PAPERS.append({"name": "answer_sheet_quest_paper", "pages": ["sheet_p1", "sheet_p2", "sheet_p3"], "quest_paper": "QA-Answer sheet paper",
+               "total": 11, "right": 9, "wrong": ["5", "10"], "blank": ["12"], "paper_total": 12, "answers": {"5": "27", "10": "7"}})
+
 work_page("unreadable", ["(working)", "x = ?", "...."], kind="neat", blur=14)
 
 json.dump({"stuck": STUCK,
