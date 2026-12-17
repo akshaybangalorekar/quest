@@ -326,10 +326,18 @@ sheet_page("sheet_p1", SHEET[:4], "12/12/26 practice paper"); sheet_page("sheet_
 PAPERS.append({"name": "answer_sheet_quest_paper", "pages": ["sheet_p1", "sheet_p2", "sheet_p3"], "quest_paper": "QA-Answer sheet paper",
                "total": 11, "right": 9, "wrong": ["5", "10"], "blank": ["12"], "paper_total": 12, "answers": {"5": "27", "10": "7"}})
 
+# finger writing on the scratch pad (read-scribble): big, wobbly, black on white, nothing else on it
+SCRIBBLES = []
+for nm, txt, want in [("scr_28", "28", "28"), ("scr_frac", "3/4", "3/4"), ("scr_neg", "-12", "-12"), ("scr_letter", "B", "B"), ("scr_time", "3:45", "3:45"), ("scr_unit", "96 cm", "96 cm")]:
+    im = Image.new("RGB", (900, 420), (255, 255, 255))
+    hand(im, 80, 110, txt, "quick", 170, "black", jitter=2.2)
+    im.save(f"{out}/{nm}.jpg", quality=90)
+    SCRIBBLES.append({"name": nm, "want": want})
+
 work_page("unreadable", ["(working)", "x = ?", "...."], kind="neat", blur=14)
 
 json.dump({"stuck": STUCK,
            "work": [w for w in WORK if w["kind"] != "right"],
            "right": [w for w in WORK if w["kind"] == "right"],
-           "unreadable": {"name": "unreadable", "question": "What is 3/4 + 5/6 − 7/12?"}, "papers": PAPERS}, open(f"{out}/cases.json", "w"), indent=1)
+           "unreadable": {"name": "unreadable", "question": "What is 3/4 + 5/6 − 7/12?"}, "papers": PAPERS, "scribbles": SCRIBBLES}, open(f"{out}/cases.json", "w"), indent=1)
 print(f"{len(STUCK)} stuck, {len(WORK)} working photos written to", out)

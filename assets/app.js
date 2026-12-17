@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.123.2";
+import * as data from "./data.js?v=3.124.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.123.2";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.124.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2282,6 +2282,86 @@ function useSystemKeyboard() {
   el.removeAttribute("readonly");
   el.focus();
   el.addEventListener("blur", () => el.setAttribute("readonly", "readonly"), { once: true });
+}
+
+/* ---- the scratch pad: he writes with his finger, Quest reads it (read-scribble) and puts it in the box ---- */
+const SCR = { target: null, strokes: [], cur: null, busy: false };
+function openScribble(targetId) {
+  closePad();
+  SCR.target = targetId === "say" ? "say" : "ans";
+  SCR.strokes = []; SCR.cur = null;
+  $("scribbleWho").textContent = SCR.target === "ans" ? "Write your answer with your finger" : "Write your message with your finger";
+  $("scribbleSaid").textContent = "";
+  $("scribble").classList.remove("hidden"); $("scribble").setAttribute("aria-hidden", "false");
+  document.body.classList.add("scribbleOpen");
+  const c = $("scribbleCanvas");
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawScribble();
+  if (!c.dataset.wired) {
+    c.dataset.wired = "1";
+    const at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    c.addEventListener("pointerdown", (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); SCR.cur = [at(e)]; SCR.strokes.push(SCR.cur); drawScribble(); });
+    c.addEventListener("pointermove", (e) => { if (!SCR.cur) return; e.preventDefault(); SCR.cur.push(at(e)); drawScribble(); });
+    const end = () => { SCR.cur = null; };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("pointerleave", end);
+  }
+}
+function drawScribble(g = $("scribbleCanvas").getContext("2d"), w, h, dx = 0, dy = 0, k = 1) {
+  const c = $("scribbleCanvas");
+  if (w === undefined) { g.clearRect(0, 0, c.width, c.height); }
+  g.strokeStyle = "#1F1E1D"; g.lineWidth = 5 * k; g.lineCap = "round"; g.lineJoin = "round";
+  for (const st of SCR.strokes) {
+    g.beginPath();
+    st.forEach(([x, y], i) => { const X = (x - dx) * k, Y = (y - dy) * k; if (i) g.lineTo(X, Y); else { g.moveTo(X, Y); g.lineTo(X + 0.1, Y + 0.1); } });
+    g.stroke();
+  }
+}
+function closeScribble() {
+  $("scribble")?.classList.add("hidden"); $("scribble")?.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("scribbleOpen");
+}
+/* only the writing, cut to its edges on white, so it reads well */
+function scribbleImage() {
+  const pts = SCR.strokes.flat();
+  if (!pts.length) return null;
+  const pad = 24, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
+  const k = Math.min(3, 900 / Math.max(w, h));
+  const out = document.createElement("canvas"); out.width = Math.round(w * k); out.height = Math.round(h * k);
+  const g = out.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height);
+  drawScribble(g, w, h, x0, y0, k);
+  return new Promise((res) => out.toBlob(res, "image/png"));
+}
+async function scribbleUse() {
+  if (SCR.busy) return;
+  const blob = await scribbleImage();
+  if (!blob) { $("scribbleSaid").textContent = "Write something first."; return; }
+  SCR.busy = true; $("scribbleUseBtn").disabled = true; $("scribbleSaid").textContent = "Reading it…";
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    const path = `${user.id}/scribble-${Date.now()}.png`;
+    const up = await sb.storage.from("working").upload(path, blob, { upsert: true, contentType: "image/png" });
+    if (up.error) throw new Error(up.error.message);
+    const { data, error } = await sb.functions.invoke("read-scribble", { body: { path, kind: SCR.target === "ans" ? "answer" : "chat" } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (!data?.text) { $("scribbleSaid").textContent = "I could not read that — write it a bit bigger and try again."; return; }
+    const box = $(SCR.target);
+    box.value = SCR.target === "say" && box.value.trim() ? `${box.value.trim()} ${data.text}` : data.text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    closeScribble();
+    if (SCR.target === "ans") {
+      const fb = $("qfb");
+      if (fb && !/fb (right|wrong)/.test(fb.innerHTML)) fb.innerHTML = `<div class="sub">${data.sure ? `I read <b>${esc(data.text)}</b>. Tap Check — or write it again if that is not it.`
+        : `I am not sure I read it right: <b>${esc(data.text)}</b>. If that is not it, tap ✕ and write it again.`}</div>`;
+    } else {
+      growSay(box);
+      const st = $("micState"); if (st) { st.style.display = ""; st.textContent = data.sure ? "Check it, then tap send." : "I am not sure I read every word — check it, then tap send."; }
+    }
+  } catch (e) {
+    $("scribbleSaid").textContent = "That did not work — try again in a moment.";
+  } finally { SCR.busy = false; $("scribbleUseBtn").disabled = false; }
 }
 
 /* empty the box the pad is typing into (or the one a clear button names) */
@@ -5163,11 +5243,12 @@ function showQuestion(q) {
     <div class="bar">${skipButtonFor(q)}</div>
     <div id="qFig"></div>
     <div id="qOpts" class="opts"></div>
-    <div style="display:flex;gap:8px">
+    <div class="ansRow">
       <input id="ans" placeholder="Say your answer" inputmode="none" autocomplete="off"
              readonly data-action="ansTap" onkeydown="if(event.key==='Enter')check()">
       <button class="roundBtn" id="ansMic" title="Say your answer" data-action="answerMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
       <button class="roundBtn" title="Letters keyboard" data-action="openPad" data-target="ans" data-mode="text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <button class="roundBtn" title="Write your answer with your finger" data-action="openScribble" data-target="ans"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="roundBtn numBtn" title="Numbers and maths signs" data-action="openPad" data-target="ans" data-mode="num">123</button>
       <button class="roundBtn clearBtn" title="Clear the answer" data-action="clearField" data-target="ans">✕</button>
       <button class="go small" id="chk" data-action="check">Check</button>
@@ -6105,6 +6186,11 @@ registerActions({
   padShift: (el) => { padShift = !padShift; paintPad(); },
   padSwitch: (el) => { padKind = el.dataset.a0 === "text" ? "text" : "num"; $("padWho").textContent = padKind === "num" ? "Numbers and maths signs" : "Letters"; paintPad(); },
   padClear: () => padClear(),
+  openScribble: (el) => openScribble(el.dataset.target ?? "ans"),
+  scribbleUndo: () => { SCR.strokes.pop(); drawScribble(); },
+  scribbleClear: () => { SCR.strokes = []; drawScribble(); $("scribbleSaid").textContent = ""; },
+  scribbleCancel: () => closeScribble(),
+  scribbleUse: () => scribbleUse(),
   clearField: (el) => clearField(el.dataset.target ?? "say"),
   wipe: (el) => wipe(el.dataset.arg ?? "all"),
   // the answer box opens its own keyboard (data-self); a separate button opens the one it names (data-target)

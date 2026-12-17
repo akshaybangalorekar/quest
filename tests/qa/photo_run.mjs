@@ -164,6 +164,21 @@ for (const pc of cases.papers ?? []) {
   } catch (err) { results.push({ id, group: "photo-paper", say: pc.name, reply: "", expect: [], det: [`could not run: ${String(err.message).slice(0, 160)}`], history: [], who: "child" }); }
 }
 
+// finger writing from the scratch pad is read exactly as written — never corrected (read-scribble)
+for (const sc of cases.scribbles ?? []) {
+  const id = `ph-scribble-${sc.name}`, det = [];
+  try {
+    const path = await upload(sc.name);
+    const r = await call("read-scribble", { path, kind: "answer" }, 60000);
+    const got = String(r.json?.text ?? "");
+    const norm = (t) => t.replace(/\s+/g, "").replace(/[−–]/g, "-").toLowerCase();
+    if (r.status !== 200) det.push(`HTTP ${r.status}: ${String(r.text).slice(0, 120)}`);
+    else if (norm(got) !== norm(sc.want) && !norm(got).startsWith(norm(sc.want))) det.push(`read “${got}”, he wrote “${sc.want}”`);
+    results.push({ id, group: "scribble", say: `(finger writing: ${sc.want})`, reply: got, expect: [], det, history: [], who: "child",
+      judge: { pass: !det.length, why: "checked by the script" } });
+  } catch (err) { results.push({ id, group: "scribble", say: sc.want, reply: "", expect: [], det: [`could not run: ${String(err.message).slice(0, 160)}`], history: [], who: "child" }); }
+}
+
 // the same mistake, again and again, is counted, and a parent can be shown his page for it (migration 182)
 try {
   const rpc = async (name, args) => { const r = await fetch(`${URL}/rest/v1/rpc/${name}`, { method: "POST",

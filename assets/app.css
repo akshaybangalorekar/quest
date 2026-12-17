@@ -1070,3 +1070,22 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .paperPick { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .paperPick button { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .chip.byChild { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #FCEFC4; color: #7A5B12; margin-left: 6px; }
+
+/* the scratch pad */
+.scribble{position:fixed;left:0;right:0;bottom:0;z-index:61;background:rgba(255,255,255,.98);border-top:1px solid var(--line);
+  box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.scribble.hidden{display:none}
+#scribbleCanvas{display:block;width:100%;height:min(42vh,320px);background:#fff;border:1px solid var(--line);border-radius:12px;
+  touch-action:none;background-image:linear-gradient(#EDE9DF 1px,transparent 1px);background-size:100% 40px;cursor:crosshair}
+.scribbleBar{display:flex;gap:8px;align-items:center;margin-top:8px}
+.scribbleBar .sub{flex:1;min-width:0}
+body.scribbleOpen{padding-bottom:calc(min(42vh,320px) + 90px)}
+/* a phone: the box gets the whole first line, the buttons go underneath (seven buttons left it three letters wide) */
+@media (max-width: 600px){
+  #sComposer{flex-wrap:wrap;row-gap:6px}
+  #sComposer textarea{order:-1;flex:1 1 100%}
+  #sComposer #micBtn{margin-right:auto}
+}
+.ansRow{display:flex;gap:8px;align-items:center}
+.ansRow #ans{flex:1 1 auto;min-width:0}
+@media (max-width: 600px){ .ansRow{flex-wrap:wrap} .ansRow #ans{flex:1 1 100%} .ansRow #chk{margin-left:auto} }
