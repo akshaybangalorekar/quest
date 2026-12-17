@@ -7,12 +7,12 @@
 <title>Atharv's Coach</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#5b4fcf">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<!-- no apple-mobile-web-app-capable: an iPad home-screen icon opens Quest in Safari, where the microphone works
+     (speech recognition is not allowed inside a home-screen web app) -->
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.122.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.124.0">
 </head>
 <body>
 
@@ -158,6 +158,9 @@
               oninput="growSay(this)"
               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMe()}"></textarea>
     <button class="roundBtn" id="kbBtn" title="Type instead" data-action="openPad" data-target="say" data-mode="text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+    <button class="roundBtn" id="penBtn" title="Write with your finger" data-action="openScribble" data-target="say"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    <button class="roundBtn numBtn" id="numBtn" title="Numbers and maths signs" data-action="openPad" data-target="say" data-mode="num">123</button>
+    <button class="roundBtn clearBtn" title="Clear what you wrote" data-action="clearField" data-target="say">✕</button>
     <button class="roundBtn" title="Add a photo or a PDF" data-action="takePhoto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.3 20.2a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button>
     <button class="roundBtn" title="Send" data-action="sendMe">
@@ -542,11 +545,26 @@
   <div id="padKeys"></div>
 </div>
 
+<!-- the scratch pad: he writes his answer with his finger, Quest reads it into the box -->
+<div id="scribble" class="scribble hidden" aria-hidden="true">
+  <div class="padTop">
+    <span id="scribbleWho">Write your answer with your finger</span>
+    <span><button class="link" data-action="scribbleCancel">Cancel</button></span>
+  </div>
+  <canvas id="scribbleCanvas" aria-label="Write here with your finger"></canvas>
+  <div class="scribbleBar">
+    <button class="ghost small" data-action="scribbleUndo">↶ Undo</button>
+    <button class="ghost small" data-action="scribbleClear">Clear</button>
+    <span id="scribbleSaid" class="sub"></span>
+    <button class="go small" id="scribbleUseBtn" data-action="scribbleUse">Use this</button>
+  </div>
+</div>
+
 <footer>
   <span id="ver" style="white-space:nowrap"></span>
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.122.0"></script>
+<script type="module" src="./assets/app.js?v=3.124.0"></script>
 </body>
 </html>

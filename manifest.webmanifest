@@ -4,7 +4,7 @@
   "description": "Today's lane, the chapter map, and what to work on next.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "portrait",
   "background_color": "#f7f7fb",
   "theme_color": "#5b4fcf",

@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.122.0";
+import * as data from "./data.js?v=3.124.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.122.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.124.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -786,6 +786,7 @@ function askChoice(box, question, options) {
    parent's file list says it came from him */
 async function childAddPaper(files) {
   show("session"); S.chat = S.chat ?? [];
+  clearInterval(S.ticker); S.ticker = null;
   const box = $("chatWrap");
   const name = files.length > 1 ? `${files.length} pages` : files[0].name;
   bubble("me", `A new paper — ${name}`);
@@ -829,7 +830,12 @@ async function childAddPaper(files) {
 }
 
 /* a whole paper he has just done: marked, then the wrong ones one at a time (rule 28). A parent can send it too. */
+/* while a paper is uploaded and marked, no question clock runs and no "you are taking your time" check-in appears */
 async function checkPaper(files, parent) {
+  clearInterval(S.ticker); S.ticker = null; S.paperBusy = true;
+  try { return await checkPaperRun(files, parent); } finally { S.paperBusy = false; }
+}
+async function checkPaperRun(files, parent) {
   const box = $(parent ? "pchatWrap" : "chatWrap");
   const say = (who, text) => parent ? pBubble(who, text) : bubble(who, text, who === "coach" ? replySpoken : undefined);
   if (!parent) { show("session"); S.chat = S.chat ?? []; bubble("me", files.length > 1 ? `My answers to a paper — ${files.length} pages` : "My answers to a paper"); }
@@ -854,17 +860,34 @@ async function checkPaper(files, parent) {
     return;
   }
   const mine = data.marked_by === "coach";
-  const score = `${data.right} of ${data.total} right${data.title ? ` on ${data.title}` : ""}.`;
-  const unsure = (data.unsure ?? []).length ? ` I could not read ${data.unsure.length === 1 ? "question " + data.unsure[0] : "questions " + data.unsure.join(", ")} clearly${parent ? "" : " — tell me what you wrote"}.` : "";
+  const qn = (n) => String(n ?? "").replace(/^q\s*/i, "");
+  const list = (ns) => ns.map((n) => "Q" + qn(n)).join(", ");
+  const items = data.items ?? [];
+  const rightNs = items.filter((x) => x.right === true).map((x) => x.n);
+  const wrongNs = items.filter((x) => x.right === false).map((x) => x.n);
+  const unsureNs = items.filter((x) => x.right === null).map((x) => x.n);
+  const blank = data.blank ?? [];
+  const missed = data.missed_pages ?? [];
   const w = data.wrong ?? [];
+  const who = parent ? "He" : "You";
+  // never starts with a bare number: "0 of 1" lost its 0 once
+  const score = `${who} answered ${data.total}${data.paper_total ? ` of the ${data.paper_total} questions` : ` question${data.total === 1 ? "" : "s"}`}` +
+    `${data.title ? ` on ${data.title}` : ""}: ${data.right} right${wrongNs.length ? `, ${wrongNs.length} to fix` : ""}${unsureNs.length ? `, ${unsureNs.length} I could not read` : ""}.`;
+  const lines = [
+    rightNs.length ? `- Right ✓ ${list(rightNs)}` : "",
+    wrongNs.length ? `- To fix ✗ ${list(wrongNs)}` : "",
+    unsureNs.length ? `- Could not read: ${list(unsureNs)}${parent ? "" : " — tell me what you wrote"}` : "",
+    blank.length ? `- Not answered: ${list(blank)}` : "",
+  ].filter(Boolean).join("\n");
+  const lost = missed.length ? `\n\nI could not read page${missed.length > 1 ? "s" : ""} ${missed.join(", ")} — ${parent ? "send" : "send me"} ${missed.length > 1 ? "those" : "that page"} again and I will add ${missed.length > 1 ? "them" : "it"}.` : "";
   let msg;
   if (parent) {
-    msg = `${score}${mine ? " (I marked these myself — no answer key in Quest.)" : " (marked against the paper's answer key.)"}${unsure}` +
-      (w.length ? `\n\nTo fix: ${w.map((x) => "Q" + x.n).join(", ")}.${w.slice(0, 3).map((x) => `\nQ${x.n}: ${x.look_at || "see his page"}\n[[photo:${x.review_id}]]`).join("")}` : "\n\nAll correct.") +
-      `\n\nHe will go through the ones to fix with me, one at a time.`;
+    msg = `${score}${mine ? " (I marked these myself — no answer key in Quest.)" : " (Marked against the paper's answer key.)"}\n${lines}${lost}` +
+      (w.length ? `\n${w.slice(0, 3).map((x) => `\nQ${qn(x.n)}: ${x.look_at || "see his page"}\n[[photo:${x.review_id}]]`).join("")}\n\nHe will go through the ones to fix with me, one at a time.` : "\n\nNothing to fix.");
   } else {
-    msg = `${score}${mine ? " I marked these myself, so if you think I got one wrong, say so." : ""}${unsure}` +
-      (w.length ? `\n\nLet's fix them one at a time. Question ${w[0].n} first: ${w[0].look_at} ${w[0].probe}`.trim() : "\n\nEvery one right — brilliant work.");
+    msg = `${score}${mine ? " I marked these myself, so if you think I got one wrong, say so." : ""}\n${lines}${lost}` +
+      (w.length ? `\n\nLet's fix them one at a time. Question ${qn(w[0].n)} first. ${w[0].look_at ?? ""} ${w[0].probe ?? ""}`.trimEnd()
+        : (data.right ? "\n\nEvery one you answered is right — brilliant work." : ""));
   }
   say("coach", msg);
   if (!parent) S.chat.push({ role: "coach", text: msg });
@@ -902,12 +925,20 @@ function answerMic() {
   const btn = $("ansMic");
   if (!SR) { $("qfb").innerHTML = `<div class="sub">This browser cannot listen — use the keyboard button.</div>`; return; }
   if (ansRec) { try { ansRec.stop(); } catch (_) {} return; }
-  ansRec = new SR(); ansRec.lang = "en-AU"; ansRec.interimResults = true; ansRec.continuous = false;
+  ansRec = new SR(); ansRec.lang = "en-AU"; ansRec.interimResults = true; ansRec.continuous = true; ansRec.maxAlternatives = 5;
   btn?.classList.add("on");
+  let quiet = null;
+  const rec = ansRec;
   ansRec.onresult = (e) => {
-    let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-    $("ans").value = t.replace(SUBMIT_WORDS, "").trim();
-    if (e.results[e.results.length - 1].isFinal && isSubmitSpeech(t) && $("ans").value) check();
+    let t = ""; for (let i = 0; i < e.results.length; i++) t += " " + (e.results[i].isFinal ? bestHearing(e.results[i]) : e.results[i][0].transcript);
+    t = t.replace(/\s+/g, " ").trim();
+    const said = t.replace(SUBMIT_WORDS, "").trim();
+    $("ans").value = spokenDigits(said) ?? said;
+    clearTimeout(quiet);
+    if (e.results[e.results.length - 1].isFinal && isSubmitSpeech(t) && $("ans").value) { try { rec.stop(); } catch (_) {} check(); return; }
+    // "twenty…", "one hundred and…" — he is not finished: wait longer
+    const midNumber = /\b(and|point|minus|hundred|thousand|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)$/i.test(said);
+    quiet = setTimeout(() => { try { rec.stop(); } catch (_) {} }, midNumber ? 4500 : 2500);
   };
   ansRec.onend = () => { ansRec = null; btn?.classList.remove("on"); };
   ansRec.onerror = () => { ansRec = null; btn?.classList.remove("on"); };
@@ -2148,11 +2179,13 @@ function roadHtml(b, tappable) {
 let padTarget = null, padKind = "num", padShift = false;
 
 const PAD_KEYS = {
+  // numbers and maths signs: what he types is what the marking reads (the minus key types "-")
   num: [
-    ["7", "8", "9", "⌫"],
-    ["4", "5", "6", "/"],
-    ["1", "2", "3", "."],
-    ["0", "-", ":", "done"],
+    ["7", "8", "9", "÷", "⌫"],
+    ["4", "5", "6", "×", "("],
+    ["1", "2", "3", "-", ")"],
+    ["0", ".", "/", "+", "="],
+    [":", "%", "²", ",", "done"],
   ],
   text: [
     ["q","w","e","r","t","y","u","i","o","p"],
@@ -2196,17 +2229,22 @@ function closePad() {
 
 function paintPad() {
   const rows = PAD_KEYS[padKind].map((row) => row.map((k) => {
-    const label = k === "⌫" ? "⌫" : k === "done" ? "Done" : k === " " ? "space" : (padShift && /^[a-z]$/.test(k) ? k.toUpperCase() : k);
+    const label = k === "⌫" ? "⌫" : k === "done" ? "Done" : k === " " ? "space" : k === "-" ? "−" : (padShift && /^[a-z]$/.test(k) ? k.toUpperCase() : k);
     const wide = k === "done" ? " wide" : k === "⌫" ? " del" : "";
     return `<button class="pk${wide}" data-action="padKey" data-a0="${k}">${esc(label)}</button>`;
   }).join(""));
 
+  // each pad switches to the other one, and both can clear the box
   const extras = padKind === "text"
-    ? [`<button class="pk space" data-action="padKey" data-a0=" ">space</button>`,
+    ? [`<button class="pk on" data-action="padSwitch" data-a0="num" title="Numbers and maths signs">123</button>`,
+       `<button class="pk space" data-action="padKey" data-a0=" ">space</button>`,
        `<button class="pk${padShift ? " on" : ""}" data-action="padShift">⇧</button>`,
        `<button class="pk del" data-action="padKey" data-a0="⌫">⌫</button>`,
+       `<button class="pk del" data-action="padClear">Clear</button>`,
        `<button class="pk wide" data-action="padDone">Done</button>`]
-    : [];
+    : [`<button class="pk on" data-action="padSwitch" data-a0="text" title="Letters">abc</button>`,
+       `<button class="pk space" data-action="padKey" data-a0=" ">space</button>`,
+       `<button class="pk del" data-action="padClear">Clear</button>`];
 
   const body = padKind === "num"
     ? `<div class="pkGrid">${rows.join("")}</div>`
@@ -2244,6 +2282,99 @@ function useSystemKeyboard() {
   el.removeAttribute("readonly");
   el.focus();
   el.addEventListener("blur", () => el.setAttribute("readonly", "readonly"), { once: true });
+}
+
+/* ---- the scratch pad: he writes with his finger, Quest reads it (read-scribble) and puts it in the box ---- */
+const SCR = { target: null, strokes: [], cur: null, busy: false };
+function openScribble(targetId) {
+  closePad();
+  SCR.target = targetId === "say" ? "say" : "ans";
+  SCR.strokes = []; SCR.cur = null;
+  $("scribbleWho").textContent = SCR.target === "ans" ? "Write your answer with your finger" : "Write your message with your finger";
+  $("scribbleSaid").textContent = "";
+  $("scribble").classList.remove("hidden"); $("scribble").setAttribute("aria-hidden", "false");
+  document.body.classList.add("scribbleOpen");
+  const c = $("scribbleCanvas");
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawScribble();
+  if (!c.dataset.wired) {
+    c.dataset.wired = "1";
+    const at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    c.addEventListener("pointerdown", (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); SCR.cur = [at(e)]; SCR.strokes.push(SCR.cur); drawScribble(); });
+    c.addEventListener("pointermove", (e) => { if (!SCR.cur) return; e.preventDefault(); SCR.cur.push(at(e)); drawScribble(); });
+    const end = () => { SCR.cur = null; };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end); c.addEventListener("pointerleave", end);
+  }
+}
+function drawScribble(g = $("scribbleCanvas").getContext("2d"), w, h, dx = 0, dy = 0, k = 1) {
+  const c = $("scribbleCanvas");
+  if (w === undefined) { g.clearRect(0, 0, c.width, c.height); }
+  g.strokeStyle = "#1F1E1D"; g.lineWidth = 5 * k; g.lineCap = "round"; g.lineJoin = "round";
+  for (const st of SCR.strokes) {
+    g.beginPath();
+    st.forEach(([x, y], i) => { const X = (x - dx) * k, Y = (y - dy) * k; if (i) g.lineTo(X, Y); else { g.moveTo(X, Y); g.lineTo(X + 0.1, Y + 0.1); } });
+    g.stroke();
+  }
+}
+function closeScribble() {
+  $("scribble")?.classList.add("hidden"); $("scribble")?.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("scribbleOpen");
+}
+/* only the writing, cut to its edges on white, so it reads well */
+function scribbleImage() {
+  const pts = SCR.strokes.flat();
+  if (!pts.length) return null;
+  const pad = 24, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
+  const k = Math.min(3, 900 / Math.max(w, h));
+  const out = document.createElement("canvas"); out.width = Math.round(w * k); out.height = Math.round(h * k);
+  const g = out.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height);
+  drawScribble(g, w, h, x0, y0, k);
+  return new Promise((res) => out.toBlob(res, "image/png"));
+}
+async function scribbleUse() {
+  if (SCR.busy) return;
+  const blob = await scribbleImage();
+  if (!blob) { $("scribbleSaid").textContent = "Write something first."; return; }
+  SCR.busy = true; $("scribbleUseBtn").disabled = true; $("scribbleSaid").textContent = "Reading it…";
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    const path = `${user.id}/scribble-${Date.now()}.png`;
+    const up = await sb.storage.from("working").upload(path, blob, { upsert: true, contentType: "image/png" });
+    if (up.error) throw new Error(up.error.message);
+    const { data, error } = await sb.functions.invoke("read-scribble", { body: { path, kind: SCR.target === "ans" ? "answer" : "chat" } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (!data?.text) { $("scribbleSaid").textContent = "I could not read that — write it a bit bigger and try again."; return; }
+    const box = $(SCR.target);
+    box.value = SCR.target === "say" && box.value.trim() ? `${box.value.trim()} ${data.text}` : data.text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    closeScribble();
+    if (SCR.target === "ans") {
+      const fb = $("qfb");
+      if (fb && !/fb (right|wrong)/.test(fb.innerHTML)) fb.innerHTML = `<div class="sub">${data.sure ? `I read <b>${esc(data.text)}</b>. Tap Check — or write it again if that is not it.`
+        : `I am not sure I read it right: <b>${esc(data.text)}</b>. If that is not it, tap ✕ and write it again.`}</div>`;
+    } else {
+      growSay(box);
+      const st = $("micState"); if (st) { st.style.display = ""; st.textContent = data.sure ? "Check it, then tap send." : "I am not sure I read every word — check it, then tap send."; }
+    }
+  } catch (e) {
+    $("scribbleSaid").textContent = "That did not work — try again in a moment.";
+  } finally { SCR.busy = false; $("scribbleUseBtn").disabled = false; }
+}
+
+/* empty the box the pad is typing into (or the one a clear button names) */
+function padClear(el) {
+  const box = el ?? padTarget;
+  if (!box) return;
+  box.value = "";
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+  if (box.id === "say") growSay(box);
+}
+function clearField(id) {
+  padClear($(id));
+  const st = $("micState"); if (id === "say" && st) st.textContent = "";
 }
 
 function padDone() {
@@ -2353,6 +2484,54 @@ const THINK_QUIET_MS = 2500;
 let micArmed = false, listening = false, recog = null;
 let heard = "";
 let thinkMode = false, thinkBuf = "", thinkTimer = null;
+
+/* The iPad hears "8" as "ate", "hey", "eat"… When he says a number on its own, the words become digits, and of the
+   iPad's alternative hearings the one that is a number wins. Longer sentences are left alone (Ananya reads them). */
+const SAY_UNITS = { zero: 0, nought: 0, one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, tree: 3, free: 3, four: 4, for: 4, fore: 4,
+  five: 5, fife: 5, six: 6, sex: 6, sicks: 6, seven: 7, eight: 8, ate: 8, eat: 8, hate: 8, ait: 8, nine: 9, nein: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+const SAY_TENS = { twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function spokenDigits(text) {
+  let t = String(text ?? "").toLowerCase().replace(/[,!?]/g, " ").replace(/\b(um+|uh+|er+|hmm+|so|okay|ok|it'?s|it is|i think|the answer is|answer|is|equals)\b/g, " ")
+    .replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  if (!t) return null;
+  if (/^-?\d+(\.\d+)?(\/\d+)?$/.test(t)) return t;
+  const neg = /^(minus|negative) /.test(t); if (neg) t = t.replace(/^(minus|negative) /, "");
+  const [whole, frac] = t.split(/ point /);
+  const words = whole.replace(/-/g, " ").split(" ").filter((w) => w && w !== "and" && w !== "a");
+  let total = 0, cur = 0, started = false;
+  // "twenty" + "eight" = 28 and "100" + "50" = 150 (also when the iPad sent them as two pieces), but "3 4" is not 7
+  const add = (v) => {
+    if (!started) { cur = v; started = true; return true; }
+    if (v < 10 && cur % 10 === 0 && cur % 100 !== 0) { cur += v; return true; }
+    if (v < 100 && cur > 0 && cur % 100 === 0) { cur += v; return true; }
+    return false;
+  };
+  for (const w of words) {
+    if (/^\d+$/.test(w)) { if (!add(Number(w))) return null; }
+    else if (w in SAY_UNITS) { if (!add(SAY_UNITS[w])) return null; }
+    else if (w in SAY_TENS) { if (!add(SAY_TENS[w])) return null; }
+    else if (w === "hundred") { cur = (cur || 1) * 100; started = true; }
+    else if (w === "thousand") { total += (cur || 1) * 1000; cur = 0; started = false; }
+    else return null;                       // a word that is not a number: not a number phrase
+  }
+  if (!words.length) return null;
+  let out = String(total + cur);
+  if (frac !== undefined) {
+    const ds = frac.split(" ").map((w) => (/^\d$/.test(w) ? w : w in SAY_UNITS && SAY_UNITS[w] < 10 ? String(SAY_UNITS[w]) : null));
+    if (!ds.length || ds.includes(null)) return null;
+    out += "." + ds.join("");
+  }
+  return (neg ? "-" : "") + out;
+}
+/* of the iPad's hearings of one stretch of speech, a number said on its own beats a word that sounds like it */
+function bestHearing(result) {
+  const alts = [...Array(result.length).keys()].map((i) => result[i].transcript);
+  const top = alts[0] ?? "";
+  if (spokenDigits(top) !== null) return top;
+  if (top.trim().split(/\s+/).length <= 3) for (const a of alts.slice(1)) if (spokenDigits(a) !== null) return a;
+  return top;
+}
 
 const SUBMIT_WORDS = /\b(submit|send it|send|done|finished|that'?s it)\b[.!]?\s*$/i;
 /* "I'm not done", "almost finished", "how many did you send" must not send his half-said answer */
@@ -2464,6 +2643,7 @@ function startListening(asThink) {
   });
 }
 
+let lastInterim = "";
 function beginRecognition(asThink) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
@@ -2472,18 +2652,19 @@ function beginRecognition(asThink) {
   recog.lang = "en-AU";
   recog.interimResults = true;
   recog.continuous = true;
-  recog.maxAlternatives = 1;
+  recog.maxAlternatives = 5;
 
-  heard = thinkMode ? "" : $("say").value;
+  heard = thinkMode ? "" : $("say").value; lastInterim = "";
   listening = true; paintMic();
 
   recog.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
-      if (r.isFinal) heard = (heard + " " + r[0].transcript).replace(/\s+/g, " ").trim();
+      if (r.isFinal) heard = (heard + " " + bestHearing(r)).replace(/\s+/g, " ").trim();
       else interim += r[0].transcript;
     }
+    lastInterim = interim;
     const whole = (heard + " " + interim).replace(/\s+/g, " ").trim();
 
     if (thinkMode) {
@@ -2494,7 +2675,7 @@ function beginRecognition(asThink) {
       return;
     }
 
-    $("say").value = whole;
+    $("say").value = spokenDigits(whole) ?? whole;
     growSay($("say"));
     $("say").scrollTop = $("say").scrollHeight;
     if (isSubmitSpeech(whole)) {
@@ -2518,12 +2699,25 @@ function beginRecognition(asThink) {
       "network": "The microphone needs a working connection.",
       "aborted": "",
     }[why] ?? ("The microphone stopped: " + why);
+    // the iPad stops by itself after a quiet moment: that is not a reason to switch the microphone off — it restarts
+    if (listening && ["no-speech", "aborted", "network"].includes(why)) return;
     stopListening(true);
+    // an old home-screen icon still opens Quest as its own app, where an iPad never offers the microphone
+    const homeApp = navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches;
+    if (homeApp && /not-allowed/.test(why)) { $("micState").textContent = "The microphone only works when Quest opens in Safari. Delete this Quest icon, open Quest in Safari, then Share → Add to Home Screen again."; return; }
     if (said) $("micState").textContent = said;
   };
   recog.onend = () => {
     if (!listening) return;
-    try { recog.start(); } catch (_) { /* it will restart on the next tap */ }
+    // what it was still hearing when it stopped ("solved" half-heard) is kept, not thrown away
+    if (lastInterim.trim()) {
+      heard = (heard + " " + lastInterim).replace(/\s+/g, " ").trim(); lastInterim = "";
+      if (thinkMode) thinkBuf = heard; else { $("say").value = spokenDigits(heard) ?? heard; growSay($("say")); }
+    }
+    setTimeout(() => {
+      if (!listening || !recog) return;
+      try { recog.start(); } catch (_) { try { beginRecognition(thinkMode); } catch (__) { stopListening(true); } }
+    }, 250);
   };
 
   try {
@@ -5049,11 +5243,14 @@ function showQuestion(q) {
     <div class="bar">${skipButtonFor(q)}</div>
     <div id="qFig"></div>
     <div id="qOpts" class="opts"></div>
-    <div style="display:flex;gap:8px">
+    <div class="ansRow">
       <input id="ans" placeholder="Say your answer" inputmode="none" autocomplete="off"
              readonly data-action="ansTap" onkeydown="if(event.key==='Enter')check()">
       <button class="roundBtn" id="ansMic" title="Say your answer" data-action="answerMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
-      <button class="roundBtn" title="Type instead" data-action="openPad" data-target="ans" data-mode="num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <button class="roundBtn" title="Letters keyboard" data-action="openPad" data-target="ans" data-mode="text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <button class="roundBtn" title="Write your answer with your finger" data-action="openScribble" data-target="ans"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="roundBtn numBtn" title="Numbers and maths signs" data-action="openPad" data-target="ans" data-mode="num">123</button>
+      <button class="roundBtn clearBtn" title="Clear the answer" data-action="clearField" data-target="ans">✕</button>
       <button class="go small" id="chk" data-action="check">Check</button>
     </div>
     <div class="timer" id="qtimer">0:00</div>
@@ -5089,7 +5286,7 @@ const NUDGES = [
   { at: 1.8, said: (q) =>
     `Still on it. Three questions, answer any one out loud: What is it asking for? What do you already know? What is the first small thing you could work out?${q ? "" : ""}` },
   { at: 3.0, said: () =>
-    "Do not sit and stare at it. Tell me the bit you are stuck on — the start, the middle, or the sum at the end — and I will take you from there. Or tap Photo and show me your working." },
+    "Do not sit and stare at it. Tell me the bit you are stuck on — the start, the middle, or the sum at the end — and I will take you from there. Or tap the paperclip and show me your working — a photo or a PDF." },
 ];
 
 /* the clock shows how long he has, not just how long he has taken */
@@ -5132,7 +5329,7 @@ function tickQuestion() {
   const s = Math.floor((Date.now() - S.startedAt) / 1000);
   const el = $("qtimer");
   // no clock runs for a question that is not on screen (he left the session, or it is answered)
-  if (!el || $("session")?.classList.contains("hidden") || /fb right/.test($("qfb")?.innerHTML ?? "")) {
+  if (!el || S.paperBusy || $("session")?.classList.contains("hidden") || /fb right/.test($("qfb")?.innerHTML ?? "")) {
     clearInterval(S.ticker); S.ticker = null; return;
   }
   paintQuestionClock();
@@ -5987,6 +6184,14 @@ registerActions({
     if (hint) hint.textContent = box.classList.contains("open") ? "tap to hide the method" : "tap to see the method";
   },
   padShift: (el) => { padShift = !padShift; paintPad(); },
+  padSwitch: (el) => { padKind = el.dataset.a0 === "text" ? "text" : "num"; $("padWho").textContent = padKind === "num" ? "Numbers and maths signs" : "Letters"; paintPad(); },
+  padClear: () => padClear(),
+  openScribble: (el) => openScribble(el.dataset.target ?? "ans"),
+  scribbleUndo: () => { SCR.strokes.pop(); drawScribble(); },
+  scribbleClear: () => { SCR.strokes = []; drawScribble(); $("scribbleSaid").textContent = ""; },
+  scribbleCancel: () => closeScribble(),
+  scribbleUse: () => scribbleUse(),
+  clearField: (el) => clearField(el.dataset.target ?? "say"),
   wipe: (el) => wipe(el.dataset.arg ?? "all"),
   // the answer box opens its own keyboard (data-self); a separate button opens the one it names (data-target)
   openPad: (el) => el.dataset.self
