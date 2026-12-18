@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.125.1";
+import * as data from "./data.js?v=3.125.2";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.125.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.125.2";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -880,13 +880,17 @@ async function checkPaperRun(files, parent) {
     blank.length ? `- Not answered: ${list(blank)}` : "",
   ].filter(Boolean).join("\n");
   const lost = missed.length ? `\n\nI could not read page${missed.length > 1 ? "s" : ""} ${missed.join(", ")} — ${parent ? "send" : "send me"} ${missed.length > 1 ? "those" : "that page"} again and I will add ${missed.length > 1 ? "them" : "it"}.` : "";
+  // the report card (every question, grouped by kind of slip), then her first step — the card replaces a long list
+  let card = "";
+  try { const { data: pcs } = await sb.rpc("paper_check_view"); const pc = (pcs ?? []).find((r) => String(r.id) === String(data.id)); if (pc) card = paperCardHtml(pc, parent); } catch (_) {}
+  if (card) { const box = document.createElement("div"); box.className = "msg coach cardMsg"; box.innerHTML = card; $(parent ? "pchatWrap" : "chatWrap").appendChild(box); stickBottom(); }
   let msg;
   if (parent) {
-    msg = `${score}${mine ? " (I marked these myself — no answer key in Quest.)" : " (Marked against the paper's answer key.)"}\n${lines}${lost}` +
-      (w.length ? `\n${w.slice(0, 3).map((x) => `\nQ${qn(x.n)}: ${x.look_at || "see his page"}\n[[photo:${x.review_id}]]`).join("")}\n\nHe will go through the ones to fix with me, one at a time.` : "\n\nNothing to fix.");
+    msg = `${card ? "" : `${score}\n${lines}`}${mine ? "I marked these myself — no answer key in Quest." : "Marked against the paper's answer key."}${lost}` +
+      (w.length ? `${w.slice(0, 3).map((x) => `\n\nQ${qn(x.n)}: ${x.look_at || "see his page"}\n[[photo:${x.review_id}]]`).join("")}\n\nHe will go through the ones to fix with me, one at a time.` : "\n\nNothing to fix.");
   } else {
-    msg = `${score}${mine ? " I marked these myself, so if you think I got one wrong, say so." : ""}\n${lines}${lost}` +
-      (w.length ? `\n\nLet's fix them one at a time. Question ${qn(w[0].n)} first. ${w[0].look_at ?? ""} ${w[0].probe ?? ""}`.trimEnd()
+    msg = `${card ? "" : `${score}\n${lines}\n\n`}${mine ? "I marked these myself, so if you think I got one wrong, say so. " : ""}${unsureNs.length ? `Tell me what you wrote for ${list(unsureNs)} — I couldn't read it. ` : ""}${lost.trim()}` +
+      (w.length ? `\n\nLet's fix them one at a time. Question ${qn(w[0].n)} first.\n${w[0].look_at ?? ""} ${w[0].probe ?? ""}`.trimEnd()
         : (data.right ? "\n\nEvery one you answered is right — brilliant work." : ""));
   }
   say("coach", msg);
@@ -4408,7 +4412,7 @@ function pBubble(role, text) {
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
   $("pchatWrap").appendChild(d);
-  if (role === "coach") showMistakePhotos(d);
+  if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }
   stickBottom();
   return d;
 }
@@ -4927,7 +4931,10 @@ function formatCoachHtml(text) {
   // colon starts a new point. A minus sign inside a sum ("12 - 5") is left alone.
   const tidy = String(text ?? "").replace(/([.:!?])[ \t]+[-•][ \t]+(?=\S)/g, "$1\n- ")
     // a bold heading after a sentence ("… pace matters. **AAS answer key:**") starts its own paragraph
-    .replace(/([.!?])[ \t]+(\*\*[^*\n]{2,80}:?\*\*)/g, "$1\n$2");
+    .replace(/([.!?])[ \t]+(\*\*[^*\n]{2,80}:?\*\*)/g, "$1\n$2")
+    // a question she sets ("Check question, new numbers: …", "Try this: …", "Your turn: …") starts its own line
+    .replace(/[ \t]*\b((?:check question|new question|try this(?: one)?|your turn|now you try|one more)[^:\n]{0,40}:)[ \t]*/gi, "\n$1 ");
+  const ASK = /^(check question|new question|try this|your turn|now you try|one more)\b[^:]{0,40}:/i;
   const bold = (x) => esc(x).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "");
   const lines = tidy.split(/\n+/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return "";
@@ -4942,10 +4949,55 @@ function formatCoachHtml(text) {
     const bullet = l.match(/^[-•*]\s+(.*)$/);
     if (bullet) { list.push(bullet[1]); return; }
     flush();
-    out.push(`<p class="msgP">${bold(l)}</p>`);
+    const ask = l.match(ASK);
+    out.push(ask ? `<div class="askQ"><span class="askL">${esc(ask[0].replace(/:$/, ""))}</span>${bold(l.slice(ask[0].length).trim())}</div>`
+                 : `<p class="msgP">${bold(l)}</p>`);
   });
   flush();
   return out.join("");
+}
+
+/* ---- the paper report card: score, every question as a tile, the wrong ones grouped by kind of slip ---- */
+const SLIP_GROUP = { "forgot a step": "Stopped one step early", "calculation slip": "Small calculation slips",
+  "copied a number wrong": "Copied a number wrong from the question", "misread the question": "Misread the question",
+  "wrong operation": "Used the wrong operation", "order of operations": "Order of operations", "percentage of the wrong amount": "Percentage of the wrong amount",
+  "units not converted": "Units not converted", "carrying or borrowing": "Carrying or borrowing", fractions: "Fractions",
+  "no working shown": "No working shown — can't see where it went" };
+function paperCardHtml(pc, forParent) {
+  const right = new Set((pc.right_ns ?? []).map(String)), blank = new Set((pc.blank ?? []).map(String));
+  const wrong = pc.wrong ?? [], wrongSet = new Set(wrong.map((w) => String(w.n)));
+  const total = Number(pc.paper_total) || 0, answered = Number(pc.total) || 0, nRight = Number(pc.right) || 0;
+  const nWrong = wrong.length, nBlank = blank.size, nUnsure = Number(pc.unsure) || 0;
+  const all = total || (answered + nBlank);
+  const pct = (x) => `${all ? Math.round((100 * x) / all) : 0}%`;
+  const nums = total ? Array.from({ length: total }, (_, i) => String(i + 1))
+    : [...right, ...wrongSet, ...blank].sort((a, b) => Number(a) - Number(b));
+  const tile = (n) => { const st = right.has(n) ? "ok" : wrongSet.has(n) ? "no" : blank.has(n) ? "bl" : "un";
+    return `<span class="pt pt-${st}" title="Q${n}: ${st === "ok" ? "right" : st === "no" ? "to fix" : st === "bl" ? "not done" : "could not read"}">${n}</span>`; };
+  const groups = {};
+  for (const w of wrong) { const g = SLIP_GROUP[String(w.family ?? "").toLowerCase()] ?? "Method to learn"; (groups[g] = groups[g] ?? []).push(w); }
+  const order = Object.keys(groups).sort((a, b) => (a === "Method to learn") - (b === "Method to learn") || groups[b].length - groups[a].length);
+  // the exam it belongs to, from its title (never a leftover from another screen)
+  const chip = Object.values(EXAM_CHIP).find((x) => new RegExp(`\\b${x}\\b`, "i").test(String(pc.title ?? ""))) ?? "";
+  return `<div class="paperCard">
+    <div class="pcHead">${chip ? `<span class="ex">${esc(chip)}</span>` : ""}<b>${esc(pc.title ?? "Your paper")}</b><span class="sub"> · ${esc(pc.at ?? "")}</span></div>
+    <div class="pcScore"><span class="pcBig">${nRight}</span><span> right of ${answered} answered${total ? ` · ${total} questions` : ""}</span></div>
+    <div class="pcBar" role="img" aria-label="${nRight} right, ${nWrong} to fix, ${nBlank} not done"><i class="b-ok" style="width:${pct(nRight)}"></i><i class="b-no" style="width:${pct(nWrong)}"></i><i class="b-bl" style="width:${pct(nBlank)}"></i></div>
+    <div class="pcLegend"><span><i class="lg-ok"></i>${nRight} right</span><span><i class="lg-no"></i>${nWrong} to fix</span><span><i class="lg-bl"></i>${nBlank} not done${forParent ? "" : " (not wrong)"}</span>${nUnsure ? `<span><i class="lg-un"></i>${nUnsure} could not read</span>` : ""}</div>
+    <div class="pcGrid">${nums.map(tile).join("")}</div>
+    ${order.length ? `<div class="pcK">Where the marks went</div>${order.map((g) => `<div class="pcG"><span class="pcGT">${esc(g)}</span>
+        <span class="pcGQ">${groups[g].sort((a, b) => Number(a.n) - Number(b.n)).map((w) => `<span class="pt pt-no">Q${esc(String(w.n))}</span>`).join("")}</span></div>`).join("")}` : `<div class="pcK">Every one you answered is right.</div>`}
+  </div>`;
+}
+async function fillPaperCards(el) {
+  if (!el || !/\[\[paper(?::\d+)?\]\]/.test(el.innerHTML)) return;
+  el.innerHTML = el.innerHTML.replace(/(<p class="msgP">)?\s*\[\[paper(?::(\d+))?\]\]\s*(<\/p>)?/g, (_, a, id) => `<div class="pcSlot" data-id="${id ?? ""}"></div>`);
+  const { data } = await sb.rpc("paper_check_view");
+  el.querySelectorAll(".pcSlot").forEach((slot) => {
+    const pc = (data ?? []).find((r) => !slot.dataset.id || String(r.id) === slot.dataset.id);
+    slot.outerHTML = pc ? paperCardHtml(pc, S.isParent && !S.preview) : "";
+  });
+  stickBottom();
 }
 
 function bubble(role, text, spoken) {
@@ -4953,6 +5005,7 @@ function bubble(role, text, spoken) {
   const d = document.createElement("div");
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
+  if (role === "coach") fillPaperCards(d);
 
 
   $("chatWrap").appendChild(d);

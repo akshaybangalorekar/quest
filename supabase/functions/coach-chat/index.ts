@@ -357,7 +357,7 @@ Reply with JSON only:
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
       const rows = ((pc ?? []) as any[]).slice(0, 2);
-      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}): ${r.total} answered` +
+      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}; its report card: [[paper:${r.id}]]): ${r.total} answered` +
         `${r.paper_total ? ` of ${r.paper_total} questions` : ""}, ${r.right} right` +
         `${(r.right_ns ?? []).length ? ` (right: ${(r.right_ns as string[]).map((n) => "Q" + n).join(", ")})` : ""}` +
         `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
