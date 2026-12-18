@@ -1184,3 +1184,28 @@ a{color:var(--pen-blue)}
 #micBtn.on{background:var(--pen-blue);border-color:var(--pen-blue);box-shadow:0 0 0 6px rgba(74,134,217,.22)}
 #sComposer textarea#say{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 #sComposer textarea#say::placeholder{color:var(--mut)}
+
+/* a question Ananya sets in the chat: its own line, as a small card */
+.askQ{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#F3F7FD;border-left:4px solid var(--pen-blue);color:var(--ink);line-height:1.45}
+.askQ .askL{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pen-blue);margin-bottom:3px}
+
+/* the paper report card */
+.msg.cardMsg{max-width:min(96%,760px);padding:14px 16px}
+.paperCard .pcHead{font-size:15px;color:var(--ink)}
+.paperCard .pcHead .ex{background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px;font-size:11.5px;letter-spacing:.04em;margin-right:7px;vertical-align:1px}
+.paperCard .pcScore{margin-top:8px;color:var(--ink-2)}
+.paperCard .pcBig{font-family:var(--hand);font-size:44px;font-weight:600;color:var(--ink);line-height:1;margin-right:4px}
+.paperCard .pcBar{display:flex;height:10px;border-radius:9px;background:#EEE7D6;overflow:hidden;margin-top:8px}
+.paperCard .pcBar i{display:block;height:100%}
+.b-ok,.lg-ok{background:var(--ok)}.b-no,.lg-no{background:var(--red)}.b-bl,.lg-bl{background:#D9D2C1}.lg-un{background:var(--amber)}
+.paperCard .pcLegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.paperCard .pcLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.paperCard .pcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin-top:12px}
+.pt{display:inline-grid;place-items:center;min-width:34px;height:28px;border-radius:8px;font-size:12.5px;font-weight:700;padding:0 6px}
+.pt-ok{background:#E3F0E7;color:#2F6B45}.pt-no{background:#F8E1DD;color:#A2392B}.pt-bl{background:#F1ECE0;color:#9A9384}.pt-un{background:#FBEBD5;color:#9A5A1C}
+.paperCard .pcK{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px}
+.paperCard .pcG{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.paperCard .pcGT{flex:0 0 210px;color:var(--ink);font-size:14px}
+.paperCard .pcGQ{display:flex;flex-wrap:wrap;gap:5px}
+@media (max-width:600px){.paperCard .pcG{flex-direction:column;gap:4px}.paperCard .pcGT{flex:none}}
+.msg.cardMsg,.paperCard,.askQ{white-space:normal}
