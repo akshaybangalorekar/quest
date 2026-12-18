@@ -113,7 +113,10 @@ function deterministic(s, res) {
 }
 
 const t0 = Date.now();
-const PAR = Number(process.env.QA_PAR || 3);           // 3 at a time, with a pause after each (lib.mjs pool): never overloads the database
+// 2 at a time with a 1.5 s pause after each: 3 at a time used up the database's disk allowance on 18 Dec and
+// locked Atharv and his parents out
+const PAR = Number(process.env.QA_PAR || 2);
+process.env.QA_DELAY_MS = process.env.QA_DELAY_MS ?? "1500";
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 // QA_PREV=<folder of the last results>: a rerun. Only what did not run (never reached, a server error, no AI credit),
 // what tests/qa/rerun.json names, and what was never graded (graded again, no new reply) — the rest is kept as it was.
@@ -150,6 +153,8 @@ let raw = await pool(toRun, PAR, async (s, i) => {
     await sleep(15000 * k);
     res = await fn("coach-chat", body, await getToken(res.status === 401));
   }
+  // the server is struggling (a reply took over 20 s, or it is erroring): back off for a minute before the next one
+  if (res.ms > 20000 || res.status >= 500 || res.status === 0) { console.log(`${who}: server slow (${res.ms} ms, ${res.status}) — pausing 60 s`); await sleep(60000); }
   if (i % 50 === 0) console.log(`${who} ${i}/${toRun.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
   const r = { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
            reply: s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : (res.json?.reply ?? ""),
