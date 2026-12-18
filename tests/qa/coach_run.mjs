@@ -1,6 +1,8 @@
 // tests/qa/coach_run.mjs — sends every scenario to the live coach, checks each reply, and asks qa-judge to grade it.
 //   node coach_run.mjs child|parent [limit]
+import fs from "node:fs";
 import { env, keepSignedIn, fn, rpc, pool, save } from "./lib.mjs";
+import { rerunIds, needsRun } from "./rerun.mjs";
 import { allChild, parentScenarios, sectionScenarios } from "./scenarios.mjs";
 
 const who = process.argv[2] || "child";
@@ -113,7 +115,28 @@ function deterministic(s, res) {
 const t0 = Date.now();
 const PAR = Number(process.env.QA_PAR || 3);           // 3 at a time, with a pause after each (lib.mjs pool): never overloads the database
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-let raw = await pool(list, PAR, async (s, i) => {
+// QA_PREV=<folder of the last results>: a rerun. Only what did not run (never reached, a server error, no AI credit),
+// what tests/qa/rerun.json names, and what was never graded (graded again, no new reply) — the rest is kept as it was.
+const prevFile = process.env.QA_PREV ? `${process.env.QA_PREV}/coach-${who}.json` : null;
+const prev = new Map();
+if (prevFile && fs.existsSync(prevFile)) for (const r of JSON.parse(fs.readFileSync(prevFile, "utf8")).results ?? []) prev.set(r.id, r);
+const forced = rerunIds(who === "child" ? "coach-child" : `coach-${who}`);
+const order = list.map((s) => s.id);
+let toRun = list, toGrade = [];
+if (process.env.QA_PREV) {
+  toRun = list.filter((s) => forced.has(s.id) || needsRun(prev.get(s.id)));
+  toGrade = list.map((s) => prev.get(s.id)).filter((r) => r && !forced.has(r.id) && !needsRun(r) && r.judge?.pass == null);
+  console.log(`${who}: rerun ${toRun.length}, grade again ${toGrade.length}, kept ${list.length - toRun.length - toGrade.length}`);
+}
+// a time budget (QA_MINUTES): past it, no new scenario starts; what is left stays "not run yet" for the next rerun
+const budgetMs = Number(process.env.QA_MINUTES || 0) * 60000;
+const done = new Map();
+const merged = () => order.map((id) => done.get(id) ?? prev.get(id)).filter(Boolean);
+let since = 0;
+let raw = await pool(toRun, PAR, async (s, i) => {
+  const deadline = Number(process.env.QA_DEADLINE || 0);       // the whole rerun's end, so it is saved before GitHub stops it
+  if ((budgetMs && Date.now() - t0 > budgetMs) || (deadline && Date.now() > deadline)) return { id: s.id, group: s.group, say: s.say, history: s.history, expect: s.expect, reply: "",
+    start: null, status: 0, ms: 0, det: ["not run yet (time budget) — the next rerun takes it"], who: s.who };
   const messages = [...(s.history ?? []).map((m) => ({ role: m.role === "coach" ? "coach" : "atharv", content: m.content })),
                     ...(s.say ? [{ role: "atharv", content: s.say }] : [])];
   const body = s.mode === "writing"
@@ -127,23 +150,32 @@ let raw = await pool(list, PAR, async (s, i) => {
     await sleep(15000 * k);
     res = await fn("coach-chat", body, await getToken(res.status === 401));
   }
-  if (i % 50 === 0) console.log(`${who} ${i}/${list.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
-  return { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
+  if (i % 50 === 0) console.log(`${who} ${i}/${toRun.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
+  const r = { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
            reply: s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : (res.json?.reply ?? ""),
            start: res.json?.start ?? null, status: res.status, ms: res.ms, det: deterministic(s, res), who: s.who };
+  done.set(r.id, r);
+  // every 50 replies the results so far are written, so a run that is stopped keeps what it did (graded next time)
+  if (++since % 50 === 0) save(`coach-${who}.json`, { summary: { who, partial: true }, results: merged() });
+  return r;
 });
 // a scenario that could not run at all is a failure of that scenario, never the end of the run
-const results = raw.map((r, i) => r && r.id ? r : { id: list[i].id, group: list[i].group, say: list[i].say, history: list[i].history,
-  expect: list[i].expect, reply: "", start: null, status: 0, ms: 0, det: [`could not run: ${r?.error ?? "unknown"}`], who: list[i].who });
+raw.forEach((r, i) => { const s = toRun[i]; if (!(r && r.id)) done.set(s.id, { id: s.id, group: s.group, say: s.say, history: s.history,
+  expect: s.expect, reply: "", start: null, status: 0, ms: 0, det: [`could not run: ${r?.error ?? "unknown"}`], who: s.who });
+  else done.set(r.id, r); });
+const results = merged();
+const fresh = new Set([...done.keys()]);
 
-// grading, 6 replies per call
+// grading, 6 replies per call: the new replies, and old ones that were never graded
+const toJudge = results.filter((r) => fresh.has(r.id) || toGrade.some((g) => g.id === r.id));
 const batches = [];
 const PER = who === "parent" ? 4 : 6;                    // parent replies are long: fewer per grading call
-for (let i = 0; i < results.length; i += PER) batches.push(results.slice(i, i + PER));
+for (let i = 0; i < toJudge.length; i += PER) batches.push(toJudge.slice(i, i + PER));
 await pool(batches, PAR, async (b) => {
   const items = b.filter((r) => r.reply).map((r) => ({ id: r.id, who: r.who, history: r.history, say: r.say || "(new session — he has not spoken yet)",
     reply: r.reply, expect: r.expect, facts: who === "parent" ? facts : /^(plan|guard)/.test(String(r.group)) ? planFacts : undefined }));
   if (!items.length) return;
+  if (Number(process.env.QA_DEADLINE || 0) && Date.now() > Number(process.env.QA_DEADLINE)) return;   // left ungraded: the next rerun grades it
   let g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
   if (g.status !== 200) g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
   // still nothing: grade them one at a time rather than leave them ungraded
@@ -156,14 +188,18 @@ await pool(batches, PAR, async (b) => {
   for (const r of b) r.judge = v.get(r.id) ?? { pass: null, why: g.status === 200 ? "not graded" : `judge failed: ${String(g.text).slice(0, 80)}` };
 });
 
-const fail = (r) => r.det.length || r.judge?.pass === false;
+// a scenario that never really ran (stopped, no credit, a server error) is "not run", not a failure of Ananya
+const notRun = (r) => needsRun(r);
+const fail = (r) => !notRun(r) && (r.det.length || r.judge?.pass === false);
 const byGroup = {};
-for (const r of results) { const g = (byGroup[r.group] = byGroup[r.group] ?? { n: 0, fail: 0 }); g.n++; if (fail(r)) g.fail++; }
-const summary = { who, total: results.length, failed: results.filter(fail).length, ungraded: results.filter((r) => r.judge?.pass == null).length,
+for (const r of results) { const g = (byGroup[r.group] = byGroup[r.group] ?? { n: 0, fail: 0, not_run: 0 }); g.n++; if (fail(r)) g.fail++; if (notRun(r)) g.not_run++; }
+const ungraded = (r) => !notRun(r) && !fail(r) && r.judge?.pass == null;     // never counted as passed
+const summary = { who, total: results.length, failed: results.filter(fail).length, ungraded: results.filter(ungraded).length,
+  passed: results.filter((r) => !fail(r) && r.judge?.pass === true).length, not_run: results.filter(notRun).length, rerun: !!process.env.QA_PREV,
   minutes: Math.round((Date.now() - t0) / 60000), avg_ms: Math.round(results.reduce((a, r) => a + r.ms, 0) / results.length), byGroup };
 save(`coach-${who}.json`, { summary, results });
-const md = [`# Coach — ${who}: ${summary.total - summary.failed}/${summary.total} passed (${summary.ungraded} ungraded)`, "",
-  "| group | scenarios | failed |", "|---|---|---|", ...Object.entries(byGroup).map(([g, x]) => `| ${g} | ${x.n} | ${x.fail} |`), "",
+const md = [`# Coach — ${who}: ${summary.passed}/${summary.total} passed · ${summary.failed} failed · ${summary.ungraded} not graded · ${summary.not_run} not run (a rerun takes them)`, "",
+  "| group | scenarios | failed | not run |", "|---|---|---|---|", ...Object.entries(byGroup).map(([g, x]) => `| ${g} | ${x.n} | ${x.fail} | ${x.not_run} |`), "",
   "## Failures", ...results.filter(fail).slice(0, 400).map((r) =>
     `- **${r.id} ${r.group}** — “${String(r.say).slice(0, 90)}” → “${String(r.reply).replace(/\s+/g, " ").slice(0, 220)}”\n  - ${[...r.det, r.judge?.pass === false ? `judge: ${r.judge.why}` : ""].filter(Boolean).join("; ")}`)].join("\n");
 save(`coach-${who}.md`, md);

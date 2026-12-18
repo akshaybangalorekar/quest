@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.124.0";
+import * as data from "./data.js?v=3.125.0";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.124.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.125.0";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2441,6 +2441,59 @@ function paintActions() {
   if (S.script && S.si < S.script.length) btns.push(`<button class="ghost small" data-action="advance">Skip this one</button>`);
   if (S.chapter && S.script?.length && S.si >= S.script.length) btns.push(`<button class="ghost small" data-action="startQuiz">Chapter quiz</button>`);
   box.innerHTML = btns.join("");
+  // nothing to tap in the conversation: these live in "What's next ▾" (and he can just say them to Ananya)
+  S.menuActions = btns;
+  if (!$("nextMenu")?.classList.contains("hidden")) paintNextMenu();
+}
+
+/* ---- the top of the session: what he is doing (exam · topic · question), how far, what is next ---- */
+const EXAM_CHIP = { aas: "AAS", edutest: "Edutest", olympiad: "Olympiad", amc: "AMC", icas: "ICAS", elms: "ELMS", apsmo: "APSMO" };
+function paintDoing() {
+  const t = $("doingText"); if (!t) return;
+  const ex = $("doingExam"), sub = $("doingSub"), bar = $("doingBar"), prog = $("doingProg");
+  const chip = EXAM_CHIP[String(S.track ?? "").toLowerCase()] ?? "";
+  ex.textContent = chip; ex.classList.toggle("hidden", !chip);
+  const qs = (S.script ?? []).map((x, i) => ({ ...x, i })).filter((x) => x.type === "question");
+  if (qs.length && S.si < (S.script ?? []).length) {
+    const nth = qs.filter((x) => x.i <= S.si).length || 1;
+    const right = qs.filter((x) => x.i < S.si && x.data?.lastOk).length;
+    t.textContent = `${S.chapterTitle || "Practice"} · Question ${Math.min(nth, qs.length)} of ${qs.length}`;
+    sub.textContent = nth > 1 ? `${right} right so far` : "Let's go";
+    prog.classList.remove("hidden");
+    bar.style.width = `${Math.round(((nth - 1) / qs.length) * 100)}%`;
+  } else {
+    const next = (S.todayPlan?.items ?? []).find((x) => !x.finished);
+    t.textContent = qs.length ? `${S.chapterTitle || "Practice"} · done` : `Talking with ${COACH}`;
+    sub.textContent = next ? `Next today: ${next.title}` : "";
+    prog.classList.toggle("hidden", !qs.length);
+    bar.style.width = qs.length ? "100%" : "0%";
+  }
+}
+async function toggleNext() {
+  const m = $("nextMenu"), b = $("nextBtn"); if (!m) return;
+  const open = m.classList.contains("hidden");
+  m.classList.toggle("hidden", !open); b?.setAttribute("aria-expanded", String(open));
+  if (b) b.textContent = open ? "What’s next ▴" : "What’s next ▾";
+  if (!open) return;
+  m.innerHTML = `<div class="sub">Working out today's plan…</div>`;
+  if (!S.todayPlan) { const { data } = await sb.rpc("today_plan"); if (data) S.todayPlan = data; }
+  paintNextMenu();
+}
+function paintNextMenu() {
+  const m = $("nextMenu"); if (!m) return;
+  const items = S.todayPlan?.items ?? [];
+  const now = items.find((x) => !x.finished);
+  const rows = items.map((it, i) => {
+    const st = it.finished ? "done" : it === now ? "now" : "later";
+    const prog = it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target}` : "";
+    return `<div class="nstep ${st === "now" ? "isNow" : ""}"><span class="ndot n-${st}">${st === "done" ? "✓" : st === "now" ? "▶" : i + 1}</span>
+      <div><b>${esc(it.title)}</b> <span class="sub">· ${st === "now" ? "now · " : ""}about ${it.minutes} min${prog}</span>
+      ${it.why ? `<div class="nwhy">${esc(it.why)}</div>` : ""}</div></div>`;
+  }).join("");
+  const extra = (S.menuActions ?? []).join("");
+  m.innerHTML = `<div class="nhead">Today’s plan</div>${rows || `<div class="sub">Nothing planned today.</div>`}
+    <div class="sub" style="margin-top:8px">Want to change the order? Just tell ${COACH}.</div>
+    ${extra ? `<div class="nextExtra">${extra}</div>` : ""}`;
 }
 
 /* she sends him to a chapter; when he is done he comes back to her */
@@ -4779,7 +4832,7 @@ function startBudget(mins) {
   if (!bar) return;
   bar.classList.remove("hidden");
   const sit = S.sitting;
-  $("budgetLabel").textContent = `Session time left`;
+  $("budgetLabel").textContent = "left today";
   const tick = () => {
     // the session clock only runs while he is in the session, never on Home or Progress
     if ($("session")?.classList.contains("hidden") && left < total) return;
@@ -5007,13 +5060,15 @@ function offerStart(start) {
     : a === "part" ? (topic ? `Start ${topic.replace(/^Timed: /, "the timed part: ")} →` : "Start the timed part →")
     : a === "resume" ? "Carry on where we stopped →"
     : topic ? `Start ${topic} →` : "Start →";
+  // no Start button: he has agreed, so it starts — a quiet line says what, and saying "wait" or "stop" holds it
   const card = document.createElement("div");
-  card.className = "qcard";
+  card.className = "sysline";
   card.id = "startBar";
-  card.innerHTML = `<div class="bar"><button class="go small" data-action="beginPlanned">${esc(label)}</button></div>
-    <div class="sub" style="margin-top:4px">Or keep talking — nothing starts until you tap.</div>`;
+  card.textContent = label.replace(/^Start /, "Starting ").replace(/ →$/, "…");
   $("chatWrap").appendChild(card);
   stickBottom?.();
+  clearTimeout(S.autoStart);
+  S.autoStart = setTimeout(() => { if (document.getElementById("startBar")) beginPlanned(); }, 1800);
 }
 
 async function beginPlanned() {
@@ -5181,9 +5236,9 @@ function pickOption(btn) {
   btn.classList.add("on");
   const box = $("ans");
   if (box) box.value = btn.dataset.full || btn.dataset.letter;
-  // choosing an option is answering: make that obvious
-  const chk = $("chk");
-  if (chk) { chk.disabled = false; chk.textContent = "Submit"; }
+  // tapping an option is answering: it is checked straight away (one place to answer)
+  bubble("me", `${btn.dataset.letter ?? ""}${btn.dataset.full && btn.dataset.full !== btn.dataset.letter ? ` — ${btn.dataset.full}` : ""}`.trim() || box?.value || "");
+  check();
 }
 
 /* who sits this exam: the school, or the competition's own name */
@@ -5243,17 +5298,10 @@ function showQuestion(q) {
     <div class="bar">${skipButtonFor(q)}</div>
     <div id="qFig"></div>
     <div id="qOpts" class="opts"></div>
-    <div class="ansRow">
-      <input id="ans" placeholder="Say your answer" inputmode="none" autocomplete="off"
-             readonly data-action="ansTap" onkeydown="if(event.key==='Enter')check()">
-      <button class="roundBtn" id="ansMic" title="Say your answer" data-action="answerMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
-      <button class="roundBtn" title="Letters keyboard" data-action="openPad" data-target="ans" data-mode="text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
-      <button class="roundBtn" title="Write your answer with your finger" data-action="openScribble" data-target="ans"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-      <button class="roundBtn numBtn" title="Numbers and maths signs" data-action="openPad" data-target="ans" data-mode="num">123</button>
-      <button class="roundBtn clearBtn" title="Clear the answer" data-action="clearField" data-target="ans">✕</button>
-      <button class="go small" id="chk" data-action="check">Check</button>
-    </div>
-    <div class="timer" id="qtimer">0:00</div>
+    <!-- one place to answer: the box at the bottom. These two stay hidden — check() reads #ans -->
+    <input id="ans" class="hidden" autocomplete="off" tabindex="-1" aria-hidden="true"><button id="chk" class="hidden" data-action="check">Check</button>
+    ${q.options?.length ? `<div class="hintline">Tap an option, or just say the letter.</div>` : ""}
+    <div class="qtime"><span aria-hidden="true">⏱</span><div class="tb"><i id="qtbar"></i></div><span class="timer" id="qtimer">0:00</span></div>
     <div id="qfb"></div>
     <div class="reportRow"><button class="linkish" data-action="reportOpen">Something wrong with this question?</button><div id="reportBox"></div></div>`;
   $("chatWrap").appendChild(el);
@@ -5263,6 +5311,7 @@ function showQuestion(q) {
     .then(() => { if (!$("qFig")?.innerHTML.trim()) pageCrop(q.chapter, q.idx, "qFig"); });
   S.startedAt = Date.now(); S.nudged = 0;
   S.onScreen = { chapter: q.chapter, idx: q.idx, prompt: q.prompt };
+  setTimeout(() => { paintSayHint(); paintDoing(); }, 0);
   S.qBudget = 150;
   sb.rpc("question_budget", { p_chapter: q.chapter, p_idx: q.idx }).then(({ data }) => {
     if (typeof data === "number" && data > 0) {
@@ -5274,19 +5323,15 @@ function showQuestion(q) {
   });
   clearInterval(S.ticker);
   S.ticker = setInterval(tickQuestion, 1000);
-  setTimeout(() => $("ans")?.focus(), 250);
 }
 
 /* If he is stuck, she does not wait in silence and she does not hand over the
    answer. She asks him to talk while he works, and gives him one thing to think
    about. Three check-ins at most, each later than the last. */
+// one check-in per question, past its aim — no buttons: he just talks, writes or sends a photo
 const NUDGES = [
   { at: 1.0, said: () =>
-    "You are taking your time, which is fine. Talk to me while you work — tap Talk and say what you are trying, out loud. Saying it usually shows you the next step." },
-  { at: 1.8, said: (q) =>
-    `Still on it. Three questions, answer any one out loud: What is it asking for? What do you already know? What is the first small thing you could work out?${q ? "" : ""}` },
-  { at: 3.0, said: () =>
-    "Do not sit and stare at it. Tell me the bit you are stuck on — the start, the middle, or the sum at the end — and I will take you from there. Or tap the paperclip and show me your working — a photo or a PDF." },
+    "You've been on this one a while — that's fine. Tell me what you're trying: just talk, write it with the pen ✎, or send me a photo of your page." },
 ];
 
 /* the clock shows how long he has, not just how long he has taken */
@@ -5296,8 +5341,11 @@ function paintQuestionClock() {
   const s = Math.floor((Date.now() - S.startedAt) / 1000);
   const budget = S.qBudget ?? 150;
   const mm = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`;
-  el.textContent = `${mm(s)} on this one · aim ${mm(budget)}`;
+  const over = s >= budget;
+  el.textContent = `${mm(s)} · aim ${mm(budget)}${over ? " — over, and that's OK" : ""}`;
   el.title = "Your time on this question, and the aim for it — not the exam clock";
+  const bar = $("qtbar");
+  if (bar) { bar.style.width = `${Math.min(100, Math.round((s / Math.max(1, budget)) * 100))}%`; bar.classList.toggle("over", over); }
   el.classList.toggle("warn", s >= budget);
   el.classList.toggle("over", s >= budget * 2);
 }
@@ -5337,34 +5385,15 @@ function tickQuestion() {
   const n = S.nudged ?? 0;
   const step = NUDGES[n];
   const due = step && s >= Math.round(step.at * (S.qBudget ?? 150));
-  if (due && !$("qfb")?.textContent) {
+  if (due && !$("qfb")?.textContent && !S.timedPart) {
     S.nudged = n + 1;
-    const b = bubble("coach", step.said());
-    if (b) {
-      const talk = document.createElement("button");
-      talk.className = "go small";
-      talk.style.cssText = "margin-top:10px;display:block";
-      talk.textContent = "Talk to Ananya — I will answer as you think";
-      talk.onclick = () => { startThinking(); talk.remove(); };
-      b.appendChild(talk);
-    }
-    micArmed = true;
-    paintMic();
-    $("micState").textContent = "She is asking you to think out loud — tap “Talk to Ananya” and say what you are trying.";
-
-    // the first check-in also sounds, so he looks up from the page
-    if (n === 0) {
-      beep(2);
-      const strip = document.createElement("div");
-      strip.className = "talkStrip";
-      strip.innerHTML = `<span>Talk to Ananya — say what you are trying, out loud.</span>
-        <button class="roundBtn on" title="Talk to Ananya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/>
-        <path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>`;
-      strip.querySelector("button").onclick = () => { strip.remove(); startThinking(); };
-      $("chatWrap").appendChild(strip);
-      stickBottom();
-    }
+    beep(1);
+    // Ananya writes it about THIS question (one small starting question, never the answer); a set line if she can't
+    const think = bubble("think", "…");
+    const secs = Math.round(s);
+    callCoach({ mode: "reply", note: `He has been on the question on his screen for ${Math.floor(secs / 60)} min ${secs % 60} s, past its aim. In two short sentences: say that is fine, ask him to tell you what he is trying (talk, write it with the pen, or send a photo of his page), and ask ONE small starting question about this question. Never the answer, no buttons.` })
+      .then((reply) => { think?.remove(); S.coachStart = null; const t = reply || step.said(); bubble("coach", t, replySpoken); S.chat.push({ role: "coach", text: t }); })
+      .catch(() => { think?.remove(); bubble("coach", step.said()); });
   }
 }
 
@@ -5457,10 +5486,13 @@ async function check() {
   saveSession();
   loadContext();
 
-  const bar = document.createElement("div");
-  bar.className = "bar";
-  bar.innerHTML = `<button class="go small" data-action="advance">Next →</button>`;
-  fb.appendChild(bar);
+  paintSayHint(); paintDoing();
+  // no Next button: a right (or person-marked) answer moves on by itself; after a wrong one he tries again in the
+  // box at the bottom, or says "skip" / "next"
+  if (data.correct !== false) {
+    const here = S.si;
+    setTimeout(() => { if (S.si === here && S.script?.[S.si]?.type === "question") advance(); }, 2600);
+  }
 }
 
 function advance() {
@@ -5470,10 +5502,53 @@ function advance() {
   nextStep();
 }
 
+/* one place to answer: with a question open, what looks like an answer ("28", "it's 3/4", "B", "96 cm") is marked;
+   anything else ("I'm stuck", "what does ratio mean?") goes to Ananya */
+function questionOpen() {
+  return S.script?.[S.si]?.type === "question" && !!$("ans") && !$("session")?.classList.contains("hidden")
+    && !/fb right/.test($("qfb")?.innerHTML ?? "");
+}
+function looksLikeAnswer(text, q) {
+  const t = String(text ?? "").trim().replace(/[.?!]+$/, "")
+    .replace(/^(so |ok |okay |um |uh )*(my answer is|the answer is|answer is|answer|it'?s|its|it is|i think( it'?s| its)?|is it|i got)\s+/i, "").trim();
+  if (!t) return null;
+  const d = spokenDigits(t);
+  if (d !== null) return d;
+  const opts = (q?.options ?? []).map((o) => String(o?.text ?? o).trim());
+  const letter = t.match(/^(?:option |letter |the )?([a-e])$/i);
+  if (letter && opts.length) return letter[1].toUpperCase();
+  if (opts.some((o) => o.toLowerCase() === t.toLowerCase())) return t;
+  if (/\d/.test(t) && t.split(/\s+/).length <= 3 && /^[-+−]?[\d.,/:%×x ]+\s*[a-z²³/$]{0,8}$/i.test(t)) return t.replace(/−/g, "-");
+  if (/^\$\s?\d[\d.,]*$/.test(t)) return t;
+  return null;
+}
+function paintSayHint() {
+  const say = $("say");
+  if (!say) return;
+  say.placeholder = questionOpen()
+    ? `Your answer to question ${S.si + 1} — say it, write it ✎ or tap 123`
+    : "Tap the mic and talk";
+}
+
 async function sendMe() {
   const box = $("say");
   const text = box.value.trim();
   if (!text) return;
+  if (document.getElementById("startBar") && /^(wait|stop|hold on|not yet|no|no wait|later)\b/i.test(text)) {
+    clearTimeout(S.autoStart); document.getElementById("startBar")?.remove();
+  }
+  if (S.script?.[S.si]?.type === "question" && /^(skip|skip it|skip this( one)?|next|next one|next question|pass)[.!]?$/i.test(text)) {
+    box.value = ""; heard = ""; bubble("me", text); return advance();
+  }
+  if (questionOpen()) {
+    const a = looksLikeAnswer(text, S.script[S.si].data);
+    if (a !== null) {
+      box.value = ""; heard = ""; if (box.style) box.style.height = "";
+      bubble("me", text);
+      $("ans").value = a;
+      return check();
+    }
+  }
   box.value = "";
   S.forceScroll = true;
   keepChat("atharv", text, "child");
@@ -6186,6 +6261,7 @@ registerActions({
   padShift: (el) => { padShift = !padShift; paintPad(); },
   padSwitch: (el) => { padKind = el.dataset.a0 === "text" ? "text" : "num"; $("padWho").textContent = padKind === "num" ? "Numbers and maths signs" : "Letters"; paintPad(); },
   padClear: () => padClear(),
+  toggleNext: () => toggleNext(),
   openScribble: (el) => openScribble(el.dataset.target ?? "ans"),
   scribbleUndo: () => { SCR.strokes.pop(); drawScribble(); },
   scribbleClear: () => { SCR.strokes = []; drawScribble(); $("scribbleSaid").textContent = ""; },

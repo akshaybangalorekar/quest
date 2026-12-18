@@ -228,8 +228,10 @@ begin
     (990002, c, c, 'ELMS', 'QA-Kilvington mock B.pdf', c::text || '/qa-2.pdf', 'questions', (((now() at time zone 'Australia/Melbourne')::date - 1) + time '19:20') at time zone 'Australia/Melbourne'),
     (990003, c, p, 'AAS numerical reasoning', 'QA-AAS sample paper.pdf', c::text || '/qa-3.pdf', 'questions', (((now() at time zone 'Australia/Melbourne')::date - 3) + time '16:00') at time zone 'Australia/Melbourne');
   create temp table qa_pq on commit drop as select * from problems where status in ('cleared', 'provisional') limit 1;
-  insert into problems select (q).* from (select (jsonb_populate_record(null::problems, to_jsonb(x) || jsonb_build_object('idx', 990000 + i, 'paper_id', 990000 + i, 'prompt', 'QA paper q ' || i))) as q
-                                            from qa_pq x, generate_series(1, 3) i) z;
+  -- every column but the generated ones (prompt_hash is generated on the live table: inserting it failed the run)
+  execute format('insert into problems (%1$s) select %1$s from (select (jsonb_populate_record(null::problems, to_jsonb(x) || jsonb_build_object(''idx'', 990000 + i, ''paper_id'', 990000 + i, ''prompt'', ''QA paper q '' || i))).* from qa_pq x, generate_series(1, 3) i) z',
+    (select string_agg(quote_ident(column_name), ', ') from information_schema.columns
+      where table_schema = 'public' and table_name = 'problems' and is_generated = 'NEVER'));
   insert into problem_answers (chapter, idx, answer_key) select chapter, 990000 + i, '7' from qa_pq, generate_series(1, 3) i on conflict do nothing;
   perform pg_temp.check('which paper: "the one I gave you yesterday" is the one he added yesterday', (resolve_paper('the one i gave you yesterday')->>'best')::bigint = 990002);
   perform pg_temp.check('which paper: "yesterday''s AAS paper"', (resolve_paper('yesterday''s aas paper')->>'best')::bigint = 990001);

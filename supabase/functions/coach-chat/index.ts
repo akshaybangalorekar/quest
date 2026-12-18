@@ -569,7 +569,12 @@ Reply with JSON only:
     const lastHis = [...(messages as Array<{ role: string; content: string }>)].reverse()
       .find((m) => m.role === "atharv" || m.role === "user")?.content ?? "";
     const YES_WORDS = new RegExp("^\\s*(o" + "k(ay)?|yes|yeah|yep|sure|ready|let'?s (go|start|do it)|go|start|just start|fine|sounds good)\\b", "i");
-    const saidYes = YES_WORDS.test(lastHis)
+    // "ok" or "yes" is agreement only when it is the message, or close to it: "ok so fourteen times" is him working
+    // something out, "yes but can we…" is not a yes (both opened a question session by mistake)
+    const yesHead = YES_WORDS.exec(lastHis);
+    const yesRest = yesHead ? lastHis.slice(yesHead[0].length).replace(/^[\s,.!-]+/, "").trim() : "";
+    const saidYes = (!!yesHead && yesRest.split(/\s+/).filter(Boolean).length <= 3
+                     && !/\b(so|times|plus|minus|divided|equals|is|because|but|wait|then|and)\b|\d/i.test(yesRest))
       || /\b(let'?s go|i'?m ready|start now|let'?s start)\b/i.test(lastHis);
     // the topic the conversation is about: an official topic of his exam named in the last few messages,
     // else the chapter in hand, else the weakest topic of his nearest exam — a start button always names one

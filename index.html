@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.124.0">
+<link rel="stylesheet" href="./assets/app.css?v=3.125.0">
 </head>
 <body>
 
@@ -137,12 +137,20 @@
 
 <!-- the session: a conversation -->
 <main id="session" class="hidden">
+  <!-- what he is doing, how far through, the time left today, and what comes next -->
   <div class="sessionTop" id="budgetBar">
-    <div class="topClock"><span id="budgetLabel">Session</span><b id="budgetClock">--:--</b></div>
-    <div class="topBtns">
-      <button class="ghost small hidden" id="backToTabs" data-action="backToTopics">← Tabs</button>
-      <button class="ghost small" data-action="endSession">Pause session</button>
+    <div class="doing">
+      <div class="what"><span class="ex hidden" id="doingExam"></span><span id="doingText">Talking with Ananya</span></div>
+      <div class="dsub" id="doingSub"></div>
+      <div class="prog" id="doingProg"><i id="doingBar"></i></div>
     </div>
+    <div class="topClock"><b id="budgetClock">--:--</b><span id="budgetLabel">left today</span></div>
+    <div class="topBtns">
+      <button class="ghost small" id="nextBtn" data-action="toggleNext" aria-expanded="false">What’s next ▾</button>
+      <button class="ghost small hidden" id="backToTabs" data-action="backToTopics">← Tabs</button>
+      <button class="ghost small" data-action="endSession">Pause</button>
+    </div>
+    <div id="nextMenu" class="nextMenu hidden" role="dialog" aria-label="Today's plan"></div>
   </div>
   <div class="actions" id="chatActions"></div>
   <div id="chatWrap"></div>
@@ -565,6 +573,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.124.0"></script>
+<script type="module" src="./assets/app.js?v=3.125.0"></script>
 </body>
 </html>

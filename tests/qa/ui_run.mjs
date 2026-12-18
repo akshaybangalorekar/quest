@@ -273,31 +273,33 @@ try {
         const start = await page.$('[data-action="startQuestion"]');
         if (start) {
           await start.click(); await page.waitForTimeout(5000);
-          // he mostly speaks: tapping the answer box or the chat box must not bring up a keyboard (on a touch screen)
+          // ONE place to answer (3.125): nothing to type into inside the card; the box at the bottom names the question
+          const one = await page.evaluate(() => ({ cardInput: !!document.querySelector('.qcard input:not(.hidden), .qcard [data-action="answerMic"], .qcard #chk:not(.hidden)'),
+            ph: document.getElementById("say")?.placeholder ?? "", top: document.getElementById("doingText")?.textContent ?? "",
+            bar: !!document.getElementById("qtbar"), timer: document.getElementById("qtimer")?.textContent ?? "" }));
+          rec(view.name, "Question", "one place to answer: no answer box inside the card", one.cardInput ? ["the card still has its own answer box or Check button"] : []);
+          rec(view.name, "Question", "the box at the bottom says it is for this question", /Your answer to question \d+/.test(one.ph) ? [] : [`placeholder “${one.ph}”`]);
+          rec(view.name, "Question", "the top bar says what he is doing", /Question \d+ of \d+/.test(one.top) ? [] : [`top bar “${one.top}”`]);
+          rec(view.name, "Question", "the question has a time bar with its aim", one.bar && /aim/.test(one.timer) ? [] : [`time bar ${one.bar ? "" : "missing, "}clock “${one.timer}”`]);
+          // he mostly speaks: tapping the box at the bottom must not bring up a keyboard (on a touch screen)
           const touch = await page.evaluate(() => matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
           if (touch) {
-            await page.click("#ans"); await page.waitForTimeout(400);
-            const padUp = await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden") || document.activeElement?.id === "ans" && !document.getElementById("ans").readOnly);
-            rec(view.name, "Question", "tapping the answer box brings up no keyboard", padUp ? ["a keyboard came up without the keyboard button"] : []);
             await page.click("#say").catch(() => {}); await page.waitForTimeout(300);
             const padUp2 = await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden"));
             rec(view.name, "Session", "tapping the chat box brings up no keyboard", padUp2 ? ["a keyboard came up without the keyboard button"] : []);
           }
-          rec(view.name, "Question", "the answer has a microphone and a keyboard button",
-            await page.evaluate(() => !!document.querySelector('[data-action="answerMic"]') && !!document.querySelector('[data-action="openPad"][data-target="ans"]')) ? [] : ["missing"]);
-          // the keyboard button, then 1 and 2 (the on-screen pad on a touch screen, the real keyboard on a laptop)
-          await page.click('[data-action="openPad"][data-target="ans"]'); await page.waitForTimeout(400);
+          // What's next ▾ opens today's plan
+          await page.evaluate(() => document.getElementById("nextBtn")?.click()); await page.waitForTimeout(2500);
+          const menu = await page.evaluate(() => ({ open: !document.getElementById("nextMenu")?.classList.contains("hidden"), rows: document.querySelectorAll("#nextMenu .nstep").length }));
+          rec(view.name, "Session", "What's next opens today's plan", menu.open && menu.rows >= 1 ? [] : [`open ${menu.open}, ${menu.rows} rows`]);
+          await page.evaluate(() => document.getElementById("nextBtn")?.click());
+          // the 123 button, then 1 and 2 go into the box at the bottom (the real keyboard on a laptop)
+          await page.click('#sComposer [data-action="openPad"][data-mode="num"]'); await page.waitForTimeout(400);
           if (await page.evaluate(() => !document.getElementById("pad")?.classList.contains("hidden"))) {
             for (const k of ["1", "2"]) await page.click(`#pad [data-action="padKey"][data-a0="${k}"]`);
-          } else await page.keyboard.type("12");
-          const v = await page.evaluate(() => ({ ans: document.getElementById("ans")?.value, say: document.getElementById("say")?.value,
-            active: document.activeElement?.id, timer: document.getElementById("qtimer")?.textContent }));
-          const iss = [];
-          if (v.ans !== "12") iss.push(`typing went somewhere else: answer box “${v.ans}”, chat box “${v.say}”, focus on #${v.active}`);
-          rec(view.name, "Question", "the keyboard button, then type 12", iss);
-          await page.evaluate(() => document.querySelector('#pad [data-action="padDone"]')?.click());
-          rec(view.name, "Question", "the question clock is labelled", /on this one/.test(v.timer ?? "") ? [] : [`clock reads “${v.timer}”`]);
-          await page.click("#chk"); await page.waitForTimeout(2500);
+            await page.evaluate(() => document.querySelector('#pad [data-action="padDone"]')?.click());   // Done sends it
+          } else { await page.keyboard.type("12"); await page.evaluate(() => document.querySelector('[data-action="sendMe"]')?.click()); }
+          await page.waitForTimeout(2500);
           // a quick answer to a question with several steps asks for rough work first; "Check it anyway" goes on
           const nudge = await page.evaluate(() => ({ on: !!document.getElementById("roughNudge"),
             btns: [...document.querySelectorAll('#roughNudge [data-action]')].map((b) => b.dataset.action) }));
@@ -305,14 +307,15 @@ try {
             const miss = ["roughWrote", "takePhoto", "roughSkip"].filter((x) => !nudge.btns.includes(x));
             rec(view.name, "Question", "a quick answer asks for rough work", miss.length ? [`rough-work card is missing: ${miss.join(", ")}`] : []);
             await page.click('#roughNudge [data-action="roughSkip"]'); await page.waitForTimeout(500);
-            await page.click("#chk").catch(() => {});
           }
+          rec(view.name, "Question", "an answer in the box at the bottom is marked (not sent as chat)",
+            await page.evaluate(() => /12/.test(document.getElementById("ans")?.value ?? "")) ? [] : ["the answer never reached the marking"]);
           await page.waitForTimeout(6000);
           const after = await page.evaluate(() => ({ fb: document.getElementById("qfb")?.innerText ?? "", t1: document.getElementById("qtimer")?.textContent }));
           await page.waitForTimeout(3000);
           const t2 = await page.evaluate(() => document.getElementById("qtimer")?.textContent);
           if (/^Right/.test(after.fb)) rec(view.name, "Question", "the clock stops once it is right", after.t1 === t2 ? [] : [`clock kept going: ${after.t1} → ${t2}`]);
-          else rec(view.name, "Question", "a wrong answer gets feedback", after.fb ? [] : ["no feedback after Check"]);
+          else rec(view.name, "Question", "a wrong answer gets feedback", after.fb ? [] : ["no feedback after the answer was sent"]);
           rec(view.name, "Question", "after Check", (await inspect(page, true)).issues);
           // "Something wrong with this question?" opens the reasons (not sent: that would take a real question away)
           try {

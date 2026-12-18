@@ -1,0 +1,40 @@
+{
+  "about": "What the next 'rerun' quality run takes again, on top of what never really ran (stopped, no AI credit, a server error) and what was never graded — those are found by themselves from the last results. Remove ids once they pass.",
+  "from": "all 17 Dec (run 50049538663) + all-2 (run 50121686922), stopped; the AI balance ran out from about c0073",
+  "force": {
+    "coach-child": [
+      "c0002",
+      "c0008",
+      "c0012",
+      "c0043",
+      "c0044",
+      "c0046",
+      "c0048",
+      "c0777",
+      "c0781",
+      "c0786",
+      "c0921",
+      "c0922",
+      "c0939",
+      "c1045-c1048",
+      "c1190",
+      "c1191",
+      "c1357",
+      "c1402",
+      "c1403",
+      "c1654-c1663",
+      "c1049-c1072"
+    ],
+    "photos": [
+      "answer_sheet_quest_paper",
+      "scribbles"
+    ],
+    "rounds": true,
+    "ui_child": [
+      "3.125 new look: top bar, one place to answer, time bar, What's next"
+    ],
+    "ui_parent": [
+      "3.125 new look"
+    ]
+  }
+}

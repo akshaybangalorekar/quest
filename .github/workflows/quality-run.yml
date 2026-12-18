@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: "sample (quick: 2 of every kind, ~30 min) | all (everything, in two parts: the second starts by itself) | behaviour | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
+        description: "rerun (only what did not run last time, what was never graded, and tests/qa/rerun.json — press again until it says nothing is left) | sample (quick: 2 of every kind, ~30 min) | all (everything, in two parts: the second starts by itself) | behaviour | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
         required: true
         default: all
 
@@ -56,6 +56,19 @@ jobs:
           drain=$(psql "$NEW_DB" -tAc "select value from app_config where key='drain_token'")
           for v in "$anon" "$service" "$drain"; do echo "::add-mask::$v"; done
           { echo "SUPA_ANON=$anon"; echo "SUPA_SERVICE=$service"; echo "DRAIN_TOKEN=$drain"; } >> "$GITHUB_ENV"
+      - name: Rerun — bring the last results and work out what is left
+        id: plan
+        if: env.WHICH == 'rerun'
+        run: |
+          # everything must finish (and be saved) before GitHub's 6-hour limit: the coach runs stop starting new
+          # scenarios at this time, and what is left is picked up by the next rerun
+          echo "QA_DEADLINE=$(( ($(date +%s) + 300 * 60) * 1000 ))" >> "$GITHUB_ENV"
+          mkdir -p qa-prev
+          if git fetch -q origin qa-results 2>/dev/null; then git archive FETCH_HEAD latest | tar -x -C qa-prev --strip-components=1; fi
+          ls qa-prev
+          node tests/qa/rerun_plan.mjs qa-prev
+          # the merged coach results start from the last ones, so a part that is skipped keeps its report
+          mkdir -p "$QA_OUT" && cp qa-prev/* "$QA_OUT/" 2>/dev/null || true
       - name: Make the test accounts and lift the AI limits for the run
         run: |
           mkdir -p "$QA_OUT"
@@ -64,7 +77,7 @@ jobs:
           psql "$NEW_DB" -v ON_ERROR_STOP=1 -q -v child="$CHILD_ID" -v parent="$PARENT_ID" -v run="$GITHUB_RUN_ID" -f tests/qa/setup.sql
           python3 tests/qa/make_files.py "$QA_FILES"
       - name: Labels, new rounds and "what changed" (database checks, rolled back)
-        if: contains(fromJSON('["all","sample","behaviour","rounds"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","behaviour","rounds"]'), env.WHICH) || steps.plan.outputs.rounds == '1'
         continue-on-error: true
         run: |
           . "$QA_OUT/ids.sh"
@@ -93,34 +106,40 @@ jobs:
           QA_GROUPS=parent-spoken,parent-plan,parent-guard node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent-spoken.txt"; p=${PIPESTATUS[0]}
           test "$c" = 0 && test "$p" = 0
       - name: Coach — 1000 child scenarios
-        if: contains(fromJSON('["all","coach","coach-child"]'), env.WHICH)
+        if: contains(fromJSON('["all","coach","coach-child"]'), env.WHICH) || steps.plan.outputs.coach_child == '1'
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs child 2>&1 | tee "$QA_OUT/log-coach_run-child.txt"; test "${PIPESTATUS[0]}" = 0
+        run: |
+          if [ "$WHICH" = "rerun" ]; then export QA_PREV=qa-prev QA_MINUTES=60; fi
+          node tests/qa/coach_run.mjs child 2>&1 | tee "$QA_OUT/log-coach_run-child.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 parent scenarios
-        if: contains(fromJSON('["all-2","coach","coach-parent"]'), env.WHICH)
+        if: contains(fromJSON('["all-2","coach","coach-parent"]'), env.WHICH) || steps.plan.outputs.coach_parent == '1'
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
+        run: |
+          if [ "$WHICH" = "rerun" ]; then export QA_PREV=qa-prev QA_MINUTES=90; fi
+          node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Coach — 1000 scenarios for reasoning, reading and writing
-        if: contains(fromJSON('["all","coach","sections"]'), env.WHICH)
+        if: contains(fromJSON('["all","coach","sections"]'), env.WHICH) || steps.plan.outputs.sections == '1'
         continue-on-error: true
-        run: node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; test "${PIPESTATUS[0]}" = 0
+        run: |
+          if [ "$WHICH" = "rerun" ]; then export QA_PREV=qa-prev QA_MINUTES=90; fi
+          node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Photos of his page — stuck questions and his working
-        if: contains(fromJSON('["all","sample","behaviour","photos"]'), env.WHICH)
+        if: contains(fromJSON('["all","sample","behaviour","photos"]'), env.WHICH) || steps.plan.outputs.photos == '1'
         continue-on-error: true
         run: |
           python3 tests/qa/make_photos.py qa-photos
           if [ "$WHICH" = "sample" ]; then export QA_SAMPLE=1; fi
           QA_PHOTOS=qa-photos node tests/qa/photo_run.mjs 2>&1 | tee "$QA_OUT/log-photo_run.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — child
-        if: contains(fromJSON('["all-2","sample","ui","ui-child"]'), env.WHICH)
+        if: contains(fromJSON('["all-2","sample","ui","ui-child"]'), env.WHICH) || steps.plan.outputs.ui_child == '1'
         continue-on-error: true
         run: node tests/qa/ui_run.mjs child 2>&1 | tee "$QA_OUT/log-ui_run-child.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Every button and page — parent
-        if: contains(fromJSON('["all-2","sample","ui","ui-parent"]'), env.WHICH)
+        if: contains(fromJSON('["all-2","sample","ui","ui-parent"]'), env.WHICH) || steps.plan.outputs.ui_parent == '1'
         continue-on-error: true
         run: node tests/qa/ui_run.mjs parent 2>&1 | tee "$QA_OUT/log-ui_run-parent.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Uploads — one file, several files, photo, HTML, PDF, TXT
-        if: contains(fromJSON('["all-2","ui","uploads"]'), env.WHICH)
+        if: contains(fromJSON('["all-2","ui","uploads"]'), env.WHICH) || steps.plan.outputs.uploads == '1'
         continue-on-error: true
         run: node tests/qa/ui_run.mjs uploads 2>&1 | tee "$QA_OUT/log-ui_run-uploads.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Remove everything the run made and put the AI limits back
@@ -142,7 +161,7 @@ jobs:
           else git checkout -q --orphan qa-results && git rm -rfq . ; fi
           # "all-2" is the second part of "all": its results join the first part's in latest/ instead of replacing them
           mkdir -p "runs/$GITHUB_RUN_ID" && cp -r /tmp/rep/. "runs/$GITHUB_RUN_ID/"
-          if [ "$WHICH" != "all-2" ]; then rm -rf latest; fi
+          if [ "$WHICH" != "all-2" ] && [ "$WHICH" != "rerun" ]; then rm -rf latest; fi
           mkdir -p latest && cp -r /tmp/rep/. latest/
           git add runs latest && git commit -qm "Quality run $GITHUB_RUN_ID ($WHICH)" && git push -q origin qa-results
           for f in latest/*.md; do echo "== $f"; head -40 "$f"; done
