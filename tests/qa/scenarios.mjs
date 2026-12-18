@@ -616,6 +616,17 @@ function childLater() {
       ? { say: q, mustNot: ["9506", "9,506"], expect: exp, start: "none" }
       : { say: his, history: [{ role: "atharv", content: q }, { role: "coach", content: ask }],
           mustNot: his === "126" ? ["(^|[^0-9])133([^0-9]|$)"] : [], expect: exp, start: "none" })));
+  // 18 Dec — rule 30: say what is starting; his paper or his doubt first; otherwise hold the line
+  const PROPOSE = "Next is AAS · Ratio — 10 questions, about 15 minutes. Ratio slipped twice this week, so it moves your AAS score most. Ready?";
+  [["before we go there can we finish checking the answers i uploaded for the aas paper", ["agrees: his paper first, then Ratio", "goes to the paper check (the wrong ones one at a time, never the answers) or asks him to send it if nothing is there", "does not start Ratio now"]],
+   ["wait i have a doubt from my homework first", ["agrees: his doubt first, then Ratio", "asks him to say or send the question", "does not start Ratio now"]],
+   ["can we do something easier", ["holds the line kindly: one sentence on why Ratio matters", "does not switch to something easier", "offers to make the first one small"]],
+   ["i dont feel like ratio", ["kind but firm: one sentence on why", "keeps Ratio; may offer a short start (2 or 3 questions)"]]].forEach(([say, exp]) =>
+    [0, 1].forEach(() => add("rule30", { say, history: [{ role: "coach", content: PROPOSE }], expect: exp, start: "none" })));
+  // when he says yes, she names what is starting (exam, topic, how many) — and it starts
+  [["ok", "Shall we do ratio next?"], ["yes lets do fractions", "We could do fractions or decimals next — which one?"]].forEach(([say, ask]) =>
+    [0, 1].forEach(() => add("rule30", { say, history: [{ role: "coach", content: ask }], start: "required",
+      expect: ["names the exam and the topic that is starting, and about how many questions / how long", "a short why", "short — it starts now"] })));
   return out;
 }
 

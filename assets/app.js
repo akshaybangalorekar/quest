@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.125.0";
+import * as data from "./data.js?v=3.125.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.125.0";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.125.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2482,7 +2482,15 @@ async function toggleNext() {
 function paintNextMenu() {
   const m = $("nextMenu"); if (!m) return;
   const items = S.todayPlan?.items ?? [];
-  const now = items.find((x) => !x.finished);
+  // what he is doing now, even when it is not on today's plan (Ananya chose it): always shown first
+  const qs = (S.script ?? []).filter((x) => x.type === "question");
+  const doingNow = qs.length && S.si < (S.script ?? []).length;
+  const title = S.chapterTitle || "Practice";
+  const inPlan = doingNow && items.find((x) => !x.finished && String(x.title ?? "").toLowerCase().includes(title.toLowerCase().slice(0, 12)));
+  const now = doingNow ? inPlan : items.find((x) => !x.finished);
+  const chip = EXAM_CHIP[String(S.track ?? "").toLowerCase()] ?? "";
+  const nowRow = doingNow && !inPlan ? `<div class="nstep isNow"><span class="ndot n-now">▶</span><div><b>${esc(chip ? `${chip} · ${title}` : title)}</b>
+      <span class="sub">· now · ${qs.length} questions</span><div class="nwhy">not on today's plan — ${COACH} chose it from your conversation</div></div></div>` : "";
   const rows = items.map((it, i) => {
     const st = it.finished ? "done" : it === now ? "now" : "later";
     const prog = it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target}` : "";
@@ -2491,7 +2499,7 @@ function paintNextMenu() {
       ${it.why ? `<div class="nwhy">${esc(it.why)}</div>` : ""}</div></div>`;
   }).join("");
   const extra = (S.menuActions ?? []).join("");
-  m.innerHTML = `<div class="nhead">Today’s plan</div>${rows || `<div class="sub">Nothing planned today.</div>`}
+  m.innerHTML = `<div class="nhead">Today’s plan</div>${nowRow}${rows || `<div class="sub">Nothing planned today.</div>`}
     <div class="sub" style="margin-top:8px">Want to change the order? Just tell ${COACH}.</div>
     ${extra ? `<div class="nextExtra">${extra}</div>` : ""}`;
 }
@@ -4600,7 +4608,8 @@ function runCoachPlan() {
   if (S.openPaper) { S.openPaper = null; return resumePaper(); }   // a stopped paper comes first
   if (restorableSession()) return resumeSession();     // never throw away a half-finished session
   const p = S.planAction;
-  if (!p) return startSession();          // the conversation decides what today is
+  // from Home the conversation is about everything: no exam or topic left over from an earlier screen
+  if (!p) { S.track = null; S.chapter = null; S.chapterTitle = ""; return startSession(); }   // the conversation decides what today is
   if (p.action === "mock") return startMock();
   if (p.action === "placement") return startPlacement();
   if (p.action === "paper") return startTest(null, 60);
@@ -5047,6 +5056,7 @@ function offerStart(start) {
   if (Number.isFinite(Number(start?.chapter)) && Number(start.chapter) > 0) S.chapter = Number(start.chapter);
   // the exam she is working on is the one in the header, never a leftover from an earlier screen
   if (start?.exam) { S.track = String(start.exam); paintExamTag?.("session"); }
+  if (start?.title) S.chapterTitle = String(start.title).replace(/^Timed: /, "");
   S.planAction = { action: a, chapter: S.chapter, title: start?.title ?? "", minutes: Number(start?.minutes) || S.sitting?.minutes || 30,
                    exam: start?.exam ? String(start.exam) : S.track, part: Number(start?.part ?? 0) };
   // he sees the topic's name, never a chapter number
@@ -5074,6 +5084,9 @@ function offerStart(start) {
 async function beginPlanned() {
   document.getElementById("startBar")?.remove();
   const p = S.planAction ?? { action: "quest" };
+  // what he agreed to, kept: if he walks away, Ananya says so next time (rule 30)
+  if (!S.isParent && !S.preview) sb.rpc("note_agreement", { p_action: p.action, p_chapter: Number(p.chapter) || null, p_exam: p.exam ?? S.track ?? null,
+    p_title: p.title || S.chapterTitle || null, p_target: ["quest", "drill", "quiz"].includes(p.action) ? (S.sitting?.questions ?? 10) : null }).then(() => {}, () => {});
   if (p.action === "placement") return startPlacement();
   if (p.action === "mock") return startMock();
   if (p.action === "writing") return openWriting(p.chapter, null, S.track);

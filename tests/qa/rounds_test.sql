@@ -265,6 +265,16 @@ begin
     paper_check_view()->0->'wrong'->0->>'n' = '2' and paper_check_view()->0->'right_ns'->>0 = '1');
 end $$;
 
+-- what he agreed to, and whether he did it (193): an agreement from yesterday with no answers is "not done"
+do $$
+begin
+  perform pg_temp.as_user(current_setting('qa.child')::uuid);
+  perform note_agreement('quest', null, 'aas', 'QA Ratio', 10);
+  update coach_agreements set at = now() - interval '1 day' where student_id = current_setting('qa.child')::uuid and title = 'QA Ratio';
+  perform pg_temp.check('last time: an agreement he walked away from is not done',
+    last_agreement()->>'title' = 'QA Ratio' and (last_agreement()->>'done')::boolean is false, last_agreement()::text);
+end $$;
+
 -- the balance a parent types is the balance from that moment: spending earlier that day is not taken off (191)
 do $$
 begin

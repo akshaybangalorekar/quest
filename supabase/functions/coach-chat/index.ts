@@ -365,6 +365,14 @@ Reply with JSON only:
         ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
           `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; then check question: ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
     } catch (e) { console.error("paper checks failed:", e); }
+    // LAST TIME: what he agreed to in an earlier sitting, and whether he did it (rule 30)
+    let lastText = "nothing recorded";
+    try {
+      const { data: la } = await asUser.rpc("last_agreement");
+      if (la?.action) lastText = `on ${la.when} he agreed to ${la.exam ? String(la.exam).toUpperCase() + " · " : ""}${la.title ?? la.action}` +
+        `${la.target ? ` (${la.target} questions)` : ""}; he answered ${la.answered} question${la.answered === 1 ? "" : "s"} of it afterwards — ` +
+        `${la.done === true ? "he DID it" : la.done === false ? "he did NOT do it (he left without it)" : "check the conversation"}.`;
+    } catch (e) { console.error("last agreement failed:", e); }
     // tables and formulas, from the same read as his Progress page
     let practiceText = "not loaded";
     try {
@@ -531,6 +539,7 @@ Reply with JSON only:
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
+      `LAST TIME (rule 30 — if he did not do it, say so plainly once at the start, then that comes first today): ${lastText}`,
       `PAPER CHECK — a paper he just did, sent in (rule 28: the wrong ones one at a time, never the answer; never show photo tokens to him):\n${paperText}`,
       `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
       `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
@@ -581,14 +590,19 @@ Reply with JSON only:
     const topicFromTalk = (): number | null => {
       const talk = (messages as Array<{ content: string }>).slice(-4).map((m) => String(m.content ?? "")).join(" ").toLowerCase();
       const words = (t: string) => t.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((w) => w.length > 3);
-      let best: number | null = null, score = 0;
-      for (const [n, t] of Object.entries(topicMap)) {
-        if (t.subject === "writing") continue;
-        if (track && t.exam && t.exam !== track) continue;
-        const hit = words(t.title).filter((w) => talk.includes(w.replace(/s$/, ""))).length;
-        if (hit > score) { score = hit; best = Number(n); }
-      }
-      return best;
+      // the topic named in the talk: his current exam first, then any exam (a stale exam in the header — Olympiad —
+      // once sent "ratio" to an Olympiad number question)
+      const pick = (sameExam: boolean) => {
+        let best: number | null = null, score = 0;
+        for (const [n, t] of Object.entries(topicMap)) {
+          if (t.subject === "writing") continue;
+          if (sameExam && track && t.exam && t.exam !== track) continue;
+          const hit = words(t.title).filter((w) => talk.includes(w.replace(/s$/, ""))).length;
+          if (hit > score) { score = hit; best = Number(n); }
+        }
+        return best;
+      };
+      return pick(true) ?? pick(false);
     };
     const weakestTopic = (): number | null => {
       const ex = (boardExams ?? []).find((e: any) => e.family === track) ?? (boardExams ?? [])[0];
@@ -610,7 +624,7 @@ Reply with JSON only:
       ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
          : c.placement_due ? { action: "placement", chapter: null }
          : writingFromTalk() ? { action: "writing", chapter: writingFromTalk() }
-         : { action: "quest", chapter: topicMap[Number(effChapter)] ? effChapter : (topicFromTalk() ?? weakestTopic()) })
+         : { action: "quest", chapter: topicFromTalk() ?? (topicMap[Number(effChapter)] ? effChapter : weakestTopic()) })
       : null;
 
     const history = (messages as Array<{ role: string; content: string }>)

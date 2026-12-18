@@ -191,3 +191,5 @@ export const paper_check_view = (args) => call((a) => sb.rpc("paper_check_view",
 export const resolve_paper = (args) => call((a) => sb.rpc("resolve_paper", a), args);
 export const my_question_papers = (args) => call((a) => sb.rpc("my_question_papers", a), args);
 export const set_paper_other = (args) => call((a) => sb.rpc("set_paper_other", a), args);
+export const note_agreement = (args) => call((a) => sb.rpc("note_agreement", a), args);
+export const last_agreement = (args) => call((a) => sb.rpc("last_agreement", a), args);
