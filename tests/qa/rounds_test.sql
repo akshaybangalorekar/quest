@@ -232,7 +232,7 @@ begin
   execute format('insert into problems (%1$s) select %1$s from (select (jsonb_populate_record(null::problems, to_jsonb(x) || jsonb_build_object(''idx'', 990000 + i, ''paper_id'', 990000 + i, ''prompt'', ''QA paper q '' || i))).* from qa_pq x, generate_series(1, 3) i) z',
     (select string_agg(quote_ident(column_name), ', ') from information_schema.columns
       where table_schema = 'public' and table_name = 'problems' and is_generated = 'NEVER'));
-  insert into problem_answers (chapter, idx, answer_key) select chapter, 990000 + i, '7' from qa_pq, generate_series(1, 3) i on conflict do nothing;
+  insert into problem_answers (chapter, idx, answer, answer_key) select chapter, 990000 + i, '7', '7' from qa_pq, generate_series(1, 3) i on conflict do nothing;
   perform pg_temp.check('which paper: "the one I gave you yesterday" is the one he added yesterday', (resolve_paper('the one i gave you yesterday')->>'best')::bigint = 990002);
   perform pg_temp.check('which paper: "yesterday''s AAS paper"', (resolve_paper('yesterday''s aas paper')->>'best')::bigint = 990001);
   perform pg_temp.check('which paper: "the last paper my dad uploaded"', (resolve_paper('the last paper my dad uploaded')->>'best')::bigint = 990001);

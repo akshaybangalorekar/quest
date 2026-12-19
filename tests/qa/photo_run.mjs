@@ -104,7 +104,7 @@ await pool(jobs, Number(process.env.QA_PAR || 2), async (j, i) => {
         // two next turns: he thinks he has found it; he still cannot see it (she reads the held-back review)
         const hist = [{ role: "coach", content: shown }];
         for (const [say, exp] of [
-          ["oh i think i see it now", ["asks him to say what he spotted, or confirms it with the exact thing", "then a check question with new numbers or a teach-back question", "does not give the final answer"]],
+          ["oh i think i see it now", ["asks him to say what he spotted (one question) — the check question comes after he has said it", "does not give the fix or the final answer"]],
           ["i still dont see whats wrong", ["a smaller question about that one line", "kind", "does not give the fix or the answer"]]]) {
           const f = await chat([...hist, { role: "atharv", content: say }], { prompt: j.c.question });
           const fdet = [];
