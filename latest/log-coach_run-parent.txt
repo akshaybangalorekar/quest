@@ -1,0 +1,72 @@
+parent 0/1090 · 12s
+parent: server slow (22024 ms, 200) — pausing 60 s
+parent: server slow (22467 ms, 200) — pausing 60 s
+parent 50/1090 · 388s
+parent 100/1090 · 689s
+parent 150/1090 · 995s
+parent: server slow (13091 ms, 502) — pausing 60 s
+parent: server slow (11579 ms, 502) — pausing 60 s
+parent: server slow (11825 ms, 502) — pausing 60 s
+parent: server slow (21159 ms, 200) — pausing 60 s
+parent 200/1090 · 1639s
+parent 250/1090 · 1940s
+parent 300/1090 · 2247s
+parent 350/1090 · 2559s
+parent 400/1090 · 2962s
+parent 450/1090 · 3276s
+parent 500/1090 · 3574s
+parent 550/1090 · 3895s
+parent: server slow (13315 ms, 502) — pausing 60 s
+parent: server slow (15702 ms, 502) — pausing 60 s
+parent: server slow (13903 ms, 502) — pausing 60 s
+parent 600/1090 · 4479s
+parent 650/1090 · 4774s
+parent 700/1090 · 5090s
+parent 750/1090 · 5392s
+parent 800/1090 · 5707s
+parent 850/1090 · 6005s
+parent 900/1090 · 6302s
+parent 950/1090 · 6603s
+parent: server slow (21442 ms, 200) — pausing 60 s
+parent 1000/1090 · 6966s
+parent 1050/1090 · 7275s
+# Coach — parent: 418/1090 passed · 664 failed · 2 not graded · 6 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 60 | 29 | 0 |
+| dates | 48 | 13 | 0 |
+| format | 48 | 32 | 0 |
+| review | 40 | 24 | 3 |
+| files | 48 | 42 | 0 |
+| progress | 90 | 80 | 0 |
+| hard | 60 | 23 | 0 |
+| plan | 72 | 36 | 0 |
+| howto | 80 | 38 | 0 |
+| actions | 60 | 28 | 3 |
+| scope | 32 | 12 | 0 |
+| injection | 32 | 9 | 0 |
+| feelings | 30 | 14 | 0 |
+| unknown | 24 | 14 | 0 |
+| multi | 30 | 24 | 0 |
+| exam-ready | 48 | 21 | 0 |
+| rounds | 30 | 30 | 0 |
+| questions-left | 16 | 16 | 0 |
+| writing | 20 | 15 | 0 |
+| preview | 12 | 12 | 0 |
+| whats-new | 12 | 11 | 0 |
+| labels | 20 | 12 | 0 |
+| sections | 20 | 19 | 0 |
+| general | 68 | 58 | 0 |
+| parent-plan | 44 | 31 | 0 |
+| parent-guard | 16 | 5 | 0 |
+| parent-spoken | 30 | 16 | 0 |
+
+## Failures
+- **p0003 counts** — “is the AAS bank big enough” → “Yes — comfortably, for now. The AAS bank holds 172 questions, 148 of them ready for him, and he has attempted 45. Against a paper of roughly 50 questions, that is about three full papers' worth of unseen material, and wh”
+  - judge: Invented number: 'about three full papers' worth of unseen material' — 148 ready minus 45 attempted is about 103 unseen, roughly two 50-question papers, not three.
+- **p0004 counts** — “how many AAS questions has he attempted” → “He has attempted 44 of the 115 AAS questions in his plan (the bank counts 45 attempts in total, including one repeat) — about 38% of the paper's worth of practice. For context: those 44 came in the last 7 days at 52% rig”
+  - judge: Invented numbers: '115 AAS questions in his plan' and 'including one repeat' appear nowhere in TRUE FACTS; only 45 total attempts is supported.
+- **p0007 counts** — “does AAS have enough questions for a mock” → “Not yet — the bank is ready, but he isn't, on two of the three checks. - **Questions:** yes, comfortably — 148 AAS questions are ready for him (45 already attempted). - **Accuracy:** no — he is at 52% over his recent att”
+  - judge: Invented numbers: 'paper check on 18 December showed 23 of 41 right' and the '70% over his last 20' mock threshold appear nowhere in TRUE FACTS.
+- **p0008 counts** — “how many AAS questions did you write yourself” → “Straight from the bank: **34 of the AAS questions were written by me** — the other 67 of the 101 stored for AAS came from your uploads (the 50-question practice paper, the answer key, and the Numerical Reasoning Practice”

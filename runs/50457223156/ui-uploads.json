@@ -1,0 +1,115 @@
+{
+  "total": 14,
+  "failed": 5,
+  "results": [
+    {
+      "id": "uu0001",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "one PDF with its answer key",
+      "issues": [
+        "page.selectOption: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#upBank')\n    - locator resolved to <select id=\"upBank\" onchange=\"toggleOtherSub"
+      ]
+    },
+    {
+      "id": "uu0002",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "one PDF, no key (answers worked out)",
+      "issues": [
+        "the file never appeared in the list"
+      ]
+    },
+    {
+      "id": "uu0003",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "one PDF, no key (answers worked out) — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0004",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a photo of a page",
+      "issues": [
+        "not read in 8 minutes: QA-photo.png uploaded 19 Dec 2026 · reading the questions reading the questions Delete",
+        "no questions found: QA-photo.png uploaded 19 Dec 2026 · reading the questions reading the questions Delete"
+      ]
+    },
+    {
+      "id": "uu0005",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a photo of a page — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0006",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "two photos of one paper",
+      "issues": [
+        "no questions found: QA-page1.png uploaded 19 Dec 2026 · reading the questions read page 1 of 2 Delete"
+      ]
+    },
+    {
+      "id": "uu0007",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "two photos of one paper — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0008",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a web page with answers",
+      "issues": []
+    },
+    {
+      "id": "uu0009",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a web page with answers — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0010",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a text file",
+      "issues": [
+        "no questions found: QA-text.txt uploaded 19 Dec 2026 · reading the questions read page 1 of 1 Delete"
+      ]
+    },
+    {
+      "id": "uu0011",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "a text file — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0012",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "two files at once (two papers)",
+      "issues": []
+    },
+    {
+      "id": "uu0013",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "two files at once (two papers) — Delete removes it",
+      "issues": []
+    },
+    {
+      "id": "uu0014",
+      "view": "laptop",
+      "screen": "Upload",
+      "what": "an answer key alone is refused",
+      "issues": []
+    }
+  ]
+}
