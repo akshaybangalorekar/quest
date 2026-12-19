@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- a6bebd43-9443-4a77-9c44-7917c6918918 | 4bcac726-d89a-49b5-b5ac-a0e3552c5e4e
+ 78217632-261b-4685-bb83-7d959aaafe08 | 38b0a6fd-58f1-48a4-9be1-624eacd2b1e8
 (1 row)
 
 DELETE 1
@@ -9,8 +9,7 @@ INSERT 0 1
 CREATE TABLE
 CREATE FUNCTION
 CREATE FUNCTION
-psql:tests/qa/rounds_test.sql:264: ERROR:  cannot insert a non-DEFAULT value into column "prompt_hash"
-DETAIL:  Column "prompt_hash" is a generated column.
-CONTEXT:  SQL statement "insert into problems select (q).* from (select (jsonb_populate_record(null::problems, to_jsonb(x) || jsonb_build_object('idx', 990000 + i, 'paper_id', 990000 + i, 'prompt', 'QA paper q ' || i))) as q
-                                            from qa_pq x, generate_series(1, 3) i) z"
-PL/pgSQL function inline_code_block line 213 at SQL statement
+psql:tests/qa/rounds_test.sql:266: ERROR:  null value in column "answer" of relation "problem_answers" violates not-null constraint
+DETAIL:  Failing row contains (1, 990001, null, null, 7, auto, null, guide, t).
+CONTEXT:  SQL statement "insert into problem_answers (chapter, idx, answer_key) select chapter, 990000 + i, '7' from qa_pq, generate_series(1, 3) i on conflict do nothing"
+PL/pgSQL function inline_code_block line 217 at SQL statement

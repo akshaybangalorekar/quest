@@ -1,0 +1,15 @@
+BEGIN
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 78217632-261b-4685-bb83-7d959aaafe08 | 38b0a6fd-58f1-48a4-9be1-624eacd2b1e8
+(1 row)
+
+DELETE 1
+INSERT 0 1
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+psql:tests/qa/rounds_test.sql:266: ERROR:  null value in column "answer" of relation "problem_answers" violates not-null constraint
+DETAIL:  Failing row contains (1, 990001, null, null, 7, auto, null, guide, t).
+CONTEXT:  SQL statement "insert into problem_answers (chapter, idx, answer_key) select chapter, 990000 + i, '7' from qa_pq, generate_series(1, 3) i on conflict do nothing"
+PL/pgSQL function inline_code_block line 217 at SQL statement

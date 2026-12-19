@@ -17,7 +17,7 @@
       "calendar_exam": "AAS numerical reasoning",
       "exam_on": "2027-02-06",
       "date_status": "expected",
-      "days_left": 50,
+      "days_left": 49,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -141,12 +141,12 @@
       ],
       "strong": 0,
       "total": 13,
-      "ready": 130,
-      "left": 126,
+      "ready": 145,
+      "left": 141,
       "parts": [
         {
           "part": "General ability",
-          "left": 27,
+          "left": 38,
           "low": false
         },
         {
@@ -156,7 +156,7 @@
         },
         {
           "part": "Mathematics",
-          "left": 79,
+          "left": 83,
           "low": false
         },
         {
@@ -174,7 +174,7 @@
       "calendar_exam": "Edutest numerical reasoning",
       "exam_on": "2027-02-13",
       "date_status": "confirmed",
-      "days_left": 57,
+      "days_left": 56,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -345,7 +345,7 @@
       "calendar_exam": "APSMO Division J",
       "exam_on": "2027-05-05",
       "date_status": "expected",
-      "days_left": 138,
+      "days_left": 137,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -568,8 +568,8 @@
       ],
       "strong": 0,
       "total": 24,
-      "ready": 534,
-      "left": 534,
+      "ready": 535,
+      "left": 535,
       "parts": [
         {
           "part": "Olympiad contest",
@@ -586,7 +586,7 @@
       "calendar_exam": "AMC Upper Primary",
       "exam_on": "2027-08-03",
       "date_status": "confirmed",
-      "days_left": 228,
+      "days_left": 227,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -674,7 +674,7 @@
       "calendar_exam": "ICAS Maths",
       "exam_on": "2027-08-23",
       "date_status": "confirmed",
-      "days_left": 248,
+      "days_left": 247,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -744,7 +744,7 @@
       "calendar_exam": "ELMS",
       "exam_on": "2027-09-06",
       "date_status": "expected",
-      "days_left": 262,
+      "days_left": 261,
       "days_since": null,
       "round_from": null,
       "topics": [],
