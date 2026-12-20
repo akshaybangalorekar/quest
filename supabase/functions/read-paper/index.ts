@@ -149,9 +149,11 @@ Deno.serve(async (req) => {
 use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
       if (/\.(jpe?g|png)$/i.test(String(pg.path ?? ""))) {
         const { data: blob } = await admin.storage.from("papers").download(pg.path);
-        if (blob) content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${toB64(new Uint8Array(await blob.arrayBuffer()))}` } });
+        // the picture's real type: a PNG sent labelled as JPEG is refused by some readers (photo uploads read nothing)
+        if (blob) content.push({ type: "image_url", image_url: { url: `data:${/^image\//.test(blob.type) ? blob.type : "image/jpeg"};base64,${toB64(new Uint8Array(await blob.arrayBuffer()))}` } });
       }
       const out = await ask("vision", READ_PROMPT, content, "read-paper:read");
+      if (!(out?.rows ?? []).length) console.error(`read-paper: page ${pg.page_no} of paper ${paperId} gave no questions (${pg.text ? "has text" : "no text"}, ${pg.path})`);
       const rows = (out?.rows ?? []).filter((r: any) => String(r?.q ?? "").trim().length > 3)
         .map((r: any) => ({ ...r, page: pg.page_no }));
       // answers printed in the same file (a key at the back, or answers beside the questions)
@@ -177,7 +179,7 @@ use the image for their layout):\n${String(pg.text).slice(0, 12000)}` : "") }];
           const { data: blob } = await admin.storage.from("papers").download(p.path);
           if (!blob) continue;
           const a = await ask("vision", KEY_PROMPT, [{ type: "text", text: `Page ${p.page_no} of the key.` },
-            { type: "image_url", image_url: { url: `data:image/jpeg;base64,${toB64(new Uint8Array(await blob.arrayBuffer()))}` } }],
+            { type: "image_url", image_url: { url: `data:${/^image\//.test(blob.type) ? blob.type : "image/jpeg"};base64,${toB64(new Uint8Array(await blob.arrayBuffer()))}` } }],
             "read-paper:key");
           answers.push(...(a?.answers ?? []));
         }

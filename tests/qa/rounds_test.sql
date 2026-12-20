@@ -180,8 +180,10 @@ begin
   perform pg_temp.check('plan: every item says why',
     not exists (select 1 from json_array_elements(today_plan()->'items') x where coalesce(x->>'why', '') = ''));
   perform pg_temp.check('plan: every item has a button the app knows',
-    not exists (select 1 from json_array_elements(today_plan()->'items') x where x->>'action' not in ('startWarmup', 'startChapter', 'startPart', 'planTalk')));
-  perform pg_temp.check('plan: a day stays under about an hour and a quarter', (today_plan()->>'minutes')::int <= 75);
+    not exists (select 1 from json_array_elements(today_plan()->'items') x where x->>'action' not in ('startWarmup', 'startChapter', 'startPart', 'planTalk', 'wholePaper')));
+  -- a weekend in the last six weeks is a full practice paper (the guides' advice): longer by design, and only then
+  perform pg_temp.check('plan: a day stays under about an hour and a quarter (a full-paper weekend day excepted)',
+    (today_plan()->>'minutes')::int <= 75 or exists (select 1 from json_array_elements(today_plan()->'items') x where x->>'action' = 'wholePaper'));
   perform pg_temp.check('plan: the headline names the nearest exam and the days left', today_plan()->>'headline' ~ '10 days|9 days');
   update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 60 where student_id = c and exam ~* 'camberwell|aas';
   perform pg_temp.check('plan: 60 days out it builds, or another exam is nearer', today_plan()->>'phase' in ('build', 'strengthen', 'sharpen', 'light'));

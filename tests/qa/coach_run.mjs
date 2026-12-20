@@ -129,9 +129,9 @@ const prevFile = process.env.QA_PREV ? `${process.env.QA_PREV}/coach-${who}.json
 const prev = new Map();
 if (prevFile && fs.existsSync(prevFile)) for (const r of JSON.parse(fs.readFileSync(prevFile, "utf8")).results ?? []) prev.set(r.id, r);
 const forced = rerunIds(who === "child" ? "coach-child" : `coach-${who}`);
-const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
 let toRun = list, toGrade = [];
 const sliceMode = process.env.QA_SLICE !== undefined && process.env.QA_SLICE !== "";
+const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
 if (process.env.QA_PREV && sliceMode) {
   // the nightly slice: every scenario of tonight's seventh runs; the rest of the week's results are kept
   console.log(`${who}: tonight's slice ${process.env.QA_SLICE} — ${list.length} scenarios`);
