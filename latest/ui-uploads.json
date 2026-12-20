@@ -33,8 +33,7 @@
       "screen": "Upload",
       "what": "a photo of a page",
       "issues": [
-        "not read in 8 minutes: QA-photo.png uploaded 19 Dec 2026 · reading the questions reading the questions Delete",
-        "no questions found: QA-photo.png uploaded 19 Dec 2026 · reading the questions reading the questions Delete"
+        "no questions found: QA-photo.png uploaded 20 Dec 2026 · reading the questions read page 1 of 1 Delete"
       ]
     },
     {
@@ -50,7 +49,7 @@
       "screen": "Upload",
       "what": "two photos of one paper",
       "issues": [
-        "no questions found: QA-page1.png uploaded 19 Dec 2026 · reading the questions read page 1 of 2 Delete"
+        "no questions found: QA-page1.png uploaded 20 Dec 2026 · reading the questions read page 1 of 2 Delete"
       ]
     },
     {
@@ -80,7 +79,7 @@
       "screen": "Upload",
       "what": "a text file",
       "issues": [
-        "no questions found: QA-text.txt uploaded 19 Dec 2026 · reading the questions read page 1 of 1 Delete"
+        "no questions found: QA-text.txt uploaded 20 Dec 2026 · reading the questions read page 1 of 1 Delete"
       ]
     },
     {

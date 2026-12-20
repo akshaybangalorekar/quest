@@ -1,6 +1,6 @@
 {
   "total": 348,
-  "failed": 111,
+  "failed": 105,
   "results": [
     {
       "id": "pu0001",
@@ -14,9 +14,7 @@
       "view": "laptop",
       "screen": "Today",
       "what": "his plan for today is shown, with reasons",
-      "issues": [
-        "no plan on the parent's Today screen"
-      ]
+      "issues": []
     },
     {
       "id": "pu0003",
@@ -86,7 +84,9 @@
       "view": "laptop",
       "screen": "Bank",
       "what": "open the screen",
-      "issues": []
+      "issues": [
+        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
     },
     {
       "id": "pu0013",
@@ -121,13 +121,15 @@
       "view": "laptop",
       "screen": "Bank",
       "what": "press “Help” (openHelp)",
-      "issues": []
+      "issues": [
+        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
     },
     {
       "id": "pu0018",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Sat, 6 Feb 2027\n49 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -136,7 +138,7 @@
       "id": "pu0019",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Sat, 13 Feb 2027\n56 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -145,7 +147,7 @@
       "id": "pu0020",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Wed, 5 May 2027\n137 days · tap to change” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -154,21 +156,23 @@
       "id": "pu0021",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Tue, 3 Aug 2027\n227 days · tap to change” (editExamDate)",
-      "issues": []
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
     },
     {
       "id": "pu0022",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Mon, 23 Aug 2027\n247 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0023",
       "view": "laptop",
       "screen": "Bank",
-      "what": "press “Mon, 6 Sept 2027\n261 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
@@ -422,7 +426,7 @@
       "screen": "Settings",
       "what": "press “Save” (saveBalance)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
     },
     {
@@ -431,7 +435,7 @@
       "screen": "Settings",
       "what": "press “Run now” (runScan)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
     },
     {
@@ -440,7 +444,7 @@
       "screen": "Settings",
       "what": "press “Run now” (runScan)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
     },
     {
@@ -489,7 +493,7 @@
       "id": "pu0068",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Sat, 6 Feb 2027\n49 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -498,7 +502,7 @@
       "id": "pu0069",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Sat, 13 Feb 2027\n56 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -507,7 +511,7 @@
       "id": "pu0070",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Wed, 5 May 2027\n137 days · tap to change” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -516,21 +520,21 @@
       "id": "pu0071",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Tue, 3 Aug 2027\n227 days · tap to change” (editExamDate)",
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0072",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Mon, 23 Aug 2027\n247 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0073",
       "view": "laptop",
       "screen": "Exams",
-      "what": "press “Mon, 6 Sept 2027\n261 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
@@ -862,7 +866,9 @@
       "view": "ipad",
       "screen": "Today",
       "what": "his plan for today is shown, with reasons",
-      "issues": []
+      "issues": [
+        "no plan on the parent's Today screen"
+      ]
     },
     {
       "id": "pu0119",
@@ -883,9 +889,7 @@
       "view": "ipad",
       "screen": "Today",
       "what": "press “Today” (goParent)",
-      "issues": [
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0122",
@@ -975,7 +979,7 @@
       "id": "pu0134",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Sat, 6 Feb 2027\n49 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -984,16 +988,16 @@
       "id": "pu0135",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Sat, 13 Feb 2027\n56 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
     },
     {
       "id": "pu0136",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Wed, 5 May 2027\n137 days · tap to change” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -1002,21 +1006,21 @@
       "id": "pu0137",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Tue, 3 Aug 2027\n227 days · tap to change” (editExamDate)",
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0138",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Mon, 23 Aug 2027\n247 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0139",
       "view": "ipad",
       "screen": "Bank",
-      "what": "press “Mon, 6 Sept 2027\n261 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
@@ -1337,7 +1341,7 @@
       "id": "pu0184",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Sat, 6 Feb 2027\n49 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -1346,7 +1350,7 @@
       "id": "pu0185",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Sat, 13 Feb 2027\n56 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -1355,7 +1359,7 @@
       "id": "pu0186",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Wed, 5 May 2027\n137 days · tap to change” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -1364,21 +1368,21 @@
       "id": "pu0187",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Tue, 3 Aug 2027\n227 days · tap to change” (editExamDate)",
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0188",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Mon, 23 Aug 2027\n247 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0189",
       "view": "ipad",
       "screen": "Exams",
-      "what": "press “Mon, 6 Sept 2027\n261 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
@@ -1724,9 +1728,7 @@
       "view": "phone",
       "screen": "Today",
       "what": "open the screen",
-      "issues": [
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0237",
@@ -1768,10 +1770,7 @@
       "view": "phone",
       "screen": "Today",
       "what": "press “What he finds hard” (toggleHard)",
-      "issues": [
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0243",
@@ -1799,50 +1798,34 @@
       "view": "phone",
       "screen": "Bank",
       "what": "press “Progress” (openDash)",
-      "issues": [
-        "server 500 on rpc/today_plan: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/exam_board: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0247",
       "view": "phone",
       "screen": "Bank",
       "what": "press “Journal” (openJournal)",
-      "issues": [
-        "server 500 on rpc/today_plan: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/practice_status: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 544 on /storage/v1/object/sign/working/95ce8d94-799f-4528-b8fe-b840731e6a9e/paper-1797545841610-0.jpg: {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeout\"}",
-        "server 544 on /storage/v1/object/sign/working/95ce8d94-799f-4528-b8fe-b840731e6a9e/paper-1797545857780-3.jpg: {\"statusCode\":\"544\",\"error\":\"DatabaseTimeout\",\"message\":\"The connection to the database timed out\",\"code\":\"DatabaseTimeout\"}",
-        "server 500 on rpc/exam_board: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0248",
       "view": "phone",
       "screen": "Bank",
       "what": "press “Formulas” (openFormula)",
-      "issues": [
-        "server 500 on rpc/today_plan: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
-        "server 500 on rpc/today_plan: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0249",
       "view": "phone",
       "screen": "Bank",
       "what": "press “Help” (openHelp)",
-      "issues": [
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0250",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -1851,55 +1834,47 @@
       "id": "pu0251",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
     },
     {
       "id": "pu0252",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
     },
     {
       "id": "pu0253",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
-      "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
-      ]
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
+      "issues": []
     },
     {
       "id": "pu0254",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
-      "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
-      ]
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
+      "issues": []
     },
     {
       "id": "pu0255",
       "view": "phone",
       "screen": "Bank",
-      "what": "press “editExamDate” (editExamDate)",
-      "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
-      ]
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
+      "issues": []
     },
     {
       "id": "pu0256",
       "view": "phone",
       "screen": "Bank",
       "what": "press “Review” (openReview)",
-      "issues": [
-        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
-      ]
+      "issues": []
     },
     {
       "id": "pu0257",
@@ -2150,7 +2125,10 @@
       "view": "phone",
       "screen": "Settings",
       "what": "open the screen",
-      "issues": []
+      "issues": [
+        "server 500 on rpc/exam_board: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}",
+        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
     },
     {
       "id": "pu0286",
@@ -2260,7 +2238,7 @@
       "id": "pu0300",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Sat, 6 Feb 2027\n49 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 6 Feb 2027\n48 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
@@ -2269,7 +2247,7 @@
       "id": "pu0301",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Sat, 13 Feb 2027\n56 days · tap to change” (editExamDate)",
+      "what": "press “Sat, 13 Feb 2027\n55 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -2278,7 +2256,7 @@
       "id": "pu0302",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Wed, 5 May 2027\n137 days · tap to change” (editExamDate)",
+      "what": "press “Wed, 5 May 2027\n136 days · tap to change” (editExamDate)",
       "issues": [
         "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
@@ -2287,21 +2265,21 @@
       "id": "pu0303",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Tue, 3 Aug 2027\n227 days · tap to change” (editExamDate)",
+      "what": "press “Tue, 3 Aug 2027\n226 days · tap to change” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0304",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Mon, 23 Aug 2027\n247 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 23 Aug 2027\n246 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
       "id": "pu0305",
       "view": "phone",
       "screen": "Exams",
-      "what": "press “Mon, 6 Sept 2027\n261 days · tap to chang” (editExamDate)",
+      "what": "press “Mon, 6 Sept 2027\n260 days · tap to chang” (editExamDate)",
       "issues": []
     },
     {
@@ -2588,7 +2566,9 @@
       "view": "phone",
       "screen": "Ask the coach",
       "what": "press “Formulas” (openFormula)",
-      "issues": []
+      "issues": [
+        "server 500 on rpc/truth: {\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to statement timeout\"}"
+      ]
     },
     {
       "id": "pu0340",
@@ -2603,7 +2583,7 @@
       "screen": "Ask the coach",
       "what": "press “Add his working, his answers, or a paper” (parentAttach)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
       ]
     },
     {
@@ -2612,7 +2592,7 @@
       "screen": "Ask the coach",
       "what": "press “Send” (sendParent)",
       "issues": [
-        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 4 elements. Proceeding w"
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa6\"]')\n    - locator resolved to 3 elements. Proceeding w"
       ]
     },
     {

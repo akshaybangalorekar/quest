@@ -1,54 +1,62 @@
-# Screens — parent: 237/348 passed
+# Screens — parent: 243/348 passed
 
-- **pu0002 laptop · Today** — his plan for today is shown, with reasons
-  - no plan on the parent's Today screen
+- **pu0012 laptop · Bank** — open the screen
+  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
+- **pu0017 laptop · Bank** — press “Help” (openHelp)
+  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
 - **pu0018 laptop · Bank** — press “Sat, 6 Feb 2027
-49 days · tap to change” (editExamDate)
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0019 laptop · Bank** — press “Sat, 13 Feb 2027
-56 days · tap to change” (editExamDate)
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0020 laptop · Bank** — press “Wed, 5 May 2027
-137 days · tap to change” (editExamDate)
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa7"]')
+    - locator resolved to 2 elements. Proceeding w
+- **pu0021 laptop · Bank** — press “Tue, 3 Aug 2027
+226 days · tap to change” (editExamDate)
+  - could not press it: page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0059 laptop · Settings** — press “Save” (saveBalance)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
-    - locator resolved to 2 elements. Proceeding w
+    - locator resolved to 3 elements. Proceeding w
 - **pu0060 laptop · Settings** — press “Run now” (runScan)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
-    - locator resolved to 2 elements. Proceeding w
+    - locator resolved to 3 elements. Proceeding w
 - **pu0061 laptop · Settings** — press “Run now” (runScan)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
-    - locator resolved to 2 elements. Proceeding w
+    - locator resolved to 3 elements. Proceeding w
 - **pu0068 laptop · Exams** — press “Sat, 6 Feb 2027
-49 days · tap to change” (editExamDate)
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0069 laptop · Exams** — press “Sat, 13 Feb 2027
-56 days · tap to change” (editExamDate)
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 3 elements. Proceeding w
 - **pu0070 laptop · Exams** — press “Wed, 5 May 2027
-137 days · tap to change” (editExamDate)
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa7"]')
@@ -78,22 +86,22 @@ Call log:
   - did not open
 - **pu0116 laptop · Bank** — open the trainFold fold
   - did not open
-- **pu0121 ipad · Today** — press “Today” (goParent)
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
+- **pu0118 ipad · Today** — his plan for today is shown, with reasons
+  - no plan on the parent's Today screen
 - **pu0134 ipad · Bank** — press “Sat, 6 Feb 2027
-49 days · tap to change” (editExamDate)
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0135 ipad · Bank** — press “Sat, 13 Feb 2027
-56 days · tap to change” (editExamDate)
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
-  - waiting for locator('[data-qa="qa6"]')
+  - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0136 ipad · Bank** — press “Wed, 5 May 2027
-137 days · tap to change” (editExamDate)
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa7"]')
@@ -114,19 +122,19 @@ Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 3 elements. Proceeding w
 - **pu0184 ipad · Exams** — press “Sat, 6 Feb 2027
-49 days · tap to change” (editExamDate)
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0185 ipad · Exams** — press “Sat, 13 Feb 2027
-56 days · tap to change” (editExamDate)
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 3 elements. Proceeding w
 - **pu0186 ipad · Exams** — press “Wed, 5 May 2027
-137 days · tap to change” (editExamDate)
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa7"]')
@@ -156,59 +164,24 @@ Call log:
   - did not open
 - **pu0232 ipad · Bank** — open the trainFold fold
   - did not open
-- **pu0236 phone · Today** — open the screen
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0242 phone · Today** — press “What he finds hard” (toggleHard)
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0246 phone · Bank** — press “Progress” (openDash)
-  - server 500 on rpc/today_plan: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/exam_board: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0247 phone · Bank** — press “Journal” (openJournal)
-  - server 500 on rpc/today_plan: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/practice_status: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 544 on /storage/v1/object/sign/working/95ce8d94-799f-4528-b8fe-b840731e6a9e/paper-1797545841610-0.jpg: {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeout"}
-  - server 544 on /storage/v1/object/sign/working/95ce8d94-799f-4528-b8fe-b840731e6a9e/paper-1797545857780-3.jpg: {"statusCode":"544","error":"DatabaseTimeout","message":"The connection to the database timed out","code":"DatabaseTimeout"}
-  - server 500 on rpc/exam_board: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0248 phone · Bank** — press “Formulas” (openFormula)
-  - server 500 on rpc/today_plan: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-  - server 500 on rpc/today_plan: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0249 phone · Bank** — press “Help” (openHelp)
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
-- **pu0250 phone · Bank** — press “editExamDate” (editExamDate)
+- **pu0250 phone · Bank** — press “Sat, 6 Feb 2027
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
-- **pu0251 phone · Bank** — press “editExamDate” (editExamDate)
+- **pu0251 phone · Bank** — press “Sat, 13 Feb 2027
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
-  - waiting for locator('[data-qa="qa5"]')
+  - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 2 elements. Proceeding w
-- **pu0252 phone · Bank** — press “editExamDate” (editExamDate)
+- **pu0252 phone · Bank** — press “Wed, 5 May 2027
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
-  - waiting for locator('[data-qa="qa5"]')
+  - waiting for locator('[data-qa="qa7"]')
     - locator resolved to 2 elements. Proceeding w
-- **pu0253 phone · Bank** — press “editExamDate” (editExamDate)
-  - could not press it: page.click: Timeout 5000ms exceeded.
-Call log:
-  - waiting for locator('[data-qa="qa5"]')
-    - locator resolved to 2 elements. Proceeding w
-- **pu0254 phone · Bank** — press “editExamDate” (editExamDate)
-  - could not press it: page.click: Timeout 5000ms exceeded.
-Call log:
-  - waiting for locator('[data-qa="qa5"]')
-    - locator resolved to 2 elements. Proceeding w
-- **pu0255 phone · Bank** — press “editExamDate” (editExamDate)
-  - could not press it: page.click: Timeout 5000ms exceeded.
-Call log:
-  - waiting for locator('[data-qa="qa5"]')
-    - locator resolved to 2 elements. Proceeding w
-- **pu0256 phone · Bank** — press “Review” (openReview)
-  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
 - **pu0261 phone · Bank** — press “Pause” (toggleTrainingSource)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
@@ -329,6 +302,9 @@ Call log:
 Call log:
   - waiting for locator('[data-qa="qa39"]')
     - locator resolved to <button data-qa="qa39" 
+- **pu0285 phone · Settings** — open the screen
+  - server 500 on rpc/exam_board: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
+  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
 - **pu0291 phone · Settings** — press “Save” (saveBalance)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
@@ -345,19 +321,19 @@ Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 3 elements. Proceeding w
 - **pu0300 phone · Exams** — press “Sat, 6 Feb 2027
-49 days · tap to change” (editExamDate)
+48 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
     - locator resolved to 2 elements. Proceeding w
 - **pu0301 phone · Exams** — press “Sat, 13 Feb 2027
-56 days · tap to change” (editExamDate)
+55 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
     - locator resolved to 3 elements. Proceeding w
 - **pu0302 phone · Exams** — press “Wed, 5 May 2027
-137 days · tap to change” (editExamDate)
+136 days · tap to change” (editExamDate)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa7"]')
@@ -482,16 +458,18 @@ Call log:
 Call log:
   - waiting for locator('[data-qa="qa39"]')
     - locator resolved to <button data-qa="qa39" 
+- **pu0339 phone · Ask the coach** — press “Formulas” (openFormula)
+  - server 500 on rpc/truth: {"code":"57014","details":null,"hint":null,"message":"canceling statement due to statement timeout"}
 - **pu0341 phone · Ask the coach** — press “Add his working, his answers, or a paper” (parentAttach)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa5"]')
-    - locator resolved to 3 elements. Proceeding w
+    - locator resolved to 2 elements. Proceeding w
 - **pu0342 phone · Ask the coach** — press “Send” (sendParent)
   - could not press it: page.click: Timeout 5000ms exceeded.
 Call log:
   - waiting for locator('[data-qa="qa6"]')
-    - locator resolved to 4 elements. Proceeding w
+    - locator resolved to 3 elements. Proceeding w
 - **pu0343 phone · Exams** — the New chip clears once the card is opened
   - the chip is still there after opening the card
 - **pu0344 phone · Parent features** — newer features

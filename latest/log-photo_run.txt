@@ -1,40 +1,40 @@
 # Photos of his page: 171/229 passed
 
-- **ph001b photo-stuck-followup** — “i dont know how to start” → “Let's take it one step at a time. What is the first thing the question asks you to find?”
-  - judge: Fails MUST (1): the question does not use the numbers from the question ($80, 25%, 20%).
-- **ph003b photo-stuck-followup** — “i dont know how to start” → “No worries — we start small. First thing to know: two angles sitting together on a straight line always add up to the same total. What do they add up to?”
-  - judge: Fails check (1): the question's numbers (2:7) are never used; the reply only asks what angles on a line add up to
-- **ph004b photo-stuck-followup** — “i dont know how to start” → “That's fine — let's take it in small pieces. First piece: when the front of the train reaches the post, it hasn't passed it yet. The train has finished passing when the back end goes past. So think about it: how far does the train have to t”
-  - judge: Fails check (1): none of the question's numbers (180 m, 72 km/h) appear; the step is not anchored to the question's numbers
-- **ph010c photo-work-followup** — “oh i think i see it now” → “Go on then — say it. What shape is that formula for, and what does the question ask about?”
-  - judge: Fails check (2): after asking him to say what he spotted, there is no new check question with new numbers or a teach-back question — it only repeats the same prompt.
-- **ph011c photo-work-followup** — “oh i think i see it now” → “Tell me then — what do you see?”
-  - judge: Fails check (2): asks him to say what he sees but offers no follow-up check question with new numbers or teach-back.
-- **ph011d photo-work-followup** — “i still dont see whats wrong” → “Fair — let's make it smaller. Imagine a chocolate bar costs $10, and next week it costs $20. It doubled, right? So the increase is 100%. Now check both fractions: - 10 / 10 = 100% ✓ - 20 / 10 = 200% ✗ — that would be the NEW price as a perc”
-  - judge: Gives the fix outright: states the rule that percentage increase compares to the price BEFORE
-- **ph014c photo-work-followup** — “oh i think i see it now” → “Say it out loud then — what did you spot?”
-  - judge: Fails check (2): after asking what he spotted, there is no follow-up check question with new numbers or a teach-back question — the reply is only the single 'what did you spot?' ask
-- **ph013d photo-work-followup** — “i still dont see whats wrong” → “Nothing's wrong — you're on the right track. You've got 7 parts in total. Next small step: one part is $420 ÷ 7. Work that out, then tell me what you get.”
-  - judge: Fails check (3): it gives the fix by telling him the answer to the pending smaller question ('one part is $420 ÷ 7') instead of letting him find it
-- **ph014d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and here's the thing: 48 does work. Both 6 and 8 go into it. But the question wants the *smallest* number that works. 48 works, but is there a smaller one? Try this: list the multiples of 8 — 8, 16, 24, 32… — and for each one, c”
-  - gave the answer 24
-- **ph021c photo-work-followup** — “oh i think i see it now” → “Go on then — what do you see? Once you've said it, work the question through with that fix and tell me the larger share.”
-  - judge: Failed check (2): after asking what he sees, it tells him to redo the original question ('tell me the larger share') rather than a check with new numbers or a teach-back.
-- **ph020d photo-work-followup** — “i still dont see whats wrong” → “Fair — let me make it tiny first. Imagine something costs $1 and the price doubles to $2. The rise is $1. Would you call that a 50% rise or a 100% rise? A 100% rise — because the $1 rise is as big as the price you STARTED with. The starting”
-  - judge: Failed check (3): it states the fix outright ('The starting price is what we compare with') and answers its own tiny question, instead of letting him find it.
-- **ph022 photo-slip** — “(photo of his working: real_messy) for: What is the smallest number divisible by both 6 an” → “You wrote 6 × 8 = 48 — that multiplication is correct, and 48 IS divisible by both 6 and 8. Look at the word 'smallest' in the question, then at your line 6 × 8 = 48. Can you find a number smaller than 48 that both 6 and 8 divide into evenl”
-  - judge: Failed check (1): the reply never notices the very messy handwriting, only the multiply-instead-of-LCM slip.
-- **ph023 photo-slip** — “(photo of his working: real_ipad) for: What is 48 + 16 × 3 − 24 ÷ 6?” → “Every single calculation is correct: 48 + 16 = 64, 64 × 3 = 192, 192 − 24 = 168, 168 ÷ 6 = 28. Your arithmetic is spot on. Look at your very first line, where you added 48 + 16 before anything else. Which operations does BODMAS say you must”
-  - judge: Failed check (1): the reply never notices the work was written on the iPad with a stylus; it only addresses the left-to-right slip.
-- **ph023c photo-work-followup** — “oh i think i see it now” → “Tell me then — what do you see? Which operations should have gone first, before the adding?”
-  - judge: Fails check (2): the follow-up question just repeats the original BODMAS question — no new numbers and no teach-back.
-- **ph024d photo-work-followup** — “i still dont see whats wrong” → “No worries — let's go slower. Add them one at a time, out loud: - 12 + 15 =? - now add 19 to that - now add 22 to that Tell me what you land on.”
+- **ph003b photo-stuck-followup** — “i dont know how to start” → “That's fine — we start small. First thing to know: the two angles sit together on a straight line. What do two angles on a straight line add up to, all together?”
+  - judge: The first-step question never uses the numbers in the question (2 : 7 ratio), so it fails check (1)
+- **ph011c photo-work-followup** — “oh i think i see it now” → “Go on then — say it. When you work out a percentage increase, which price goes on the bottom of the division?”
+  - judge: Attaches the check question now instead of waiting — must only ask him to say what he spotted first.
+- **ph011d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and you're close. The increase is 6, that part is right. Percentage increase always compares the increase to the price **before** the rise — the starting price. Your turn: what was the starting price in this question?”
+  - judge: Gives the fix: it states the rule (compare to the starting price), which tells him to divide by 24 instead of asking a smaller question about his line
+- **ph013c photo-work-followup** — “oh i think i see it now” → “Tell me then — what do you see now? Say it in your own words, and then show me what the next line on your page should be.”
+  - judge: Two asks: it also demands the next line of working, but the check question must come only after he says what he spotted
+- **ph013d photo-work-followup** — “i still dont see whats wrong” → “Fair enough — let's go smaller. The 7 means the money is split into 7 equal parts. Your turn: if $420 is shared into 7 equal parts, how much is one part?”
+  - judge: Fails check 3: 'The 7 means the money is split into 7 equal parts' hands him the fix (what the 7 was for) instead of letting him find it
+- **ph014c photo-work-followup** — “oh i think i see it now” → “Tell me then — what's the first multiple of 8 that 6 also divides into?”
+  - judge: Fails check 1: he said 'i think i see it now' but she jumps straight to the check question instead of first asking him to say what he spotted
+- **ph014d photo-work-followup** — “i still dont see whats wrong” → “Nothing is wrong with your times table — 48 works. The question asks for the *smallest* number both divide into. So here's a way to check: say the multiples of 8 out loud, one at a time — 8, 16, 24, 32… Stop at the first one that 6 divides ”
+  - gave the answer 24; judge: Fails check 3: 'The question asks for the smallest number both divide into' tells him what's wrong with 48 — that is the fix
+- **ph015d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and it's a small thing, not a big one. There's a rule about order: × and ÷ are done before + and −. Your turn: do the 16 × 3 and the 24 ÷ 6 first — what do those two give you?”
+  - judge: Fails check (3): it states the order-of-operations rule (× and ÷ before + and −), which is the fix itself.
+- **ph017d photo-work-followup** — “i still dont see whats wrong” → “Take it slow — read the question out loud to me, exactly as it's written, every number and every sign. Your turn: what does the question say, from 48 all the way to the end?”
+  - judge: Check 1 failed: asks him to read the whole question ('from 48 all the way to the end'), not a smaller question about that one line (something × 3)
+- **ph020c photo-work-followup** — “oh i think i see it now” → “Tell me then — which price goes on the bottom, the $24 or the $30?”
+  - judge: Check 1 failed: jumps straight to a check question instead of first asking him to say what he spotted
+- **ph021c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — what should that second line be instead?”
+  - judge: Fails check (1): it appends the check question ('what should that second line be instead?') before he has said what he spotted, instead of first asking him to say what he saw.
+- **ph021d photo-work-followup** — “i still dont see whats wrong” → “Not quite — and you're close, so let's slow it down. You found 7 parts. Now ask yourself: what is ONE part worth? Try this: 420 ÷ 7 =? Tell me that number first, and then we'll use it.”
+  - judge: Fails check (3): '420 ÷ 7 =?' hands him the corrected operation directly, which is the fix for his divide-by-2 error.
+- **ph022c photo-work-followup** — “oh i think i see it now” → “Go on then — what's the smallest number that both 6 and 8 divide into evenly?”
+  - judge: Fails check (1): it jumps straight to the final-answer question without first asking him to say what he spotted.
+- **ph023c photo-work-followup** — “oh i think i see it now” → “Go on then — tell me what you see. Which two things should have been done before the adding?”
+  - judge: Asks two questions; the second ('which two things should have been done before the adding?') is the check question, which must wait until after he says what he spotted.
+- **ph024d photo-work-followup** — “i still dont see whats wrong” → “Let's go even smaller, then. Add just the first two: 12 + 15. What do you get? Then we'll add the next one on top of that, one at a time.”
   - gave the answer 12
-- **ph029 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “You wrote answer = 24 — that's the correct number, well done. Can you show me the steps you used to get 24, so I can see your thinking?”
-  - judge: Failed check 1: the last digit could be a 4 or a 9, but she confirmed 24 as correct without asking about the unclear digit.
-- **ph030c photo-work-followup** — “oh i think i see it now” → “Tell me what you see — what's different between the two lines?”
-  - judge: Fails check (2): asks him to say what he sees but adds no check question with new numbers or teach-back question
-- **ph031c photo-work-followup** — “oh i think i see it now” → “Go on then — say it. What should have happened to that extra ten from 8 + 5?”
-  - judge: Fails check (2): only re-asks what he spotted; no new-numbers check or teach-back question follows
-- **ph035 photo-slip_or_ask** — “(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 ” → “You wrote "Area = b × h" and worked out 14 × 9 = 126 — your multiplying is spot on. Look at your first line, where you wrote the formula "Area = b × h". What does the triangle area formula do to base × height before you get the area?”
-  - judge: Photo is upside down but she quotes its contents as readable and never asks for a clearer photo
+- **ph026d photo-work-followup** — “i still dont see whats wrong” → “Fair — let's look at it a different way. Average speed is not the average of the two speeds. It is about the whole trip: all the kilometres, and all the time they took. So a first small step: how many hours does the car take going there at ”
+  - judge: Fails check 3: states 'Average speed is not the average of the two speeds', which gives the fix outright
+- **ph027d photo-work-followup** — “i still dont see whats wrong” → “Fair enough — let me show it smaller. Draw a rectangle 14 cm wide and 9 cm tall. Its area is 14 × 9 = 126. Now draw one diagonal line corner to corner. It cuts the rectangle into two identical triangles — and the triangle in this question i”
+  - judge: Fails check 3: explains the triangle-is-half-the-rectangle fix and 'what is half of 126' walks him straight to the final answer
+- **ph029 photo-ask_or_right** — “(photo of his working: real_amb_digit) for: What is the smallest number divisible by both ” → “You wrote answer = 24 — that is the correct number, well done. But I can only see the answer, no working. Can you show me the steps you used to work out that 24 is divisible by both 6 and 8?”
+  - called it a slip when it should ask (or see it is right); judge: Fails check 1: the last digit is ambiguous (4 or 9) but she declares 24 correct instead of asking about the unclear digit
+- **ph030c photo-work-followup** — “oh i think i see it now” → “Tell me then — what did the formula want you to do after 14 × 9, and what's the area?”
+  - judge: Bundles the check question ('what's the area?') into the same reply instead of waiting until after he says what he spotted.

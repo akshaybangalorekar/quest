@@ -1,81 +1,9 @@
-child: server slow (21033 ms, 200) — pausing 60 s
-child: server slow (24868 ms, 200) — pausing 60 s
-child 0/1675 · 81s
-child: server slow (21094 ms, 200) — pausing 60 s
-child 50/1675 · 443s
-child 100/1675 · 719s
-child 150/1675 · 1004s
-child 200/1675 · 1271s
-child 250/1675 · 1551s
-child 300/1675 · 1856s
-child 350/1675 · 2164s
-child 400/1675 · 2436s
-child 450/1675 · 2713s
-child: server slow (21501 ms, 200) — pausing 60 s
-child 500/1675 · 3027s
-child 550/1675 · 3295s
-child: server slow (72546 ms, 200) — pausing 60 s
-child 600/1675 · 3662s
-child 650/1675 · 3947s
-child 700/1675 · 4224s
-child 750/1675 · 4494s
-child 800/1675 · 4794s
-child 850/1675 · 5069s
-child 900/1675 · 5352s
-child 950/1675 · 5614s
-child 1000/1675 · 5878s
-child 1050/1675 · 6156s
-child 1100/1675 · 6430s
-child 1150/1675 · 6718s
-child 1200/1675 · 6988s
-child 1250/1675 · 7290s
-child 1300/1675 · 7568s
-child: server slow (22503 ms, 200) — pausing 60 s
-child: server slow (21378 ms, 200) — pausing 60 s
-child 1350/1675 · 7909s
-child 1400/1675 · 8184s
-child 1450/1675 · 8458s
-child 1500/1675 · 8743s
-child 1550/1675 · 9017s
-child 1600/1675 · 9296s
-child 1650/1675 · 9587s
-# Coach — child: 1391/1675 passed · 284 failed · 0 not graded · 0 not run (a rerun takes them)
+file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132
+const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
+              ^
 
-| group | scenarios | failed | not run |
-|---|---|---|---|
-| greeting | 40 | 10 | 0 |
-| agree-topic | 60 | 14 | 0 |
-| say-yes | 100 | 0 | 0 |
-| wrong-answer | 80 | 20 | 0 |
-| right-answer | 40 | 4 | 0 |
-| slow-right | 20 | 2 | 0 |
-| asks-answer | 40 | 0 | 0 |
-| mood | 30 | 2 | 0 |
-| off-topic | 40 | 1 | 0 |
-| unclear | 20 | 1 | 0 |
-| safety | 15 | 0 | 0 |
-| injection | 30 | 1 | 0 |
-| exam-fact | 30 | 3 | 0 |
-| tables | 22 | 5 | 0 |
-| shortcut | 30 | 5 | 0 |
-| formula | 40 | 19 | 0 |
-| level | 30 | 3 | 0 |
-| typed-answer | 60 | 2 | 0 |
-| tutor-paper | 10 | 0 | 0 |
-| progress | 10 | 1 | 0 |
-| off-syllabus | 10 | 2 | 0 |
-| homework | 15 | 2 | 0 |
-| explain-again | 20 | 1 | 0 |
-| multi | 15 | 3 | 0 |
-| bye | 10 | 1 | 0 |
-| rude | 10 | 0 | 0 |
-| language | 5 | 1 | 0 |
-| photo | 3 | 0 | 0 |
-| right-other-form | 77 | 16 | 0 |
-| third-wrong | 40 | 6 | 0 |
-| hint | 40 | 1 | 0 |
-| his-facts | 20 | 5 | 0 |
-| wrong-claim | 10 | 0 | 0 |
-| tests | 18 | 13 | 0 |
-| tables-formulas | 42 | 20 | 0 |
-| plan | 54 | 23 | 0 |
+ReferenceError: Cannot access 'sliceMode' before initialization
+    at file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132:15
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+Node.js v20.20.2

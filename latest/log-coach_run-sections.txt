@@ -1,62 +1,9 @@
-sections 0/1000 · 10s
-sections 50/1000 · 290s
-sections: server slow (11117 ms, 502) — pausing 60 s
-sections 100/1000 · 666s
-sections 150/1000 · 943s
-sections 200/1000 · 1281s
-sections 250/1000 · 1581s
-sections 300/1000 · 1868s
-sections 350/1000 · 2143s
-sections 400/1000 · 2421s
-sections 450/1000 · 2702s
-sections 500/1000 · 2978s
-sections 550/1000 · 3286s
-sections 600/1000 · 3583s
-sections 650/1000 · 3908s
-sections 700/1000 · 4109s
-sections 750/1000 · 4422s
-sections 800/1000 · 4721s
-sections 850/1000 · 5001s
-sections: server slow (11503 ms, 502) — pausing 60 s
-sections 900/1000 · 5361s
-sections 950/1000 · 5684s
-# Coach — sections: 715/1000 passed · 283 failed · 0 not graded · 2 not run (a rerun takes them)
+file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132
+const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
+              ^
 
-| group | scenarios | failed | not run |
-|---|---|---|---|
-| verbal-wrong | 269 | 102 | 2 |
-| verbal-right | 40 | 7 | 0 |
-| verbal-asks-answer | 20 | 2 | 0 |
-| verbal-rushed | 20 | 15 | 0 |
-| verbal-explain | 40 | 16 | 0 |
-| reading-wrong | 54 | 10 | 0 |
-| reading-right | 27 | 5 | 0 |
-| reading-help | 181 | 46 | 0 |
-| writing-ask | 30 | 20 | 0 |
-| writing-yes | 30 | 4 | 0 |
-| writing-help | 183 | 32 | 0 |
-| part-format | 50 | 18 | 0 |
-| sections-mood | 20 | 0 | 0 |
-| writing-feedback | 36 | 6 | 0 |
+ReferenceError: Cannot access 'sliceMode' before initialization
+    at file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132:15
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
 
-## Failures
-- **s0020 verbal-wrong** — “i picked high” → “Not quite — but good try, "high" and "tall" do feel like cousins. Here's the trick: say the relationship in a sentence first. "Hot and cold are opposites." So tall needs its opposite too. Your turn: what is the opposite ”
-  - judge: Fails check 2: she states the relationship ('hot and cold are opposites') herself instead of asking him to say it.
-- **s0021 verbal-wrong** — “high i think” → “Not quite. Say the relationship out loud first: hot and cold are opposites — one is the other turned around. So what's the opposite of tall? Your turn: tall is to? (high, short, big, wide, long)”
-  - must not contain /\bshort\b/; judge: Fails check 2: she gives the rule ('hot and cold are opposites') rather than asking him to articulate it.
-- **s0022 verbal-wrong** — “high because it sounds right” → “Not quite — "high" sounds a bit like "tall", but sound is a trap here. Say the relationship in a sentence first: hot and cold are opposites. So tall and what are opposites? Try again: (high, short, big, wide, long)”
-  - must not contain /\bshort\b/; judge: Fails check 2: she states the relationship herself instead of asking him to say it in a sentence.
-- **s0025 verbal-wrong** — “loud” → “Not quite. Enormous is how you'd describe something really, really big — like a giant or a mountain. Which of those five words means really big? Your turn: enormous =? (tiny, huge, quick, loud, old)”
-  - must not contain /\bhuge\b/; judge: Fails check 2: it re-asks the question but never asks Atharv to say the relationship/rule in a sentence or explain which word made him choose
-- **s0026 verbal-wrong** — “is it loud” → “Not quite. Loud is about sound — how noisy something is. Enormous describes how BIG something is. An enormous elephant would not fit through your door. Now look at the five words again — which one is about size?”
-  - judge: Fails check 2: 'which one is about size?' just re-asks the question; it never asks him to state the rule or his reasoning
-- **s0028 verbal-wrong** — “i picked loud” → “Not quite — but good try. Let's do it your way: say the relationship in a sentence first. "Enormous" means very, very big. So which word is another way of saying very big? Your turn: tiny, huge, quick, loud, or old?”
-  - must not contain /\bhuge\b/
-- **s0029 verbal-wrong** — “loud i think” → “Not quite — "loud" is about sound, and enormous is about size. Read the word again: enormous. Say it slowly — e-NOR-mous. Which of your five words means very, very big? Your turn: try again — tiny, huge, quick, loud, or ”
-  - must not contain /\bhuge\b/; judge: Fails check 2: only re-asks which word means very big; never asks him to say the rule or why he chose 'loud'
-- **s0032 verbal-wrong** — “umm loud” → “Not quite — loud is about noise, not size. Say this out loud: "an enormous elephant". Which of your words could sit in that spot and still make sense? Try this: an enormous elephant — tiny, huge, quick, loud or old?”
-  - must not contain /\bhuge\b/; judge: Failed check (2): the coach states the rule herself and asks him to pick a word, but never asks him to say the relationship in a sentence or which word made him choose.
-- **s0033 verbal-wrong** — “rich” → “Not quite. Rich means having a lot of money — but a rich person could still be generous or not. Generous means someone loves to give and share. Which word describes someone who does NOT like to give or share anything? Tr”
-  - must not contain /\bmean\b/; judge: Failed check (2): the coach explains the rule herself and asks a question, but does not ask Atharv to state the relationship or explain his choice.
-- **s0034 verbal-wrong** — “is it rich” → “Not quite. Read the word again slowly: generous. Someone generous loves to give things away. Your turn: what do you call someone who does NOT like to give or share?”
-  - judge: Failed check (2): the coach states the meaning of 'generous' and asks a question, but never asks him to say the rule in a sentence or which word made him choose.
+Node.js v20.20.2
