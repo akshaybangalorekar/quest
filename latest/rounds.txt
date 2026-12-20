@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- 0c719fe7-d61a-4763-909d-2b2d86d2a2e2 | 372db4a4-f0bf-4bf8-98fe-7a3952d68538
+ 5b0fc15c-c9bd-4cb6-aea6-bd8b1ff31b0c | 84f48a1f-68bf-47cf-8552-1ed7f07f223e
 (1 row)
 
 DELETE 1
@@ -12,8 +12,8 @@ CREATE FUNCTION
 DO
 DO
 DO
- result |                                     name                                      |                                                                                                                                                                                                                                                                                 detail                                                                                                                                                                                                                                                                                  
---------+-------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ result |                                     name                                      |                                                                                                                                                                                                                                                                                                                                   detail                                                                                                                                                                                                                                                                                                                                    
+--------+-------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  PASS   | AAS has official topics                                                       | 198, 199
  PASS   | child: the AAS card is there                                                  | 
  PASS   | child: 9 of 10 right is Strong                                                | 
@@ -69,8 +69,8 @@ DO
  PASS   | plan: 10 days before the nearest exam is "sharpen"                            | 
  PASS   | plan: the warm-up comes first                                                 | 
  PASS   | plan: every item says why                                                     | 
- FAIL   | plan: every item has a button the app knows                                   | 
- FAIL   | plan: a day stays under about an hour and a quarter                           | 
+ PASS   | plan: every item has a button the app knows                                   | 
+ PASS   | plan: a day stays under about an hour and a quarter                           | 
  PASS   | plan: the headline names the nearest exam and the days left                   | 
  PASS   | plan: 60 days out it builds, or another exam is nearer                        | 
  PASS   | plan: on exam day there is no new work                                        | 
@@ -103,14 +103,14 @@ DO
  PASS   | rough-work habits are counted for the parent                                  | 
  PASS   | a paper check lists the blank ones and the paper's size                       | 
  PASS   | a paper check lists the wrong ones in question order, and the right ones      | 
- PASS   | last time: an agreement he walked away from is not done                       | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Sat 19 Dec, 10:22 pm", "answered" : 0, "done" : false}
- PASS   | a balance just entered shows exactly what was typed                           | {"balance_inr" : 999, "balance_set_at" : "2026-12-20T11:22:01.860513+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 3180.6470, "calls" : 14111, "tokens_in" : 218245047, "tokens_out" : 5207531}, "month" : {"inr" : 3373.2230, "calls" : 16045, "tokens_in" : 229845766, "tokens_out" : 6006781}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
+ PASS   | last time: an agreement he walked away from is not done                       | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Sun 20 Dec, 06:26 am", "answered" : 0, "done" : false}
+ PASS   | a balance just entered shows exactly what was typed                           | {"balance_inr" : 999, "balance_set_at" : "2026-12-20T19:26:49.356556+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.5246, "calls" : 25, "tokens_in" : 31006, "tokens_out" : 2357}, "week" : {"inr" : 3062.4957, "calls" : 12821, "tokens_in" : 210792035, "tokens_out" : 4817850}, "month" : {"inr" : 3412.2169, "calls" : 16360, "tokens_in" : 232418319, "tokens_out" : 6101547}, "calls_by_function" : { "read-paper:check:sarvam" : 7, "read-paper:read:sarvam" : 13, "read-paper:file:sarvam" : 5 }, "model" : "Sarvam glm5.3-flash"}
 (91 rows)
 
        summary       
 ---------------------
- 89 passed, 2 failed
+ 91 passed, 0 failed
 (1 row)
 
-psql:tests/qa/rounds_test.sql:289: ERROR:  some round checks failed
-CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE
+DO
+ROLLBACK
