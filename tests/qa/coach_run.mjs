@@ -24,10 +24,10 @@ if (limit) list = list.slice(0, limit);
 let facts = "", factMap = {};
 if (who === "parent") {
   // the judge gets exactly what Ananya gets: the same reads, the same names, Melbourne dates
-  const [counts, board, papers, review, formats, hard] = await Promise.all([
+  const [counts, board, papers, review, formats, hard, checks] = await Promise.all([
     rpc("exam_counts", {}, token), rpc("exam_board", {}, token), rpc("papers_list", {}, token),
     rpc("ambiguous_questions", { p_limit: 40 }, token), rpc("exam_format_lines", { p_family: null }, token),
-    rpc("hard_list", { p_limit: 10 }, token)]);
+    rpc("hard_list", { p_limit: 10 }, token), rpc("paper_check_view", {}, token)]);
   const melb = (d) => d ? new Date(d).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", day: "numeric", month: "short", year: "numeric" }) : "no date";
   const L = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
   const b = board.data ?? {};
@@ -36,12 +36,14 @@ if (who === "parent") {
     (x.topics ?? []).map((t) => `${t.title} ${L[t.label]}${t.tried ? ` ${t.right}/${t.tried}` : ""}`).join(", ")).join("\n");
   const cnt = (counts.data ?? []).map((r) => `${r.exam}: ${r.total} questions, ${r.ready} ready, ${r.attempted ?? 0} attempted`).join("; ");
   const files = (papers.data ?? []).filter((p) => p.role !== "answers").map((p) =>
-    `"${p.title}" (${p.exam}) ${p.official ? "OFFICIAL" : "not official"}, ${p.key_title ? "with answer key" : "no key"}, ${p.questions} q, ${p.ready} ready, ${p.to_review} to review, uploaded ${melb(p.uploaded_at)}`).join("; ");
+    `"${p.title}" (${p.exam}) ${p.by_child ? "uploaded by Atharv" : "uploaded by a parent"}, ${p.official ? "OFFICIAL" : "not official"}, ${p.key_title ? "with answer key" : "no key"}, ${p.questions} q, ${p.ready} ready, ${p.to_review} to review, uploaded ${melb(p.uploaded_at)}`).join("; ");
   const rev = (review.data ?? []).map((q) => `[${q.exam} ${q.source_ref}] ${String(q.why ?? "").slice(0, 80)}`).join("; ");
   facts = `SCREENS: Today · Exams (exam cards, then review, files, websites) · Settings (AI balance, passwords, start a new round, what runs by itself, what Ananya is told, app)\n` +
     `PARENTS: Pooja and Akshay\nLAST 7 DAYS: ${b.week?.answered ?? 0} answered, ${b.week?.right_pct ?? "—"}% right; today ${b.today?.answered ?? 0} answered, ${b.today?.right ?? 0} right; streak ${b.streak ?? 0}\n` +
     `EXAMS AND HIS TOPICS (Strong = 8+ of last 10 right):\n${exams}\nQUESTIONS IN THE BANK: ${cnt}\nFILES: ${files || "none"}\n` +
     `REVIEW (${(review.data ?? []).length}): ${rev || "none"}\nWHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard.data ?? []).slice(0, 800)}\n` +
+    `PAPERS HE SENT IN FOR MARKING (last 2 days): ${(checks.data ?? []).map((c) => `${c.title} (${c.at}): ${c.total} answered${c.paper_total ? ` of ${c.paper_total}` : ""}, ${c.right} right, ${(c.blank ?? []).length} left blank`).join("; ") || "none"}\n` +
+    `HOW A PARENT DOES THINGS: exam date — Exams → the card → tap the date; reset — Settings → Start a new round (one exam or all; nothing deleted; undo within 7 days); remove questions — Exams → review list → drop, or delete a file; passwords — Settings.\n` +
     `HER RULES she may quote: a mock needs 30+ ready questions for that exam; dates are changed by the parent on the Exams tab (tap the date); she cannot change dates, delete or upload herself.\n` +
     `FORMATS (from the official sites; "estimate" means not published):\n${String(formats.data ?? "")}`;
   for (const r of counts.data ?? []) factMap[`count:${String(r.exam).toLowerCase()}`] = r;
