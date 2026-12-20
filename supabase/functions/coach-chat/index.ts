@@ -15,7 +15,7 @@ import { buildEnvelope, checkReply } from "./_shared/coach.ts";
 import { COACH_NAME, PERSONA_CHILD, PERSONA_PARENT, MANUAL, SHAPE } from "./_shared/ananya.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 
 const MODEL = "glm5.3-flash";
 
@@ -206,7 +206,7 @@ function looseParseRaw(raw: string): Record<string, any> {
   return { say: salvage.startsWith("{") ? "" : salvage };
 }
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {

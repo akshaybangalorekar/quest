@@ -25,6 +25,10 @@ env:
   APP_URL: https://akshaybangalorekar.github.io/quest/
   QA_OUT: qa-out
   QA_FILES: qa-files
+  # tests run on the FREE AI (Gemini, by test-account email — see _shared/llm.ts): slow and steady, one at a time,
+  # inside its per-minute limit. Atharv's real use is unchanged (Sarvam).
+  QA_PAR: "1"
+  QA_DELAY_MS: "4500"
 
 jobs:
   run:

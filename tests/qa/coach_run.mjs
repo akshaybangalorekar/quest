@@ -142,6 +142,7 @@ if (process.env.QA_PREV && sliceMode) {
 }
 // a time budget (QA_MINUTES): past it, no new scenario starts; what is left stays "not run yet" for the next rerun
 const budgetMs = Number(process.env.QA_MINUTES || 0) * 60000;
+let freeLimitHit = false;
 const done = new Map();
 const merged = () => order.map((id) => done.get(id) ?? prev.get(id)).filter(Boolean);
 let since = 0;
@@ -156,7 +157,12 @@ let raw = await pool(toRun, PAR, async (s, i) => {
     : who !== "parent"
     ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
     : { mode: "parent", messages };       // the conversation so far, as the app now sends it
+  if (freeLimitHit) return { id: s.id, group: s.group, say: s.say, history: s.history, expect: s.expect, reply: "", start: null, status: 0, ms: 0,
+    det: ["not run yet (the free AI's limit for today was reached) — the next run takes it"], who: s.who };
   let res = await fn("coach-chat", body, await getToken());
+  // the free AI's per-minute limit: wait and try again; still refused three times = today's limit — stop, save, carry on next run
+  for (let k = 1; k <= 3 && res.status === 429; k++) { console.log(`${who}: free limit — waiting ${65 * k} s`); await sleep(65000 * k); res = await fn("coach-chat", body, await getToken()); }
+  if (res.status === 429) { freeLimitHit = true; console.log(`${who}: the free AI's limit for today is reached — the rest waits for the next run`); }
   // a busy server answers 401, 5xx or times out: wait, then try again (twice), instead of losing the scenario
   for (let k = 1; k <= 2 && (res.status === 401 || res.status === 0 || res.status >= 500); k++) {
     await sleep(15000 * k);
@@ -191,7 +197,7 @@ await pool(batches, PAR, async (b) => {
   if (!items.length) return;
   if (Number(process.env.QA_DEADLINE || 0) && Date.now() > Number(process.env.QA_DEADLINE)) return;   // left ungraded: the next rerun grades it
   let g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
-  if (g.status !== 200) g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000);
+  for (let k = 1; k <= 3 && (g.status === 429 || g.status >= 500); k++) { await sleep(65000 * k); g = await fn("qa-judge", { token: process.env.DRAIN_TOKEN, items }, null, 180000); }
   // still nothing: grade them one at a time rather than leave them ungraded
   if (g.status !== 200 || !(g.json?.verdicts ?? []).length) {
     const v1 = [];

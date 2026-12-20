@@ -12,7 +12,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 import { checkQuestion, reviewQuestion } from "./_shared/quality.ts";
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
@@ -160,7 +160,7 @@ const CHECK = `You check a drawing against the question it belongs to. Answer on
 every element the question names and nothing false; NO if a label is missing, a number is wrong, a shape
 is not what the question says, or a length or angle is clearly out of proportion. Be strict.`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {

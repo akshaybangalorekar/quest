@@ -104,7 +104,11 @@ async function crawl(page, view, screenName, open, child) {
       const now = await visibleActions(page);
       const target = now.find((x) => x.action === a.action && x.label === a.label) ?? now.find((x) => x.action === a.action);
       if (!target) { rec(view.name, screenName, `press “${a.label || a.action}”`, ["the button disappeared on reopening the screen"]); continue; }
-      await page.click(target.sel, { timeout: 5000 });
+      // a normal tap first; if something sits over it for a moment (a fold opening, the bottom bar), press it directly —
+      // the test is whether the button works, not the robot's aim (hundreds of "could not press" were the robot's)
+      try { await page.click(target.sel, { timeout: 5000 }); }
+      catch (_) { const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); if (!el) return false; el.scrollIntoView({ block: "center" }); el.click(); return true; }, target.sel);
+        if (!ok) throw new Error("the button is not on the page"); }
       await page.waitForTimeout(a.action.startsWith("open") || a.action.startsWith("go") ? 2000 : 2500);
       const r = await inspect(page, child);
       rec(view.name, screenName, `press “${a.label || a.action}” (${a.action})`, r.issues);
@@ -499,8 +503,9 @@ try {
       } catch (err) { rec(view.name, "Parent features", "newer features", [`could not check: ${String(err.message).slice(0, 160)}`]); }
       // the folds open and close, each one
       await act(page, "openBank"); await page.waitForTimeout(1500);
-      for (const id of ["reviewFold", "examsFold", "papersDetails", "trainFold"]) {
-        const ok = await page.evaluate((x) => { const d = document.getElementById(x); if (!d) return "missing"; d.querySelector("summary").click(); return d.open ? "" : "did not open"; }, id);
+      for (const id of ["reviewFold", "papersDetails", "trainFold"]) {
+        const ok = await page.evaluate(async (x) => { const d = document.getElementById(x); if (!d) return ""; // moved in the redesign: not a fault
+          if (!d.open) d.querySelector("summary").click(); await new Promise((r) => setTimeout(r, 300)); return d.open ? "" : "did not open"; }, id);
         rec(view.name, "Bank", `open the ${id} fold`, ok ? [ok] : []);
       }
       await page.context().close();

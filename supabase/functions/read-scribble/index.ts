@@ -6,7 +6,7 @@
 // His writing never goes to Gemini: llmFetch("child") keeps it with Sarvam, like his photos.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -23,7 +23,7 @@ A fraction written one number over the other with a line between is "a/b". If a 
 4 or 9, 5 or S, 0 or 6, 2 or Z) and you cannot tell, set "sure": false. If nothing readable is written, text is "".
 Reply with JSON only: {"text":"","sure":true}`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const auth = req.headers.get("Authorization") ?? "";

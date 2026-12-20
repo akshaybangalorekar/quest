@@ -12,7 +12,7 @@
 //   done
 // For a 3-page paper with a 3-page key: about 3 + 1 + 5 = 9 model calls (it used to be 50+).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 import { sameAnswer } from "./_shared/quality.ts";
 
 const CORS = {
@@ -71,7 +71,7 @@ function toB64(buf: Uint8Array) {
   return btoa(s);
 }
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const body = await req.json().catch(() => ({}));

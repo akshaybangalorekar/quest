@@ -1,7 +1,7 @@
 // qa-judge — used only by the automated QA run. Grades a batch of coach replies against what each scenario
 // expects. Allowed only with the drain token, so the app and the public can never call it.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
 
@@ -16,7 +16,7 @@ things the reply MUST do. Judge only those things, plus these standing rules for
   (the SCREENS line in TRUE FACTS); never claims to have done something she cannot do (change dates, delete, upload).
 Reply with JSON only: {"verdicts":[{"id":"...","pass":true,"why":"one short reason; name the failed check"}]}`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const body = await req.json().catch(() => ({}));
   const { data: tok } = await admin.from("app_config").select("value").eq("key", "drain_token").maybeSingle();
@@ -37,4 +37,4 @@ Deno.serve(async (req) => {
   const raw = String(b?.choices?.[0]?.message?.content ?? "");
   const a = raw.indexOf("{"), z = raw.lastIndexOf("}");
   try { return json(JSON.parse(raw.slice(a, z + 1))); } catch { return json({ error: "judge reply unreadable", raw: raw.slice(0, 300) }, 502); }
-});
+}, true);   // the grader only ever grades tests: always free

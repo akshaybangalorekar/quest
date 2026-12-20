@@ -23,6 +23,28 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+// FREE TEST MODE: a request from a quality-run test account (…@quest.test) — or the test grader — uses only the free
+// providers (Gemini, then Groq). Nothing is spent, nothing is recorded as spend, and a free limit never stops the app
+// for Atharv. Test accounts hold made-up data only (in tests the test parent looks after the test child), so the
+// "never Gemini" rule for Atharv's own data is kept. Real use is unchanged.
+// (if the runtime lacks AsyncLocalStorage, free mode is simply off: every call is a normal one — never a crash)
+const ALS: any = (await import("node:async_hooks").catch(() => null as any))?.AsyncLocalStorage;
+const scope: any = ALS ? new ALS() : { run: (_: unknown, f: () => unknown) => f(), getStore: () => undefined };
+function emailInToken(req: Request): string {
+  try {
+    const t = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").split(".")[1] ?? "";
+    return String(JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(t.length / 4) * 4, "="))).email ?? "");
+  } catch { return ""; }
+}
+export function isTestRequest(req: Request): boolean {
+  return /@quest\.test$/i.test(emailInToken(req));
+}
+/* Deno.serve, with free test mode decided per request (forceFree: the test grader, which only ever grades tests) */
+export function serveQuest(handler: (req: Request) => Response | Promise<Response>, forceFree = false) {
+  Deno.serve((req) => scope.run({ free: forceFree || isTestRequest(req) }, () => handler(req)));
+}
+export const freeMode = () => scope.getStore()?.free === true;
+
 export type Purpose = "child" | "vision" | "text";
 
 type Provider = { name: string; url: string; key: string | undefined; model: string; vision: boolean; kind?: "anthropic" | "sarvam" };
@@ -33,7 +55,7 @@ const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 // so the usage ledger says "coach-chat:child:sarvam" rather than one anonymous label
 const FN_NAME = (import.meta.url.match(/functions\/([^/]+)\/_shared\//)?.[1]) ?? "app";
 
-function providers(purpose: Purpose, hasImage: boolean): Provider[] {
+function providers(purpose: Purpose, hasImage: boolean, free = false): Provider[] {
   const groqText: Provider = { name: "groq", url: "https://api.groq.com/openai/v1/chat/completions",
     key: env("GROQ_API_KEY"), model: env("GROQ_TEXT_MODEL", "openai/gpt-oss-120b"), vision: false };
   const groqText2: Provider = { ...groqText, name: "groq-2", model: env("GROQ_TEXT_MODEL_2", "openai/gpt-oss-20b") };
@@ -51,7 +73,10 @@ function providers(purpose: Purpose, hasImage: boolean): Provider[] {
   const claudeText = claude("claude", env("CLAUDE_TEXT_MODEL", "claude-haiku-5-5"));
 
   let list: Provider[];
-  if (purpose === "child") list = hasImage ? [claudeChild, sarvam, groqVision] : [claudeChild, sarvam, groqText, groqText2];
+  // tests: free providers only — Gemini first (large requests), then Groq; never a paid one
+  const geminiTest: Provider = { ...gemini, name: "gemini-test", model: env("GEMINI_TEST_MODEL", "gemini-flash-lite-latest") };
+  if (free) list = hasImage ? [geminiTest, groqVision] : [geminiTest, groqText, groqText2];
+  else if (purpose === "child") list = hasImage ? [claudeChild, sarvam, groqVision] : [claudeChild, sarvam, groqText, groqText2];
   else if (purpose === "vision" || hasImage) list = [claudeVision, sarvam, gemini, groqVision];
   else list = [claudeText, sarvam, groqText, gemini, groqText2];
   return list.filter((p) => !!p.key && (!hasImage || p.vision));
@@ -140,8 +165,10 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
   let req: any;
   try { req = JSON.parse(init.body); } catch { return new Response("bad request body", { status: 400 }); }
   const messages = req?.messages ?? [];
-  const list = providers(purpose, hasImageIn(messages));
+  const free = freeMode();
+  const list = providers(purpose, hasImageIn(messages), free);
   if (!list.length) {
+    if (free) return new Response(JSON.stringify({ error: "no free AI key (GEMINI_API_KEY / GROQ_API_KEY) for tests" }), { status: 503 });
     await flagStopped("no AI key is set for this kind of call");
     return new Response(JSON.stringify({ error: "no provider configured" }), { status: 503 });
   }
@@ -184,7 +211,7 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
       const b = isClaude ? fromClaude(await r.json()) : await r.json();
       const out = String(b?.choices?.[0]?.message?.content ?? "").trim();
       if (!out) { lastText = `${p.name}: empty reply`; continue; }
-      await record(`${fn}:${p.name}`, body, out, b?.usage);
+      if (!free) await record(`${fn}:${p.name}`, body, out, b?.usage);   // free test calls cost nothing: not spend
       return new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
     }
     lastText = `${p.name} ${r.status}: ${(await r.text()).slice(0, 200)}`;
@@ -194,6 +221,8 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
   }
 
   if (limited + keyBad === list.length) {
+    // a free test limit must never stop the app for Atharv
+    if (free) return new Response(JSON.stringify({ error: "free limit reached", detail: lastText }), { status: 429 });
     await flagStopped(keyBad ? "an AI key was refused — check it in Supabase secrets" : "the AI limit or credit is used up for now");
     return new Response(JSON.stringify({ error: "all providers refused", detail: lastText }), { status: 429 });
   }

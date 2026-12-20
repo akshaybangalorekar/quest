@@ -7,8 +7,9 @@ insert into exam_calendar (student_id, exam, sits_on, date_status, target, note)
 -- the test child has already done his check-in, so the scenarios meet the everyday coach (not the first-day placement)
 insert into exam_mocks (student_id, kind, scope, total, pass_bar, started_at, submitted_at)
 values (:'child', 'placement', 'all', 10, 0, now() - interval '1 day', now() - interval '1 day');
-insert into guardians (parent_id, student_id)
-  select :'parent', p.student_id from profiles p where p.name not like 'QA%' and p.student_id in (select student_id from guardians) limit 1;
+-- the test parent looks after the TEST child (made-up data only): tests use the free AI (Gemini), and Atharv's own
+-- data never goes there (Pooja's rule, 20 Dec)
+insert into guardians (parent_id, student_id) values (:'parent', :'child') on conflict do nothing;
 -- the AI limits are lifted for the run; the old values are kept to put back
 create table if not exists public.qa_saved_limits (key text primary key, value text);
 alter table public.qa_saved_limits enable row level security;

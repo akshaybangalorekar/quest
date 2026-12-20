@@ -10,7 +10,7 @@
 // counted and a parent can see his page for it; the paper is kept in paper_checks for Ananya to go through.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const CORS = {
@@ -48,7 +48,7 @@ const REVIEW_WRONG = `An 11-year-old got these questions wrong on a paper (his a
 without giving the right answer. VOICE for look_at and probe: given below. Reply with JSON only:
 {"items":[{"n":"","slip_kind":"3–6 words","slip_family":"one of ${FAMILIES.join(" | ")}","look_at":"where to look — never the fix or the number","probe":"ONE question","fix":"one sentence, coach only","check_question":"similar, new numbers"}]}`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const auth = req.headers.get("Authorization") ?? "";

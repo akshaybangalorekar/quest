@@ -15,7 +15,7 @@
 // Nothing here is a mark, and the final answer is never sent to him.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const CORS = {
@@ -79,7 +79,7 @@ Reply with JSON only:
 {"found":"","ask":"","whats_right":"","look_at":"","probe":"","slip_kind":"","slip_family":"","fix":"","check_question":"","teachback":"","unreadable":false}
 When "ask" is set, leave look_at, probe and slip_kind empty: nothing is judged until he answers.`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const auth = req.headers.get("Authorization") ?? "";

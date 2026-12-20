@@ -12,7 +12,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, serveQuest } from "./_shared/llm.ts";
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const MODEL = "glm5.3-flash";
@@ -45,7 +45,7 @@ Reply with JSON only:
 Set "confident" to false if the photograph is too unclear to be sure, or if the answer needs a
 diagram you cannot see. Never invent a question that is not there.`;
 
-Deno.serve(async (req) => {
+serveQuest(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {
