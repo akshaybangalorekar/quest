@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.125.3";
+import * as data from "./data.js?v=3.126.1";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.125.3";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.1";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -463,7 +463,7 @@ function saveSession() {
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify({
       at: Date.now(), chapter: S.chapter, workMode: S.workMode, si: S.si,
-      script: S.script, chat: S.chat.slice(-40), track: S.track,
+      script: S.script, chat: S.chat.slice(-40), track: S.track, title: S.chapterTitle ?? "",
       done: S.si >= S.script.length,
     }));
   } catch (_) {}
@@ -1040,7 +1040,7 @@ async function askCoachWhatNow() {
     return;
   }
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = S.preview ? `${COACH} talks with him from his login` : half ? "Resume where you left off →" : `Talk to ${COACH} →`;
+  go.textContent = S.preview ? `${COACH} talks with him from his login` : half ? `Talk to ${COACH} — we left something half-way →` : `Talk to ${COACH} →`;
   go.disabled = !!S.preview;
   go.dataset.mode = half ? "resume" : "talk";
 }
@@ -2503,7 +2503,10 @@ function paintNextMenu() {
       ${it.why ? `<div class="nwhy">${esc(it.why)}</div>` : ""}</div></div>`;
   }).join("");
   const extra = (S.menuActions ?? []).join("");
-  m.innerHTML = `<div class="nhead">Today’s plan</div>${nowRow}${rows || `<div class="sub">Nothing planned today.</div>`}
+  const pend = S.pendingResume ? pendingFacts(S.pendingResume) : null;
+  const pendRow = pend ? `<div class="nstep isNow"><span class="ndot n-now">↺</span><div><b>${esc(pend.name)}</b>
+      <span class="sub">· from last time · question ${pend.at} of ${pend.qs}</span><div class="nwhy">left half-way last time — first, before today's plan</div></div></div>` : "";
+  m.innerHTML = `<div class="nhead">Today’s plan</div>${pendRow}${nowRow}${rows || `<div class="sub">Nothing planned today.</div>`}
     <div class="sub" style="margin-top:8px">Want to change the order? Just tell ${COACH}.</div>
     ${extra ? `<div class="nextExtra">${extra}</div>` : ""}`;
 }
@@ -3090,11 +3093,11 @@ async function bootInner() {
   // and he still gets a screen to look at
   if (ctx?.placement_due) { clearSession(); goLanding(); return; }
 
-  if (restorableSession()) {
-    bubble("coach", "You stopped partway last time — tap Resume and we will carry on from where you were.");
-    resumeSession();
-    return;
-  }
+  // a page reload in the middle of working (under 20 minutes) carries straight on; after a real break he lands on
+  // Home, and when he talks to Ananya she says what is pending before anything resumes (never silently)
+  const st0 = restorableSession();
+  if (st0 && !st0.done && Date.now() - (st0.at ?? 0) < 20 * 60 * 1000) { resumeSession(); return; }
+  if (st0 && !st0.done) { goLanding(); return; }
 
   if (route && route.view === "chapter" && route.chapter) {
     S.restoring = true;
@@ -4374,6 +4377,8 @@ async function loadChat(boxId, parentSide) {
   if (!box) return;
   const { data } = await sb.rpc("truth");
   const history = (parentSide ? data?.parent_chat : data?.chat) ?? [];
+  // the parent's conversation goes with every question, so she continues it instead of starting over each time
+  if (parentSide) S.pHist = history.slice(-10).map((m) => ({ role: m.role === "atharv" ? "atharv" : "coach", content: String(m.body ?? "") }));
   box.innerHTML = "";
   if (!history.length) {
     const hello = parentSide
@@ -4437,15 +4442,17 @@ function showMistakePhotos(el) {
 async function askParent(text) {
   keepChat("atharv", text, "parent");
   pBubble("think", "…");
+  S.pHist = [...(S.pHist ?? []), { role: "atharv", content: text }].slice(-12);
   const { data, error } = await sb.functions.invoke("coach-chat", {
     body: {
       mode: "parent",
-      messages: [{ role: "atharv", content: text }],
+      messages: S.pHist.slice(-10),
       note: `${text}\n\n(Continue our conversation. Do not greet me as a stranger.)`,
     },
   });
   document.querySelector("#pchatWrap .msg.think")?.remove();
   const said = data?.reply ?? data?.say ?? "";
+  if (said) S.pHist = [...S.pHist, { role: "coach", content: said }].slice(-12);
   if (said) keepChat("coach", said, "parent");
   if (error || data?.error) { pBubble("coach", "I could not reach the coach. Try again in a moment."); return; }
   pBubble("coach", said || "I could not reach the coach. Try again in a moment.");
@@ -4542,16 +4549,16 @@ function goHome() {
 }
 
 /* picking up exactly where he stopped */
-function resumeSession() {
+function resumeSession(keepScreen) {
   const st = restorableSession();
   if (!st) return false;
   S.restoring = true;
   S.track = st.track ?? S.track;
-  S.chapter = st.chapter; S.workMode = st.workMode ?? "quest";
-  S.script = st.script; S.si = st.si ?? 0; S.chat = st.chat ?? [];
-  $("chatWrap").innerHTML = "";
+  S.chapter = st.chapter; S.workMode = st.workMode ?? "quest"; S.chapterTitle = st.title ?? S.chapterTitle ?? "";
+  S.script = st.script; S.si = st.si ?? 0;
   show("session");
-  S.chat.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.text));
+  // from the opening conversation (she has just said "let's finish it first"): keep what is on screen
+  if (!keepScreen) { S.chat = st.chat ?? []; $("chatWrap").innerHTML = ""; S.chat.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.text)); }
   if (S.si < S.script.length) {
     const step = S.script[S.si];
     if (step.type === "example") showExample(step.data); else showQuestion(step.data);
@@ -4560,7 +4567,8 @@ function resumeSession() {
   }
   S.restoring = false;
   // a resumed chapter keeps its clock: it was already running when he left
-  if (S.script?.length) startBudget(S.sitting?.minutes ?? 60);
+  if (S.script?.length) startBudget(planMinutesLeft());
+  paintDoing();
   return true;
 }
 
@@ -4610,7 +4618,11 @@ async function checkReset() {
 
 function runCoachPlan() {
   if (S.openPaper) { S.openPaper = null; return resumePaper(); }   // a stopped paper comes first
-  if (restorableSession()) return resumeSession();     // never throw away a half-finished session
+  // a half-finished session is never thrown away — and never resumed silently: she says it is pending, then it
+  // resumes when he agrees (or after a paper or doubt he raises first). It also heads What's next as "from last time".
+  const half = restorableSession();
+  S.pendingResume = half && !half.done && (half.si ?? 0) < (half.script?.length ?? 0) ? half : null;
+  if (S.pendingResume) { S.planAction = null; return startSession(); }
   const p = S.planAction;
   // from Home the conversation is about everything: no exam or topic left over from an earlier screen
   if (!p) { S.track = null; S.chapter = null; S.chapterTitle = ""; return startSession(); }   // the conversation decides what today is
@@ -4837,8 +4849,43 @@ async function openChapter(n) {
 
 /* straight into the questions: the coach reads the results afterwards */
 /* the clock the teacher sets for the session */
+/* minutes left today: the plan's unfinished items (and anything left from last time), not a fixed hour */
+function planMinutesLeft() {
+  const plan = (S.todayPlan?.items ?? []).filter((x) => !x.finished).reduce((t, x) => t + (Number(x.minutes) || 0), 0);
+  const pend = S.pendingResume ? Math.round(pendingFacts(S.pendingResume).left * 1.5) : 0;
+  const m = plan + pend;
+  return m > 0 ? Math.min(120, Math.max(15, m)) : (S.sitting?.minutes ?? 60);
+}
+/* how the sitting went, including his pace against each question's aim (session_summary) */
+async function sittingSummary(kind) {
+  const since = new Date(S.sitStart ?? Date.now() - 3600000).toISOString();
+  const { data: sm } = await sb.rpc("session_summary", { p_since: since });
+  if (!sm || !sm.answered) return false;
+  const mm = (x) => `${Math.floor((x ?? 0) / 60)}:${String(Math.round(x ?? 0) % 60).padStart(2, "0")}`;
+  const box = document.createElement("div");
+  box.className = "msg coach cardMsg";
+  box.innerHTML = `<div class="paperCard"><div class="pcHead"><b>${kind === "wrap" ? "So far today" : "Today"}</b></div>
+    <div class="pcScore"><span class="pcBig">${sm.right}</span><span> right of ${sm.answered} · about ${sm.minutes} min of work</span></div>
+    <div class="pcK">Your pace</div>
+    <div class="pcG"><span class="pcGT">Average per question</span><span>${mm(sm.avg_secs)} — aim ${mm(sm.avg_aim)} · <b>${esc(sm.pace)}</b></span></div>
+    <div class="pcG"><span class="pcGT">Within the aim</span><span>${sm.within_aim}</span></div>
+    <div class="pcG"><span class="pcGT">Over the aim</span><span>${sm.over_aim}${sm.way_over ? ` · ${sm.way_over} over twice the aim` : ""}</span></div>
+    ${sm.rushed ? `<div class="pcG"><span class="pcGT">Too quick to have read it</span><span>${sm.rushed} (under 20 s, and wrong)</span></div>` : ""}
+    ${(sm.topics ?? []).length > 1 ? `<div class="pcK">Topics</div>${sm.topics.map((t) => `<div class="pcG"><span class="pcGT">${esc(t.title)}</span><span>${t.right} of ${t.answered} right</span></div>`).join("")}` : ""}</div>`;
+  $("chatWrap").appendChild(box); stickBottom();
+  const note = kind === "wrap"
+    ? `About 5 minutes are left today. In two short lines: say so, tell him to finish the question he is on (nothing new now), and say one true thing about his pace from these numbers: ${JSON.stringify(sm)}.`
+    : `${kind === "pause" ? "He paused." : "Today's time is up."} In three short lines, from these numbers: one specific thing that went well, one line on his pace (${sm.pace}; ${sm.within_aim} within the aim, ${sm.over_aim + sm.way_over} over it${sm.rushed ? `, ${sm.rushed} too quick to have read the question` : ""}) and what it means he should do next time, and what is left for next time (it will be first on the plan). Numbers: ${JSON.stringify(sm)}.`;
+  const reply = await callCoach({ mode: "reply", note });
+  S.coachStart = null;
+  if (reply) { bubble("coach", reply, replySpoken); S.chat.push({ role: "coach", text: reply }); }
+  return true;
+}
+
 function startBudget(mins) {
   clearInterval(S.budgetTimer);
+  S.sitStart = S.sitStart && Date.now() - S.sitStart < 6 * 3600000 ? S.sitStart : Date.now();
+  S.wrapSaid = false;
   const total = Math.max(5, Number(mins) || 30) * 60;
   let left = total;
   const bar = $("budgetBar");
@@ -4852,9 +4899,10 @@ function startBudget(mins) {
     const m = Math.floor(left / 60), sec = left % 60;
     $("budgetClock").textContent = `${m}:${String(sec).padStart(2, "0")}`;
     bar.classList.toggle("low", left <= 300);
+    if (left === 300 && !S.wrapSaid) { S.wrapSaid = true; sittingSummary("wrap"); }
     if (left <= 0) {
       clearInterval(S.budgetTimer);
-      bubble("coach", "Time is up for today. Put the pencil down and tell me how far you got.");
+      sittingSummary("end").then(() => {}, () => bubble("coach", "Time is up for today. Put the pencil down and tell me how far you got."));
       return;
     }
     left--;
@@ -4877,7 +4925,7 @@ async function startSolo(chapterArg) {
   paintActions();
   S.chapter = chapter;
   await planSitting(60);
-  startBudget(S.sitting?.minutes ?? 60);
+  startBudget(planMinutesLeft());
   try {
     await buildScript({ lane: "Q", target_questions: S.sitting?.questions ?? 8 }, null);
   } catch (e) {
@@ -5091,7 +5139,7 @@ async function startSession(chapterOverride, forceMode, mode) {
     mode: "greet",
     note: S.greetNote ? ((n) => { S.greetNote = null; return n; })(S.greetNote) : chapterOverride
       ? `He picked chapter ${chapterOverride} himself. Greet him, say you saw his pick, ask one warm check-in question, and wait.`
-      : "He has just opened the chat. Greet him by name, pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.",
+      : openingNote(),
   });
   think.remove();
   const hello = greet ?? `Hi Atharv, it's ${COACH}. What have you been doing in maths since we last met?`;
@@ -5100,6 +5148,26 @@ async function startSession(chapterOverride, forceMode, mode) {
   $("budgetBar")?.classList.add("hidden");
   paintActions();
   $("say")?.focus();
+}
+
+/* what she says first, and why: a session left half-way, a break of days, or an ordinary start */
+function pendingFacts(st) {
+  const qs = (st?.script ?? []).filter((x) => x.type === "question").length;
+  const at = (st?.script ?? []).slice(0, st?.si ?? 0).filter((x) => x.type === "question").length + 1;
+  const chip = EXAM_CHIP[String(st?.track ?? "").toLowerCase()] ?? "";
+  const name = `${chip ? chip + " · " : ""}${st?.title || "the questions we were on"}`;
+  return { qs, at, left: Math.max(0, qs - at + 1), name };
+}
+function openingNote() {
+  const st = S.pendingResume;
+  const gap = Number(S.ctx?.days_since_last ?? 0);
+  const next = (S.todayPlan?.items ?? []).find((x) => !x.finished);
+  if (st) {
+    const f = pendingFacts(st);
+    return `He has just opened the chat. Last time he stopped in the middle of ${f.name}: question ${f.at} of ${f.qs} (${f.left} left, about ${Math.max(5, Math.round(f.left * 1.5))} minutes). Greet him by name in a few words${gap >= 2 ? `, say welcome back — it has been ${gap} days` : ""}. Say plainly that this is pending from last time and that you will finish it first, before today's plan, and ask if he is ready. If he says he has a paper he did or a doubt, that comes first (rule 30). One question only. Do not set a question yourself.`;
+  }
+  if (gap >= 2) return `He is back after ${gap} days. Greet him by name and say welcome back and how long it has been, in one line. Then say what today starts with${next ? ` — ${next.title}, because ${next.why ?? "it is first on today's plan"}` : ""} — and ask if he is ready. One question only; do not set a question yourself.`;
+  return "He has just opened the chat. Greet him by name, pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.";
 }
 
 /* she has said what today is and he agreed: one button, under her words, that does exactly that */
@@ -5155,7 +5223,7 @@ async function beginPlanned() {
 /* he said go: the clock starts here, and so does the work */
 async function beginNow() {
   document.getElementById("startBar")?.remove();
-  startBudget(S.sitting?.minutes ?? 60);
+  startBudget(planMinutesLeft());
   await beginWork();
 }
 
@@ -5600,6 +5668,15 @@ async function sendMe() {
   const box = $("say");
   const text = box.value.trim();
   if (!text) return;
+  if (S.pendingResume && !S.script?.length && /^(ok(ay)?|yes|yeah|yep|sure|ready|fine|alright|go|let'?s (go|do it|finish it)|finish it)\b[\s,.!]*\w{0,12}[.!]?$/i.test(text)) {
+    box.value = ""; heard = ""; bubble("me", text); S.chat.push({ role: "atharv", text });
+    const f = pendingFacts(S.pendingResume);
+    const line = document.createElement("div"); line.className = "sysline"; line.textContent = `Carrying on: ${f.name} — question ${f.at} of ${f.qs}…`;
+    $("chatWrap").appendChild(line); stickBottom();
+    S.pendingResume = null;
+    setTimeout(() => resumeSession(true), 1200);
+    return;
+  }
   if (document.getElementById("startBar") && /^(wait|stop|hold on|not yet|no|no wait|later)\b/i.test(text)) {
     clearTimeout(S.autoStart); document.getElementById("startBar")?.remove();
   }
@@ -5782,7 +5859,7 @@ async function endSession() {
 
   saveSession();
 
-  const note = `Paused. We stopped at ${where} in ${place}. Nothing is lost — tap Resume where you left off and we carry on from here.`;
+  const note = `Paused. We stopped at ${where} in ${S.chapterTitle || place}. Nothing is lost — next time I'll start with it.`;
   bubble("coach", note);
   keepChat("coach", note, "child");
 
@@ -5804,7 +5881,10 @@ async function endSession() {
 
   S.script = null;
   S.si = 0;
-  setTimeout(() => goLanding(), 900);
+  paintSayHint();
+  // today's summary with his pace stays on screen; with nothing answered today it goes straight Home
+  const shown = await sittingSummary("pause").catch(() => false);
+  if (!shown) setTimeout(() => goLanding(), 900);
 }
 
 /* --------------------------------------------------------------- photo -- */
