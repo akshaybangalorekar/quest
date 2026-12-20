@@ -1,0 +1,2843 @@
+{
+  "total": 389,
+  "failed": 57,
+  "results": [
+    {
+      "id": "cu0001",
+      "view": "laptop",
+      "screen": "sign in",
+      "what": "sign in as the child",
+      "issues": []
+    },
+    {
+      "id": "cu0002",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0003",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0004",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0005",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0006",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0007",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0008",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Talk to Ananya →” (runCoachPlan)",
+      "issues": []
+    },
+    {
+      "id": "cu0009",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Start” (startWarmup)",
+      "issues": []
+    },
+    {
+      "id": "cu0010",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0011",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0012",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “Start” (startPart)",
+      "issues": []
+    },
+    {
+      "id": "cu0013",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “AAS\nCamberwell AASNext up\nSat, 6 Feb 202” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0014",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “ET\nKilvington Edutest\nSat, 13 Feb 2027 ·” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0015",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “OLY\nMaths Olympiad\nWed, 5 May 2027 · 136” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0016",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “AMC\nAMC\nTue, 3 Aug 2027 · 226 days to go” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0017",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “IC\nICAS Maths\nMon, 23 Aug 2027 · 246 day” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0018",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "press “EL\nMcKinnon ELMS\nMon, 6 Sept 2027 · 260 ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0019",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0020",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0021",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0022",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0023",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0024",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0025",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “AAS\n48d” (openTrack)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0026",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “ET\n55d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0027",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “OLY\n136d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0028",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “AMC\n226d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0029",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “IC\n246d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0030",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “EL\n260d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0031",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “AAS\nCamberwell AAS · Sat, 6 Feb 2027 · 4” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0032",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “ET\nKilvington Edutest · Sat, 13 Feb 2027” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0033",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “OLY\nMaths Olympiad · Wed, 5 May 2027 · 1” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0034",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “AMC\nAMC · Tue, 3 Aug 2027 · 226 days to ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0035",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “IC\nICAS Maths · Mon, 23 Aug 2027 · 246 d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0036",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": []
+    },
+    {
+      "id": "cu0037",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "the paperclip takes a photo or a PDF",
+      "issues": []
+    },
+    {
+      "id": "cu0038",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "today's plan says what and why",
+      "issues": []
+    },
+    {
+      "id": "cu0039",
+      "view": "laptop",
+      "screen": "Warm-up",
+      "what": "tables marked right and wrong, formulas recalled and used, a summary at the end",
+      "issues": [
+        "the warm-up never reached its summary"
+      ]
+    },
+    {
+      "id": "cu0040",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "shows tables 2 to 30",
+      "issues": []
+    },
+    {
+      "id": "cu0041",
+      "view": "laptop",
+      "screen": "Home",
+      "what": "keeps one hello card, exam cards and the five-place top bar",
+      "issues": []
+    },
+    {
+      "id": "cu0042",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "no tile text spills out of its tile",
+      "issues": []
+    },
+    {
+      "id": "cu0043",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "every topic tile uses one of the three labels",
+      "issues": []
+    },
+    {
+      "id": "cu0044",
+      "view": "laptop",
+      "screen": "Progress",
+      "what": "no old flight, six weeks or 24-chapter cards",
+      "issues": []
+    },
+    {
+      "id": "cu0045",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0046",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0047",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0048",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0049",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0050",
+      "view": "laptop",
+      "screen": "Help",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0051",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "no Back to Ananya when no session is waiting",
+      "issues": [
+        "Back to Ananya shows with nothing to go back to"
+      ]
+    },
+    {
+      "id": "cu0052",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0053",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0054",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0055",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0056",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0057",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0058",
+      "view": "laptop",
+      "screen": "Journal",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0059",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0060",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0061",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0062",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0063",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0064",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0065",
+      "view": "laptop",
+      "screen": "Formula board",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0066",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0067",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0068",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0069",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0070",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0071",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0072",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0073",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0074",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “AAS Scholarship Mathematics Practice Pap” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0075",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “Numerical Reasoning Practice Test 1\n18 t” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0076",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "press “QA-Answer sheet paper (12 Questions)\n0 t” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0077",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0078",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0079",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0080",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0081",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0082",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0083",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0084",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0085",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "press “SST6 Question Bank 17\n60 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0086",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0087",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0088",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0089",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0090",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0091",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0092",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0093",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0094",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Olympiad book\n305 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0095",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “School questions\n148 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0096",
+      "view": "laptop",
+      "screen": "Exam page olympiad",
+      "what": "press “Division J practice\n71 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0097",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0098",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0099",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0100",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0101",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0102",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0103",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0104",
+      "view": "laptop",
+      "screen": "Exam page amc",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0105",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0106",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0107",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0108",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0109",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0110",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0111",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0112",
+      "view": "laptop",
+      "screen": "Exam page icas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0113",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0114",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0115",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "the first part opens as a timed test with tappable options",
+      "issues": []
+    },
+    {
+      "id": "cu0116",
+      "view": "laptop",
+      "screen": "Exam page aas",
+      "what": "writing: prompt, clock, word count, hand in, feedback without a mark",
+      "issues": []
+    },
+    {
+      "id": "cu0117",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0118",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0119",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "the first part opens as a timed test with tappable options",
+      "issues": []
+    },
+    {
+      "id": "cu0120",
+      "view": "laptop",
+      "screen": "Exam page edutest",
+      "what": "writing: prompt, clock, word count, hand in, feedback without a mark",
+      "issues": []
+    },
+    {
+      "id": "cu0121",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "one place to answer: no answer box inside the card",
+      "issues": []
+    },
+    {
+      "id": "cu0122",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "the box at the bottom says it is for this question",
+      "issues": []
+    },
+    {
+      "id": "cu0123",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "the top bar says what he is doing",
+      "issues": []
+    },
+    {
+      "id": "cu0124",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "the question has a time bar with its aim",
+      "issues": []
+    },
+    {
+      "id": "cu0125",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "What's next opens today's plan",
+      "issues": []
+    },
+    {
+      "id": "cu0126",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "a quick answer asks for rough work",
+      "issues": []
+    },
+    {
+      "id": "cu0127",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "an answer in the box at the bottom is marked (not sent as chat)",
+      "issues": []
+    },
+    {
+      "id": "cu0128",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "a wrong answer gets feedback",
+      "issues": []
+    },
+    {
+      "id": "cu0129",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "after Check",
+      "issues": []
+    },
+    {
+      "id": "cu0130",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "report a wrong question: the reasons appear",
+      "issues": []
+    },
+    {
+      "id": "cu0131",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "photo of working from the card",
+      "issues": []
+    },
+    {
+      "id": "cu0132",
+      "view": "laptop",
+      "screen": "Question",
+      "what": "after the photo of working",
+      "issues": []
+    },
+    {
+      "id": "cu0133",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "the paperclip offers four choices",
+      "issues": [
+        "choices: "
+      ]
+    },
+    {
+      "id": "cu0134",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "his answers to a paper",
+      "issues": [
+        "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chatWrap .qcard button[data-a=\"paper\"]')\n"
+      ]
+    },
+    {
+      "id": "cu0135",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "Ananya speaks first",
+      "issues": []
+    },
+    {
+      "id": "cu0136",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "send a message and get a reply",
+      "issues": []
+    },
+    {
+      "id": "cu0137",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0138",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0139",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0140",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0141",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0142",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0143",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Your answer to question 6 — say it, writ”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0144",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Type instead”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0145",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Write with your finger”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0146",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “123”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0147",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “✕”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0148",
+      "view": "laptop",
+      "screen": "Session",
+      "what": "press “Send”",
+      "issues": [
+        "the button disappeared on reopening the screen"
+      ]
+    },
+    {
+      "id": "cu0149",
+      "view": "ipad",
+      "screen": "sign in",
+      "what": "sign in as the child",
+      "issues": []
+    },
+    {
+      "id": "cu0150",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0151",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “Talk to Ananya →” (runCoachPlan)",
+      "issues": []
+    },
+    {
+      "id": "cu0152",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “Again” (startWarmup)",
+      "issues": []
+    },
+    {
+      "id": "cu0153",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0154",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0155",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “AAS\nCamberwell AASNext up\nSat, 6 Feb 202” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0156",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “ET\nKilvington Edutest\nSat, 13 Feb 2027 ·” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0157",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “OLY\nMaths Olympiad\nWed, 5 May 2027 · 136” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0158",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “AMC\nAMC\nTue, 3 Aug 2027 · 226 days to go” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0159",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “IC\nICAS Maths\nMon, 23 Aug 2027 · 246 day” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0160",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "press “EL\nMcKinnon ELMS\nMon, 6 Sept 2027 · 260 ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0161",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0162",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0163",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0164",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0165",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0166",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0167",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “AAS\n48d” (openTrack)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0168",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “ET\n55d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0169",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “OLY\n136d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0170",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “AMC\n226d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0171",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “IC\n246d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0172",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “EL\n260d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0173",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “AAS\nCamberwell AAS · Sat, 6 Feb 2027 · 4” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0174",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “ET\nKilvington Edutest · Sat, 13 Feb 2027” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0175",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “OLY\nMaths Olympiad · Wed, 5 May 2027 · 1” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0176",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “AMC\nAMC · Tue, 3 Aug 2027 · 226 days to ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0177",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “IC\nICAS Maths · Mon, 23 Aug 2027 · 246 d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0178",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": []
+    },
+    {
+      "id": "cu0179",
+      "view": "ipad",
+      "screen": "Session",
+      "what": "the paperclip takes a photo or a PDF",
+      "issues": []
+    },
+    {
+      "id": "cu0180",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "today's plan says what and why",
+      "issues": []
+    },
+    {
+      "id": "cu0181",
+      "view": "ipad",
+      "screen": "Warm-up",
+      "what": "tables marked right and wrong, formulas recalled and used, a summary at the end",
+      "issues": [
+        "the warm-up never reached its summary"
+      ]
+    },
+    {
+      "id": "cu0182",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "shows tables 2 to 30",
+      "issues": []
+    },
+    {
+      "id": "cu0183",
+      "view": "ipad",
+      "screen": "Home",
+      "what": "keeps one hello card, exam cards and the five-place top bar",
+      "issues": []
+    },
+    {
+      "id": "cu0184",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "no tile text spills out of its tile",
+      "issues": []
+    },
+    {
+      "id": "cu0185",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "every topic tile uses one of the three labels",
+      "issues": []
+    },
+    {
+      "id": "cu0186",
+      "view": "ipad",
+      "screen": "Progress",
+      "what": "no old flight, six weeks or 24-chapter cards",
+      "issues": []
+    },
+    {
+      "id": "cu0187",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0188",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0189",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0190",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0191",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0192",
+      "view": "ipad",
+      "screen": "Help",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0193",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "no Back to Ananya when no session is waiting",
+      "issues": [
+        "Back to Ananya shows with nothing to go back to"
+      ]
+    },
+    {
+      "id": "cu0194",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0195",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0196",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0197",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0198",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0199",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0200",
+      "view": "ipad",
+      "screen": "Journal",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0201",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0202",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0203",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0204",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0205",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0206",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0207",
+      "view": "ipad",
+      "screen": "Formula board",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0208",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0209",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0210",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0211",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0212",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0213",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0214",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0215",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0216",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “AAS Scholarship Mathematics Practice Pap” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to <button data-a3=\"88\" dat"
+      ]
+    },
+    {
+      "id": "cu0217",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “Numerical Reasoning Practice Test 1\n18 t” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa8\"]')\n    - locator resolved to <button data-a3=\"99\" dat"
+      ]
+    },
+    {
+      "id": "cu0218",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "press “QA-Answer sheet paper (12 Questions)\n0 t” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa9\"]')\n    - locator resolved to <button data-a0=\"198\" da"
+      ]
+    },
+    {
+      "id": "cu0219",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0220",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0221",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0222",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0223",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0224",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0225",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0226",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0227",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "press “SST6 Question Bank 17\n60 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0228",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0229",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0230",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0231",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0232",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0233",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0234",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0235",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0236",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Olympiad book\n305 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0237",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “School questions\n148 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0238",
+      "view": "ipad",
+      "screen": "Exam page olympiad",
+      "what": "press “Division J practice\n71 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0239",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0240",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0241",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0242",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0243",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0244",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0245",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0246",
+      "view": "ipad",
+      "screen": "Exam page amc",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0247",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0248",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0249",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0250",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0251",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0252",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0253",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0254",
+      "view": "ipad",
+      "screen": "Exam page icas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0255",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0256",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0257",
+      "view": "ipad",
+      "screen": "Exam page aas",
+      "what": "every part of the paper",
+      "issues": [
+        "could not check: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#partsBox [data-action=\"startPart\"][data-a1=\"0\"]')\n    - locator resolved to <button da"
+      ]
+    },
+    {
+      "id": "cu0258",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0259",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0260",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "the first part opens as a timed test with tappable options",
+      "issues": []
+    },
+    {
+      "id": "cu0261",
+      "view": "ipad",
+      "screen": "Exam page edutest",
+      "what": "writing: prompt, clock, word count, hand in, feedback without a mark",
+      "issues": []
+    },
+    {
+      "id": "cu0262",
+      "view": "ipad",
+      "screen": "Question",
+      "what": "answer a question",
+      "issues": [
+        "elementHandle.click: Timeout 30000ms exceeded.\nCall log:\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element i"
+      ]
+    },
+    {
+      "id": "cu0263",
+      "view": "ipad",
+      "screen": "Session",
+      "what": "the paperclip offers four choices",
+      "issues": [
+        "choices: "
+      ]
+    },
+    {
+      "id": "cu0264",
+      "view": "ipad",
+      "screen": "Session",
+      "what": "his answers to a paper",
+      "issues": [
+        "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chatWrap .qcard button[data-a=\"paper\"]')\n"
+      ]
+    },
+    {
+      "id": "cu0265",
+      "view": "ipad",
+      "screen": "Session",
+      "what": "Ananya speaks first",
+      "issues": []
+    },
+    {
+      "id": "cu0266",
+      "view": "ipad",
+      "screen": "Session",
+      "what": "talk to Ananya",
+      "issues": [
+        "page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#say')\n    - locator resolved to <textarea id=\"say\" rows=\"1\" readonly inputmode=\"none\" a"
+      ]
+    },
+    {
+      "id": "cu0267",
+      "view": "phone",
+      "screen": "sign in",
+      "what": "sign in as the child",
+      "issues": []
+    },
+    {
+      "id": "cu0268",
+      "view": "phone",
+      "screen": "Home",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0269",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0270",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0271",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0272",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0273",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0274",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Talk to Ananya →” (runCoachPlan)",
+      "issues": []
+    },
+    {
+      "id": "cu0275",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Again” (startWarmup)",
+      "issues": []
+    },
+    {
+      "id": "cu0276",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0277",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “Start” (startChapter)",
+      "issues": []
+    },
+    {
+      "id": "cu0278",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “AAS\nCamberwell AASNext up\nSat, 6 Feb 202” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0279",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “ET\nKilvington Edutest\nSat, 13 Feb 2027 ·” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0280",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “OLY\nMaths Olympiad\nWed, 5 May 2027 · 136” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0281",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “AMC\nAMC\nTue, 3 Aug 2027 · 226 days to go” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0282",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “IC\nICAS Maths\nMon, 23 Aug 2027 · 246 day” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0283",
+      "view": "phone",
+      "screen": "Home",
+      "what": "press “EL\nMcKinnon ELMS\nMon, 6 Sept 2027 · 260 ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0284",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0285",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0286",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0287",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0288",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0289",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0290",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “AAS\n48d” (openTrack)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0291",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “ET\n55d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0292",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “OLY\n136d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0293",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “AMC\n226d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0294",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “IC\n246d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0295",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “EL\n260d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0296",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “AAS\nCamberwell AAS · Sat, 6 Feb 2027 · 4” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0297",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “ET\nKilvington Edutest · Sat, 13 Feb 2027” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0298",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “OLY\nMaths Olympiad · Wed, 5 May 2027 · 1” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0299",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “AMC\nAMC · Tue, 3 Aug 2027 · 226 days to ” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0300",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “IC\nICAS Maths · Mon, 23 Aug 2027 · 246 d” (openTrack)",
+      "issues": []
+    },
+    {
+      "id": "cu0301",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": []
+    },
+    {
+      "id": "cu0302",
+      "view": "phone",
+      "screen": "Session",
+      "what": "the paperclip takes a photo or a PDF",
+      "issues": []
+    },
+    {
+      "id": "cu0303",
+      "view": "phone",
+      "screen": "Home",
+      "what": "today's plan says what and why",
+      "issues": []
+    },
+    {
+      "id": "cu0304",
+      "view": "phone",
+      "screen": "Warm-up",
+      "what": "tables marked right and wrong, formulas recalled and used, a summary at the end",
+      "issues": [
+        "the warm-up never reached its summary"
+      ]
+    },
+    {
+      "id": "cu0305",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "shows tables 2 to 30",
+      "issues": []
+    },
+    {
+      "id": "cu0306",
+      "view": "phone",
+      "screen": "Home",
+      "what": "keeps one hello card, exam cards and the five-place top bar",
+      "issues": []
+    },
+    {
+      "id": "cu0307",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "no tile text spills out of its tile",
+      "issues": []
+    },
+    {
+      "id": "cu0308",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "every topic tile uses one of the three labels",
+      "issues": []
+    },
+    {
+      "id": "cu0309",
+      "view": "phone",
+      "screen": "Progress",
+      "what": "no old flight, six weeks or 24-chapter cards",
+      "issues": []
+    },
+    {
+      "id": "cu0310",
+      "view": "phone",
+      "screen": "Help",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0311",
+      "view": "phone",
+      "screen": "Help",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0312",
+      "view": "phone",
+      "screen": "Help",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0313",
+      "view": "phone",
+      "screen": "Help",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0314",
+      "view": "phone",
+      "screen": "Help",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0315",
+      "view": "phone",
+      "screen": "Help",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0316",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "no Back to Ananya when no session is waiting",
+      "issues": [
+        "Back to Ananya shows with nothing to go back to"
+      ]
+    },
+    {
+      "id": "cu0317",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0318",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0319",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0320",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0321",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0322",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0323",
+      "view": "phone",
+      "screen": "Journal",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 2 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0324",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0325",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0326",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0327",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0328",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0329",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0330",
+      "view": "phone",
+      "screen": "Formula board",
+      "what": "press “← Back to Ananya” (returnToSession)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 3 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0331",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0332",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0333",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0334",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0335",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0336",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0337",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0338",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0339",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “AAS Scholarship Mathematics Practice Pap” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to <button data-a3=\"88\" dat"
+      ]
+    },
+    {
+      "id": "cu0340",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “Numerical Reasoning Practice Test 1\n18 t” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa8\"]')\n    - locator resolved to <button data-a3=\"99\" dat"
+      ]
+    },
+    {
+      "id": "cu0341",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "press “QA-Answer sheet paper (12 Questions)\n0 t” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa9\"]')\n    - locator resolved to <button data-a0=\"198\" da"
+      ]
+    },
+    {
+      "id": "cu0342",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0343",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0344",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0345",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0346",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0347",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0348",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0349",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0350",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "press “SST6 Question Bank 17\n60 to do\n0 done” (openTab)",
+      "issues": []
+    },
+    {
+      "id": "cu0351",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0352",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0353",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0354",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0355",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0356",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0357",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0358",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0359",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Olympiad book\n305 to do\n0 done” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa7\"]')\n    - locator resolved to <button data-a0=\"2\" data"
+      ]
+    },
+    {
+      "id": "cu0360",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “School questions\n148 to do\n0 done” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa8\"]')\n    - locator resolved to <button data-a0=\"1\" data"
+      ]
+    },
+    {
+      "id": "cu0361",
+      "view": "phone",
+      "screen": "Exam page olympiad",
+      "what": "press “Division J practice\n71 to do\n0 done” (openTab)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa9\"]')\n    - locator resolved to <button data-a0=\"1\" data"
+      ]
+    },
+    {
+      "id": "cu0362",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0363",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0364",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0365",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0366",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0367",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0368",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0369",
+      "view": "phone",
+      "screen": "Exam page amc",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0370",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "open the screen",
+      "issues": []
+    },
+    {
+      "id": "cu0371",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Home” (goHome)",
+      "issues": []
+    },
+    {
+      "id": "cu0372",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Progress” (openDash)",
+      "issues": []
+    },
+    {
+      "id": "cu0373",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Journal” (openJournal)",
+      "issues": []
+    },
+    {
+      "id": "cu0374",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Formulas” (openFormula)",
+      "issues": []
+    },
+    {
+      "id": "cu0375",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Help” (openHelp)",
+      "issues": []
+    },
+    {
+      "id": "cu0376",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Practise with Ananya →” (practiseExam)",
+      "issues": [
+        "could not press it: page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator('[data-qa=\"qa5\"]')\n    - locator resolved to 4 elements. Proceeding w"
+      ]
+    },
+    {
+      "id": "cu0377",
+      "view": "phone",
+      "screen": "Exam page icas",
+      "what": "press “Timed test” (showParts)",
+      "issues": []
+    },
+    {
+      "id": "cu0378",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0379",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0380",
+      "view": "phone",
+      "screen": "Exam page aas",
+      "what": "every part of the paper",
+      "issues": [
+        "could not check: page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#partsBox [data-action=\"startPart\"][data-a1=\"0\"]')\n    - locator resolved to <button da"
+      ]
+    },
+    {
+      "id": "cu0381",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "Timed test lists every part of the paper",
+      "issues": []
+    },
+    {
+      "id": "cu0382",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "offers the whole paper, part by part",
+      "issues": []
+    },
+    {
+      "id": "cu0383",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "the first part opens as a timed test with tappable options",
+      "issues": []
+    },
+    {
+      "id": "cu0384",
+      "view": "phone",
+      "screen": "Exam page edutest",
+      "what": "writing: prompt, clock, word count, hand in, feedback without a mark",
+      "issues": []
+    },
+    {
+      "id": "cu0385",
+      "view": "phone",
+      "screen": "Question",
+      "what": "answer a question",
+      "issues": [
+        "elementHandle.click: Timeout 30000ms exceeded.\nCall log:\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element i"
+      ]
+    },
+    {
+      "id": "cu0386",
+      "view": "phone",
+      "screen": "Session",
+      "what": "the paperclip offers four choices",
+      "issues": [
+        "choices: "
+      ]
+    },
+    {
+      "id": "cu0387",
+      "view": "phone",
+      "screen": "Session",
+      "what": "his answers to a paper",
+      "issues": [
+        "page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#chatWrap .qcard button[data-a=\"paper\"]')\n"
+      ]
+    },
+    {
+      "id": "cu0388",
+      "view": "phone",
+      "screen": "Session",
+      "what": "Ananya speaks first",
+      "issues": []
+    },
+    {
+      "id": "cu0389",
+      "view": "phone",
+      "screen": "Session",
+      "what": "talk to Ananya",
+      "issues": [
+        "page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#say')\n    - locator resolved to <textarea id=\"say\" rows=\"1\" readonly inputmode=\"none\" a"
+      ]
+    }
+  ]
+}

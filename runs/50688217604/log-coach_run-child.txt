@@ -1,0 +1,8 @@
+child: rerun 284, grade again 0, kept 1391
+child: server slow (31045 ms, 200) — pausing 60 s
+child 0/284 · 91s
+child 50/284 · 340s
+child 100/284 · 621s
+child 150/284 · 905s
+child 200/284 · 1171s
+child 250/284 · 1420s
