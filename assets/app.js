@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.1";
+import * as data from "./data.js?v=3.126.2";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.1";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.2";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5790,7 +5790,8 @@ function returnToSession() {
 
 /* "Back to Ananya" only when a session is waiting for him; the top bar does the rest. Never for a parent. */
 function paintBackAnanya() {
-  const waiting = !S.isParent && !S.preview && !!restorableSession();
+  const st = restorableSession();          // a finished session is kept a day, but there is nothing to go back to
+  const waiting = !S.isParent && !S.preview && !!st && !st.done && (st.si ?? 0) < (st.script?.length ?? 0);
   document.querySelectorAll(".backAnanyaCard").forEach((el) => { el.style.display = waiting ? "" : "none"; });
   document.querySelectorAll(".backAnanya").forEach((el) => { el.style.display = waiting ? "" : "none"; });
 }
