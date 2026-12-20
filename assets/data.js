@@ -193,3 +193,4 @@ export const my_question_papers = (args) => call((a) => sb.rpc("my_question_pape
 export const set_paper_other = (args) => call((a) => sb.rpc("set_paper_other", a), args);
 export const note_agreement = (args) => call((a) => sb.rpc("note_agreement", a), args);
 export const last_agreement = (args) => call((a) => sb.rpc("last_agreement", a), args);
+export const session_summary = (args) => call((a) => sb.rpc("session_summary", a), args);

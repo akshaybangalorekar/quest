@@ -13,6 +13,9 @@ const token = await getToken();
 let list = who === "child" ? allChild() : who === "sections" ? sectionScenarios() : parentScenarios();
 // QA_GROUPS=spoken,rough-work,... runs only those groups (a "match the start of the name" list)
 if (process.env.QA_GROUPS) { const g = process.env.QA_GROUPS.split(",").map((x) => x.trim()).filter(Boolean); list = list.filter((s) => g.some((x) => String(s.group).startsWith(x))); }
+// QA_SLICE=0..6: the nightly run takes one seventh of the scenarios (every one runs once a week, and no single run
+// is long enough to get stuck or to use up the database's disk allowance)
+if (process.env.QA_SLICE !== undefined && process.env.QA_SLICE !== "") { const k = Number(process.env.QA_SLICE) % 7; list = list.filter((_, i) => i % 7 === k); }
 // QA_SAMPLE=2: a quick sample — the first 2 of every group, so every kind of behaviour is touched before a full run
 if (process.env.QA_SAMPLE) { const n = Number(process.env.QA_SAMPLE), seen = {}; list = list.filter((s) => (seen[s.group] = (seen[s.group] ?? 0) + 1) <= n); }
 if (limit) list = list.slice(0, limit);
@@ -124,9 +127,13 @@ const prevFile = process.env.QA_PREV ? `${process.env.QA_PREV}/coach-${who}.json
 const prev = new Map();
 if (prevFile && fs.existsSync(prevFile)) for (const r of JSON.parse(fs.readFileSync(prevFile, "utf8")).results ?? []) prev.set(r.id, r);
 const forced = rerunIds(who === "child" ? "coach-child" : `coach-${who}`);
-const order = list.map((s) => s.id);
+const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
 let toRun = list, toGrade = [];
-if (process.env.QA_PREV) {
+const sliceMode = process.env.QA_SLICE !== undefined && process.env.QA_SLICE !== "";
+if (process.env.QA_PREV && sliceMode) {
+  // the nightly slice: every scenario of tonight's seventh runs; the rest of the week's results are kept
+  console.log(`${who}: tonight's slice ${process.env.QA_SLICE} — ${list.length} scenarios`);
+} else if (process.env.QA_PREV) {
   toRun = list.filter((s) => forced.has(s.id) || needsRun(prev.get(s.id)));
   toGrade = list.map((s) => prev.get(s.id)).filter((r) => r && !forced.has(r.id) && !needsRun(r) && r.judge?.pass == null);
   console.log(`${who}: rerun ${toRun.length}, grade again ${toGrade.length}, kept ${list.length - toRun.length - toGrade.length}`);
@@ -146,7 +153,7 @@ let raw = await pool(toRun, PAR, async (s, i) => {
     ? { mode: "writing", prompt: s.prompt, body: s.body, notes: "", minutes: 25, seconds: 900 }
     : who !== "parent"
     ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
-    : { mode: "parent", messages: [{ role: "atharv", content: s.say }] };
+    : { mode: "parent", messages };       // the conversation so far, as the app now sends it
   let res = await fn("coach-chat", body, await getToken());
   // a busy server answers 401, 5xx or times out: wait, then try again (twice), instead of losing the scenario
   for (let k = 1; k <= 2 && (res.status === 401 || res.status === 0 || res.status >= 500); k++) {

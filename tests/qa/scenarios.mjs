@@ -325,6 +325,14 @@ export function parentScenarios() {
    ["what did he get wrong yesterday question mark", "yesterday's mistakes"], ["um how many questions are left for a test", "questions left"],
    ["show me his i see a s progress", "ICAS"], ["how is he going with the a m c", "AMC"]].forEach(([say, meant]) => [0, 1].forEach(() =>
     add("parent-spoken", { say, expect: [`understands she means ${meant}`, "answers from TRUE FACTS", "does not comment on the spelling"] })));
+  // 19 Dec: a conversation, not a fresh start every time — no second status, no second review line, no "Q198"
+  const STATUS = "The week in numbers: Atharv answered 2 questions, 1 correct, across 1 session. His weakest topic is Data (AAS). Separately, 13 questions are waiting for your review in the Bank.";
+  [["what about edutest?", ["answers only about Edutest", "does not repeat the week's numbers or the review-waiting line"]],
+   ["ok what should he do tomorrow", ["answers only what to do tomorrow, from today's plan", "does not repeat the week's numbers or the review-waiting line"]],
+   ["did he do the aas paper he uploaded", ["answers from PAPER CHECK (score, what went well) — or says plainly none was sent", "does not repeat the earlier status"]],
+   ["thanks", ["short and warm", "no new status, no list"]]].forEach(([say, exp]) => [0, 1].forEach(() =>
+    add("parent-thread", { say, history: [{ role: "atharv", content: "how is he going" }, { role: "coach", content: STATUS }],
+      mustNot: ["week in numbers", "waiting for your review", "\\bQ\\d{3}\\b"], expect: [...exp, "topic names, never chapter numbers"] })));
   return out;
 }
 

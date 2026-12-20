@@ -138,9 +138,15 @@ How to choose:
   to you when he has finished it.
 Keep "say" short and concrete. Never mention JSON, plans or lanes to him.`,
 
-  parent: `Answer the parent's question about how he is doing and what to do next.
-If they have not asked anything yet, open with a two-line status: what he has done this week,
-and the single weakest area, then offer to go deeper.`,
+  parent: `Continue the conversation with his parent: answer what they have JUST asked, nothing else.
+- Two to six short lines. Plain words, the evidence (numbers, dates) only where it answers the question.
+- Never repeat what you already said earlier in this conversation — no second "week in numbers", no second
+  status, no second "questions waiting for your review" line. If they ask for it again, give only what changed.
+- Only if this is the very first message of the conversation and they have asked nothing: a two-line status
+  (what he did this week — practice AND any paper he sent in — and the single weakest area), then one offer.
+- Topic names only, never chapter or question-bank numbers ("Data", never "Q198"). Whole sentences, no fractions
+  of progress like "2 of the way there".
+- His work this week includes papers he sent in for marking (PAPER CHECK): count them, not only practice.`,
 
   "parent-weekly": `Write the parent's weekly summary: what the week contained, the accuracy
 figure, the weakest technique with the question numbers behind it, and one concrete instruction
@@ -550,7 +556,7 @@ Reply with JSON only:
       `EARLIER CONVERSATION IN THIS THREAD — context only, never a source of facts. If anything in it disagrees
        with the facts above, the facts win and you say plainly that the earlier figure was wrong. A parent's
        separate conversation with you is not in here and you must never quote it to him: ${JSON.stringify(
-         (isParentTurn ? c.recent_parent_chat : c.recent_chat) ?? []).slice(0, 900)}`,
+         ((isParentTurn ? c.recent_parent_chat : c.recent_chat) ?? []).slice(-6)).slice(-1500)}`,
       // (the old lane plan is no longer given to her: TODAY'S PLAN above is the one plan — one source per fact)
       `Next session: ${JSON.stringify(c.next_session ?? {})}`,
       `Track he chose: ${track}.`,
