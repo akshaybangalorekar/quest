@@ -66,7 +66,8 @@ BEFORE THE WORK STARTS (no question is open on his screen):
 - If he says "just start", treat that as yes.
 If he is telling you what he has been doing, also log it (see below).
 Reply with JSON only:
-{"say":"your reply, short",
+{"check":"ONLY if he just answered a sum: work it out yourself here, step by step, and write the correct answer — he never sees this. Then mark him against YOUR worked answer, not a guess. Otherwise \"\".",
+ "say":"your reply, short",
  "log":{"minutes":number or 0,"note":"what he did, in his own words","confidence":1-5 or null,"topics":["what he named"]} or null,
  "start":{"action":"...","chapter":number or null} or null}
 
@@ -156,6 +157,15 @@ for next week. Three short paragraphs.`,
 how the week went (from the attempts and tests), the one technique costing him the most marks,
 and one concrete thing to do differently next week. Plain words, no jargon, no flattery.`,
 };
+
+/* some models wrap their JSON in a code block (```json … ```): he saw only "```json" (free quality run, 21 Dec) */
+function unfence(t: string): string {
+  let s = String(t ?? "").trim();
+  const m = /^```[a-z]*\s*\n?([\s\S]*?)\n?```\s*$/i.exec(s);
+  if (m) return m[1].trim();
+  if (s.startsWith("```")) s = s.replace(/^```[a-z]*\s*/i, "");   // an unclosed block: keep what is inside
+  return s.replace(/\n?```\s*$/, "").trim();
+}
 
 // Models emit JSON with raw newlines inside strings, which JSON.parse rejects.
 // This reads it anyway, and never returns a string starting with a brace.
@@ -659,7 +669,7 @@ Reply with JSON only:
     if (!r.ok) return json({ error: "model call failed", detail: await r.text() }, 502);
 
     const body2 = await r.json();
-    let reply = (body2?.choices?.[0]?.message?.content ?? "").trim();
+    let reply = unfence(body2?.choices?.[0]?.message?.content ?? "");
     if (!reply) return json({ error: "empty reply" }, 502);
 
     const before = reply;
@@ -684,7 +694,7 @@ Reply with JSON only:
         });
         if (fix.ok) {
           const b3 = await fix.json();
-          const second = (b3?.choices?.[0]?.message?.content ?? "").trim();
+          const second = unfence(b3?.choices?.[0]?.message?.content ?? "");
           const again = second ? checkReply(second, env) : { ok: false };
           if (second && again.ok) { reply = second; verdict = again; }
         }
@@ -705,14 +715,16 @@ Reply with JSON only:
       const key = full.match(/^-?\$?\d[\d,]*(\.\d+)?(\/\d+)?/)?.[0]?.replace(/^\$/, "") ?? full;   // "63 cm²" is given away by "63"
       const said = (t: string) => key && new RegExp(`(^|[^0-9a-z/.])${key.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}([^0-9a-z/.%]|$)`, "i").test(String(t ?? ""));
       const lastHis = String([...(messages as any[])].reverse().find((m) => m.role === "atharv")?.content ?? "");
-      if (key && key.length <= 24 && said(reply) && !said(lastHis) && !said(String(onScreen?.prompt ?? ""))) {
+      // only what he will see counts: her hidden "check" working holds the answer on purpose
+      const seen = reply.trim().startsWith("{") ? String(looseParse(reply).say ?? "") : reply;
+      if (key && key.length <= 24 && said(seen) && !said(lastHis) && !said(String(onScreen?.prompt ?? ""))) {
         console.warn("reply gave away the answer to the question on screen; rewriting");
         let fixed = "";
         try {
           const fx = await llmFetch("child", { body: JSON.stringify({ ...body, messages: [...(body.messages ?? []),
             { role: "assistant", content: reply },
             { role: "user", content: `NO-GO: that reply gives away the answer (${key}). Rewrite it: same warmth, one small step or one question, and do not state ${key} or anything equal to it.` }] }) });
-          if (fx.ok) fixed = String((await fx.json())?.choices?.[0]?.message?.content ?? "").trim();
+          if (fx.ok) fixed = unfence(String((await fx.json())?.choices?.[0]?.message?.content ?? ""));
         } catch (e) { console.error("answer guard rewrite failed:", e); }
         reply = fixed && !said(fixed) ? fixed : "Let's take it one step at a time. What is the first thing the question asks you to find?";
       }
