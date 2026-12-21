@@ -1,8 +1,68 @@
-child: rerun 284, grade again 0, kept 1391
-child: server slow (31045 ms, 200) — pausing 60 s
-child 0/284 · 91s
-child 50/284 · 340s
-child 100/284 · 621s
-child 150/284 · 905s
-child 200/284 · 1171s
-child 250/284 · 1420s
+child: server slow (17709 ms, 502) — pausing 60 s
+child 0/120 · 170s
+child: server slow (9368 ms, 502) — pausing 60 s
+child: server slow (13671 ms, 502) — pausing 60 s
+child: server slow (10050 ms, 502) — pausing 60 s
+child: server slow (8424 ms, 502) — pausing 60 s
+child: server slow (14500 ms, 502) — pausing 60 s
+child: server slow (8750 ms, 502) — pausing 60 s
+child: server slow (8287 ms, 502) — pausing 60 s
+child: server slow (9559 ms, 502) — pausing 60 s
+child: server slow (8028 ms, 502) — pausing 60 s
+child: server slow (13352 ms, 502) — pausing 60 s
+child: server slow (8093 ms, 502) — pausing 60 s
+child: server slow (10178 ms, 502) — pausing 60 s
+child: server slow (10280 ms, 502) — pausing 60 s
+child: server slow (9638 ms, 502) — pausing 60 s
+child: server slow (8761 ms, 502) — pausing 60 s
+child: server slow (8568 ms, 502) — pausing 60 s
+child: server slow (8764 ms, 502) — pausing 60 s
+child: server slow (9042 ms, 502) — pausing 60 s
+child: server slow (11586 ms, 502) — pausing 60 s
+child: server slow (12120 ms, 502) — pausing 60 s
+child: server slow (15302 ms, 502) — pausing 60 s
+child: server slow (9757 ms, 502) — pausing 60 s
+child: server slow (8904 ms, 502) — pausing 60 s
+child: server slow (7605 ms, 502) — pausing 60 s
+child: server slow (10222 ms, 502) — pausing 60 s
+child: server slow (8382 ms, 502) — pausing 60 s
+child: server slow (9046 ms, 502) — pausing 60 s
+child: server slow (8255 ms, 502) — pausing 60 s
+child: server slow (9885 ms, 502) — pausing 60 s
+child: server slow (13109 ms, 502) — pausing 60 s
+child: server slow (10180 ms, 502) — pausing 60 s
+child: server slow (9903 ms, 502) — pausing 60 s
+child: server slow (13928 ms, 502) — pausing 60 s
+child: server slow (8004 ms, 502) — pausing 60 s
+child: server slow (7912 ms, 502) — pausing 60 s
+child: server slow (8097 ms, 502) — pausing 60 s
+child: server slow (7513 ms, 502) — pausing 60 s
+child: server slow (8291 ms, 502) — pausing 60 s
+child: server slow (10945 ms, 502) — pausing 60 s
+child: server slow (8702 ms, 502) — pausing 60 s
+child: server slow (9508 ms, 502) — pausing 60 s
+child: server slow (7929 ms, 502) — pausing 60 s
+child: server slow (9646 ms, 502) — pausing 60 s
+child: server slow (8460 ms, 502) — pausing 60 s
+child: server slow (8621 ms, 502) — pausing 60 s
+child: server slow (15589 ms, 502) — pausing 60 s
+child: server slow (8016 ms, 502) — pausing 60 s
+child: server slow (11297 ms, 502) — pausing 60 s
+child: server slow (9173 ms, 502) — pausing 60 s
+child: server slow (7977 ms, 502) — pausing 60 s
+child 50/120 · 7132s
+child: server slow (8028 ms, 502) — pausing 60 s
+child: server slow (9913 ms, 502) — pausing 60 s
+child: server slow (8935 ms, 502) — pausing 60 s
+child: server slow (8679 ms, 502) — pausing 60 s
+child: server slow (10137 ms, 502) — pausing 60 s
+child: server slow (8869 ms, 502) — pausing 60 s
+child: server slow (9181 ms, 502) — pausing 60 s
+child: server slow (8034 ms, 502) — pausing 60 s
+child: server slow (12893 ms, 502) — pausing 60 s
+child: server slow (9744 ms, 502) — pausing 60 s
+child: server slow (7959 ms, 502) — pausing 60 s
+child: server slow (8119 ms, 502) — pausing 60 s
+child: server slow (10241 ms, 502) — pausing 60 s
+child: server slow (8755 ms, 502) — pausing 60 s
+child: server slow (7989 ms, 502) — pausing 60 s

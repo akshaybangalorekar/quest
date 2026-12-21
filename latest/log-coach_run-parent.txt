@@ -1,9 +1,0 @@
-file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132
-const order = sliceMode && process.env.QA_PREV ? [...new Set([...prev.keys(), ...list.map((s) => s.id)])].sort() : list.map((s) => s.id);
-              ^
-
-ReferenceError: Cannot access 'sliceMode' before initialization
-    at file:///home/runner/work/quest/quest/tests/qa/coach_run.mjs:132:15
-    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
-
-Node.js v20.20.2
