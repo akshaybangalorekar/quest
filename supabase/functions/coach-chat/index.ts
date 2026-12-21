@@ -383,7 +383,27 @@ Reply with JSON only:
         `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
         `${r.marked_by === "key" ? "marked against the answer key" : "coach's marking — no answer key"}${r.unsure ? `; ${r.unsure} could not be read` : ""}.` +
         ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
-          `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; then check question: ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
+          `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; a fresh question for the practice round at the END (not now): ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
+      // WHERE THE REVIEW IS: which wrong questions of the newest paper she has already taken him through (she opens each
+      // one with "Question N"), so she moves on instead of setting more of the same kind (Pooja, 21 Dec)
+      const top = rows[0];
+      const wrongNs = ((top?.wrong ?? []) as any[]).map((w) => String(w.n));
+      if (top && wrongNs.length) {
+        const { data: pcRow } = await admin.from("paper_checks").select("at").eq("id", top.id).maybeSingle();
+        const { data: said } = await admin.from("chat_messages").select("body").eq("student_id", user.id).eq("role", "coach")
+          .gte("created_at", pcRow?.at ?? new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(200);
+        const raised: string[] = [];
+        for (const m of (said ?? []) as any[]) for (const x of String(m.body).matchAll(/\b(?:Question|Q)\s?(\d{1,3})\b/gi)) {
+          if (wrongNs.includes(x[1]) && !raised.includes(x[1])) raised.push(x[1]);
+        }
+        const current = raised[raised.length - 1];
+        const left = wrongNs.filter((n) => !raised.includes(n));
+        const blankNs = ((top.blank ?? []) as string[]).map(String);
+        paperText += `\nWHERE THE REVIEW OF "${top.title}" IS (rule 28 — go through the wrong ones in this order: ${wrongNs.map((n) => "Q" + n).join(", ")}): ` +
+          (raised.length ? `already taken: ${raised.map((n) => "Q" + n).join(", ")}; the one he is on now: Q${current}. ` : "not started yet. ") +
+          (left.length ? `NEXT: Q${left[0]}${left.length > 1 ? ` (then ${left.slice(1).map((n) => "Q" + n).join(", ")})` : ""}. Once he has fixed Q${current ?? left[0]}, move to the next one — no extra questions of the same kind now.`
+                       : `Every wrong one has been gone through. Now the practice round: one fresh question at a time for each kind he got wrong${blankNs.length ? ` and for the ones he did not do (${blankNs.map((n) => "Q" + n).join(", ")})` : ""}, so he shows he has it.`);
+      }
     } catch (e) { console.error("paper checks failed:", e); }
     // LAST TIME: what he agreed to in an earlier sitting, and whether he did it (rule 30)
     let lastText = "nothing recorded";
