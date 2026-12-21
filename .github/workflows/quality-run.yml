@@ -84,6 +84,12 @@ jobs:
           node tests/qa/rerun_plan.mjs qa-prev
           # the merged coach results start from the last ones, so a part that is skipped keeps its report
           mkdir -p "$QA_OUT" && cp qa-prev/* "$QA_OUT/" 2>/dev/null || true
+      - name: Is the free test AI answering? (stops here, in a minute, if not — instead of hours of failed calls)
+        run: |
+          r=$(curl -s -m 120 -X POST "$SUPA_URL/functions/v1/cron-jobs" -H "content-type: application/json" \
+                -d "{\"token\":\"$DRAIN_TOKEN\",\"mode\":\"ping\",\"free\":true}")
+          echo "$r"
+          echo "$r" | jq -e '.free.status == 200' >/dev/null || { echo "::error::The free test AI is not answering — see the line above (is GEMINI_API_KEY set in Supabase → Edge Functions → Secrets?)"; exit 1; }
       - name: Make the test accounts and lift the AI limits for the run
         run: |
           mkdir -p "$QA_OUT"

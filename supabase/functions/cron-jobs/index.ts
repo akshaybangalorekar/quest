@@ -9,7 +9,7 @@ import { fillFromMaterial } from "./_shared/generate.ts";
 import { gateExam, gateQuestion } from "./_shared/gate.ts";
 import { checkQuestion } from "./_shared/quality.ts";
 import { ask } from "./_shared/mod.ts";
-import { llmFetch } from "./_shared/llm.ts";
+import { llmFetch, runFree } from "./_shared/llm.ts";
 import { alignExam, scopeExam } from "./_shared/authority.ts";
 
 const SUPABASE = Deno.env.get("SUPABASE_URL")!;
@@ -53,6 +53,14 @@ Deno.serve(async (req) => {
   if (body?.mode === "ping") {
     // one tiny call per kind, so a parent can see which free provider answers
     const out: Record<string, unknown> = { groqKey: !!Deno.env.get("GROQ_API_KEY"), geminiKey: !!Deno.env.get("GEMINI_API_KEY") };
+    if (body?.free) {
+      // the free test AI, with a request as large as Ananya's (about 60,000 characters of instructions)
+      const big = "Rules for the coach. ".repeat(3000);
+      const r = await runFree(() => llmFetch("child", { body: JSON.stringify({ temperature: 0, max_tokens: 20,
+        messages: [{ role: "system", content: big }, { role: "system", content: "Answer in one word." }, { role: "user", content: "Reply with the single word: ready" }] }) }, "ping-free"));
+      out.free = { status: r.status, body: (await r.text()).slice(0, 900) };
+      return json(out);
+    }
     for (const kind of ["text", "vision"] as const) {
       const r = await llmFetch(kind, { body: JSON.stringify({ temperature: 0, max_tokens: 20,
         messages: [{ role: "user", content: "Reply with the single word: ready" }] }) }, `ping-${kind}`);

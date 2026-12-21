@@ -44,6 +44,8 @@ export function serveQuest(handler: (req: Request) => Response | Promise<Respons
   Deno.serve((req) => scope.run({ free: forceFree || isTestRequest(req) }, () => handler(req)));
 }
 export const freeMode = () => scope.getStore()?.free === true;
+/* run a piece of work in free test mode (the "is the free AI answering?" check) */
+export function runFree<T>(f: () => Promise<T>): Promise<T> { return scope.run({ free: true }, f) as Promise<T>; }
 
 export type Purpose = "child" | "vision" | "text";
 
@@ -183,10 +185,17 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
   } catch (_) { /* if the check itself fails, carry on: the provider's own credit is the last guard */ }
 
   let limited = 0, keyBad = 0, lastText = "";
+  const errors: string[] = [];
   for (const p of list) {
+    // Gemini and Groq take one system message: several are joined (Sarvam and Claude take them as they are)
+    const msgs = p.kind ? messages : (() => {
+      const sys = messages.filter((m: any) => m.role === "system").map((m: any) => typeof m.content === "string" ? m.content : JSON.stringify(m.content)).join("\n\n");
+      const rest = messages.filter((m: any) => m.role !== "system");
+      return sys ? [{ role: "system", content: sys }, ...rest] : rest;
+    })();
     const body: Record<string, unknown> = {
       model: p.model,
-      messages,
+      messages: msgs,
       temperature: req.temperature ?? 0.2,
       // reasoning models spend tokens thinking before they answer: never give them too little room
       max_tokens: Math.max(Number(req.max_tokens ?? 1200), 1024),
@@ -205,16 +214,17 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
             ? { "content-type": "application/json", "api-subscription-key": String(p.key), authorization: `Bearer ${p.key}` }
             : { "content-type": "application/json", authorization: `Bearer ${p.key}` },
         body: JSON.stringify(sendBody) });
-    } catch (e) { lastText = String((e as Error)?.message ?? e); continue; }
+    } catch (e) { lastText = `${p.name}: ${String((e as Error)?.message ?? e)}`; errors.push(lastText); continue; }
 
     if (r.ok) {
       const b = isClaude ? fromClaude(await r.json()) : await r.json();
       const out = String(b?.choices?.[0]?.message?.content ?? "").trim();
-      if (!out) { lastText = `${p.name}: empty reply`; continue; }
+      if (!out) { lastText = `${p.name}: empty reply`; errors.push(lastText); continue; }
       if (!free) await record(`${fn}:${p.name}`, body, out, b?.usage);   // free test calls cost nothing: not spend
       return new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
     }
     lastText = `${p.name} ${r.status}: ${(await r.text()).slice(0, 200)}`;
+    errors.push(lastText);
     if (r.status === 429 || r.status === 402) limited++;   // 402 = no credit left (Claude, Sarvam)
     else if (r.status === 401 || r.status === 403) keyBad++;
     console.warn("model call failed:", lastText);
@@ -222,11 +232,12 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
 
   if (limited + keyBad === list.length) {
     // a free test limit must never stop the app for Atharv
-    if (free) return new Response(JSON.stringify({ error: "free limit reached", detail: lastText }), { status: 429 });
+    if (free) return new Response(JSON.stringify({ error: "free limit reached", detail: errors.join(" | ") }), { status: 429 });
     await flagStopped(keyBad ? "an AI key was refused — check it in Supabase secrets" : "the AI limit or credit is used up for now");
     return new Response(JSON.stringify({ error: "all providers refused", detail: lastText }), { status: 429 });
   }
-  return new Response(JSON.stringify({ error: "model call failed", detail: lastText }), { status: 502 });
+  // every provider's answer, not only the last one's (a Groq "too large" hid why Gemini failed, 21 Dec)
+  return new Response(JSON.stringify({ error: "model call failed", detail: errors.join(" | ").slice(0, 900) }), { status: 502 });
 }
 
 /** the reply text, or "" — for callers that only want the words */

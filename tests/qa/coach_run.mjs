@@ -142,7 +142,7 @@ if (process.env.QA_PREV && sliceMode) {
 }
 // a time budget (QA_MINUTES): past it, no new scenario starts; what is left stays "not run yet" for the next rerun
 const budgetMs = Number(process.env.QA_MINUTES || 0) * 60000;
-let freeLimitHit = false;
+let freeLimitHit = false, badInARow = 0;
 const done = new Map();
 const merged = () => order.map((id) => done.get(id) ?? prev.get(id)).filter(Boolean);
 let since = 0;
@@ -162,6 +162,9 @@ let raw = await pool(toRun, PAR, async (s, i) => {
   let res = await fn("coach-chat", body, await getToken());
   // the free AI's per-minute limit: wait and try again; still refused three times = today's limit — stop, save, carry on next run
   for (let k = 1; k <= 3 && res.status === 429; k++) { console.log(`${who}: free limit — waiting ${65 * k} s`); await sleep(65000 * k); res = await fn("coach-chat", body, await getToken()); }
+  // the same server failure again and again: the AI is not answering — stop (and save) instead of grinding for hours
+  if (res.status >= 500 || res.status === 0) { if (++badInARow >= 6) { freeLimitHit = true; console.log(`${who}: 6 failures in a row (${res.status}: ${String(res.text).slice(0, 300)}) — stopping; the rest waits for the next run`); } }
+  else badInARow = 0;
   if (res.status === 429) { freeLimitHit = true; console.log(`${who}: the free AI's limit for today is reached — the rest waits for the next run`); }
   // a busy server answers 401, 5xx or times out: wait, then try again (twice), instead of losing the scenario
   for (let k = 1; k <= 2 && (res.status === 401 || res.status === 0 || res.status >= 500); k++) {
@@ -169,7 +172,7 @@ let raw = await pool(toRun, PAR, async (s, i) => {
     res = await fn("coach-chat", body, await getToken(res.status === 401));
   }
   // the server is struggling (a reply took over 20 s, or it is erroring): back off for a minute before the next one
-  if (res.ms > 20000 || res.status >= 500 || res.status === 0) { console.log(`${who}: server slow (${res.ms} ms, ${res.status}) — pausing 60 s`); await sleep(60000); }
+  if (!freeLimitHit && (res.ms > 20000 || res.status >= 500 || res.status === 0)) { console.log(`${who}: server slow (${res.ms} ms, ${res.status}) — pausing 60 s`); await sleep(60000); }
   if (i % 50 === 0) console.log(`${who} ${i}/${toRun.length} · ${Math.round((Date.now() - t0) / 1000)}s`);
   const r = { id: s.id, group: s.group, say: s.mode === "writing" ? `PROMPT: ${s.prompt}\nHIS PIECE: ${s.body}` : s.say, history: s.history, expect: s.expect,
            reply: s.mode === "writing" ? JSON.stringify(res.json?.feedback ?? "") : (res.json?.reply ?? ""),
