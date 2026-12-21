@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.9";
+import * as data from "./data.js?v=3.126.10";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.9";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.10";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5129,31 +5129,57 @@ async function startSession(chapterOverride, forceMode, mode) {
     S.chapter = open.length ? open[open.length - 1].chapter : 1;
   }
 
-  // the conversation is kept: show what was said before she speaks again
+  // the conversation is kept, on every device: what he said on the iPad is here on the laptop too (Pooja, 21 Dec).
+  // Today's whole conversation and the end of the last one, with a line for each day.
+  let liveElsewhere = false;
   try {
     const { data: tr0 } = await sb.rpc("truth");
-    // the last few lines only, without the filler and the repeats that older versions saved
     const seen = new Set();
-    const past = (tr0?.chat ?? []).filter((m) => {
+    const all = (tr0?.chat ?? []).filter((m) => {
       const t = String(m.body ?? "").trim();
       if (!t || /^let'?s get going\.?$/i.test(t)) return false;
-      const k = m.role + "|" + t;
+      const k = m.role + "|" + t + "|" + String(m.created_at ?? "").slice(0, 16);
       if (seen.has(k)) return false;
       seen.add(k); return true;
-    }).slice(-6);
+    });
+    const dayOf = (ts) => new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne" });
+    const today = dayOf(Date.now());
+    const todays = all.filter((m) => m.created_at && dayOf(m.created_at) === today);
+    const past = todays.length >= 6 ? todays.slice(-60) : all.slice(-Math.max(6, todays.length));
     if (past.length) {
-      const d = document.createElement("div");
-      d.className = "sub"; d.style.cssText = "text-align:center;margin:4px 0 10px;opacity:.7";
-      d.textContent = "Last time";
-      $("chatWrap").appendChild(d);
-      past.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.body));
-      const t = document.createElement("div");
-      t.className = "sub"; t.style.cssText = "text-align:center;margin:12px 0 10px;opacity:.7";
-      t.textContent = "Today";
-      $("chatWrap").appendChild(t);
-      S.chat = past.map((m) => ({ role: m.role, text: m.body }));
+      const label = (ts) => {
+        const d = dayOf(ts);
+        if (d === today) return "Today";
+        if (d === dayOf(Date.now() - 864e5)) return "Yesterday";
+        return new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" });
+      };
+      let shown = "";
+      past.forEach((m) => {
+        const l = m.created_at ? label(m.created_at) : "Last time";
+        if (l !== shown) {
+          const d = document.createElement("div");
+          d.className = "sysline"; d.textContent = l;
+          $("chatWrap").appendChild(d); shown = l;
+        }
+        bubble(m.role === "atharv" ? "me" : "coach", m.body);
+      });
+      S.chat = past.slice(-12).map((m) => ({ role: m.role, text: m.body }));
+      // the conversation is going on right now (on his other device, a few minutes ago): carry on, no new hello
+      const lastAt = new Date(past[past.length - 1].created_at ?? 0).getTime();
+      liveElsewhere = Date.now() - lastAt < 30 * 60e3;
+      if (shown !== "Today" && !liveElsewhere) {
+        const t = document.createElement("div");
+        t.className = "sysline"; t.textContent = "Today";
+        $("chatWrap").appendChild(t);
+      }
     }
   } catch (_) {}
+  if (liveElsewhere && !chapterOverride && !S.pendingResume) {
+    S.coachStart = null;
+    $("budgetBar")?.classList.add("hidden");
+    paintActions(); stickBottom();
+    return;
+  }
 
   // she opens the conversation and then waits for him. No "hi" is typed on his behalf and no button appears
   // until she has said, in words, what today is and he has agreed.
