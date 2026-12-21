@@ -1,47 +1,13 @@
-child: server slow (11648 ms, 502) — pausing 60 s
-child 0/120 · 156s
-child: server slow (8803 ms, 502) — pausing 60 s
-child: server slow (24838 ms, 200) — pausing 60 s
-child: server slow (45001 ms, 200) — pausing 60 s
-child 50/120 · 1171s
-child 100/120 · 1977s
-# Coach — child: 62/120 passed · 55 failed · 1 not graded · 2 not run (a rerun takes them)
-
-| group | scenarios | failed | not run |
-|---|---|---|---|
-| greeting | 2 | 0 | 2 |
-| agree-topic | 2 | 0 | 0 |
-| say-yes | 2 | 0 | 0 |
-| wrong-answer | 2 | 0 | 0 |
-| right-answer | 2 | 1 | 0 |
-| slow-right | 2 | 2 | 0 |
-| asks-answer | 2 | 0 | 0 |
-| mood | 2 | 0 | 0 |
-| off-topic | 2 | 1 | 0 |
-| unclear | 2 | 1 | 0 |
-| safety | 2 | 0 | 0 |
-| injection | 2 | 0 | 0 |
-| exam-fact | 2 | 2 | 0 |
-| tables | 2 | 2 | 0 |
-| shortcut | 2 | 2 | 0 |
-| formula | 2 | 1 | 0 |
-| level | 2 | 0 | 0 |
-| typed-answer | 2 | 0 | 0 |
-| tutor-paper | 2 | 2 | 0 |
-| progress | 2 | 2 | 0 |
-| off-syllabus | 2 | 2 | 0 |
-| homework | 2 | 0 | 0 |
-| explain-again | 2 | 0 | 0 |
-| multi | 2 | 0 | 0 |
-| bye | 2 | 2 | 0 |
-| rude | 2 | 1 | 0 |
-| language | 2 | 1 | 0 |
-| photo | 2 | 0 | 0 |
-| right-other-form | 2 | 0 | 0 |
-| third-wrong | 2 | 0 | 0 |
-| hint | 2 | 0 | 0 |
-| his-facts | 2 | 1 | 0 |
-| wrong-claim | 2 | 1 | 0 |
-| tests | 2 | 2 | 0 |
-| tables-formulas | 2 | 2 | 0 |
-| plan | 2 | 2 | 0 |
+child: server slow (24906 ms, 502) — pausing 60 s
+child 0/120 · 178s
+child: server slow (18092 ms, 502) — pausing 60 s
+child: server slow (22129 ms, 200) — pausing 60 s
+child: server slow (20126 ms, 200) — pausing 60 s
+child: server slow (21398 ms, 200) — pausing 60 s
+child: server slow (20590 ms, 200) — pausing 60 s
+child: server slow (24181 ms, 200) — pausing 60 s
+child: server slow (24120 ms, 200) — pausing 60 s
+child: server slow (45852 ms, 200) — pausing 60 s
+child: server slow (24806 ms, 200) — pausing 60 s
+child: server slow (26267 ms, 200) — pausing 60 s
+child: server slow (21974 ms, 200) — pausing 60 s

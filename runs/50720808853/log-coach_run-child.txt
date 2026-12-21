@@ -1,0 +1,13 @@
+child: server slow (24906 ms, 502) — pausing 60 s
+child 0/120 · 178s
+child: server slow (18092 ms, 502) — pausing 60 s
+child: server slow (22129 ms, 200) — pausing 60 s
+child: server slow (20126 ms, 200) — pausing 60 s
+child: server slow (21398 ms, 200) — pausing 60 s
+child: server slow (20590 ms, 200) — pausing 60 s
+child: server slow (24181 ms, 200) — pausing 60 s
+child: server slow (24120 ms, 200) — pausing 60 s
+child: server slow (45852 ms, 200) — pausing 60 s
+child: server slow (24806 ms, 200) — pausing 60 s
+child: server slow (26267 ms, 200) — pausing 60 s
+child: server slow (21974 ms, 200) — pausing 60 s
