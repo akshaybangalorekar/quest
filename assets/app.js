@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.10";
+import * as data from "./data.js?v=3.126.11";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -318,7 +318,7 @@ document.addEventListener("keydown", (e) => {
 
 /* his screen, seen by a parent: looking around is fine, doing his work is not */
 const PREVIEW_OK = new Set(["goHome", "goLanding", "openDash", "openJournal", "openFormula", "openHelp", "openTrack",
-  "showParts", "exitPreview", "toggleOpen", "openTab", "openTimetable"]);
+  "showParts", "exitPreview", "toggleOpen", "openTab", "openTimetable", "runCoachPlan"]);
 function runAction(el) {
   const name = el.dataset.action;
   if (!name) return;
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.10";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.11";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1042,9 +1042,9 @@ async function askCoachWhatNow() {
     return;
   }
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = S.preview ? `${COACH} talks with him from his login` : half ? `Talk to ${COACH} — we left something half-way →` : `Talk to ${COACH} →`;
-  go.disabled = !!S.preview;
-  go.dataset.mode = half ? "resume" : "talk";
+  go.textContent = S.preview ? `See his chat with ${COACH} →` : half ? `Talk to ${COACH} — we left something half-way →` : `Talk to ${COACH} →`;
+  go.disabled = false;
+  go.dataset.mode = S.preview ? "watch" : half ? "resume" : "talk";
 }
 
 /* Progress: this week, one card of tiles per exam, and what to work on next */
@@ -1893,6 +1893,8 @@ function paintExamTag(view) {
 
 function show(id) {
   S.view = id;
+  document.body.classList.toggle("watching", !!S.preview && id === "session");
+  if (!(S.preview && id === "session")) clearInterval(S.watchTimer);
   if (!S.restoring) saveRoute();
   ["boot", "signin", "landing", "track", "session", "chapter", "exam", "results",
    "parent", "pchat", "dash", "journal", "formula", "paper", "help", "bank", "settings", "writing", "warmup"]
@@ -4640,7 +4642,39 @@ async function checkReset() {
   return false;
 }
 
+/* a parent, on his screen: his conversation with Ananya as it is, read-only, refreshing itself (Pooja, 21 Dec) */
+async function watchHisChat() {
+  show("session");
+  const paint = async () => {
+    let list = [];
+    try { const { data } = await sb.rpc("truth"); list = data?.chat ?? []; } catch (_) {}
+    const dayOf = (ts) => new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne" });
+    const today = dayOf(Date.now());
+    const label = (ts) => { const d = dayOf(ts); return d === today ? "Today" : d === dayOf(Date.now() - 864e5) ? "Yesterday"
+      : new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" }); };
+    const box = $("chatWrap");
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !box.childElementCount;
+    box.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "sysline"; head.textContent = `His chat with ${COACH} — read-only, it updates by itself`;
+    box.appendChild(head);
+    if (!list.length) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = "Nothing yet."; box.appendChild(d); return; }
+    let shown = "";
+    list.slice(-80).forEach((m) => {
+      const l = m.created_at ? label(m.created_at) : "";
+      if (l && l !== shown) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = l; box.appendChild(d); shown = l; }
+      bubble(m.role === "atharv" ? "me" : "coach", m.body);
+    });
+    if (atBottom) stickBottom();
+  };
+  await paint();
+  stickBottom();
+  clearInterval(S.watchTimer);
+  S.watchTimer = setInterval(() => { if (S.preview && S.view === "session" && !document.hidden) paint(); }, 30000);
+}
+
 function runCoachPlan() {
+  if (S.preview) return watchHisChat();              // a parent watches, read-only; nothing is sent, Ananya is not called
   if (S.openPaper) { S.openPaper = null; return resumePaper(); }   // a stopped paper comes first
   // a half-finished session is never thrown away — and never resumed silently: she says it is pending, then it
   // resumes when he agrees (or after a paper or doubt he raises first). It also heads What's next as "from last time".
