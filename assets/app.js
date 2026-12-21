@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.5";
+import * as data from "./data.js?v=3.126.7";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.5";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.7";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -738,7 +738,7 @@ function askWhichPaper(box, choices) {
           <button class="ghost small" data-type="1">⌨ Type which one</button>
           <button class="go small" data-id="">Not in Quest — read the questions from the pages</button></div>
         <div class="paperSaid sub" style="margin-top:6px"></div>`;
-      wrap.querySelectorAll("button[data-id]").forEach((b) => { b.onclick = () => { wrap.remove(); resolve(b.dataset.id ? Number(b.dataset.id) : null); }; });
+      wrap.querySelectorAll("button[data-id]").forEach((b) => { b.onclick = () => { wrap.remove(); S.paperPick = null; resolve(b.dataset.id ? Number(b.dataset.id) : null); }; });
       wrap.querySelector("[data-say]").onclick = () => listenOnce((t) => decide(t));
       wrap.querySelector("[data-type]").onclick = () => {
         const row = wrap.querySelector(".paperSaid");
@@ -752,12 +752,14 @@ function askWhichPaper(box, choices) {
       wrap.querySelector(".paperSaid").textContent = `“${said}” — finding it…`;
       const { data } = await sb.rpc("resolve_paper", { p_text: said });
       const top = (data?.ranked ?? [])[0];
-      if (data?.confident && top) { wrap.remove(); bubble("coach", `Got it — ${top.title} (${top.about}).`); resolve(Number(top.id)); return; }
+      if (data?.confident && top) { wrap.remove(); S.paperPick = null; bubble("coach", `Got it — ${top.title} (${top.about}).`); resolve(Number(top.id)); return; }
       if ((data?.ranked ?? []).length) paint(data.ranked, `I'm not sure which one you mean by “${said}”. Is it one of these?`);
       else wrap.querySelector(".paperSaid").textContent = `I couldn't find a paper like “${said}”. Tap one, or try saying it another way.`;
     };
     paint(choices);
     box.appendChild(wrap); stickBottom();
+    // what he says or types in the box at the bottom while this card is open answers it ("the AAS 50 questions one")
+    S.paperPick = (said) => { if (!wrap.isConnected) { S.paperPick = null; return false; } decide(said); return true; };
   });
 }
 
@@ -1881,7 +1883,8 @@ async function renderScans() {
 function paintExamTag(view) {
   const tag = $("ctxExam");
   if (!tag) return;
-  const inside = ["session", "chapter", "track", "exam", "results"].includes(view ?? S.view);
+  // the bar above the chat already says which exam is running; a tag beside "Quest Coach" only went stale ("· Olympiad" while he talked about AAS)
+  const inside = ["chapter", "track", "exam", "results"].includes(view ?? S.view);
   const fam = S.track ? (TRACKS.find((t) => t.id === S.track) ?? {}).name : "";
   if (!inside || !fam) { tag.classList.add("hidden"); tag.textContent = ""; return; }
   tag.textContent = " · " + fam;
@@ -4054,10 +4057,24 @@ async function preparePaperPages(paperId, fileOrFiles, onPage) {
   }
 }
 
+/* the PDF reader, kept with the app (assets/vendor/pdfjs, pdf.js 4.6.82 "legacy" build): the normal build needs
+   Promise.withResolvers, which an iPad on iOS before 17.4 does not have — "promise with resolvers is not a function"
+   (21 Dec). The legacy build carries what older Safari lacks; the line below covers the page itself too. */
+if (typeof Promise.withResolvers !== "function") {
+  Promise.withResolvers = function () { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
+}
+let pdfjsLib = null;
+async function loadPdfjs() {
+  if (pdfjsLib) return pdfjsLib;
+  const base = new URL("vendor/pdfjs/", import.meta.url ?? location.href).href;
+  pdfjsLib = await import(base + "pdf.min.mjs");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+  return pdfjsLib;
+}
+
 /* each page: a picture for layout and figures, and its own text so nothing is mis-read */
 async function pdfToPages(file, maxPages) {
-  const pdfjs = await import("https://esm.sh/pdfjs-dist@4.6.82/build/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = "https://esm.sh/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
+  const pdfjs = await loadPdfjs();
   const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   const out = [];
   for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
@@ -4311,8 +4328,7 @@ async function callExtract(body, onStrand) {
 }
 
 async function pdfToImages(file, maxPages) {
-  const pdfjs = await import("https://esm.sh/pdfjs-dist@4.6.82/build/pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = "https://esm.sh/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
+  const pdfjs = await loadPdfjs();
   const buf = await file.arrayBuffer();
   const doc = await pdfjs.getDocument({ data: buf }).promise;
   const out = [];
@@ -5668,6 +5684,8 @@ async function sendMe() {
   const box = $("say");
   const text = box.value.trim();
   if (!text) return;
+  // "which paper is it?" is open: his words answer that card, they are not a message to Ananya
+  if (S.paperPick) { box.value = ""; heard = ""; bubble("me", text); if (S.paperPick(text)) return; }
   if (S.pendingResume && !S.script?.length && /^(ok(ay)?|yes|yeah|yep|sure|ready|fine|alright|go|let'?s (go|do it|finish it)|finish it)\b[\s,.!]*\w{0,12}[.!]?$/i.test(text)) {
     box.value = ""; heard = ""; bubble("me", text); S.chat.push({ role: "atharv", text });
     const f = pendingFacts(S.pendingResume);
