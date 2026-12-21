@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.7";
+import * as data from "./data.js?v=3.126.8";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.7";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.8";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2828,6 +2828,13 @@ function stopListening(keepText) {
   paintMic();
 }
 
+/* send pressed: every mic goes off at once, and nothing it was still hearing lands in the box afterwards */
+function micsOffForSend() {
+  if (listening || recog) { listening = false; clearTimeout(thinkTimer); try { recog?.abort(); } catch (_) {} recog = null; heard = ""; lastInterim = ""; thinkBuf = ""; paintMic(); }
+  if (ansRec) { const r = ansRec; ansRec = null; try { r.abort(); } catch (_) {} document.querySelectorAll(".on[data-action='answerMic'], #ansMic.on").forEach((b) => b.classList.remove("on")); }
+  if (S.pMicOn) { try { S.pMic?.abort(); } catch (_) {} S.pMicOn = false; $("pMic")?.classList.remove("on"); }
+}
+
 function toggleMic() {
   micArmed = true;
   if (listening) { stopListening(true); return; }
@@ -4475,6 +4482,7 @@ async function askParent(text) {
 }
 
 async function sendParent() {
+  micsOffForSend();
   const box = $("pSay");
   const text = box.value.trim();
   if (!text) return;
@@ -5681,6 +5689,7 @@ function paintSayHint() {
 }
 
 async function sendMe() {
+  micsOffForSend();
   const box = $("say");
   const text = box.value.trim();
   if (!text) return;
