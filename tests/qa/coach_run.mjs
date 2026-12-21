@@ -155,7 +155,7 @@ let raw = await pool(toRun, PAR, async (s, i) => {
   const body = s.mode === "writing"
     ? { mode: "writing", prompt: s.prompt, body: s.body, notes: "", minutes: 25, seconds: 900 }
     : who !== "parent"
-    ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null }
+    ? { mode: s.mode ?? "reply", track: s.track ?? "aas", chapter: null, messages, onScreen: null, ongoing: s.ongoing ?? null }
     : { mode: "parent", messages };       // the conversation so far, as the app now sends it
   if (freeLimitHit) return { id: s.id, group: s.group, say: s.say, history: s.history, expect: s.expect, reply: "", start: null, status: 0, ms: 0,
     det: ["not run yet (the free AI's limit for today was reached) — the next run takes it"], who: s.who };

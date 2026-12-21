@@ -238,7 +238,7 @@ serveQuest(async (req) => {
     const write = (table: string) => (isQA ? noop : admin.from(table)) as any;
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen,
+    const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen, ongoing,
             prompt: wPrompt = "", body: wBody = "", notes = "", minutes = 25, seconds = 0 } = await req.json();
     // the parent's Help screen shows the coach's instructions word for word — no model call
     if (mode === "rules") return json({ child: PERSONA_CHILD, parent: PERSONA_PARENT, manual: MANUAL });
@@ -577,6 +577,11 @@ Reply with JSON only:
         ? `${c.open_paper.kind} with ${(c.open_paper.items ?? []).length} questions, started ${c.open_paper.started_at}. He stopped in the middle — offer to resume it, and do not start anything else first.`
         : "none"}`,
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
+      // rule 0: what is going on must end before anything new starts
+      `GOING ON RIGHT NOW (rule 0 — finish it before anything new): ${ongoing?.now ? ongoing.now : "no set of questions open"}` +
+        `${ongoing?.parked ? `; PUT ASIDE, to come back to as soon as this ends: ${ongoing.parked}` : ""}` +
+        `${ongoing?.halfway ? `; HALF-WAY FROM LAST TIME: ${ongoing.halfway}` : ""}` +
+        `. Also anything you were in the middle of in the conversation itself (a paper review, a concept you were teaching, a question you set) — see the conversation and WHERE THE REVIEW IS.`,
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
       `LAST TIME (rule 30 — if he did not do it, say so plainly once at the start, then that comes first today): ${lastText}`,

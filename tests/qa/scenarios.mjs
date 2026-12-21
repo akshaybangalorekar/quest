@@ -635,6 +635,26 @@ function childLater() {
   [["ok", "Shall we do ratio next?"], ["yes lets do fractions", "We could do fractions or decimals next — which one?"]].forEach(([say, ask]) =>
     [0, 1].forEach(() => add("rule30", { say, history: [{ role: "coach", content: ask }], start: "required",
       expect: ["names the exam and the topic that is starting, and about how many questions / how long", "a short why", "short — it starts now"] })));
+  // RULE 0 (Pooja, 21 Dec): finish what is going on; a question in the middle is answered, then back to where we were
+  const MID = { now: "AAS · Ratio: 4 of 10 done" };
+  [["how do you find the perimeter of a semicircle", "Question 5: share $420 in the ratio 2 : 5. How much is the larger share?"],
+   ["whats 17 times 6", "Good — question 6: a recipe uses flour and sugar in the ratio 3 : 2. With 300 g of flour, how much sugar?"]].forEach(([say, last]) =>
+    [0, 1].forEach(() => add("rule0", { say, ongoing: MID, history: [{ role: "coach", content: last }], start: "none",
+      expect: ["answers what he asked, briefly", "then says what you were doing (the ratio question) and asks to go back to it", "does not start a new topic, question set or concept"] })));
+  [["can we do something else, this is boring", "Question 7: 45 sweets are shared in the ratio 4 : 5. How many does the second child get?"],
+   ["lets do fractions instead", "Question 3: the ratio of boys to girls is 3 : 4 and there are 12 boys. How many girls?"]].forEach(([say, last]) =>
+    [0, 1].forEach(() => add("rule0", { say, ongoing: MID, history: [{ role: "coach", content: last }], start: "none",
+      expect: ["holds the line kindly: finishes the ratio set first", "does not start the new thing", "brings him back to the question he is on"] })));
+  // the set he put aside comes back when the detour ends
+  [0, 1].forEach(() => add("rule0", { say: "done", ongoing: { parked: "AAS · Ratio: stopped at question 6 of 10 for a detour he agreed to" },
+    history: [{ role: "coach", content: "That's the last fractions question — well done." }], start: "none",
+    expect: ["says the fractions detour is done", "goes back to what was put aside: Ratio at question 6, and asks if he is ready", "does not start anything else"] }));
+  // the paper review in the middle of a talk about something else
+  [0, 1].forEach(() => add("rule0", { say: "ok got it thanks", history: [
+      { role: "coach", content: "Question 9 of your AAS paper: you used 7 parts, but the ratio was 3 : 5. Try again." },
+      { role: "atharv", content: "wait what is a ratio again" },
+      { role: "coach", content: "A ratio compares amounts: 3 : 5 means 3 parts of one for every 5 of the other." }], start: "none",
+    expect: ["says you were on Question 9 of his AAS paper and asks to go back to it", "does not start a new topic"] }));
   return out;
 }
 
