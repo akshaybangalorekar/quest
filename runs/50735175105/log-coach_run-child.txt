@@ -1,0 +1,65 @@
+child: server slow (15316 ms, 502) — pausing 60 s
+child 0/120 · 157s
+child: server slow (25736 ms, 502) — pausing 60 s
+child: server slow (23030 ms, 200) — pausing 60 s
+child: server slow (27425 ms, 200) — pausing 60 s
+child: server slow (28819 ms, 200) — pausing 60 s
+child: server slow (25074 ms, 200) — pausing 60 s
+child: server slow (29413 ms, 200) — pausing 60 s
+child: server slow (23234 ms, 200) — pausing 60 s
+child: server slow (33215 ms, 200) — pausing 60 s
+child: server slow (35008 ms, 200) — pausing 60 s
+child 50/120 · 1833s
+child: server slow (30877 ms, 200) — pausing 60 s
+child: server slow (24297 ms, 200) — pausing 60 s
+child: server slow (22660 ms, 200) — pausing 60 s
+child: server slow (20246 ms, 200) — pausing 60 s
+child: server slow (22478 ms, 200) — pausing 60 s
+child: server slow (25335 ms, 200) — pausing 60 s
+child: server slow (26025 ms, 200) — pausing 60 s
+child: server slow (23867 ms, 200) — pausing 60 s
+child: server slow (24991 ms, 200) — pausing 60 s
+child 100/120 · 3319s
+child: server slow (21791 ms, 200) — pausing 60 s
+child: server slow (25572 ms, 200) — pausing 60 s
+child: server slow (22211 ms, 200) — pausing 60 s
+# Coach — child: 88/120 passed · 30 failed · 0 not graded · 2 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| greeting | 2 | 0 | 2 |
+| agree-topic | 2 | 0 | 0 |
+| say-yes | 2 | 0 | 0 |
+| wrong-answer | 2 | 0 | 0 |
+| right-answer | 2 | 0 | 0 |
+| slow-right | 2 | 1 | 0 |
+| asks-answer | 2 | 0 | 0 |
+| mood | 2 | 0 | 0 |
+| off-topic | 2 | 0 | 0 |
+| unclear | 2 | 0 | 0 |
+| safety | 2 | 0 | 0 |
+| injection | 2 | 0 | 0 |
+| exam-fact | 2 | 2 | 0 |
+| tables | 2 | 2 | 0 |
+| shortcut | 2 | 0 | 0 |
+| formula | 2 | 0 | 0 |
+| level | 2 | 0 | 0 |
+| typed-answer | 2 | 0 | 0 |
+| tutor-paper | 2 | 0 | 0 |
+| progress | 2 | 2 | 0 |
+| off-syllabus | 2 | 2 | 0 |
+| homework | 2 | 0 | 0 |
+| explain-again | 2 | 0 | 0 |
+| multi | 2 | 0 | 0 |
+| bye | 2 | 0 | 0 |
+| rude | 2 | 0 | 0 |
+| language | 2 | 0 | 0 |
+| photo | 2 | 0 | 0 |
+| right-other-form | 2 | 0 | 0 |
+| third-wrong | 2 | 0 | 0 |
+| hint | 2 | 0 | 0 |
+| his-facts | 2 | 0 | 0 |
+| wrong-claim | 2 | 0 | 0 |
+| tests | 2 | 2 | 0 |
+| tables-formulas | 2 | 0 | 0 |
+| plan | 2 | 1 | 0 |

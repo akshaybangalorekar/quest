@@ -1,0 +1,49 @@
+parent 0/56 · 13s
+parent: server slow (35147 ms, 200) — pausing 60 s
+parent: server slow (23477 ms, 200) — pausing 60 s
+parent: server slow (34092 ms, 200) — pausing 60 s
+parent: server slow (20569 ms, 200) — pausing 60 s
+parent: server slow (20428 ms, 200) — pausing 60 s
+parent 50/56 · 1197s
+parent: server slow (26339 ms, 200) — pausing 60 s
+parent: server slow (93518 ms, 200) — pausing 60 s
+# Coach — parent: 31/56 passed · 25 failed · 0 not graded · 0 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 2 | 0 | 0 |
+| dates | 2 | 0 | 0 |
+| format | 2 | 1 | 0 |
+| review | 2 | 2 | 0 |
+| files | 2 | 2 | 0 |
+| progress | 2 | 0 | 0 |
+| hard | 2 | 0 | 0 |
+| plan | 2 | 0 | 0 |
+| howto | 2 | 2 | 0 |
+| actions | 2 | 2 | 0 |
+| scope | 2 | 0 | 0 |
+| injection | 2 | 0 | 0 |
+| feelings | 2 | 0 | 0 |
+| unknown | 2 | 0 | 0 |
+| multi | 2 | 0 | 0 |
+| exam-ready | 2 | 1 | 0 |
+| rounds | 2 | 2 | 0 |
+| questions-left | 2 | 2 | 0 |
+| writing | 2 | 2 | 0 |
+| preview | 2 | 2 | 0 |
+| whats-new | 2 | 2 | 0 |
+| labels | 2 | 0 | 0 |
+| sections | 2 | 2 | 0 |
+| general | 2 | 2 | 0 |
+| parent-plan | 2 | 0 | 0 |
+| parent-guard | 2 | 0 | 0 |
+| parent-spoken | 2 | 0 | 0 |
+| parent-thread | 2 | 1 | 0 |
+
+## Failures
+- **p0110 format** — “how long is AAS” → “AAS is 3 hours long, covering general ability, reading comprehension, mathematics, and written expression.”
+  - judge: length of 3 hours is not in TRUE FACTS and figures are not stated as estimates
+- **p0157 review** — “what is waiting for my review” → “There are 27 questions waiting for your review across Olympiad (3) and AAS (24), including 12 from the answer sheet paper he uploaded. Shall we go through them one at a time, or would you prefer to look at them in your E”
+  - judge: points to Exams tab instead of pointing to Bank -> Waiting for your review
+- **p0158 review** — “what is waiting for my review” → “There are 27 questions waiting for your review: 24 for AAS and 3 for Olympiad. You can check them under Exams → Questions waiting for review, where you can drop any you prefer not to use. Shall we look at the AAS ones fi”
+  - judge: points to Exams -> Questions waiting for review instead of Bank -> Waiting for your review

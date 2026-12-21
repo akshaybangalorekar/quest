@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- 2649e411-edc9-4f5a-b541-872fbed0e00a | d003c9fc-bf77-429a-a698-a93c36ee8b55
+ b5cf3e0f-05f7-4bdf-9ff1-70a4b626b624 | bd4f1a25-1432-4fec-a49f-34efa358deed
 (1 row)
 
 DELETE 1
@@ -103,8 +103,8 @@ DO
  PASS   | rough-work habits are counted for the parent                                            | 
  PASS   | a paper check lists the blank ones and the paper's size                                 | 
  PASS   | a paper check lists the wrong ones in question order, and the right ones                | 
- PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Sun 20 Dec, 02:24 pm", "answered" : 0, "done" : false}
- PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-21T03:24:22.815518+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 60.5618, "calls" : 312, "tokens_in" : 4185685, "tokens_out" : 90113}, "week" : {"inr" : 3122.5329, "calls" : 13108, "tokens_in" : 214946714, "tokens_out" : 4905606}, "month" : {"inr" : 3472.2541, "calls" : 16647, "tokens_in" : 236572998, "tokens_out" : 6189303}, "calls_by_function" : { "learn-exams:read:sarvam" : 2, "app:child:groq" : 1, "read-paper:check:sarvam" : 7, "read-paper:read:sarvam" : 13, "read-paper:file:sarvam" : 5, "app:child:sarvam" : 284 }, "model" : "Sarvam glm5.3-flash"}
+ PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Sun 20 Dec, 04:27 pm", "answered" : 0, "done" : false}
+ PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-21T05:27:04.220853+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 70.2676, "calls" : 345, "tokens_in" : 4873773, "tokens_out" : 99370}, "week" : {"inr" : 3132.2387, "calls" : 13141, "tokens_in" : 215634802, "tokens_out" : 4914863}, "month" : {"inr" : 3481.9599, "calls" : 16680, "tokens_in" : 237261086, "tokens_out" : 6198560}, "calls_by_function" : { "learn-exams:read:sarvam" : 2, "app:child:groq" : 1, "read-paper:check:sarvam" : 7, "read-paper:read:sarvam" : 13, "read-paper:file:sarvam" : 5, "app:child:sarvam" : 317 }, "model" : "Sarvam glm5.3-flash"}
 (91 rows)
 
        summary       
