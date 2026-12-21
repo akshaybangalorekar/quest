@@ -181,6 +181,8 @@ export const writing_prompt = (args) => call((a) => sb.rpc("writing_prompt", a),
 export const record_table = (args) => call((a) => sb.rpc("record_table", a), args);
 export const record_formula = (args) => call((a) => sb.rpc("record_formula", a), args);
 export const warmup_plan = (args) => call((a) => sb.rpc("warmup_plan", a), args);
+export const finish_warmup = (args) => call((a) => sb.rpc("finish_warmup", a), args);
+export const warmup_done_today = (args) => call((a) => sb.rpc("warmup_done_today", a), args);
 export const practice_status = (args) => call((a) => sb.rpc("practice_status", a), args);
 export const mistake_samples = (args) => call((a) => sb.rpc("mistake_samples", a), args);
 export const mistake_photo = (args) => call((a) => sb.rpc("mistake_photo", a), args);
