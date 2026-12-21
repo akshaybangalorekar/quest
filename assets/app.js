@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.14";
+import * as data from "./data.js?v=3.126.15";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.14";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.15";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5172,9 +5172,62 @@ async function callCoach({ mode, note }) {
   if (error) return null;
   if (data?.error) return null;
   replySpoken = data?.speak ?? "";
+  S.lastTalkAt = Date.now();
   window.__lastTitle = data?.title ?? "";
   S.coachStart = data?.start ?? null;
   return data?.reply ?? null;
+}
+
+/* the app left open on his iPad overnight: when he comes back after an hour or more, Ananya greets him and says where
+   they stopped (rule 31) instead of carrying on as if no time had passed (Pooja, 22 Dec) */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || S.isParent || S.preview || S.view !== "session" || !S.lastTalkAt) return;
+  if (Date.now() - S.lastTalkAt < 60 * 60e3 || S.greetingBack) return;
+  if (questionOpen && questionOpen()) return;      // a question card he is in the middle of stays as it is
+  S.greetingBack = true;
+  const line = document.createElement("div");
+  line.className = "sysline"; line.textContent = "Today";
+  $("chatWrap").appendChild(line);
+  const think = bubble("think", "…");
+  callCoach({ mode: "greet", note: openingNote() }).then((hello) => {
+    think.remove();
+    if (hello) { bubble("coach", hello, replySpoken); S.chat.push({ role: "coach", text: hello }); }
+    if (S.coachStart && !S.script?.length) offerStart(S.coachStart);
+    stickBottom();
+  }).finally(() => { S.greetingBack = false; });
+});
+
+/* PRACTICE ROUND: "Practice for Question N:" gets a clock at exam pace under it (not for "(no clock)": a question
+   he left blank because he did not know how, taught first). Mixed difficulty is Ananya's job (rule 28). */
+function practiceAim() {
+  const t = String(S.track ?? "").toLowerCase();
+  return t === "olympiad" ? 360 : t === "amc" ? 120 : 60;
+}
+function stopPracticeClock() {
+  if (!S.pClock) return;
+  clearInterval(S.pClock.timer);
+  S.pClock.el?.classList.add("stopped");
+  S.pClock = null;
+}
+function practiceClock(el, text) {
+  const m = /Practi[cs]e for Question\s?(\d{1,3})(\s*\(no clock\))?/i.exec(String(text ?? ""));
+  if (!el || !m) return;
+  stopPracticeClock();
+  if (m[2]) return;
+  const aim = practiceAim();
+  const bar = document.createElement("div");
+  bar.className = "qtime pclock";
+  bar.innerHTML = `<span aria-hidden="true">⏱</span><div class="tb"><i></i></div><span class="timer">0:00 · aim ${aim < 120 ? aim + " s" : Math.round(aim / 60) + " min"}</span>`;
+  el.appendChild(bar);
+  const at = Date.now();
+  const tick = () => {
+    const secs = Math.round((Date.now() - at) / 1000);
+    const i = bar.querySelector("i"); const t = bar.querySelector(".timer");
+    if (i) { i.style.width = Math.min(100, (secs / aim) * 100) + "%"; i.classList.toggle("over", secs > aim); }
+    if (t) t.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · aim ${aim < 120 ? aim + " s" : Math.round(aim / 60) + " min"}`;
+  };
+  S.pClock = { n: m[1], at, aim, el: bar, timer: setInterval(tick, 1000) };
+  tick();
 }
 
 /* which chapter a non-book exam starts from */
@@ -5850,10 +5903,18 @@ async function sendMe() {
   }
 
   bubble("think", "…");
-  const reply = await callCoach({ mode: "reply" });
+  // his time on a practice question goes with his answer, so she can say whether he was at exam pace
+  let pNote;
+  if (S.pClock) {
+    const secs = Math.round((Date.now() - S.pClock.at) / 1000);
+    pNote = `He answered Practice for Question ${S.pClock.n} in ${secs} seconds (exam pace: about ${S.pClock.aim} seconds). Mark it, and say one true thing about his time.`;
+    stopPracticeClock();
+  }
+  const reply = await callCoach({ mode: "reply", note: pNote });
   document.querySelector(".msg.think")?.remove();
   if (reply) {
-    bubble("coach", reply, replySpoken);
+    const rd = bubble("coach", reply, replySpoken);
+    practiceClock(rd, reply);
     S.chat.push({ role: "coach", text: reply });
     // (the server keeps her reply; saving it here as well made every message appear twice in the history)
     if (S.coachStart && !S.script?.length) offerStart(S.coachStart);

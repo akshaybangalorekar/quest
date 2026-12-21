@@ -1213,3 +1213,4 @@ a{color:var(--pen-blue)}
 /* a parent watching his chat: no composer, no plan bar, nothing to tap */
 body.watching #sComposer, body.watching .sessionTop, body.watching #chatActions, body.watching #startBar { display: none !important; }
 body.watching .msg.me::before { content: "Atharv"; }
+.msg .pclock{margin-top:10px}.msg .pclock.stopped .tb i{background:#B8B2A3}

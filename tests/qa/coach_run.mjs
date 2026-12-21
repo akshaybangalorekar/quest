@@ -43,7 +43,7 @@ if (who === "parent") {
     `EXAMS AND HIS TOPICS (Strong = 8+ of last 10 right):\n${exams}\nQUESTIONS IN THE BANK: ${cnt}\nFILES: ${files || "none"}\n` +
     `REVIEW (${(review.data ?? []).length}): ${rev || "none"}\nWHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard.data ?? []).slice(0, 800)}\n` +
     `PAPERS HE SENT IN FOR MARKING (last 2 days): ${(checks.data ?? []).map((c) => `${c.title} (${c.at}): ${c.total} answered${c.paper_total ? ` of ${c.paper_total}` : ""}, ${c.right} right, ${(c.blank ?? []).length} left blank`).join("; ") || "none"}\n` +
-    `HOW A PARENT DOES THINGS: exam date — Exams → the card → tap the date; reset — Settings → Start a new round (one exam or all; nothing deleted; undo within 7 days); remove questions — Exams → review list → drop, or delete a file; passwords — Settings.\n` +
+    `HOW A PARENT DOES THINGS: exam date — Exams → the card → tap the date (the pencil), type it, Save; see his screen — Today → Go to his screen (read-only), and there "See his chat with Ananya"; questions waiting for review — Exams → Questions waiting for review; reset — Settings → Start a new round (one exam or all; nothing deleted; undo within 7 days); remove questions — Exams → review list → drop, or delete a file; passwords — Settings.\n` +
     `HER RULES she may quote: a mock needs 30+ ready questions for that exam; dates are changed by the parent on the Exams tab (tap the date); she cannot change dates, delete or upload herself.\n` +
     `FORMATS (from the official sites; "estimate" means not published):\n${String(formats.data ?? "")}`;
   for (const r of counts.data ?? []) factMap[`count:${String(r.exam).toLowerCase()}`] = r;

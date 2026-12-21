@@ -419,7 +419,9 @@ Reply with JSON only:
     } catch (e) { console.error("paper checks failed:", e); }
     // WHERE WE STOPPED: a sitting ends after an hour with no message (he may never say "I'm done"). When he comes back
     // after that, she gets the end of the last sitting, so she can say where they are (Pooja, 21 Dec)
-    let stoppedText = "";
+    let stoppedText = "", newSitting = false;
+    const melbHour = Number(new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne", hour: "numeric", hour12: false }));
+    const partOfDay = melbHour < 12 ? "morning" : melbHour < 17 ? "afternoon" : "evening";
     try {
       const { data: lastMsgs } = await admin.from("chat_messages").select("role, body, created_at").eq("student_id", user.id)
         .or("thread.is.null,thread.eq.child").order("created_at", { ascending: false }).limit(12);
@@ -429,6 +431,7 @@ Reply with JSON only:
       if (prev.length) {
         const gapMin = Math.round((Date.now() - new Date(prev[0].created_at).getTime()) / 60e3);
         if (gapMin >= 60) {
+          newSitting = !toParent && (mode === "reply" || mode === "greet");
           const ago = gapMin < 180 ? `${gapMin} minutes` : gapMin < 48 * 60 ? `${Math.round(gapMin / 60)} hours` : `${Math.round(gapMin / 1440)} days`;
           stoppedText = `A NEW SITTING — the last one ended ${ago} ago (an hour with no message ends a sitting). How it ended, oldest first:\n` +
             prev.slice(0, 6).reverse().map((m) => `${m.role === "atharv" ? "HIM" : "YOU"}: ${String(m.body).replace(/\s+/g, " ").slice(0, 220)}`).join("\n");
@@ -715,7 +718,12 @@ Reply with JSON only:
         { role: "system", content: toParent
             ? `${PERSONA_PARENT}\n\n${MANUAL}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${parentFacts}`
             : `${PERSONA_CHILD}\n\n${MANUAL}\n\n${SHAPE}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${facts}` },
-        { role: "system", content: MODES[mode] ?? MODES.reply },
+        { role: "system", content: (MODES[mode] ?? MODES.reply) + (newSitting
+            ? `\n\nTHIS IS THE FIRST MESSAGE OF A NEW SITTING (rule 31 — the last one ended over an hour ago, see WHERE WE STOPPED). ` +
+              `Start your reply with a warm greeting for the time of day — it is ${partOfDay} in Melbourne ("Good ${partOfDay}, Atharv!") — ` +
+              `then one or two lines on where you stopped last time and what today starts with (the warm-up first if today's is not done), ` +
+              `then answer what he just said. Do not simply carry on from the last message as if no time had passed.`
+            : "") },
         ...history,
       ],
     };
