@@ -359,11 +359,15 @@ Reply with JSON only:
         `held back for when he finds it — the slip: ${f.slip_kind ?? ""}; the right step: ${f.fix ?? ""}; then check question: ${f.check_question ?? ""}; then teach-back: ${f.teachback ?? ""}`;
     } catch (e) { console.error("working review failed:", e); }
     // PAPER CHECK: a whole paper he (or a parent) sent in the last 2 days — rule 28: the wrong ones, one at a time
-    let paperText = "none";
+    // none: say so plainly — if he says he sent one, it did not arrive (it failed on his device): ask him to send it again
+    let paperText = "none ever sent in. If he says he sent one, it did not reach you (the upload may have failed on his device): say so kindly and ask him to send it again with the paperclip → \"My answers to a paper I just did\".";
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
-      const rows = ((pc ?? []) as any[]).slice(0, 2);
-      if (rows.length) paperText = rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}; its report card: [[paper:${r.id}]]): ${r.total} answered` +
+      const all = (pc ?? []) as any[];
+      const rows = all.slice(0, 2);
+      // every older paper too, one line each, so "how did I do on the AAS paper last month?" has a true answer
+      const older = all.slice(2).map((r) => `- ${r.title} (${r.at}): ${r.total} answered${r.paper_total ? ` of ${r.paper_total}` : ""}, ${r.right} right; report card [[paper:${r.id}]]`).join("\n");
+      if (rows.length) paperText = (older ? `OLDER PAPERS (one line each — the report card token shows any of them in full):\n${older}\nTHE NEWEST, IN FULL:\n` : "") + rows.map((r) => `${r.title} (${r.at}, sent by ${r.by_parent ? "a parent" : "him"}; its report card: [[paper:${r.id}]]): ${r.total} answered` +
         `${r.paper_total ? ` of ${r.paper_total} questions` : ""}, ${r.right} right` +
         `${(r.right_ns ?? []).length ? ` (right: ${(r.right_ns as string[]).map((n) => "Q" + n).join(", ")})` : ""}` +
         `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
