@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.13";
+import * as data from "./data.js?v=3.126.14";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.13";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.14";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1411,13 +1411,14 @@ async function startWarmup() {
   $("wuQ").textContent = "One moment…"; $("wuArea").innerHTML = ""; $("wuMsg").textContent = ""; $("wuCount").textContent = "";
   const { data: plan, error } = await sb.rpc("warmup_plan");
   if (error || !plan) { $("wuQ").textContent = "The warm-up could not load just now."; return; }
+  // tables first (today's table, from 29× down to 12×), then the formulas due, then conversions — about 15 minutes, once a day
   const items = [...(plan.tables ?? []).map((t) => ({ kind: "table", a: t.a, b: t.b }))];
-  for (const f of plan.formulas ?? []) {
+  for (const f of [...(plan.formulas ?? []), ...(plan.conversions ?? [])]) {
     items.push({ kind: "recall", f });
     const q = makeApply(f);
     if (q) items.push({ kind: "use", f, q: q.q, ans: q.ans });
   }
-  S.wu = { items, i: 0, results: [], started: 0 };
+  S.wu = { items, i: 0, results: [], started: 0, began: Date.now(), focus: plan.focus, minutes: Number(plan.minutes) || 15 };
   nextWarmup();
 }
 
@@ -1438,26 +1439,28 @@ function makeApply(f) {
 function nextWarmup() {
   const w = S.wu;
   if (!w) return;
-  if (w.i >= w.items.length) return finishWarmup();
+  const left = w.minutes * 60e3 - (Date.now() - (w.began ?? Date.now()));
+  // the time is up: finish with what he has done (the rest comes back tomorrow)
+  if (w.i >= w.items.length || left <= 0) return finishWarmup();
   const it = w.items[w.i];
   $("wuMsg").textContent = "";
-  $("wuCount").textContent = `${w.i + 1} of ${w.items.length}`;
+  $("wuCount").textContent = `${w.i + 1} of ${w.items.length} · about ${Math.max(1, Math.round(left / 60e3))} min left`;
   w.started = Date.now();
   $("wuQ").classList.toggle("long", it.kind === "use");
   if (it.kind === "table") {
-    $("wuStage").textContent = "Warm-up · tables";
+    $("wuStage").textContent = `Warm-up · tables${w.focus ? ` · today: ${w.focus}×` : ""}`;
     $("wuQ").textContent = `${it.a} × ${it.b}`;
     $("wuHelp").textContent = "Type it and press Enter. Quick, but right first.";
     $("wuArea").innerHTML = `<input id="wuAns" class="wuIn" inputmode="numeric" autocomplete="off" aria-label="Your answer">
       <button class="go" data-action="warmupCheck">Check →</button>`;
   } else if (it.kind === "recall") {
-    $("wuStage").textContent = "Warm-up · say the formula";
+    $("wuStage").textContent = it.f.topic === "Conversions" ? "Warm-up · conversions" : "Warm-up · say the formula";
     $("wuQ").textContent = it.f.name;
-    $("wuHelp").textContent = "Write the formula from memory, then look.";
+    $("wuHelp").textContent = it.f.topic === "Conversions" ? "Write it from memory (for example 1 kg = 1000 g), then look." : "Write the formula from memory, then look.";
     $("wuArea").innerHTML = `<input id="wuAns" class="wuIn wide" autocomplete="off" aria-label="The formula">
       <button class="go" data-action="warmupReveal">Show me →</button>`;
   } else {
-    $("wuStage").textContent = "Warm-up · use it";
+    $("wuStage").textContent = it.f.topic === "Conversions" ? "Warm-up · convert it" : "Warm-up · use it";
     $("wuQ").textContent = it.q;
     $("wuHelp").textContent = it.f.unit ? `Answer in ${it.f.unit}.` : "";
     $("wuArea").innerHTML = `<input id="wuAns" class="wuIn" inputmode="decimal" autocomplete="off" aria-label="Your answer">
@@ -1508,6 +1511,8 @@ function warmupNext() { if (!S.wu) return; S.wu.i += 1; nextWarmup(); }
 
 async function finishWarmup() {
   const r = S.wu?.results ?? [];
+  // today's warm-up is done: Ananya and today's plan do not ask for it again until tomorrow
+  if (r.length && !S.isParent && !S.preview) { try { await sb.rpc("finish_warmup"); } catch (_) {} S.todayPlan = null; }
   const t = r.filter((x) => x.kind === "table"), f = r.filter((x) => x.kind !== "table");
   const avg = t.filter((x) => x.ok).length ? Math.round(10 * t.filter((x) => x.ok).reduce((a, x) => a + x.secs, 0) / t.filter((x) => x.ok).length) / 10 : null;
   const missed = [...new Set(t.filter((x) => !x.ok).map((x) => `${x.it.a}×`))];
@@ -5236,7 +5241,7 @@ async function startSession(chapterOverride, forceMode, mode) {
       S.chat = past.slice(-12).map((m) => ({ role: m.role, text: m.body }));
       // the conversation is going on right now (on his other device, a few minutes ago): carry on, no new hello
       const lastAt = new Date(past[past.length - 1].created_at ?? 0).getTime();
-      liveElsewhere = Date.now() - lastAt < 30 * 60e3;
+      liveElsewhere = Date.now() - lastAt < 60 * 60e3;   // the same sitting: an hour without a message ends one
       if (shown !== "Today" && !liveElsewhere) {
         const t = document.createElement("div");
         t.className = "sysline"; t.textContent = "Today";
@@ -5253,6 +5258,8 @@ async function startSession(chapterOverride, forceMode, mode) {
 
   // she opens the conversation and then waits for him. No "hi" is typed on his behalf and no button appears
   // until she has said, in words, what today is and he has agreed.
+  // today's plan, fresh, so she knows whether today's warm-up is done
+  if (!S.todayPlan || !(S.todayPlan.items ?? []).length) { try { const { data } = await sb.rpc("today_plan"); if (data) S.todayPlan = data; } catch (_) {} }
   S.coachStart = null;
   const think = bubble("think", "…");
   const greet = await callCoach({
@@ -5286,8 +5293,11 @@ function openingNote() {
     const f = pendingFacts(st);
     return `He has just opened the chat. Last time he stopped in the middle of ${f.name}: question ${f.at} of ${f.qs} (${f.left} left, about ${Math.max(5, Math.round(f.left * 1.5))} minutes). Greet him by name in a few words${gap >= 2 ? `, say welcome back — it has been ${gap} days` : ""}. Say plainly that this is pending from last time and that you will finish it first, before today's plan, and ask if he is ready. If he says he has a paper he did or a doubt, that comes first (rule 30). One question only. Do not set a question yourself.`;
   }
+  // once a day, before anything else: the 15-minute warm-up (Pooja, 21 Dec)
+  const wu = (S.todayPlan?.items ?? []).find((x) => x.kind === "warmup");
+  if (wu && !wu.finished) return `He has just opened the chat${gap >= 2 ? ` after ${gap} days away (say welcome back)` : ""}. Greet him by name in a few words. Today's warm-up is NOT done yet, and it comes first, once a day: about 15 minutes of tables (today's table is in today's plan — he works from 29× down to 12×), then formulas and conversions (kg to g, cm to m and so on). Before that, if your facts say A NEW SITTING, say in one or two lines where you stopped last time and what comes after the warm-up (rule 31). Then say the warm-up comes first and ask if he is ready. When he says yes, include "start": {"action":"warmup"}. If he wants to send a paper, let him send it first — it is read while he warms up (rule 31). One question only; do not set a question yourself.`;
   if (gap >= 2) return `He is back after ${gap} days. Greet him by name and say welcome back and how long it has been, in one line. Then say what today starts with${next ? ` — ${next.title}, because ${next.why ?? "it is first on today's plan"}` : ""} — and ask if he is ready. One question only; do not set a question yourself.`;
-  return "He has just opened the chat. Greet him by name, pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.";
+  return "He has just opened the chat. Greet him by name; if your facts say A NEW SITTING, say in one or two lines where you stopped last time and what is next (rule 31), otherwise pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.";
 }
 
 /* she has said what today is and he agreed: one button, under her words, that does exactly that */

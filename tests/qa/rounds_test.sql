@@ -130,10 +130,12 @@ begin
   for k in 1..10 loop perform record_table(19, 4, 76, 14); end loop;
   perform pg_temp.check('tables: right but slow (14 s) is not Strong',
     (select x->>'label' from json_array_elements(practice_status()->'tables') x where (x->>'table')::int = 19) = 'scope');
-  perform pg_temp.check('warm-up: 12 tables questions', json_array_length(warmup_plan()->'tables') = 12);
+  perform pg_temp.check('warm-up (197): about 25 tables questions, most on today''s table', json_array_length(warmup_plan()->'tables') between 20 and 40);
+  perform pg_temp.check('warm-up (197): today''s table is from 29 down to 12', (warmup_plan()->>'focus')::int between 12 and 29);
+  perform pg_temp.check('warm-up (197): 4 conversions a day', json_array_length(warmup_plan()->'conversions') = 4);
   perform pg_temp.check('warm-up: every question is a table from 2 to 30',
     not exists (select 1 from json_array_elements(warmup_plan()->'tables') x where (x->>'a')::int not between 2 and 30));
-  perform pg_temp.check('warm-up: formulas are due', json_array_length(warmup_plan()->'formulas') between 1 and 2);
+  perform pg_temp.check('warm-up: formulas are due', json_array_length(warmup_plan()->'formulas') between 1 and 3);
   perform record_formula((select id from formulas where name = 'Area of a triangle'), 'recall', true);
   perform pg_temp.check('warm-up: a formula he just recalled is not due again today',
     not exists (select 1 from json_array_elements(warmup_plan()->'formulas') x where x->>'name' = 'Area of a triangle'));
@@ -177,6 +179,10 @@ begin
   update exam_calendar set sits_on = (now() at time zone 'Australia/Melbourne')::date + 10 where student_id = c and exam ~* 'camberwell|aas';
   perform pg_temp.check('plan: 10 days before the nearest exam is "sharpen"', today_plan()->>'phase' = 'sharpen');
   perform pg_temp.check('plan: the warm-up comes first', today_plan()->'items'->0->>'kind' = 'warmup');
+  perform pg_temp.check('plan (197): the warm-up is 15 minutes', (today_plan()->'items'->0->>'minutes')::int = 15);
+  perform finish_warmup();
+  perform pg_temp.check('plan (197): once done today, the warm-up is marked done', (today_plan()->'items'->0->>'finished')::boolean);
+  delete from warmup_days where student_id = auth.uid();
   perform pg_temp.check('plan: every item says why',
     not exists (select 1 from json_array_elements(today_plan()->'items') x where coalesce(x->>'why', '') = ''));
   perform pg_temp.check('plan: every item has a button the app knows',

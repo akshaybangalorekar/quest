@@ -392,9 +392,15 @@ Reply with JSON only:
         const { data: pcRow } = await admin.from("paper_checks").select("at").eq("id", top.id).maybeSingle();
         const { data: said } = await admin.from("chat_messages").select("body").eq("student_id", user.id).eq("role", "coach")
           .gte("created_at", pcRow?.at ?? new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(200);
-        const raised: string[] = [];
-        for (const m of (said ?? []) as any[]) for (const x of String(m.body).matchAll(/\b(?:Question|Q)\s?(\d{1,3})\b/gi)) {
-          if (wrongNs.includes(x[1]) && !raised.includes(x[1])) raised.push(x[1]);
+        const raised: string[] = [], practised: string[] = [];
+        const blankAll = ((top.blank ?? []) as string[]).map(String);
+        for (const m of (said ?? []) as any[]) {
+          const body = String(m.body);
+          // the practice round names each one "Practice for Question N"
+          for (const x of body.matchAll(/practi[cs]e (?:for |on )?(?:Question|Q)\s?(\d{1,3})\b/gi)) if (!practised.includes(x[1])) practised.push(x[1]);
+          for (const x of body.replace(/practi[cs]e (?:for |on )?(?:Question|Q)\s?\d{1,3}\b/gi, "").matchAll(/\b(?:Question|Q)\s?(\d{1,3})\b/gi)) {
+            if (wrongNs.includes(x[1]) && !raised.includes(x[1])) raised.push(x[1]);
+          }
         }
         const current = raised[raised.length - 1];
         const left = wrongNs.filter((n) => !raised.includes(n));
@@ -402,9 +408,33 @@ Reply with JSON only:
         paperText += `\nWHERE THE REVIEW OF "${top.title}" IS (rule 28 — go through the wrong ones in this order: ${wrongNs.map((n) => "Q" + n).join(", ")}): ` +
           (raised.length ? `already taken: ${raised.map((n) => "Q" + n).join(", ")}; the one he is on now: Q${current}. ` : "not started yet. ") +
           (left.length ? `NEXT: Q${left[0]}${left.length > 1 ? ` (then ${left.slice(1).map((n) => "Q" + n).join(", ")})` : ""}. Once he has fixed Q${current ?? left[0]}, move to the next one — no extra questions of the same kind now.`
-                       : `Every wrong one has been gone through. Now the practice round: one fresh question at a time for each kind he got wrong${blankNs.length ? ` and for the ones he did not do (${blankNs.map((n) => "Q" + n).join(", ")})` : ""}, so he shows he has it.`);
+            : (() => {
+                const toPractise = [...wrongNs, ...blankAll];
+                const notYet = toPractise.filter((n) => !practised.includes(n));
+                if (!notYet.length) return `Every wrong one has been gone through AND the practice round is finished — this paper is done. Say so if he asks; go on to today's plan.`;
+                return `Every wrong one has been gone through. THE PRACTICE ROUND${practised.length ? ` (done so far: ${practised.map((n) => "Q" + n).join(", ")})` : " (not started)"}: ` +
+                  `one fresh question at a time, each opened with "Practice for Question N:" — still to do: ${notYet.map((n) => "Q" + n).join(", ")}${blankNs.length ? ` (the ones he did not do: ${blankNs.map((n) => "Q" + n).join(", ")})` : ""}.`;
+              })());
       }
     } catch (e) { console.error("paper checks failed:", e); }
+    // WHERE WE STOPPED: a sitting ends after an hour with no message (he may never say "I'm done"). When he comes back
+    // after that, she gets the end of the last sitting, so she can say where they are (Pooja, 21 Dec)
+    let stoppedText = "";
+    try {
+      const { data: lastMsgs } = await admin.from("chat_messages").select("role, body, created_at").eq("student_id", user.id)
+        .or("thread.is.null,thread.eq.child").order("created_at", { ascending: false }).limit(12);
+      const rowsLM = ((lastMsgs ?? []) as any[]);
+      // his newest message may already be saved for this turn: the gap is measured before it
+      const prev = rowsLM.filter((m, k) => !(k === 0 && m.role === "atharv" && Date.now() - new Date(m.created_at).getTime() < 120e3));
+      if (prev.length) {
+        const gapMin = Math.round((Date.now() - new Date(prev[0].created_at).getTime()) / 60e3);
+        if (gapMin >= 60) {
+          const ago = gapMin < 180 ? `${gapMin} minutes` : gapMin < 48 * 60 ? `${Math.round(gapMin / 60)} hours` : `${Math.round(gapMin / 1440)} days`;
+          stoppedText = `A NEW SITTING — the last one ended ${ago} ago (an hour with no message ends a sitting). How it ended, oldest first:\n` +
+            prev.slice(0, 6).reverse().map((m) => `${m.role === "atharv" ? "HIM" : "YOU"}: ${String(m.body).replace(/\s+/g, " ").slice(0, 220)}`).join("\n");
+        }
+      }
+    } catch (e) { console.error("where we stopped failed:", e); }
     // LAST TIME: what he agreed to in an earlier sitting, and whether he did it (rule 30)
     let lastText = "nothing recorded";
     try {
@@ -585,6 +615,7 @@ Reply with JSON only:
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
       `LAST TIME (rule 30 — if he did not do it, say so plainly once at the start, then that comes first today): ${lastText}`,
+      `WHERE WE STOPPED (rule 31): ${stoppedText || "same sitting — the conversation above is the whole story"}`,
       `PAPER CHECK — a paper he just did, sent in (rule 28: the wrong ones one at a time, never the answer; never show photo tokens to him):\n${paperText}`,
       `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
       `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
