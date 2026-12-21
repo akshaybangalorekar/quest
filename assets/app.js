@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.11";
+import * as data from "./data.js?v=3.126.12";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.11";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.12";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -490,6 +490,35 @@ function readSession() {
 
 /* He picks up where he left off, even the next day. A session is only dropped
    when the topic is finished or when a new chapter starts. */
+/* a set put aside for a detour he agreed to: it comes back when the detour ends (Pooja's rule, 21 Dec) */
+const PARKED_KEY = "quest.parked";
+function readParked() { try { const p = JSON.parse(localStorage.getItem(PARKED_KEY) || "null"); return p?.script?.length && !p.done ? p : null; } catch (_) { return null; } }
+function parkSession() {
+  const st = readSession();
+  if (!st?.script?.length || st.done || (st.si ?? 0) >= st.script.length) return;
+  try { localStorage.setItem(PARKED_KEY, JSON.stringify(st)); } catch (_) {}
+}
+function unparkSession() {
+  const p = readParked();
+  if (!p) return false;
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify({ ...p, at: Date.now() })); localStorage.removeItem(PARKED_KEY); } catch (_) { return false; }
+  return true;
+}
+/* what is going on right now, and what is put aside — Ananya must finish the one and come back to the other */
+function ongoingFacts() {
+  const out = {};
+  const qs = (S.script ?? []).filter((x) => x.type === "question").length;
+  if (qs && (S.si ?? 0) < (S.script ?? []).length) {
+    const at = (S.script ?? []).slice(0, S.si ?? 0).filter((x) => x.type === "question").length;
+    const chip = EXAM_CHIP[String(S.track ?? "").toLowerCase()] ?? "";
+    out.now = `${chip ? chip + " · " : ""}${S.chapterTitle || "a set of questions"}: ${at} of ${qs} done`;
+  }
+  const pk = readParked();
+  if (pk) { const f = pendingFacts(pk); out.parked = `${f.name}: stopped at question ${f.at} of ${f.qs} for a detour he agreed to`; }
+  if (S.pendingResume) { const f = pendingFacts(S.pendingResume); out.halfway = `${f.name}: question ${f.at} of ${f.qs}, left half-way last time`; }
+  return Object.keys(out).length ? out : null;
+}
+
 function restorableSession() {
   const st = readSession();
   if (!st || !st.script?.length) return null;
@@ -2511,7 +2540,11 @@ function paintNextMenu() {
   const pend = S.pendingResume ? pendingFacts(S.pendingResume) : null;
   const pendRow = pend ? `<div class="nstep isNow"><span class="ndot n-now">↺</span><div><b>${esc(pend.name)}</b>
       <span class="sub">· from last time · question ${pend.at} of ${pend.qs}</span><div class="nwhy">left half-way last time — first, before today's plan</div></div></div>` : "";
-  m.innerHTML = `<div class="nhead">Today’s plan</div>${pendRow}${nowRow}${rows || `<div class="sub">Nothing planned today.</div>`}
+  const pk = readParked();
+  const pkF = pk ? pendingFacts(pk) : null;
+  const parkRow = pkF ? `<div class="nstep"><span class="ndot n-later">↺</span><div><b>${esc(pkF.name)}</b>
+      <span class="sub">· put aside · question ${pkF.at} of ${pkF.qs}</span><div class="nwhy">we come back to this as soon as the current thing is done</div></div></div>` : "";
+  m.innerHTML = `<div class="nhead">Today’s plan</div>${pendRow}${nowRow}${parkRow}${rows || `<div class="sub">Nothing planned today.</div>`}
     <div class="sub" style="margin-top:8px">Want to change the order? Just tell ${COACH}.</div>
     ${extra ? `<div class="nextExtra">${extra}</div>` : ""}`;
 }
@@ -5126,7 +5159,7 @@ async function callCoach({ mode, note }) {
   const { data, error } = await sb.functions.invoke("coach-chat", {
     body: { mode, track: S.track, chapter: S.chapter, messages: history, note,
             hasAttach: typeof S.canAttach === "boolean" ? S.canAttach : true,
-            onScreen: S.onScreen ?? null },
+            onScreen: S.onScreen ?? null, ongoing: ongoingFacts() },
   });
   if (error) return null;
   if (data?.error) return null;
@@ -5290,6 +5323,8 @@ async function beginPlanned() {
   document.getElementById("startBar")?.remove();
   const p = S.planAction ?? { action: "quest" };
   // what he agreed to, kept: if he walks away, Ananya says so next time (rule 30)
+  // something half-way is never thrown away by a detour: it is put aside and comes back after
+  if (p.action !== "resume") parkSession();
   if (!S.isParent && !S.preview) sb.rpc("note_agreement", { p_action: p.action, p_chapter: Number(p.chapter) || null, p_exam: p.exam ?? S.track ?? null,
     p_title: p.title || S.chapterTitle || null, p_target: ["quest", "drill", "quiz"].includes(p.action) ? (S.sitting?.questions ?? 10) : null }).then(() => {}, () => {});
   if (p.action === "placement") return startPlacement();
@@ -5299,6 +5334,7 @@ async function beginPlanned() {
   if (p.action === "part") return startPart(p.exam, p.part);
   if (p.action === "paper") return startTest(null, 60);
   if (p.action === "quiz") return startTest(p.chapter || currentChapter(), 20);
+  if (p.action === "resume" && readParked() && (!restorableSession() || restorableSession().done)) unparkSession();
   if (p.action === "resume" && restorableSession()) return resumeSession();
   S.pendingStart = p.action === "drill" ? { lane: (S.plan ?? []).find((x) => x.lane !== "R"), forceMode: "drill" } : null;
   return beginNow();
