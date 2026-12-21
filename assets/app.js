@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.12";
+import * as data from "./data.js?v=3.126.13";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.12";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.13";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4678,32 +4678,35 @@ async function checkReset() {
 /* a parent, on his screen: his conversation with Ananya as it is, read-only, refreshing itself (Pooja, 21 Dec) */
 async function watchHisChat() {
   show("session");
-  const paint = async () => {
+  const box = $("chatWrap");
+  box.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "sysline"; head.textContent = `His chat with ${COACH} — read-only, it updates by itself`;
+  box.appendChild(head);
+  // only new messages are added on each refresh: the page never rebuilds, so it never jumps back to the top
+  let lastAt = "", shown = "";
+  const dayOf = (ts) => new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne" });
+  const label = (ts) => { const d = dayOf(ts), today = dayOf(Date.now()); return d === today ? "Today" : d === dayOf(Date.now() - 864e5) ? "Yesterday"
+    : new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" }); };
+  const toLatest = () => { box.scrollTop = box.scrollHeight; const last = box.lastElementChild; last?.scrollIntoView({ block: "end" }); };
+  const paint = async (first) => {
     let list = [];
-    try { const { data } = await sb.rpc("truth"); list = data?.chat ?? []; } catch (_) {}
-    const dayOf = (ts) => new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne" });
-    const today = dayOf(Date.now());
-    const label = (ts) => { const d = dayOf(ts); return d === today ? "Today" : d === dayOf(Date.now() - 864e5) ? "Yesterday"
-      : new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" }); };
-    const box = $("chatWrap");
-    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !box.childElementCount;
-    box.innerHTML = "";
-    const head = document.createElement("div");
-    head.className = "sysline"; head.textContent = `His chat with ${COACH} — read-only, it updates by itself`;
-    box.appendChild(head);
-    if (!list.length) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = "Nothing yet."; box.appendChild(d); return; }
-    let shown = "";
-    list.slice(-80).forEach((m) => {
+    try { const { data } = await sb.rpc("truth"); list = (data?.chat ?? []).slice(-80); } catch (_) { return; }
+    if (first && !list.length) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = "Nothing yet."; box.appendChild(d); return; }
+    const fresh = first ? list : list.filter((m) => String(m.created_at ?? "") > lastAt);
+    if (!fresh.length) return;
+    fresh.forEach((m) => {
       const l = m.created_at ? label(m.created_at) : "";
       if (l && l !== shown) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = l; box.appendChild(d); shown = l; }
       bubble(m.role === "atharv" ? "me" : "coach", m.body);
     });
-    if (atBottom) stickBottom();
+    lastAt = String(fresh[fresh.length - 1].created_at ?? lastAt);
+    toLatest();
   };
-  await paint();
-  stickBottom();
+  await paint(true);
+  requestAnimationFrame(toLatest); setTimeout(toLatest, 400);
   clearInterval(S.watchTimer);
-  S.watchTimer = setInterval(() => { if (S.preview && S.view === "session" && !document.hidden) paint(); }, 30000);
+  S.watchTimer = setInterval(() => { if (S.preview && S.view === "session" && !document.hidden) paint(false); }, 30000);
 }
 
 function runCoachPlan() {
