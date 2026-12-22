@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.23";
+import * as data from "./data.js?v=3.126.24";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.23";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.24";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -903,11 +903,13 @@ async function checkPaperRun(files, parent) {
   const who = parent ? "He" : "You";
   // never starts with a bare number: "0 of 1" lost its 0 once
   const score = `${who} answered ${data.total}${data.paper_total ? ` of the ${data.paper_total} questions` : ` question${data.total === 1 ? "" : "s"}`}` +
-    `${data.title ? ` on ${data.title}` : ""}: ${data.right} right${wrongNs.length ? `, ${wrongNs.length} to fix` : ""}${unsureNs.length ? `, ${unsureNs.length} I could not read` : ""}.`;
+    `${data.title ? ` on ${data.title}` : ""}: ${data.right} right${wrongNs.length ? `, ${wrongNs.length} to fix` : ""}${unsureNs.length && !data.suspect ? `, ${unsureNs.length} I could not read` : ""}.` +
+    // the marking looked broken (nearly all wrong against the key): nothing is called wrong until a parent checks
+    (data.suspect ? ` The answer key in Quest does not seem to match this paper, so I have not marked the others wrong — ${parent ? "please check its answers under Exams → Questions waiting for review" : "Mum or Dad will check the answer key first"}.` : "");
   const lines = [
     rightNs.length ? `- Right ✓ ${list(rightNs)}` : "",
     wrongNs.length ? `- To fix ✗ ${list(wrongNs)}` : "",
-    unsureNs.length ? `- Could not read: ${list(unsureNs)}${parent ? "" : " — tell me what you wrote"}` : "",
+    unsureNs.length ? (data.suspect ? `- Waiting for the answer key to be checked: ${list(unsureNs)}` : `- Could not read: ${list(unsureNs)}${parent ? "" : " — tell me what you wrote"}`) : "",
     blank.length ? `- Not answered: ${list(blank)}` : "",
   ].filter(Boolean).join("\n");
   const lost = missed.length ? `\n\nI could not read page${missed.length > 1 ? "s" : ""} ${missed.join(", ")} — ${parent ? "send" : "send me"} ${missed.length > 1 ? "those" : "that page"} again and I will add ${missed.length > 1 ? "them" : "it"}.` : "";
