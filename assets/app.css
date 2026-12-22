@@ -1229,3 +1229,17 @@ body.watching .msg.me::before { content: "Atharv"; }
 .msg .msgTime{display:block;text-align:right;font-size:10.5px;line-height:1;color:var(--mut);opacity:.85;margin:4px -2px -2px 0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .msg.me .msgTime{color:#8A7A4E}
 .sysline.dayLine{font-weight:600}
+
+/* the standard paper report: one row per question, coloured by its result */
+.paperCard .pcTable{width:100%;border-collapse:separate;border-spacing:0 3px;margin-top:12px;font-size:13.5px}
+.paperCard .pcTable th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:700;padding:0 8px 2px}
+.paperCard .pcTable td{padding:6px 8px;vertical-align:top}
+.paperCard .pcTable td:first-child{border-radius:8px 0 0 8px;font-weight:700;white-space:nowrap}
+.paperCard .pcTable td:last-child{border-radius:0 8px 8px 0}
+.paperCard .pcTable td.his,.paperCard .pcTable td.key{font-weight:600;white-space:nowrap}
+.paperCard .pcTable td.res{white-space:nowrap;font-weight:600}
+.paperCard .pcTable tr.r-ok td{background:#E8F1E6}.paperCard .pcTable tr.r-ok td.res{color:#3D6B38}
+.paperCard .pcTable tr.r-no td{background:#F7E3DE}.paperCard .pcTable tr.r-no td.res{color:#A94A38}
+.paperCard .pcTable tr.r-bl td{background:#EFEDE7;color:#77756D}
+.paperCard .pcTable tr.r-un td,.paperCard .pcTable tr.r-held td{background:#FBF0DC}.paperCard .pcTable tr.r-held td.res{color:#8A6418}
+.paperCard .pcTable td.why{color:var(--ink-2);min-width:160px}

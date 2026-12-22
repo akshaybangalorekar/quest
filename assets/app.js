@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.26";
+import * as data from "./data.js?v=3.126.27";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.26";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.27";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5208,10 +5208,33 @@ function paperCardHtml(pc, forParent) {
     <div class="pcScore"><span class="pcBig">${nRight}</span><span> right of ${answered} answered${total ? ` · ${total} questions` : ""}</span></div>
     <div class="pcBar" role="img" aria-label="${nRight} right, ${nWrong} to fix, ${nBlank} not done"><i class="b-ok" style="width:${pct(nRight)}"></i><i class="b-no" style="width:${pct(nWrong)}"></i><i class="b-bl" style="width:${pct(nBlank)}"></i></div>
     <div class="pcLegend"><span><i class="lg-ok"></i>${nRight} right</span><span><i class="lg-no"></i>${nWrong} to fix</span><span><i class="lg-bl"></i>${nBlank} not done${forParent ? "" : " (not wrong)"}</span>${nUnsure ? `<span><i class="lg-un"></i>${nUnsure} could not read</span>` : ""}</div>
-    <div class="pcGrid">${nums.map(tile).join("")}</div>
+    ${reportTable(pc, nums, right, wrongSet, blank, forParent) || `<div class="pcGrid">${nums.map(tile).join("")}</div>`}
     ${order.length ? `<div class="pcK">Where the marks went</div>${order.map((g) => `<div class="pcG"><span class="pcGT">${esc(g)}</span>
         <span class="pcGQ">${groups[g].sort((a, b) => Number(a.n) - Number(b.n)).map((w) => `<span class="pt pt-no">Q${esc(String(w.n))}</span>`).join("")}</span></div>`).join("")}` : `<div class="pcK">Every one you answered is right.</div>`}
   </div>`;
+}
+/* THE STANDARD PAPER REPORT (Pooja, 22 Dec): one table, every question — his answer, right / wrong / not done in
+   colour, and for a wrong one why. A parent also sees the right answer and the reason; he sees where to look (he finds
+   the right answer himself with Ananya). Needs migration 200 ('rows'); without it the tiles are shown. */
+function reportTable(pc, nums, right, wrongSet, blank, forParent) {
+  if (!Array.isArray(pc.rows)) return "";
+  const by = new Map(pc.rows.map((r) => [String(r.n), r]));
+  const held = new Set((pc.held ?? []).map(String));
+  const wrongBy = new Map((pc.wrong ?? []).map((w) => [String(w.n), w]));
+  const row = (n) => {
+    const r = by.get(n) ?? {}, w = wrongBy.get(n) ?? {};
+    const st = held.has(n) || r.result === "held" ? "held" : right.has(n) || r.result === "right" ? "ok"
+      : wrongSet.has(n) || r.result === "wrong" ? "no" : blank.has(n) || !by.has(n) ? "bl" : "un";
+    const res = { ok: "✓ Right", no: "✗ Wrong", bl: "— Not done", un: "? Not read", held: "Key to check" }[st];
+    const why = st !== "no" ? (st === "held" ? "the answer key needs a parent's check" : "")
+      : forParent ? [r.slip ?? w.slip, r.why ?? w.fix].filter(Boolean).join(" — ") || "Ananya goes through it with him"
+      : r.where ?? w.where ?? "We'll go through it together.";
+    return `<tr class="r-${st}"><td class="q">Q${esc(n)}</td><td class="his">${esc(r.his ?? (st === "bl" ? "" : "—"))}</td>` +
+      (forParent ? `<td class="key">${st === "no" ? esc(r.key ?? "") : ""}</td>` : "") +
+      `<td class="res">${res}</td><td class="why">${esc(why)}</td></tr>`;
+  };
+  return `<table class="pcTable"><thead><tr><th>Q</th><th>${forParent ? "His answer" : "Your answer"}</th>${forParent ? "<th>Right answer</th>" : ""}<th>Result</th><th>${forParent ? "Why it was wrong" : "Where to look"}</th></tr></thead>
+    <tbody>${nums.map(row).join("")}</tbody></table>`;
 }
 async function fillPaperCards(el) {
   if (!el || !/\[\[paper(?::\d+)?\]\]/.test(el.innerHTML)) return;
