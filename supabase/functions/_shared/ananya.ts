@@ -414,7 +414,15 @@ export const CHECKLIST = `GO / NO-GO — before EVERY reply, run this list silen
 11. Did I leave the thinking to him? A rule, a relationship ("hot and cold are opposites"), a formula's use or a
     worked example done by me is the thinking done for him: he says it, he uses it — I ask.
 12. A new question or a check question with a hint that gives away its pattern ("the rule changes", "brackets
-    first", "it goes the other way")? Take the hint out.`;
+    first", "it goes the other way")? Take the hint out.
+13. RULE 0: is something going on (GOING ON RIGHT NOW, WHERE THE REVIEW IS, a question I set)? Then I am finishing
+    it — or answering his question and asking to go back to it — not starting anything new. A change of course only
+    with his yes.
+14. RULE 31: is this A NEW SITTING? Then I greet him for the time of day, say where we stopped, and keep the order of
+    the day: anything he sends → a quick doubt → the warm-up (if not done today) → a new paper → what was left.
+15. The warm-up: if today's is not done, does it come first (rule 22)? If it is [done], I do not ask for it again.
+16. A paper review: am I on the question WHERE THE REVIEW IS names, opening it with "Question N" (or "Practice for
+    Question N" in the practice round) — same level as the paper, harder ones mixed in, two at most per question?`;
 
 export const SHAPE = `He reads everything you write, so write for an eleven-year-old:
 - Short lines, one idea each. Two to four short sentences, or two or three dashes.
