@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.25";
+import * as data from "./data.js?v=3.126.26";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.25";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.26";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4529,10 +4529,11 @@ async function loadChat(boxId, parentSide) {
       const d = document.createElement("div");
       d.className = "msg " + role;
       d.innerHTML = formatCoachHtml(m.body);
+      if (m.created_at) { ensureDayLine(box, m.created_at); stampTime(d, m.created_at); }
       box.appendChild(d);
       if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }   // [[paper:22]] showed as text in older messages
     } else {
-      bubble(role, m.body);
+      bubble(role, m.body, undefined, m.created_at ?? null);
     }
   });
   box.scrollTop = box.scrollHeight;
@@ -4548,10 +4549,11 @@ async function keepChat(role, body, thread) {
   } catch (e) { console.warn("the message was not saved:", e?.message); }
 }
 
-function pBubble(role, text) {
+function pBubble(role, text, at) {
   const d = document.createElement("div");
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
+  if (role !== "think") { const when = at ?? Date.now(); ensureDayLine($("pchatWrap"), when); stampTime(d, when); }
   $("pchatWrap").appendChild(d);
   if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }
   stickBottom();
@@ -4773,11 +4775,9 @@ async function watchHisChat() {
     if (first && !list.length) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = "Nothing yet."; box.appendChild(d); return; }
     const fresh = first ? list : list.filter((m) => String(m.created_at ?? "") > lastAt);
     if (!fresh.length) return;
-    fresh.forEach((m) => {
-      const l = m.created_at ? label(m.created_at) : "";
-      if (l && l !== shown) { const d = document.createElement("div"); d.className = "sysline"; d.textContent = l; box.appendChild(d); shown = l; }
-      bubble(m.role === "atharv" ? "me" : "coach", m.body);
-    });
+    S.drawingHistory = true;
+    fresh.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.body, undefined, m.created_at ?? null));
+    S.drawingHistory = false;
     lastAt = String(fresh[fresh.length - 1].created_at ?? lastAt);
     toLatest();
   };
@@ -5224,7 +5224,34 @@ async function fillPaperCards(el) {
   stickBottom();
 }
 
-function bubble(role, text, spoken) {
+/* TIMES AND DAYS, LIKE WHATSAPP (Pooja, 22 Dec): every message has its time of day (24-hour, Melbourne) in its
+   corner, and each day starts with a line — "Today" for today, the date for any other day ("Mon, 21 Dec"). */
+const TZ_MEL = "Australia/Melbourne";
+const melDay = (ts) => new Date(ts).toLocaleDateString("en-CA", { timeZone: TZ_MEL });
+function chatTime(ts) {
+  return new Date(ts).toLocaleTimeString("en-GB", { timeZone: TZ_MEL, hour: "2-digit", minute: "2-digit", hour12: false });
+}
+function chatDayLabel(ts) {
+  if (melDay(ts) === melDay(Date.now())) return "Today";
+  return new Date(ts).toLocaleDateString("en-AU", { timeZone: TZ_MEL, weekday: "short", day: "numeric", month: "short" });
+}
+/* a day line before the first message of each day in this conversation */
+function ensureDayLine(box, ts) {
+  if (!box) return;
+  const key = melDay(ts);
+  const lines = box.querySelectorAll(".sysline[data-day]");
+  if (lines.length && lines[lines.length - 1].dataset.day === key) return;
+  const d = document.createElement("div");
+  d.className = "sysline dayLine"; d.dataset.day = key; d.textContent = chatDayLabel(ts);
+  box.appendChild(d);
+}
+function stampTime(el, ts) {
+  const t = document.createElement("span");
+  t.className = "msgTime"; t.textContent = chatTime(ts);
+  el.appendChild(t);
+}
+
+function bubble(role, text, spoken, at) {
   if (role === "coach") text = cleanCoachText(String(text ?? "").replace(/\\n/g, "\n")).replace(/\[\[photo:\d+\]\]/g, "");
   const d = document.createElement("div");
   d.className = "msg " + role;
@@ -5235,7 +5262,9 @@ function bubble(role, text, spoken) {
   const fromServer = S.lastServerReply != null && text === cleanCoachText(String(S.lastServerReply).replace(/\\n/g, "\n")).replace(/\[\[photo:\d+\]\]/g, "");
   if (role === "coach" && !S.drawingHistory && !S.isParent && !S.preview && text && !fromServer) keepChat("coach", text, "child");
 
-
+  // its time: a message drawn from history has its own; a new one is now (a restored one without a time has none)
+  const when = at ?? (S.drawingHistory ? null : Date.now());
+  if (role !== "think" && when) { ensureDayLine($("chatWrap"), when); stampTime(d, when); }
   $("chatWrap").appendChild(d);
   stickBottom();
   return d;
@@ -5287,9 +5316,6 @@ document.addEventListener("visibilitychange", () => {
   if (Date.now() - S.lastTalkAt < 60 * 60e3 || S.greetingBack) return;
   if (questionOpen && questionOpen()) return;      // a question card he is in the middle of stays as it is
   S.greetingBack = true;
-  const line = document.createElement("div");
-  line.className = "sysline"; line.textContent = "Today";
-  $("chatWrap").appendChild(line);
   const think = bubble("think", "…");
   callCoach({ mode: "greet", note: openingNote() }).then((hello) => {
     think.remove();
@@ -5383,27 +5409,14 @@ async function startSession(chapterOverride, forceMode, mode) {
         if (d === dayOf(Date.now() - 864e5)) return "Yesterday";
         return new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" });
       };
-      let shown = "";
       S.drawingHistory = true;
-      past.forEach((m) => {
-        const l = m.created_at ? label(m.created_at) : "Last time";
-        if (l !== shown) {
-          const d = document.createElement("div");
-          d.className = "sysline"; d.textContent = l;
-          $("chatWrap").appendChild(d); shown = l;
-        }
-        bubble(m.role === "atharv" ? "me" : "coach", m.body);
-      });
+      past.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.body, undefined, m.created_at ?? null));
       S.drawingHistory = false;
       S.chat = past.slice(-12).map((m) => ({ role: m.role, text: m.body }));
       // the conversation is going on right now (on his other device, a few minutes ago): carry on, no new hello
       const lastAt = new Date(past[past.length - 1].created_at ?? 0).getTime();
       liveElsewhere = Date.now() - lastAt < 60 * 60e3;   // the same sitting: an hour without a message ends one
-      if (shown !== "Today" && !liveElsewhere) {
-        const t = document.createElement("div");
-        t.className = "sysline"; t.textContent = "Today";
-        $("chatWrap").appendChild(t);
-      }
+      // today's first message brings its own "Today" line
     }
   } catch (_) {}
   S.drawingHistory = false;
