@@ -468,7 +468,7 @@ Reply with JSON only:
         ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
     } catch (e) { console.error("mistake samples failed:", e); }
     // TODAY'S PLAN: what to do today and why — the same plan his Home and the parent's Today screen show (rule 26)
-    let planText = "not loaded", paceText = "no exam date set", basisText = "not loaded";
+    let planText = "not loaded", paceText = "no exam date set", basisText = "not loaded", warmupDue = false;
     try {
       const { data: pl } = await asUser.rpc("today_plan");
       if (pl) planText = `${pl.headline}` + (pl.rule ? `\nToday's rule: ${pl.rule}` : "") +
@@ -480,6 +480,7 @@ Reply with JSON only:
             : " — no button: talk it through")).join("") +
         (pl.next ? `\nNEXT: ${pl.next.title}` : "\nEverything in today's plan is done.");
       if (pl?.pace?.note) paceText = pl.pace.note;
+      warmupDue = ((pl?.items ?? []) as any[]).some((it) => it.kind === "warmup" && !it.finished);
       const bs = pl?.basis ?? {};
       basisText = [
         bs.daily_minutes ? `A day is about ${bs.daily_minutes} minutes: ${Math.round((bs.weekly_minutes ?? 240) / 60)} hours a week shared over the ${bs.days_a_week} days a week he has been practising (30–75 min, lighter in the final week).` : "",
@@ -699,8 +700,14 @@ Reply with JSON only:
       const pick = w.find(([, t]) => (/argument|persuasive|reasons/.test(talk) ? /argu|persua/i : /story|narrat/i).test(t.title)) ?? w[0];
       return Number(pick[0]);
     };
+    // she offered the warm-up (tables, 29×, formulas, conversions) and he said yes: the warm-up opens — not a topic set
+    // (22 Dec: "let's start with the 29 table" opened a set of topic questions instead)
+    const WARM_WORDS = /warm-?\s?up|times[- ]tables?|\btables?\b|\b(1[2-9]|2\d)\s*(×|x|times)|conversions?|formulas?/i;
+    const lastHerMsg = String([...(messages as any[])].reverse().find((m) => m.role !== "atharv")?.content ?? "");
+    const warmupFromTalk = () => warmupDue && WARM_WORDS.test(lastHerMsg);
     const fallbackStart = () => (mode === "reply" && saidYes && !onScreen?.prompt)
-      ? (c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
+      ? (warmupFromTalk() ? { action: "warmup", chapter: null }
+         : c.open_paper && (c.open_paper.items ?? []).length ? { action: "resume", chapter: null }
          : c.placement_due ? { action: "placement", chapter: null }
          : writingFromTalk() ? { action: "writing", chapter: writingFromTalk() }
          : { action: "quest", chapter: topicFromTalk() ?? (topicMap[Number(effChapter)] ? effChapter : weakestTopic()) })
@@ -829,6 +836,9 @@ Reply with JSON only:
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
           let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
+          // her words are about the warm-up but the button would open a topic: the warm-up it is
+          if (start && start.action !== "warmup" && warmupDue && saidYes && (WARM_WORDS.test(String(j.say ?? "")) && /warm-?\s?up|tables?/i.test(String(j.say ?? "")) || warmupFromTalk()))
+            start = { action: "warmup", chapter: null };
           // he said yes to writing: the button opens the writing page, whatever topic the reply named
           if (start && start.action === "quest" && saidYes && writingFromTalk()) start = { action: "writing", chapter: writingFromTalk() };
           if (start && start.action === "writing") {

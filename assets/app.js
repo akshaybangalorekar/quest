@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.15";
+import * as data from "./data.js?v=3.126.16";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.15";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.16";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4622,7 +4622,7 @@ function resumeSession(keepScreen) {
   S.script = st.script; S.si = st.si ?? 0;
   show("session");
   // from the opening conversation (she has just said "let's finish it first"): keep what is on screen
-  if (!keepScreen) { S.chat = st.chat ?? []; $("chatWrap").innerHTML = ""; S.chat.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.text)); }
+  if (!keepScreen) { S.chat = st.chat ?? []; $("chatWrap").innerHTML = ""; S.drawingHistory = true; S.chat.forEach((m) => bubble(m.role === "atharv" ? "me" : "coach", m.text)); S.drawingHistory = false; }
   if (S.si < S.script.length) {
     const step = S.script[S.si];
     if (step.type === "example") showExample(step.data); else showQuestion(step.data);
@@ -5153,6 +5153,10 @@ function bubble(role, text, spoken) {
   d.className = "msg " + role;
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
   if (role === "coach") fillPaperCards(d);
+  // what he sees is what a parent watching sees: a coach line the app wrote itself (not a reply the server already
+  // saved, not a line being redrawn from history) is kept as well (Pooja, 22 Dec: the two screens were not in sync)
+  const fromServer = S.lastServerReply != null && text === cleanCoachText(String(S.lastServerReply).replace(/\\n/g, "\n")).replace(/\[\[photo:\d+\]\]/g, "");
+  if (role === "coach" && !S.drawingHistory && !S.isParent && !S.preview && text && !fromServer) keepChat("coach", text, "child");
 
 
   $("chatWrap").appendChild(d);
@@ -5173,6 +5177,7 @@ async function callCoach({ mode, note }) {
   if (data?.error) return null;
   replySpoken = data?.speak ?? "";
   S.lastTalkAt = Date.now();
+  S.lastServerReply = data?.reply ?? null;
   window.__lastTitle = data?.title ?? "";
   S.coachStart = data?.start ?? null;
   return data?.reply ?? null;
@@ -5282,6 +5287,7 @@ async function startSession(chapterOverride, forceMode, mode) {
         return new Date(ts).toLocaleDateString("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" });
       };
       let shown = "";
+      S.drawingHistory = true;
       past.forEach((m) => {
         const l = m.created_at ? label(m.created_at) : "Last time";
         if (l !== shown) {
@@ -5291,6 +5297,7 @@ async function startSession(chapterOverride, forceMode, mode) {
         }
         bubble(m.role === "atharv" ? "me" : "coach", m.body);
       });
+      S.drawingHistory = false;
       S.chat = past.slice(-12).map((m) => ({ role: m.role, text: m.body }));
       // the conversation is going on right now (on his other device, a few minutes ago): carry on, no new hello
       const lastAt = new Date(past[past.length - 1].created_at ?? 0).getTime();
@@ -5302,6 +5309,7 @@ async function startSession(chapterOverride, forceMode, mode) {
       }
     }
   } catch (_) {}
+  S.drawingHistory = false;
   if (liveElsewhere && !chapterOverride && !S.pendingResume) {
     S.coachStart = null;
     $("budgetBar")?.classList.add("hidden");
@@ -5608,6 +5616,7 @@ function skipButtonFor(q) {
 
 function showQuestion(q) {
   S.forceScroll = true;
+  if (!S.restoring && !S.isParent && !S.preview) keepChat("coach", `Question ${S.si + 1} of ${S.script.length}: ${q.prompt}`, "child");
   const el = document.createElement("div");
   el.className = "qcard";
   el.innerHTML = `
@@ -5775,6 +5784,7 @@ async function check() {
   const aim = S.qBudget ?? 150;
   if (data.correct === true) {
     fb.innerHTML = `<div class="fb right"><b>Right.</b> +${data.xp} XP${rich(data.method ?? "")}</div>`;
+    if (!S.isParent && !S.preview) keepChat("coach", `✓ Right (${secs} s).`, "child");
     S.rightRun = (S.rightRun ?? 0) + 1;
     S.missesHere = 0;
     // THE LADDER on the card: three in a row, or right but slow, is worth one line from her
@@ -5791,6 +5801,7 @@ async function check() {
     S.rightRun = 0;
     S.missesHere = (S.missesHere ?? 0) + 1;
     // the method is not shown on the first miss — that would do the thinking for him
+    if (!S.isParent && !S.preview) keepChat("coach", `✗ Not yet — he answered ${val}.`, "child");
     fb.innerHTML = S.missesHere >= 3
       ? `<div class="fb wrong"><b>Not yet.</b> Here is the way in:${rich(data.method ?? "")}</div>`
       : `<div class="fb wrong"><b>Not yet.</b> Have another look — ${COACH} has a question for you below.</div>`;
@@ -5881,6 +5892,7 @@ async function sendMe() {
     if (a !== null) {
       box.value = ""; heard = ""; if (box.style) box.style.height = "";
       bubble("me", text);
+      keepChat("atharv", text, "child");
       $("ans").value = a;
       return check();
     }
