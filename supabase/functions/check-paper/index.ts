@@ -11,6 +11,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { llmFetch, serveQuest } from "./_shared/llm.ts";
+import { decideMarks, mergeReadings } from "./_shared/marking.ts";
+type MarkIn = import("./_shared/marking.ts").MarkIn;
 import { GUARDRAILS } from "./_shared/ananya.ts";
 
 const CORS = {
@@ -43,6 +45,12 @@ questions may be printed on the page, with his answers and working written in. F
   that makes him find it), "fix" (one sentence, for the coach only), "check_question" (a similar question with new numbers).
 Messy handwriting, pencil, colours, crossings-out and ruled lines are normal: read them as a teacher would.
 Reply with JSON only: {"title":"","items":[{"n":"","question":"","his":"","working":"","answer":"","right":true,"slip_kind":"","slip_family":"","look_at":"","probe":"","fix":"","check_question":""}]}`;
+
+// the blind re-solve: the questions alone — never his answer, never the key (so it cannot just agree with either)
+const SOLVE_BLIND = `Solve each question below yourself, carefully, from its words and options alone. Work each one out step by
+step in your head and check it. For multiple choice give the LETTER of the right option; otherwise give the answer.
+If a question needs a picture, grid or table you cannot see, or it is unclear, or you are not completely sure, set
+"sure": false — never guess. Reply with JSON only: {"answers":[{"n":"","answer":"","sure":true}]}`;
 
 const REVIEW_WRONG = `An 11-year-old got these questions wrong on a paper (his answer is below). For each: name the slip
 without giving the right answer. VOICE for look_at and probe: given below. Reply with JSON only:
@@ -127,29 +135,52 @@ serveQuest(async (req) => {
       const { data: paper } = await admin.from("papers").select("id, title").eq("id", paper_id).maybeSingle();
       if (!paper) return json({ error: "no such paper" }, 404);
       title = String(paper.title ?? "").replace(/\.[a-z0-9]+$/i, "");
-      const { data: qs } = await admin.from("problems").select("chapter, idx, prompt, source_ref, paper_page").eq("paper_id", paper_id).order("paper_page").order("idx");
+      // THE SAME PAPER UPLOADED TWICE ("…Test 1.pdf" and "…_Test_1 (1).pdf"): Quest keeps each question once, so the
+      // second copy holds only a few of its questions (23 Dec: paper 99 had 18 of 20, the rest stayed with paper 67).
+      // His answers are matched against the questions of every copy of the paper, one per printed number.
+      const normT = (t: unknown) => String(t ?? "").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/\(\d+\)/g, "").replace(/[_\s]+/g, " ").trim();
+      const { data: allPapers } = await admin.from("papers").select("id, title").or("role.is.null,role.neq.answers");
+      const twins = [...new Set([Number(paper_id), ...((allPapers ?? []) as any[]).filter((p) => normT(p.title) === normT(paper.title)).map((p) => Number(p.id))])];
+      const { data: qsAll } = await admin.from("problems").select("chapter, idx, prompt, source_ref, paper_page, paper_id").in("paper_id", twins).order("paper_page").order("idx");
+      // this copy's questions first; a twin fills only the printed numbers this copy is missing
+      const qs = [...((qsAll ?? []) as any[]).filter((q) => Number(q.paper_id) === Number(paper_id)),
+                  ...((qsAll ?? []) as any[]).filter((q) => Number(q.paper_id) !== Number(paper_id))];
       const { data: keys } = await admin.from("problem_answers").select("chapter, idx, answer_key, answer, method")
         .in("chapter", [...new Set(((qs ?? []) as any[]).map((q) => q.chapter))]);
       const keyOf = new Map(((keys ?? []) as any[]).map((k) => [`${k.chapter}/${k.idx}`, k]));
       // the printed number is the last "Q<n>" of source_ref ("AAS … (50 Questions) · Q41") — the first number in it was
       // the 50 of the title, so every question was "50". If the numbers are not there, the order on the paper is used.
       const qn = (s: unknown) => { const t = String(s ?? ""); return t.match(/Q\s*(\d+)\s*$/i)?.[1] ?? [...t.matchAll(/\bQ\s*(\d+)/gi)].pop()?.[1] ?? ""; };
-      let pairs = ((qs ?? []) as any[]).map((q) => [qn(q.source_ref), q] as [string, any]);
-      if (new Set(pairs.map((p) => p[0]).filter(Boolean)).size < pairs.length * 0.8) { pairs = ((qs ?? []) as any[]).map((q, i) => [String(i + 1), q]); byOrder = true; }
-      const byNum = new Map(pairs);
+      const own = qs.filter((q) => Number(q.paper_id) === Number(paper_id));
+      let pairs = qs.map((q) => [qn(q.source_ref), q] as [string, any]).filter((p) => p[0]);
+      // no printed numbers on this copy: its own questions in their order (a twin's order would not line up)
+      if (new Set(own.map((q) => qn(q.source_ref)).filter(Boolean)).size < own.length * 0.8) { pairs = own.map((q, i) => [String(i + 1), q]); byOrder = true; }
+      const byNum = new Map<string, any>();
+      for (const [n, q] of pairs) if (!byNum.has(n)) byNum.set(n, q);   // this copy first, a twin only for a missing number
       paperTotal = byNum.size;
       const confirmed = Array.isArray(answers) ? (answers as any[]).map((a) => ({ n: num(a?.n), his: String(a?.his ?? "").trim().slice(0, 60), unreadable: false, page: Number(a?.page) || 1 }))
         .filter((a) => a.n) : null;
+      const readText = `Paper: ${title}. It has ${byNum.size} questions, numbered 1 to ${byNum.size}. ` +
+        `Multiple-choice answers are usually a single letter A–E: read them as letters.`;
+      // READ TWICE, INDEPENDENTLY (double entry, as answer-sheet services do): where the two readings agree, that is what
+      // he wrote; where they differ or only one could read it, he is asked on the "Is this what you wrote?" card
+      let merged: Array<{ n: string; his: string; unsure: boolean; also?: string }> | null = null;
+      if (!confirmed && read_only) {
+        const [r1, r2] = await Promise.all([readAll(READ_ANSWERS, readText, "answers", 3000), readAll(READ_ANSWERS, readText + " Read every answer carefully a second time.", "answers", 3000)]);
+        merged = mergeReadings(r1.rows.map((x: any) => ({ n: num(x.n), his: x.his, unreadable: x.unreadable })),
+                               r2.rows.map((x: any) => ({ n: num(x.n), his: x.his, unreadable: x.unreadable })));
+      }
       const read = confirmed ? { rows: confirmed, title: "" }
-        : await readAll(READ_ANSWERS, `Paper: ${title}. It has ${byNum.size} questions, numbered 1 to ${byNum.size}. ` +
-            `Multiple-choice answers are usually a single letter A–E: read them as letters.`, "answers", 3000);
+        : merged ? { rows: merged.map((m) => ({ n: m.n, his: m.his, unreadable: !m.his, unsure: m.unsure, also: m.also })), title: "" }
+        : await readAll(READ_ANSWERS, readText, "answers", 3000);
       if (read_only) {
         // what was read, question by question 1..N (the paper's numbers), with the ones that could not be read marked
         const got = new Map(read.rows.map((a: any) => [num(a.n), a]));
         const top = Math.max(byNum.size, ...read.rows.map((a: any) => Number(num(a.n)) || 0));
         const rows = Array.from({ length: Math.min(top, 80) }, (_, i) => {
           const a: any = got.get(String(i + 1));
-          return { n: String(i + 1), his: a && !a.unreadable ? String(a.his ?? "") : "", unsure: !!a?.unreadable, page: a?.page ?? null, inQuest: byNum.has(String(i + 1)) };
+          return { n: String(i + 1), his: a && !a.unreadable ? String(a.his ?? "") : "", unsure: !!(a?.unreadable || a?.unsure || !a), also: a?.also ?? null,
+                   page: a?.page ?? null, inQuest: byNum.has(String(i + 1)) };
         });
         return json({ read_only: true, title, paper_total: byNum.size, rows, missed_pages: missedPages.sort((x, y) => x - y) });
       }
@@ -167,17 +198,51 @@ serveQuest(async (req) => {
       }
       const done = new Set(items.map((x) => x.n));
       blank = [...byNum.keys()].filter((n) => !done.has(n)).sort((a, b) => Number(a) - Number(b));
-      // A MARKING THAT LOOKS BROKEN IS NOT TOLD TO HIM, NOR PUT ON HIS RECORD (22 Dec: "everything is wrong" on a paper he
-      // had 18 of 20 right). Nearly all wrong against a key, or his sheet going past the paper's last question when they
-      // were paired by order, means the key or the numbering is off: the wrong ones are held as "to be checked".
+      // A WRONG MARK MUST BE PROVED BEFORE HE SEES IT (Pooja, 23 Dec — _shared/marking.ts has the rules and their tests).
+      // Every answer that does not match the key is solved again, independently, by a solver that sees neither his answer
+      // nor the key. Only when that solve agrees with the key is it "wrong"; when it agrees with HIM the key is suspect;
+      // when it cannot tell, the question is held. A paper far below his usual, or nearly all wrong, is held whole.
       {
-        const markedN = items.filter((x) => x.right !== null).length, rightN = items.filter((x) => x.right === true).length;
-        const maxHis = Math.max(0, ...items.map((x) => Number(x.n) || 0), ...read.rows.map((a: any) => Number(num(a.n)) || 0));
-        suspect = markedN >= 6 && (rightN / markedN < 0.3 || (byOrder && maxHis > byNum.size));
-        if (suspect) {
-          console.warn(`check-paper: marking looks wrong (${rightN}/${markedN} right, by order: ${byOrder}, his last ${maxHis} of ${byNum.size}) — held`);
-          for (const x of items) if (x.right === false) { x.right = null; x.held = true; }
+        const mism = items.filter((x) => x.right === false);
+        const solved = new Map<string, MarkIn["solve"]>();
+        for (let i = 0; i < mism.length; i += 8) {
+          const g = mism.slice(i, i + 8);
+          try {
+            const qsTxt = await Promise.all(g.map(async (x) => {
+              const { data: pr } = await admin.from("problems").select("options, diagram_svg, diagram_box").eq("chapter", x.chapter).eq("idx", x.idx).maybeSingle();
+              const opts = Array.isArray(pr?.options) ? (pr.options as unknown[]).map(String).join(" | ") : "";
+              return `Q${x.n}: ${x.question}${opts ? `\nOptions: ${opts}` : ""}${pr?.diagram_svg || pr?.diagram_box ? "\n(This question has a picture you cannot see.)" : ""}`;
+            }));
+            const r = await llmFetch("text", { body: JSON.stringify({ model: MODEL, temperature: 0, max_tokens: 1500, messages: [
+              { role: "system", content: SOLVE_BLIND }, { role: "user", content: qsTxt.join("\n\n") }] }) });
+            if (!r.ok) throw new Error(`solver ${r.status}`);
+            const raw = String((await r.json())?.choices?.[0]?.message?.content ?? "");
+            const out = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+            for (const a of (out.answers ?? []) as any[]) {
+              const x = g.find((y) => y.n === num(a.n));
+              if (!x) continue;
+              const ans = String(a.answer ?? "").trim();
+              if (!ans || a.sure === false) { solved.set(x.n, "unsure"); continue; }
+              const sameKey = !!(await admin.rpc("same_answer_q", { p_chapter: x.chapter, p_idx: x.idx, a: ans, b: x.key })).data;
+              const sameHis = !sameKey && !!(await admin.rpc("same_answer_q", { p_chapter: x.chapter, p_idx: x.idx, a: ans, b: x.his })).data;
+              solved.set(x.n, sameKey ? "key" : sameHis ? "his" : "other");
+            }
+          } catch (e) { console.error("blind re-solve failed — those answers are held, not wrong:", e); }
         }
+        // his last few papers: a sudden collapse is checked before he sees it
+        const { data: past } = await admin.from("paper_checks").select("right_, total").eq("student_id", student).gt("total", 0).order("at", { ascending: false }).limit(5);
+        const pastShares = ((past ?? []) as any[]).map((p) => Number(p.right_) / Number(p.total)).filter((v) => isFinite(v));
+        const history = { papers: pastShares.length, avg: pastShares.length ? pastShares.reduce((a, b) => a + b, 0) / pastShares.length : null };
+        const decision = decideMarks(items.map((x) => ({ n: x.n, his: x.his, unread: !String(x.his ?? "").trim(), keyed: !!x.key,
+          matches: x.key && String(x.his ?? "").trim() ? x.right === true : null, solve: solved.get(x.n) ?? null })), history);
+        for (const m of decision.marks) {
+          const x = items.find((y) => y.n === m.n);
+          if (!x) continue;
+          x.right = m.status === "right" ? true : m.status === "wrong" ? false : null;
+          if (m.status === "held") { x.held = true; x.held_reason = m.reason; }
+        }
+        suspect = decision.holdAll || items.some((x) => x.held);
+        if (suspect) console.warn(`check-paper: ${items.filter((x) => x.held).length} held — ${decision.why || "re-solve did not confirm them"}`);
       }
       // what he got wrong: where to look and one question, from his page (never the answer)
       const wrong = items.filter((x) => x.right === false);
@@ -235,7 +300,8 @@ serveQuest(async (req) => {
       if (rerr) console.error("working_reviews:", rerr.message);
       (rows ?? []).forEach((r: any, i: number) => { if (items[i]) items[i].review_id = r.id; });
     }
-    const kept = items.map((x) => ({ n: x.n, question: String(x.question ?? "").slice(0, 300), his: x.his, right: x.right, review_id: x.review_id, ...(x.held ? { held: true } : {}) }));
+    const kept = items.map((x) => ({ n: x.n, question: String(x.question ?? "").slice(0, 300), his: x.his, right: x.right, review_id: x.review_id,
+      chapter: x.chapter ?? null, idx: x.idx ?? null, ...(x.held ? { held: true, held_reason: String(x.held_reason ?? "").slice(0, 300) } : {}) }));
     const right = items.filter((x) => x.right === true).length;
     const base = { student_id: student, sent_by: me.id, by_parent: !!isParent,
       paper_id: paper_id ?? null, title: title || null, pages: list, total: items.length, right_: right, marked_by: markedBy, items: kept };

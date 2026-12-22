@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.27";
+import * as data from "./data.js?v=3.126.28";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.27";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.28";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -801,9 +801,9 @@ function confirmAnswers(box, rd, parent) {
     const wrap = document.createElement("div");
     wrap.className = "msg coach confirmCard";
     wrap.innerHTML = `<div><b>${parent ? "Is this what he wrote?" : "Is this what you wrote?"}</b> ${esc(rd.title || "")}</div>
-      <div class="sub">${unsure ? `${unsure} I could not read — ${parent ? "fill them in" : "fill them in, or leave one empty if you did not do it"}. ` : ""}Fix any I got wrong, then tap <b>Mark them</b>.</div>
+      <div class="sub">I read your sheet twice. ${unsure ? `${unsure} ${unsure === 1 ? "needs" : "need"} a look (orange) — the two readings did not agree, or one could not read it; ${parent ? "fill them in" : "fix them, or leave one empty if you did not do it"}. ` : "Both readings agree. "}Then tap <b>Mark them</b>.</div>
       <div class="caGrid">${rows.map((r) => `<label class="ca${r.unsure || !r.his ? " unsure" : ""}${r.inQuest === false ? " extra" : ""}" title="${r.inQuest === false ? "Quest's copy of this paper has no question " + esc(r.n) : ""}">
-        <span>${esc(r.n)}</span><input data-n="${esc(r.n)}" value="${esc(r.his ?? "")}" maxlength="24" autocomplete="off" autocapitalize="characters"></label>`).join("")}</div>
+        <span>${esc(r.n)}</span><input data-n="${esc(r.n)}" value="${esc(r.his ?? "")}" maxlength="24" autocomplete="off" autocapitalize="characters">${r.also ? `<em class="caAlso" title="the second reading">or ${esc(r.also)}?</em>` : ""}</label>`).join("")}</div>
       ${(rd.missed_pages ?? []).length ? `<div class="sub">Page ${rd.missed_pages.join(", ")} could not be read at all — take ${rd.missed_pages.length > 1 ? "them" : "it"} again if answers are missing.</div>` : ""}
       <div class="bar" style="gap:8px;margin-top:8px"><button class="go small" data-ca="ok">Mark them</button><button class="ghost small" data-ca="no">Not now</button></div>`.replace(/\n\s*/g, " ");
     box.appendChild(wrap); stickBottom();
@@ -941,11 +941,12 @@ async function checkPaperRun(files, parent) {
   const score = `${who} answered ${data.total}${data.paper_total ? ` of the ${data.paper_total} questions` : ` question${data.total === 1 ? "" : "s"}`}` +
     `${data.title ? ` on ${data.title}` : ""}: ${data.right} right${wrongNs.length ? `, ${wrongNs.length} to fix` : ""}${unsureNs.length && !data.suspect ? `, ${unsureNs.length} I could not read` : ""}.` +
     // the marking looked broken (nearly all wrong against the key): nothing is called wrong until a parent checks
-    (data.suspect ? ` The answer key in Quest does not seem to match this paper, so I have not marked the others wrong — ${parent ? "please check its answers under Exams → Questions waiting for review" : "Mum or Dad will check the answer key first"}.` : "");
+    (data.suspect ? (parent ? ` ${unsureNs.length} could not be proved wrong, so they are not marked wrong — settle each one in the table (one tap).`
+      : ` ${unsureNs.length} ${unsureNs.length === 1 ? "is" : "are"} being double-checked by Mum or Dad — ${unsureNs.length === 1 ? "it is" : "they are"} not marked wrong.`) : "");
   const lines = [
     rightNs.length ? `- Right ✓ ${list(rightNs)}` : "",
     wrongNs.length ? `- To fix ✗ ${list(wrongNs)}` : "",
-    unsureNs.length ? (data.suspect ? `- Waiting for the answer key to be checked: ${list(unsureNs)}` : `- Could not read: ${list(unsureNs)}${parent ? "" : " — tell me what you wrote"}`) : "",
+    unsureNs.length ? (data.suspect ? `- Being double-checked (not wrong): ${list(unsureNs)}` : `- Could not read: ${list(unsureNs)}${parent ? "" : " — tell me what you wrote"}`) : "",
     blank.length ? `- Not answered: ${list(blank)}` : "",
   ].filter(Boolean).join("\n");
   const lost = missed.length ? `\n\nI could not read page${missed.length > 1 ? "s" : ""} ${missed.join(", ")} — ${parent ? "send" : "send me"} ${missed.length > 1 ? "those" : "that page"} again and I will add ${missed.length > 1 ? "them" : "it"}.` : "";
@@ -5207,7 +5208,7 @@ function paperCardHtml(pc, forParent) {
     <div class="pcHead">${chip ? `<span class="ex">${esc(chip)}</span>` : ""}<b>${esc(pc.title ?? "Your paper")}</b><span class="sub"> · ${esc(pc.at ?? "")}</span></div>
     <div class="pcScore"><span class="pcBig">${nRight}</span><span> right of ${answered} answered${total ? ` · ${total} questions` : ""}</span></div>
     <div class="pcBar" role="img" aria-label="${nRight} right, ${nWrong} to fix, ${nBlank} not done"><i class="b-ok" style="width:${pct(nRight)}"></i><i class="b-no" style="width:${pct(nWrong)}"></i><i class="b-bl" style="width:${pct(nBlank)}"></i></div>
-    <div class="pcLegend"><span><i class="lg-ok"></i>${nRight} right</span><span><i class="lg-no"></i>${nWrong} to fix</span><span><i class="lg-bl"></i>${nBlank} not done${forParent ? "" : " (not wrong)"}</span>${nUnsure ? `<span><i class="lg-un"></i>${nUnsure} could not read</span>` : ""}</div>
+    <div class="pcLegend"><span><i class="lg-ok"></i>${nRight} right</span><span><i class="lg-no"></i>${nWrong} to fix</span><span><i class="lg-bl"></i>${nBlank} not done${forParent ? "" : " (not wrong)"}</span>${nUnsure ? `<span><i class="lg-un"></i>${nUnsure} could not read</span>` : ""}${(pc.held ?? []).length ? `<span><i class="lg-un"></i>${pc.held.length} ${forParent ? "for your check" : "being checked"}</span>` : ""}</div>
     ${reportTable(pc, nums, right, wrongSet, blank, forParent) || `<div class="pcGrid">${nums.map(tile).join("")}</div>`}
     ${order.length ? `<div class="pcK">Where the marks went</div>${order.map((g) => `<div class="pcG"><span class="pcGT">${esc(g)}</span>
         <span class="pcGQ">${groups[g].sort((a, b) => Number(a.n) - Number(b.n)).map((w) => `<span class="pt pt-no">Q${esc(String(w.n))}</span>`).join("")}</span></div>`).join("")}` : `<div class="pcK">Every one you answered is right.</div>`}
@@ -5225,17 +5226,30 @@ function reportTable(pc, nums, right, wrongSet, blank, forParent) {
     const r = by.get(n) ?? {}, w = wrongBy.get(n) ?? {};
     const st = held.has(n) || r.result === "held" ? "held" : right.has(n) || r.result === "right" ? "ok"
       : wrongSet.has(n) || r.result === "wrong" ? "no" : blank.has(n) || !by.has(n) ? "bl" : "un";
-    const res = { ok: "✓ Right", no: "✗ Wrong", bl: "— Not done", un: "? Not read", held: "Key to check" }[st];
-    const why = st !== "no" ? (st === "held" ? "the answer key needs a parent's check" : "")
+    const res = { ok: "✓ Right", no: "✗ Wrong", bl: "— Not done", un: "? Not read", held: forParent ? "Your check" : "Being checked" }[st];
+    const why = st !== "no" ? (st === "held" ? (forParent ? `${r.held_reason || "Quest could not prove it wrong"}.` : "being double-checked — it is not marked wrong") : "")
       : forParent ? [r.slip ?? w.slip, r.why ?? w.fix].filter(Boolean).join(" — ") || "Ananya goes through it with him"
       : r.where ?? w.where ?? "We'll go through it together.";
     return `<tr class="r-${st}"><td class="q">Q${esc(n)}</td><td class="his">${esc(r.his ?? (st === "bl" ? "" : "—"))}</td>` +
       (forParent ? `<td class="key">${st === "no" ? esc(r.key ?? "") : ""}</td>` : "") +
-      `<td class="res">${res}</td><td class="why">${esc(why)}</td></tr>`;
+      `<td class="res">${res}</td><td class="why">${esc(why)}${st === "held" && forParent && pc.id ? `<div class="heldAsk">` +
+        `<button class="ghost small" data-held="${esc(String(pc.id))}" data-n="${esc(n)}" data-v="his">His answer is right</button>` +
+        `<button class="ghost small" data-held="${esc(String(pc.id))}" data-n="${esc(n)}" data-v="key">The key is right</button></div>` : ""}</td></tr>`;
   };
   return `<table class="pcTable"><thead><tr><th>Q</th><th>${forParent ? "His answer" : "Your answer"}</th>${forParent ? "<th>Right answer</th>" : ""}<th>Result</th><th>${forParent ? "Why it was wrong" : "Where to look"}</th></tr></thead>
     <tbody>${nums.map(row).join("")}</tbody></table>`;
 }
+document.addEventListener("click", async (e) => {
+  const b = e.target?.closest?.("button[data-held]");
+  if (!b || !S.isParent || S.preview) return;
+  const card = b.closest(".paperCard");
+  card?.querySelectorAll("button[data-held]").forEach((x) => { x.disabled = true; });
+  const { error } = await sb.rpc("resolve_held", { p_check: Number(b.dataset.held), p_n: String(b.dataset.n), p_verdict: b.dataset.v });
+  if (error) { b.closest(".heldAsk").textContent = "That did not save: " + error.message; return; }
+  const { data } = await sb.rpc("paper_check_view");
+  const pc = (data ?? []).find((r) => String(r.id) === String(b.dataset.held));
+  if (pc && card) card.outerHTML = paperCardHtml(pc, true);
+});
 async function fillPaperCards(el) {
   if (!el || !/\[\[paper(?::\d+)?\]\]/.test(el.innerHTML)) return;
   el.innerHTML = el.innerHTML.replace(/(<p class="msgP">)?\s*\[\[paper(?::(\d+))?\]\]\s*(<\/p>)?/g, (_, a, id) => `<div class="pcSlot" data-id="${id ?? ""}"></div>`);

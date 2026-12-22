@@ -107,14 +107,16 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Ananya's manual is the one in force, how a new sitting opens, and what he says (no AI calls)
+      - name: Ananya's manual, how a new sitting opens, the marking rules and check-paper end to end, and what he says (no AI calls)
         if: contains(fromJSON('["all","sample","behaviour","speech","slice"]'), env.WHICH)
         continue-on-error: true
         run: |
           python3 tools/build_manual.py --check 2>&1 | tee "$QA_OUT/log-manual.txt"; m=${PIPESTATUS[0]}
           deno run tests/qa/opening_test.ts 2>&1 | tee "$QA_OUT/log-opening.txt"; o=${PIPESTATUS[0]}
+          deno run tests/qa/marking_test.ts 2>&1 | tee "$QA_OUT/log-marking.txt"; k=${PIPESTATUS[0]}
+          bash tests/qa/check_paper_e2e.sh 2>&1 | tee "$QA_OUT/log-check-paper.txt"; e=${PIPESTATUS[0]}
           node tests/qa/speech_unit.mjs 2>&1 | tee "$QA_OUT/log-speech.txt"; s=${PIPESTATUS[0]}
-          test "$m" = 0 && test "$o" = 0 && test "$s" = 0
+          test "$m" = 0 && test "$o" = 0 && test "$k" = 0 && test "$e" = 0 && test "$s" = 0
       - name: Ananya — how a sitting opens, end to end (the next day, the same day, a new paper, yes to the warm-up)
         if: contains(fromJSON('["all","sample","behaviour","slice"]'), env.WHICH)
         continue-on-error: true
