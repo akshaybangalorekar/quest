@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.20";
+import * as data from "./data.js?v=3.126.21";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.20";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.21";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -2333,7 +2333,8 @@ function openScribble(targetId) {
   closePad();
   SCR.target = targetId === "say" ? "say" : "ans";
   SCR.strokes = []; SCR.cur = null;
-  $("scribbleWho").textContent = SCR.target === "ans" ? "Write your answer with your finger" : "Write your message with your finger";
+  $("scribbleWho").textContent = SCR.target === "ans" ? "Write your answer with your finger" : "Write or draw with your finger";
+  $("scribbleDrawBtn")?.classList.toggle("hidden", SCR.target !== "say");   // a drawing goes to Ananya, in the chat
   $("scribbleSaid").textContent = "";
   $("scribble").classList.remove("hidden"); $("scribble").setAttribute("aria-hidden", "false");
   document.body.classList.add("scribbleOpen");
@@ -2405,6 +2406,40 @@ async function scribbleUse() {
   } catch (e) {
     $("scribbleSaid").textContent = "That did not work — try again in a moment.";
   } finally { SCR.busy = false; $("scribbleUseBtn").disabled = false; }
+}
+
+/* he draws a diagram (a bar model, a number line, a shape) to show how he understands a question: it is described
+   exactly as drawn, shown in the chat, and Ananya judges his understanding from it (rule 28 — Pooja, 22 Dec) */
+async function scribbleDrawing() {
+  if (SCR.busy) return;
+  const blob = await scribbleImage();
+  if (!blob) { $("scribbleSaid").textContent = "Draw something first."; return; }
+  SCR.busy = true; $("scribbleDrawBtn").disabled = true; $("scribbleSaid").textContent = "Looking at your drawing…";
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    const path = `${user.id}/drawing-${Date.now()}.png`;
+    const up = await sb.storage.from("working").upload(path, blob, { upsert: true, contentType: "image/png" });
+    if (up.error) throw new Error(up.error.message);
+    const { data, error } = await sb.functions.invoke("read-scribble", { body: { path, kind: "drawing" } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (!data?.text) { $("scribbleSaid").textContent = "I could not make that out — draw it a bit bigger and try again."; return; }
+    closeScribble();
+    // his drawing in the chat, as he drew it
+    const d = bubble("me", "My drawing:");
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(blob); img.alt = "His drawing"; img.className = "drawingThumb";
+    d.appendChild(img); stickBottom();
+    const said = `I drew it for you. What my drawing shows: ${data.text}`;
+    keepChat("atharv", `✎ My drawing — ${data.text}`, "child");
+    S.chat.push({ role: "atharv", text: said });
+    bubble("think", "…");
+    const reply = await callCoach({ mode: "reply", note: `He has just sent a DRAWING from the scratch pad (rule 28 — a drawing to show his understanding). A careful reader describes it exactly as drawn: "${data.text}". Judge what it shows about his understanding of the idea in the question you were on — not its neatness. Name one thing in it that is right; if the idea is wrong or missing, point to that one part with one question (never the answer). If it shows he has the idea, say so and set the next step.` });
+    document.querySelector(".msg.think")?.remove();
+    if (reply) { const rd = bubble("coach", reply, replySpoken); practiceClock(rd, reply); S.chat.push({ role: "coach", text: reply }); }
+    else bubble("coach", S.lastCoachWhy || "I could not reach the coach just then. Try again in a moment.");
+  } catch (e) {
+    $("scribbleSaid").textContent = "That did not work — try again in a moment.";
+  } finally { SCR.busy = false; const b = $("scribbleDrawBtn"); if (b) b.disabled = false; }
 }
 
 /* empty the box the pad is typing into (or the one a clear button names) */
@@ -6654,6 +6689,7 @@ registerActions({
   scribbleClear: () => { SCR.strokes = []; drawScribble(); $("scribbleSaid").textContent = ""; },
   scribbleCancel: () => closeScribble(),
   scribbleUse: () => scribbleUse(),
+  scribbleDrawing: () => scribbleDrawing(),
   clearField: (el) => clearField(el.dataset.target ?? "say"),
   wipe: (el) => wipe(el.dataset.arg ?? "all"),
   // the answer box opens its own keyboard (data-self); a separate button opens the one it names (data-target)

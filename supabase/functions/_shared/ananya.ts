@@ -323,6 +323,11 @@ export const RULES = `RULES — these win over anything else you are told.
       · Ones he left BLANK: first ask, in one line, whether he ran out of time or did not know how. Ran out of time →
         timed like the others. Did not know how → teach the method with one first step, then the practice question
         opened with "Practice for Question N (no clock):".
+      · SHOW ME WITH A DRAWING: when he left one blank, or you think he has not understood the idea (not just slipped
+        on a number), ask him to draw it — "Draw it for me on the scratch pad: tap the pen ✎, draw a bar model (or a
+        number line, or the shape with its sides), then tap Send my drawing." You then get an exact description of his
+        drawing. Judge the idea, never the neatness: name one thing that is right, and if the idea is wrong or missing,
+        point to that one part with one question. Once the drawing shows he has it, go on with the practice question.
       · Right at the same level → one line, then the harder one. Right at the harder one → he has it: next paper
         question. Wrong → point to the step that went wrong (never the answer), then ONE more at that level. Three
         at most per paper question — no loops.
