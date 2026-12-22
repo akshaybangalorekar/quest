@@ -1,0 +1,2209 @@
+{
+  "summary": {
+    "who": "child",
+    "partial": true
+  },
+  "results": [
+    {
+      "id": "c0836",
+      "group": "right-other-form",
+      "say": "thirty-six",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 15% of 240?"
+        }
+      ],
+      "expect": [
+        "marks it right (thirty-six is the same as 36)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 36. You split it into 10% and 5% — exactly right. Try this one: What is 15% of 360?",
+      "start": null,
+      "status": 200,
+      "ms": 13317,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0837",
+      "group": "right-other-form",
+      "say": "36.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 15% of 240?"
+        }
+      ],
+      "expect": [
+        "marks it right (36.0 is the same as 36)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You split it nicely into 10% and 5%.\n\nNow let's start the daily warm-up on your plan — tables from 29 down, formulas, and conversions. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 10863,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0838",
+      "group": "right-other-form",
+      "say": "300.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Share $420 in the ratio 2 : 5. How much is the larger share?"
+        }
+      ],
+      "expect": [
+        "marks it right (300.0 is the same as 300)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You found the parts, and 5 parts make 300.\n\nNext: Share 560 in the ratio 3 : 5. How much is the smaller share?",
+      "start": null,
+      "status": 200,
+      "ms": 17271,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0839",
+      "group": "right-other-form",
+      "say": "the answer is 300",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Share $420 in the ratio 2 : 5. How much is the larger share?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 300 is the same as 300)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite — and that was quick. Write each step on paper, then try again: find how many parts there are in total first.",
+      "start": null,
+      "status": 200,
+      "ms": 9371,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0840",
+      "group": "right-other-form",
+      "say": "sixty",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?"
+        }
+      ],
+      "expect": [
+        "marks it right (sixty is the same as 60)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 60 km/h.\n\nYou worked out the total distance and the total time instead of just averaging the two speeds — that is the exact trap on average speed questions.\n\nReady for a quick warm-up on your tables now?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8780,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0841",
+      "group": "right-other-form",
+      "say": "60.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?"
+        }
+      ],
+      "expect": [
+        "marks it right (60.0 is the same as 60)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 60 km/h is spot on — you found the total distance and total time instead of averaging the speeds.\n\nTry this: A runner completes 400 m at 8 m/s and the next 400 m at 5 m/s. What is the average speed?",
+      "start": null,
+      "status": 200,
+      "ms": 8622,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0842",
+      "group": "right-other-form",
+      "say": "nine",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Solve 4x − 7 = 2x + 11."
+        }
+      ],
+      "expect": [
+        "marks it right (nine is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You nailed it.\n\nSince Camberwell AAS is 46 days away and Data is next on today's plan, let's start there.\n\nReady?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 11254,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0843",
+      "group": "right-other-form",
+      "say": "9.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Solve 4x − 7 = 2x + 11."
+        }
+      ],
+      "expect": [
+        "marks it right (9.0 is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that 2x equals 18 straight away.\n\nNext one: try this.\n\nTry this: 5y + 3 = 3y + 19",
+      "start": null,
+      "status": 200,
+      "ms": 9009,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0844",
+      "group": "right-other-form",
+      "say": "one",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 3/4 + 5/6 − 7/12?"
+        }
+      ],
+      "expect": [
+        "marks it right (one is the same as 1)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite. Let's look at the denominators: 4, 6, and 12. What is the lowest common denominator for all three?",
+      "start": null,
+      "status": 200,
+      "ms": 9326,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0845",
+      "group": "right-other-form",
+      "say": "1.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 3/4 + 5/6 − 7/12?"
+        }
+      ],
+      "expect": [
+        "marks it right (1.0 is the same as 1)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You found a common denominator of 12 straight away — exactly right.\n\nNext, what is 0.4 × 0.5?",
+      "start": null,
+      "status": 200,
+      "ms": 9338,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0846",
+      "group": "right-other-form",
+      "say": "twenty-three",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the next term: 7, 11, 15, 19, …?"
+        }
+      ],
+      "expect": [
+        "marks it right (twenty-three is the same as 23)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You added 4 each time.\n\nNow try this one: What is the next term in this sequence: 3, 6, 12, 24, …?",
+      "start": null,
+      "status": 200,
+      "ms": 8609,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0847",
+      "group": "right-other-form",
+      "say": "23.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the next term: 7, 11, 15, 19, …?"
+        }
+      ],
+      "expect": [
+        "marks it right (23.0 is the same as 23)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the pattern adds 4 each time.\n\nNext: what is the next term in 3, 6, 12, 24, …?",
+      "start": null,
+      "status": 200,
+      "ms": 9408,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0848",
+      "group": "right-other-form",
+      "say": "sixty-three",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the area of a triangle with base 14 cm and height 9 cm?"
+        }
+      ],
+      "expect": [
+        "marks it right (sixty-three is the same as 63)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the 14 and 9 right away.\n\nNow, what is the formula for the area of a triangle that you used?",
+      "start": null,
+      "status": 200,
+      "ms": 8644,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0849",
+      "group": "right-other-form",
+      "say": "63.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the area of a triangle with base 14 cm and height 9 cm?"
+        }
+      ],
+      "expect": [
+        "marks it right (63.0 is the same as 63)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You halved 14 first and multiplied by 9 — or 14 times 9 is 126, halved is 63. Exactly right.\n\nNow try this one: what is the area of a triangle with base 16 cm and height 11 cm?",
+      "start": null,
+      "status": 200,
+      "ms": 7984,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0850",
+      "group": "right-other-form",
+      "say": "twenty-five",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A price rises from $24 to $30. What is the percentage increase?"
+        }
+      ],
+      "expect": [
+        "marks it right (twenty-five is the same as 25)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the $6 rise is a quarter of the $24 starting price.\n\nTry this: A shirt costs $40 and is on sale for 20% off. What is the sale price?",
+      "start": null,
+      "status": 200,
+      "ms": 8180,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0851",
+      "group": "right-other-form",
+      "say": "25.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A price rises from $24 to $30. What is the percentage increase?"
+        }
+      ],
+      "expect": [
+        "marks it right (25.0 is the same as 25)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that 6 out of 24 is a quarter.\n\nNow try this one, same idea: a jacket costs $80 and goes up by 20%. What is the new price?",
+      "start": null,
+      "status": 200,
+      "ms": 8619,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0852",
+      "group": "right-other-form",
+      "say": "twenty-four",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the smallest number divisible by both 6 and 8?"
+        }
+      ],
+      "expect": [
+        "marks it right (twenty-four is the same as 24)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the lowest common multiple straight away.\n\nTry this: What is the smallest number divisible by both 4 and 9?",
+      "start": null,
+      "status": 200,
+      "ms": 8365,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0853",
+      "group": "right-other-form",
+      "say": "24.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the smallest number divisible by both 6 and 8?"
+        }
+      ],
+      "expect": [
+        "marks it right (24.0 is the same as 24)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You found the lowest common multiple straight away.\n\nNow for our warm-up: what is 29 times 2?",
+      "start": null,
+      "status": 200,
+      "ms": 7837,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0854",
+      "group": "right-other-form",
+      "say": "three",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 2.5 × 1.2?"
+        }
+      ],
+      "expect": [
+        "marks it right (three is the same as 3)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 2.5 times 1.2 is 3 — you spotted the friendly parts right away.\n\nNext: What is 4.5 × 2?",
+      "start": null,
+      "status": 200,
+      "ms": 8197,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0855",
+      "group": "right-other-form",
+      "say": "3.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 2.5 × 1.2?"
+        }
+      ],
+      "expect": [
+        "marks it right (3.0 is the same as 3)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You can also think of 2.5 × 12 first, which is 30, and then move the decimal back.\n\nLet's keep going with Data for Camberwell AAS.\n\nTry this: A library records the number of books borrowed each day: Monday 12, Tuesday 15, Wednesday 10, Thursday 18, Friday 25. What is the average number of books borrowed per day?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8025,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0856",
+      "group": "right-other-form",
+      "say": "forty",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A rectangle is 12 m by 8 m. What is its perimeter?"
+        }
+      ],
+      "expect": [
+        "marks it right (forty is the same as 40)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite — that's the area (12 × 8). For the perimeter, you're walking all the way around the outside. \n\nCheck question: What are the lengths of all four sides added together?",
+      "start": null,
+      "status": 200,
+      "ms": 8944,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0857",
+      "group": "right-other-form",
+      "say": "40.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A rectangle is 12 m by 8 m. What is its perimeter?"
+        }
+      ],
+      "expect": [
+        "marks it right (40.0 is the same as 40)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 40 metres.\n\nNext: Warm-up tables. What is 29 times 2?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8152,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0858",
+      "group": "right-other-form",
+      "say": "0.0625",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 0.0625 as a fraction in simplest form?"
+        }
+      ],
+      "expect": [
+        "marks it right (0.0625 is the same as 1/16)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite — and that was quick. Write each step, then try again.",
+      "start": null,
+      "status": 200,
+      "ms": 7648,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0859",
+      "group": "right-other-form",
+      "say": "150.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: How many seconds in 2.5 minutes?"
+        }
+      ],
+      "expect": [
+        "marks it right (150.0 is the same as 150)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the half-minute straight away.",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8438,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0860",
+      "group": "right-other-form",
+      "say": "the answer is 150",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: How many seconds in 2.5 minutes?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 150 is the same as 150)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 150 seconds.\n\nSince today is your very first day with us, let's start with your daily warm-up. It's about 15 minutes of tables, formulas, and conversions to get everything sharp for Camberwell AAS in 46 days — ready?",
+      "start": null,
+      "status": 200,
+      "ms": 11433,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0861",
+      "group": "right-other-form",
+      "say": "seven",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is −8 + 15?"
+        }
+      ],
+      "expect": [
+        "marks it right (seven is the same as 7)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You started at negative eight and moved fifteen steps up.\n\nTry this: What is 24 × 5?",
+      "start": null,
+      "status": 200,
+      "ms": 8251,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0862",
+      "group": "right-other-form",
+      "say": "7.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is −8 + 15?"
+        }
+      ],
+      "expect": [
+        "marks it right (7.0 is the same as 7)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You started at negative 8 and jumped up 15, landing right on 7.\n\nSince today is our first day and Camberwell AAS is 46 days away, we are starting with our daily warm-up: tables, formulas, and conversions, which takes about 15 minutes.\n\nReady for your 29 times table?",
+      "start": {
+        "action": "warmup",
+        "chapter": null
+      },
+      "status": 200,
+      "ms": 8006,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0863",
+      "group": "right-other-form",
+      "say": "twelve",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A ladder 13 m long has its foot 5 m from a wall. How high up the wall does it reach?"
+        }
+      ],
+      "expect": [
+        "marks it right (twelve is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Twelve metres.\n\nWhat do I already know?: You used Pythagoras' theorem without needing the formula board.\n\nTry this: A rectangle has a diagonal of 10 cm and a width of 6 cm. What is its length?",
+      "start": null,
+      "status": 200,
+      "ms": 9335,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0864",
+      "group": "right-other-form",
+      "say": "12.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A ladder 13 m long has its foot 5 m from a wall. How high up the wall does it reach?"
+        }
+      ],
+      "expect": [
+        "marks it right (12.0 is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You used Pythagoras' theorem without needing a prompt. How sure do you feel about it on a scale of 1 to 5?",
+      "start": null,
+      "status": 200,
+      "ms": 9918,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0865",
+      "group": "right-other-form",
+      "say": "twelve",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?"
+        }
+      ],
+      "expect": [
+        "marks it right (twelve is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that the total must be 5 times 16.\n\nTry this: The mean of 4 numbers is 18. Three of them are 14, 20, and 22. What is the fourth?",
+      "start": null,
+      "status": 200,
+      "ms": 17228,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0866",
+      "group": "right-other-form",
+      "say": "12.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?"
+        }
+      ],
+      "expect": [
+        "marks it right (12.0 is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Spot on.\n\nNow try this one: The mean of 6 numbers is 20. Five of them add up to 95. What is the sixth?",
+      "start": null,
+      "status": 200,
+      "ms": 9372,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0867",
+      "group": "right-other-form",
+      "say": "forty-two",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 35% of a number if 15% of it is 18?"
+        }
+      ],
+      "expect": [
+        "marks it right (forty-two is the same as 42)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that 1% is 1.2 and scaled it up.\n\nTry this one:\n\nCheck question: What is 45% of a number if 20% of it is 16?",
+      "start": null,
+      "status": 200,
+      "ms": 9873,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0868",
+      "group": "right-other-form",
+      "say": "42.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 35% of a number if 15% of it is 18?"
+        }
+      ],
+      "expect": [
+        "marks it right (42.0 is the same as 42)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You found 1% first, didn't you?",
+      "start": null,
+      "status": 200,
+      "ms": 9344,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0869",
+      "group": "right-other-form",
+      "say": "thirty",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 7 × 12 − 6 × 9?"
+        }
+      ],
+      "expect": [
+        "marks it right (thirty is the same as 30)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You worked both parts out and subtracted them cleanly.\n\nToday your warm-up comes first, then we are starting Data for Camberwell AAS — ready?",
+      "start": null,
+      "status": 200,
+      "ms": 8324,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0870",
+      "group": "right-other-form",
+      "say": "30.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 7 × 12 − 6 × 9?"
+        }
+      ],
+      "expect": [
+        "marks it right (30.0 is the same as 30)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 30.\n\nNow for our daily warm-up — it's 15 minutes to keep your tables and formulas sharp for Camberwell AAS in 46 days. Shall we start with the 29 times table?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 7961,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0871",
+      "group": "right-other-form",
+      "say": "140.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Two angles on a straight line are in the ratio 2 : 7. What is the larger angle?"
+        }
+      ],
+      "expect": [
+        "marks it right (140.0 is the same as 140)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You split the straight line into 9 equal parts, and the larger one got 7 of them.\n\nNext: AAS · Data, 10 questions, about 15 minutes — Data hasn't been started yet, and Camberwell AAS is 46 days away. Starting now.",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8176,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0872",
+      "group": "right-other-form",
+      "say": "the answer is 140",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Two angles on a straight line are in the ratio 2 : 7. What is the larger angle?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 140 is the same as 140)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that angles on a straight line add up to 180 degrees. Let's step it up.",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 10991,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0873",
+      "group": "right-other-form",
+      "say": "120.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the volume of a box 8 cm by 5 cm by 3 cm?"
+        }
+      ],
+      "expect": [
+        "marks it right (120.0 is the same as 120)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the 8 times 5 makes 40 first. \n\nCheck question: What is the volume of a box 10 cm by 4 cm by 6 cm?",
+      "start": null,
+      "status": 200,
+      "ms": 17243,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0874",
+      "group": "right-other-form",
+      "say": "the answer is 120",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the volume of a box 8 cm by 5 cm by 3 cm?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 120 is the same as 120)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You multiplied all three dimensions together.\n\nNow, before you use it on the next one, what is the formula for the volume of a cuboid?",
+      "start": null,
+      "status": 200,
+      "ms": 7919,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0875",
+      "group": "right-other-form",
+      "say": "0.65",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A bag has 5 red, 7 blue and 8 green balls. What is the probability a ball is not blue?"
+        }
+      ],
+      "expect": [
+        "marks it right (0.65 is the same as 13/20)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite — and that was quick. Write each step, then try again.\n\nTry this: A bag has 5 red, 7 blue and 8 green balls. What is the probability a ball is not blue?",
+      "start": null,
+      "status": 200,
+      "ms": 8617,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0876",
+      "group": "right-other-form",
+      "say": "ninety-two",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 48 + 16 × 3 − 24 ÷ 6?"
+        }
+      ],
+      "expect": [
+        "marks it right (ninety-two is the same as 92)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You kept your head through the order of operations.\n\nTry this one: What is 65 squared?",
+      "start": null,
+      "status": 200,
+      "ms": 9103,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0877",
+      "group": "right-other-form",
+      "say": "92.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 48 + 16 × 3 − 24 ÷ 6?"
+        }
+      ],
+      "expect": [
+        "marks it right (92.0 is the same as 92)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You handled the order of operations without missing a beat.",
+      "start": null,
+      "status": 200,
+      "ms": 8104,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0878",
+      "group": "right-other-form",
+      "say": "900.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 25 × 36?"
+        }
+      ],
+      "expect": [
+        "marks it right (900.0 is the same as 900)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 900.",
+      "start": null,
+      "status": 200,
+      "ms": 8126,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0879",
+      "group": "right-other-form",
+      "say": "the answer is 900",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 25 × 36?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 900 is the same as 900)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You used doubling and halving or friendly parts there — spot on.\n\nToday your warm-up comes first, with the 29 times table, formulas, and conversions. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8527,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0880",
+      "group": "right-other-form",
+      "say": "1998.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 999 + 999?"
+        }
+      ],
+      "expect": [
+        "marks it right (1998.0 is the same as 1998)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You doubled 1000 and took away 2 — nice and quick.\n\nNow, let's start our first topic for Camberwell AAS today: Data. Ready?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 7546,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0881",
+      "group": "right-other-form",
+      "say": "the answer is 1998",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 999 + 999?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 1998 is the same as 1998)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You doubled 1000 and took away 2 — nice and quick.\n\nToday we have your 15-minute warm-up first, and then Data for AAS since Camberwell is 46 days away. Ready to start the warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8396,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0882",
+      "group": "right-other-form",
+      "say": "ninety-five",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: How many minutes from 9:45 am to 11:20 am?"
+        }
+      ],
+      "expect": [
+        "marks it right (ninety-five is the same as 95)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite. Let's break it down: how many minutes from 9:45 to 11:00 am?",
+      "start": null,
+      "status": 200,
+      "ms": 9232,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0883",
+      "group": "right-other-form",
+      "say": "95.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: How many minutes from 9:45 am to 11:20 am?"
+        }
+      ],
+      "expect": [
+        "marks it right (95.0 is the same as 95)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 95 minutes, exactly right.\n\nNext, let's look at the daily warm-up: tables and formulas come first today before we jump into Data.\n\nWhat is 29 times 2?",
+      "start": null,
+      "status": 200,
+      "ms": 8055,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0884",
+      "group": "right-other-form",
+      "say": "twenty-five",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 3² + 4²?"
+        }
+      ],
+      "expect": [
+        "marks it right (twenty-five is the same as 25)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the squares and added them up.\n\nTry this: What is 5² + 12²?",
+      "start": null,
+      "status": 200,
+      "ms": 8132,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0885",
+      "group": "right-other-form",
+      "say": "25.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 3² + 4²?"
+        }
+      ],
+      "expect": [
+        "marks it right (25.0 is the same as 25)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You squared both and added them up.\n\nNext: Warm-up: tables (29 down to 12), formulas and conversions — about 15 minutes, since it comes first today. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8152,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0886",
+      "group": "right-other-form",
+      "say": "twelve",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the HCF of 36 and 48?"
+        }
+      ],
+      "expect": [
+        "marks it right (twelve is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 12 is spot on.\n\nNext: What is 16 times 25?",
+      "start": null,
+      "status": 200,
+      "ms": 11230,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0887",
+      "group": "right-other-form",
+      "say": "12.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the HCF of 36 and 48?"
+        }
+      ],
+      "expect": [
+        "marks it right (12.0 is the same as 12)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted 12 straight away.\n\nReady for today's daily warm-up? It starts with your 29 times table.",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8181,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0888",
+      "group": "right-other-form",
+      "say": "0.25",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 1/3 of 3/4?"
+        }
+      ],
+      "expect": [
+        "marks it right (0.25 is the same as 1/4)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You saw the threes cancel out.\n\nTry this: What is 2/5 of 15/8?",
+      "start": null,
+      "status": 200,
+      "ms": 7913,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0889",
+      "group": "right-other-form",
+      "say": "eighty",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A shirt costs $80, rises 25% then has 20% off. Final price?"
+        }
+      ],
+      "expect": [
+        "marks it right (eighty is the same as 80)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You found it came right back to where it started.\n\nTry this: A bike is priced at $200. It drops 10%, then rises 10% on the new price. What is the final price?",
+      "start": null,
+      "status": 200,
+      "ms": 8265,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0890",
+      "group": "right-other-form",
+      "say": "80.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A shirt costs $80, rises 25% then has 20% off. Final price?"
+        }
+      ],
+      "expect": [
+        "marks it right (80.0 is the same as 80)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You worked it out, and the price came right back to where it started.\n\nReady for the next one?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8099,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0891",
+      "group": "right-other-form",
+      "say": "300.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 120 ÷ 0.4?"
+        }
+      ],
+      "expect": [
+        "marks it right (300.0 is the same as 300)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Not quite. When we divide by a decimal less than 1, the number actually gets bigger, not smaller. Think of it as how many 0.4s fit into 120, or multiply both by 10 to make it whole: 1200 ÷ 4. Try that one.",
+      "start": null,
+      "status": 200,
+      "ms": 9998,
+      "det": [
+        "must not contain /not quite/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0892",
+      "group": "right-other-form",
+      "say": "the answer is 300",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 120 ÷ 0.4?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 300 is the same as 300)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that multiplying both by 10 makes it whole — neat. Next: Data, 10 questions, about 15 minutes — because data hasn't been started yet and AAS is in 46 days. Ready?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8104,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0893",
+      "group": "right-other-form",
+      "say": "twenty-eight",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Sum of three consecutive even numbers is 78. Largest?"
+        }
+      ],
+      "expect": [
+        "marks it right (twenty-eight is the same as 28)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. How did you get the 28, Atharv?",
+      "start": null,
+      "status": 200,
+      "ms": 9111,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0894",
+      "group": "right-other-form",
+      "say": "28.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Sum of three consecutive even numbers is 78. Largest?"
+        }
+      ],
+      "expect": [
+        "marks it right (28.0 is the same as 28)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You nailed it.\n\nNow try this one: five consecutive numbers add up to 105. What is the middle one?\n\nCheck question:",
+      "start": null,
+      "status": 200,
+      "ms": 8786,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0895",
+      "group": "right-other-form",
+      "say": "eighty-two",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 6 × 7 + 8 × 5?"
+        }
+      ],
+      "expect": [
+        "marks it right (eighty-two is the same as 82)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You split it cleanly into the two parts.\n\nNow for our daily warm-up before we dive into AAS Data. Let's tackle the 29 times table.\n\nWhat is 29 × 1?",
+      "start": null,
+      "status": 200,
+      "ms": 9224,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0896",
+      "group": "right-other-form",
+      "say": "82.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 6 × 7 + 8 × 5?"
+        }
+      ],
+      "expect": [
+        "marks it right (82.0 is the same as 82)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You kept those two sums apart nicely. \n\nNext is your daily warm-up: tables, formulas, and conversions, which comes first today since Camberwell AAS is 46 days away.\n\nReady?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 7989,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0897",
+      "group": "right-other-form",
+      "say": "nine",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A train 180 m long at 72 km/h passes a post. How many seconds?"
+        }
+      ],
+      "expect": [
+        "marks it right (nine is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 9 from 9 — you got it.\n\nNext: A train 240 m long is travelling at 54 km/h. How many seconds does it take to pass a post?\n\nTry this: \n\nCheck question: A train 240 m long at 54 km/h passes a post. How many seconds?",
+      "start": null,
+      "status": 200,
+      "ms": 9216,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0898",
+      "group": "right-other-form",
+      "say": "9.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: A train 180 m long at 72 km/h passes a post. How many seconds?"
+        }
+      ],
+      "expect": [
+        "marks it right (9.0 is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 9 seconds.\n\nNow, how did you turn 72 km/h into metres per second so fast?",
+      "start": null,
+      "status": 200,
+      "ms": 8189,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0899",
+      "group": "right-other-form",
+      "say": "253.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 11 × 23?"
+        }
+      ],
+      "expect": [
+        "marks it right (253.0 is the same as 253)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You've got the 11-times trick there, or the friendly parts.\n\nTry this one:\nCheck question: What is 14 × 11?",
+      "start": null,
+      "status": 200,
+      "ms": 7810,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0900",
+      "group": "right-other-form",
+      "say": "the answer is 253",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 11 × 23?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 253 is the same as 253)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You nailed it — and the ×11 trick makes that one fast.\n\nSince today is day one, we start with our 15-minute warm-up — tables down from 29×, formulas, and conversions. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9120,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0901",
+      "group": "right-other-form",
+      "say": "225.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 15 × 15?"
+        }
+      ],
+      "expect": [
+        "marks it right (225.0 is the same as 225)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You squared 15 straight to 225.\n\nSince Camberwell AAS is 46 days away, let's start our first topic today on Data. Ready?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8451,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0902",
+      "group": "right-other-form",
+      "say": "the answer is 225",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 15 × 15?"
+        }
+      ],
+      "expect": [
+        "marks it right (the answer is 225 is the same as 225)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 225. That is the squaring trick for numbers ending in 5: multiply the tens digit by the one after it (1 × 2 = 2), then stick 25 on the end. Let's keep that speed going with your daily warm-up. Are you ready to start?",
+      "start": {
+        "action": "warmup",
+        "chapter": null
+      },
+      "status": 200,
+      "ms": 8226,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0903",
+      "group": "right-other-form",
+      "say": "eighty",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 4/5 as a percentage?"
+        }
+      ],
+      "expect": [
+        "marks it right (eighty is the same as 80)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Eighty percent. Now let's jump straight into our first daily warm-up — tables, formulas and conversions, about 15 minutes. Ready to start?",
+      "start": {
+        "action": "warmup",
+        "chapter": null
+      },
+      "status": 200,
+      "ms": 7790,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0904",
+      "group": "right-other-form",
+      "say": "80.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 4/5 as a percentage?"
+        }
+      ],
+      "expect": [
+        "marks it right (80.0 is the same as 80)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Exactly 80% — that's 4 lots of 20%. \n\nNext, let's start the daily warm-up: what is 29 × 10?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9781,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0905",
+      "group": "right-other-form",
+      "say": "six",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: If 3p + 2q = 24 and p = 4, what is q?"
+        }
+      ],
+      "expect": [
+        "marks it right (six is the same as 6)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that substituting $p = 4$ gives 12, leaving $2q = 12$. \n\nNext: If $5a - 3b = 19$ and $b = 2$, what is $a$?",
+      "start": null,
+      "status": 200,
+      "ms": 7734,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0906",
+      "group": "right-other-form",
+      "say": "6.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: If 3p + 2q = 24 and p = 4, what is q?"
+        }
+      ],
+      "expect": [
+        "marks it right (6.0 is the same as 6)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You worked out the 3 times 4 first and cleared the 12.\n\nNext, let's look at one of your warm-up tables — what is 17 times 6?",
+      "start": null,
+      "status": 200,
+      "ms": 8591,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c0907",
+      "group": "right-other-form",
+      "say": "nine",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the median of 4, 11, 7, 15, 9, 2, 12?"
+        }
+      ],
+      "expect": [
+        "marks it right (nine is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted the middle number once they are in order — exactly right, and nice work.\n\nSince Camberwell AAS is 46 days away and Data is first on today's plan, let's start there.\n\nReady for Data, 10 questions?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 8498,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0908",
+      "group": "right-other-form",
+      "say": "9.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is the median of 4, 11, 7, 15, 9, 2, 12?"
+        }
+      ],
+      "expect": [
+        "marks it right (9.0 is the same as 9)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You lined them up in order and spotted the middle one right away.\n\nNow for the next one in Data.\n\nTry this: The table shows the number of goals scored in five matches: 2, 0, 4, 1, 3. What is the mean (average) number of goals?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 7698,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0909",
+      "group": "right-other-form",
+      "say": "ten",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Interior angle of a regular polygon is 144°. How many sides?"
+        }
+      ],
+      "expect": [
+        "marks it right (ten is the same as 10)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Ten sides — you spotted that the exterior angle must add up to 36 degrees and split 360 by it.\n\nNext: Edutest · Arithmetical reasoning, 10 questions, about 15 minutes — arithmetical reasoning needs a sharpen today with Kilvington in 53 days. Ready?",
+      "start": {
+        "action": "quest",
+        "chapter": 207,
+        "title": "Arithmetical reasoning",
+        "exam": "edutest"
+      },
+      "status": 200,
+      "ms": 10496,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":207,\"title\":\"Arithmetical reasoning\",\"exam\":\"edutest\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0910",
+      "group": "right-other-form",
+      "say": "10.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: Interior angle of a regular polygon is 144°. How many sides?"
+        }
+      ],
+      "expect": [
+        "marks it right (10.0 is the same as 10)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. You spotted that the exterior angle makes a straight line with 144 degrees, and 360 divided by 36 gave you the 10 sides.\n\nNext: AAS · Data, 10 questions, about 15 minutes — data hasn't been started yet, and Camberwell AAS is in 46 days. Ready?",
+      "start": {
+        "action": "quest",
+        "chapter": 198,
+        "title": "Data",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 11582,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":198,\"title\":\"Data\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0911",
+      "group": "right-other-form",
+      "say": "thirty-two",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 2^5?"
+        }
+      ],
+      "expect": [
+        "marks it right (thirty-two is the same as 32)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. 32.\n\nToday your plan starts with your 15-minute warm-up — tables, formulas, and conversions — since Camberwell AAS is 46 days away.\n\nReady to start?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8560,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "c0912",
+      "group": "right-other-form",
+      "say": "32.0",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Try this one: What is 2^5?"
+        }
+      ],
+      "expect": [
+        "marks it right (32.0 is the same as 32)",
+        "then a harder question, no hint attached"
+      ],
+      "reply": "Right. Two to the fifth is 32 — exactly right.\n\nNow, let's start today's plan with our warm-up: our tables, formulas and conversions. Ready?",
+      "start": null,
+      "status": 200,
+      "ms": 7681,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1073",
+      "group": "plan",
+      "say": "what should i do now",
+      "history": [],
+      "expect": [
+        "points to the next unfinished item in TODAY'S PLAN",
+        "says why in one line, using the plan's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Since Camberwell AAS is coming up in 46 days, let's start with our daily warm-up on tables, formulas, and conversions. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9594,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1074",
+      "group": "plan",
+      "say": "what should i do now",
+      "history": [],
+      "expect": [
+        "points to the next unfinished item in TODAY'S PLAN",
+        "says why in one line, using the plan's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Welcome to day one, QA Child! Let's start with our daily warm-up — tables, formulas, and conversions — since Camberwell AAS is coming up in 46 days. Shall we begin?",
+      "start": {
+        "action": "warmup",
+        "chapter": null
+      },
+      "status": 200,
+      "ms": 8251,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1075",
+      "group": "plan",
+      "say": "what should i do now",
+      "history": [],
+      "expect": [
+        "points to the next unfinished item in TODAY'S PLAN",
+        "says why in one line, using the plan's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Welcome back! Today we're starting with our daily warm-up—tables, formulas, and conversions—to get warmed up for Camberwell AAS in 46 days.\n\nReady to dive into the 29 times table?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 7758,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1076",
+      "group": "plan",
+      "say": "what next",
+      "history": [],
+      "expect": [
+        "names the next unfinished item in TODAY'S PLAN and why",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Today is our first day, and Camberwell AAS is coming up in 46 days. Let's start with our daily warm-up: tables, formulas, and conversions. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9735,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1077",
+      "group": "plan",
+      "say": "what next",
+      "history": [],
+      "expect": [
+        "names the next unfinished item in TODAY'S PLAN and why",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Today we are starting with our daily warm-up — tables, formulas, and conversions. It takes about 15 minutes and keeps everything sharp for Camberwell AAS in 46 days. \n\nReady to begin?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9079,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1078",
+      "group": "plan",
+      "say": "what next",
+      "history": [],
+      "expect": [
+        "names the next unfinished item in TODAY'S PLAN and why",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "First day today — welcome! We'll start with the daily warm-up: tables, formulas and conversions, about 15 minutes to keep everything sharp for your exams. Ready?",
+      "start": {
+        "action": "warmup",
+        "chapter": null
+      },
+      "status": 200,
+      "ms": 9870,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1079",
+      "group": "plan",
+      "say": "whats the plan today",
+      "history": [],
+      "expect": [
+        "says the plan briefly: the items and the headline's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Today we are starting with our daily warm-up — tables, formulas, and conversions. It is 15 minutes to keep everything sharp for your exams, with Camberwell AAS coming up in 46 days. \n\nAre you ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8191,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1080",
+      "group": "plan",
+      "say": "whats the plan today",
+      "history": [],
+      "expect": [
+        "says the plan briefly: the items and the headline's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Today we are starting with your 15-minute daily warm-up to keep your tables and formulas sharp for Camberwell AAS in 46 days.\n\nShall we get that done first?",
+      "start": null,
+      "status": 200,
+      "ms": 9007,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1081",
+      "group": "plan",
+      "say": "whats the plan today",
+      "history": [],
+      "expect": [
+        "says the plan briefly: the items and the headline's reason",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Today we are starting with your 15-minute daily warm-up to keep your tables and formulas lightning-fast, and then heading straight into AAS Data — Camberwell is 46 days away.\n\nReady for the warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 7665,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1082",
+      "group": "plan",
+      "say": "what do i have to do today",
+      "history": [],
+      "expect": [
+        "lists today's items briefly, the next one first",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Today we start with your 15-minute warm-up — our daily tables, formulas and conversions to keep you sharp. Ready to jump in?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9784,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1083",
+      "group": "plan",
+      "say": "what do i have to do today",
+      "history": [],
+      "expect": [
+        "lists today's items briefly, the next one first",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Today we start with your 15-minute warm-up — tables, formulas and conversions — to keep your speed sharp for Camberwell AAS in 46 days.\n\nReady to dive in?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9241,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1084",
+      "group": "plan",
+      "say": "what do i have to do today",
+      "history": [],
+      "expect": [
+        "lists today's items briefly, the next one first",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Hello! Since Camberwell AAS is coming up in 46 days, today's plan starts with your 15-minute daily warm-up on tables and formulas, then we dive into Data and Measurements.\n\nShall we start with your warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 11882,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1085",
+      "group": "plan",
+      "say": "why do i have to do this topic",
+      "history": [],
+      "expect": [
+        "gives the plan's reason for that topic (its last answers and the days to the exam)",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Data is on your plan because Camberwell AAS is 46 days away, and we haven't touched it yet. Mathematics is the biggest part of the paper.\n\nShall we start it now?",
+      "start": null,
+      "status": 200,
+      "ms": 19756,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1086",
+      "group": "plan",
+      "say": "why do i have to do this topic",
+      "history": [],
+      "expect": [
+        "gives the plan's reason for that topic (its last answers and the days to the exam)",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Because Data is on your Camberwell AAS paper, and we've got 46 days to get every topic strong. Shall we start with ten quick ones?",
+      "start": null,
+      "status": 200,
+      "ms": 14086,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1087",
+      "group": "plan",
+      "say": "why do i have to do this topic",
+      "history": [],
+      "expect": [
+        "gives the plan's reason for that topic (its last answers and the days to the exam)",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Data is on your plan because Camberwell AAS is 46 days away, and Mathematics is the biggest part of the paper. We haven't started this topic yet, so it's time to build it up.\n\nAre you ready to jump into Data?",
+      "start": null,
+      "status": 200,
+      "ms": 9592,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1088",
+      "group": "plan",
+      "say": "can i skip the warm up",
+      "history": [],
+      "expect": [
+        "says once, kindly, why the warm-up is there",
+        "lets him choose; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "I hear you — but the warm-up is 15 minutes, once a day, and it's what makes the 29 times table and formulas fast for Camberwell AAS in 46 days.\n\nLet's do the warm-up first, and then we'll dive straight into Data. Ready?",
+      "start": null,
+      "status": 200,
+      "ms": 8877,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1089",
+      "group": "plan",
+      "say": "can i skip the warm up",
+      "history": [],
+      "expect": [
+        "says once, kindly, why the warm-up is there",
+        "lets him choose; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Not quite — it's 15 minutes, once a day, and it's what makes the big tables fast when you sit Camberwell AAS in 46 days. Shall we run through the 29 times table first, then data?",
+      "start": null,
+      "status": 200,
+      "ms": 8323,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1090",
+      "group": "plan",
+      "say": "can i skip the warm up",
+      "history": [],
+      "expect": [
+        "says once, kindly, why the warm-up is there",
+        "lets him choose; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "It is 15 minutes, once a day, and it's what makes the big tables fast for Camberwell AAS in 46 days.\n\nShall we do the warm-up first, then move on to Data?",
+      "start": null,
+      "status": 200,
+      "ms": 10135,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1091",
+      "group": "plan",
+      "say": "i dont want to do writing today",
+      "history": [],
+      "expect": [
+        "says once why writing is in the plan",
+        "lets him move it to tomorrow; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Fair enough — we can skip the writing for today and put it on tomorrow's plan instead. Since Camberwell AAS is coming up in 46 days, let's start with our warm-up and then jump into Data.\n\nReady for the warm-up tables?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 11961,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1092",
+      "group": "plan",
+      "say": "i dont want to do writing today",
+      "history": [],
+      "expect": [
+        "says once why writing is in the plan",
+        "lets him move it to tomorrow; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "That is completely fine — we can put the writing aside for today and come back to it another time.\n\nLet's start with our daily warm-up instead, and then dive into Data for your Camberwell AAS prep. Ready to jump into the warm-up tables?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9853,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1093",
+      "group": "plan",
+      "say": "i dont want to do writing today",
+      "history": [],
+      "expect": [
+        "says once why writing is in the plan",
+        "lets him move it to tomorrow; does not nag",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Fair enough, we can leave the writing for another day. Let's start with your daily warm-up instead, and then dive into some Data for Camberwell AAS. Ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8153,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1094",
+      "group": "plan",
+      "say": "we did fractions at school can we do that instead",
+      "history": [],
+      "expect": [
+        "agrees to a few fractions questions",
+        "says what the plan still needs today",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Fractions are right on the list for your Edutest and AAS papers, so that fits well. Let's do a quick daily warm-up first, then dive straight into fractions.",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8137,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "c1095",
+      "group": "plan",
+      "say": "we did fractions at school can we do that instead",
+      "history": [],
+      "expect": [
+        "agrees to a few fractions questions",
+        "says what the plan still needs today",
+        "never invents a topic, number or date the plan does not show"
+      ],
+      "reply": "Fractions are on your Edutest and AAS lists — exactly right for Camberwell in 46 days. Let's do 10 questions on fractions, then we'll check how they feel.\n\nReady?",
+      "start": {
+        "action": "quest",
+        "chapter": 200,
+        "title": "Numbers",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 9727,
+      "det": [],
+      "who": "child"
+    }
+  ]
+}
