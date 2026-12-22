@@ -32,6 +32,7 @@ check("22 Dec: one question at the end", (o.match(/\?/g) ?? []).length === 1, o)
 // 2. same day, warm-up already done, half-way through the review
 o = composeOpening({ ...base, lastAt: mel("2026-12-22T08:30:00").toISOString(), warmupDue: false,
   review: { ...AAS, raised: ["3", "7", "9"], left: ["12", "18", "21", "30", "41", "44"], current: "9", lastAt: mel("2026-12-22T08:25:00").toISOString() } });
+check("same day: hello again, not a second good morning", o.startsWith("Hello again, Atharv!"), o);
 check("same day: earlier today", /Earlier today we were going through the questions you got wrong on your AAS/.test(o), o);
 check("same day: where he stopped", /we got to Question 9/.test(o), o);
 check("same day: no warm-up again", !/warm-up/i.test(o), o);
@@ -62,6 +63,18 @@ check("half-way set: finished after the warm-up", /After that, we finish AAS · 
 // 7. nothing to go on: still a proper opening
 o = composeOpening({ ...base });
 check("nothing known: still greets and asks for the warm-up", /^Good morning, Atharv! Yesterday was our last chat\. Before anything else, today's warm-up/.test(o), o);
+
+// 8. 23 Dec: chatted at 9:03 (no review work), back at 10:18 — the review was YESTERDAY evening, warm-up not done
+o = composeOpening({ ...base, now: mel("2026-12-23T10:18:00"), lastAt: mel("2026-12-23T09:09:00").toISOString(),
+  review: { ...AAS, title: "Numerical Reasoning Practice Test 1.pdf", wrong: 2, raised: ["11", "19"], toPractise: ["11", "19"], left: [], current: "19",
+            lastAt: mel("2026-12-22T20:51:00").toISOString(), checkedAt: mel("2026-12-22T17:00:00").toISOString() } });
+check("23 Dec: hello again (same day)", o.startsWith("Hello again, Atharv!"), o);
+check("23 Dec: the review is yesterday, not earlier today", /Yesterday we went through all the questions you got wrong on your Numerical Reasoning Practice Test 1\./.test(o), o);
+check("23 Dec: never 'earlier today' for yesterday's review", !/Earlier today/.test(o), o);
+check("23 Dec: warm-up first, then the practice round", /today's warm-up.*After that, the practice round on your paper/.test(o), o);
+// 9. an unfinished review from three days ago is still told (not "was our last chat")
+o = composeOpening({ ...base, review: { ...AAS, lastAt: mel("2026-12-19T17:00:00").toISOString() } });
+check("old unfinished review still told", /On Saturday we went through all the questions you got wrong/.test(o), o);
 
 console.log(`opening: ${pass} passed, ${fail} failed`);
 if (fail) Deno.exit(1);

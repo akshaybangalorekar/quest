@@ -162,6 +162,17 @@ and one concrete thing to do differently next week. Plain words, no jargon, no f
 /* "Warm-up done", "That's the warm-up done", "warm-up's done", "you've finished your warm-up" */
 const WARMUP_DONE = /warm-?\s?up(\s+is|'s)?\s+(all\s+)?(done|finished|complete)|(that'?s|that is)\s+(the|your|today'?s)\s+warm-?\s?up\s+(done|finished)|finished\s+(the|your|today'?s)\s+warm-?\s?up/i;
 
+/* how the practice round runs — a game he wants to keep playing, not a worksheet (Pooja, 23 Dec: "an engaging session …
+   build his confidence, keep his interest") */
+const PRACTICE_GAME = `\nHOW THE PRACTICE ROUND RUNS (rule 28): ` +
+  `1) one quick win first — an easier question of a kind he got RIGHT on this paper, so he starts with a tick. ` +
+  `2) then each one still to do: "Practice for Question N:" a fresh question of the same kind and level — new numbers, a new story. ` +
+  `Right → say exactly what he did well in a few words, then one a notch harder. Wrong → the one idea he missed in two short lines, then another at the same level. ` +
+  `3) then the BONUS ROUND below, if there is one. ` +
+  `Keep it moving: one question per message, short replies, count his streak ("3 in a row!"), never more than 3 of one kind in a row. ` +
+  `Every question you write carries every number and picture it needs; a grid is written as a table, one row per line, like | 6 | * | 12 |. ` +
+  `Never ask him for a photo of a question from a paper he has sent — its words are in these facts.`;
+
 /* some models wrap their JSON in a code block (```json … ```): he saw only "```json" (free quality run, 21 Dec) */
 function unfence(t: string): string {
   let s = String(t ?? "").trim();
@@ -190,6 +201,18 @@ function cleanSay(say: string): string {
     t = before || String(looseParseRaw(t.slice(at).replace(/\\"/g, '"')).say ?? "");
   }
   return t.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* 23 Dec: she wrote her words, THEN her whole JSON — he saw {"check":"","say":…} on his screen. A reply that is text
+   followed by her JSON object becomes the object (its "say" is the words he sees); a broken tail is cut off. */
+export function liftTrailingJson(reply: string): string {
+  const t = String(reply ?? "");
+  if (t.trim().startsWith("{")) return t;
+  const at = t.search(/\{\s*"(?:check|say|log|start|speak)"\s*:/);
+  if (at < 0) return t;
+  const j = looseParseRaw(t.slice(at));
+  if (typeof j?.say === "string" && j.say.trim()) return t.slice(at).trim();
+  return t.slice(0, at).trim() || t;
 }
 
 function looseParseRaw(raw: string): Record<string, any> {
@@ -378,6 +401,14 @@ Reply with JSON only:
     // the paper review, kept for the opening of a new sitting (rule 31): where it is and when it last moved
     let rv: null | { title: string; exam: string; wrong: number; raised: string[]; practised: string[]; toPractise: string[];
                      left: string[]; current?: string; lastAt?: string; checkedAt?: string; byParent: boolean } = null;
+    // the words of a paper question, whole (a grid comes as table rows). 23 Dec: only "Question 11" was stored, so she
+    // asked him for a photo of a paper he had already sent — never again: without the words she asks him to read it out
+    const qWords = (q: unknown) => {
+      const t = String(q ?? "").trim();
+      return !t || /^(question|q)\s*\d+$/i.test(t)
+        ? `(its words are not stored — do NOT ask for a photo of it: ask him to read it out to you from his paper)`
+        : `"${t.slice(0, 700)}"`;
+    };
     let paperText = "none ever sent in. If he says he sent one, it did not reach you (the upload may have failed on his device): say so kindly and ask him to send it again with the paperclip → \"My answers to a paper I just did\".";
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
@@ -391,11 +422,18 @@ Reply with JSON only:
         `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
         `${r.marked_by === "key" ? "marked against the answer key" : "coach's marking — no answer key"}${r.unsure ? `; ${r.unsure} could not be read` : ""}.` +
         `${(r.held ?? []).length ? ` HELD, NOT WRONG: ${(r.held as string[]).map((n) => "Q" + n).join(", ")} — the answer key in Quest did not seem to match this paper, so these are waiting for a parent to check the key. Never call them wrong and never review them as mistakes; say plainly that Mum or Dad will check the key first.` : ""}` +
-        ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
+        ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: ${qWords(w.question)} — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
           `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; a fresh question for the practice round at the END (not now): ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
       // WHERE THE REVIEW IS: which wrong questions of the newest paper she has already taken him through (she opens each
       // one with "Question N"), so she moves on instead of setting more of the same kind (Pooja, 21 Dec)
       const top = rows[0];
+      // the wrong ones from his EARLIER papers, not just this one (Pooja, 23 Dec: "questions he was not getting correct
+      // from last papers not just recent") — newest first, one per question, at most 8
+      const seenW = new Set<string>();
+      const earlierWrong = all.filter((r) => top && String(r.title) !== String(top.title)).flatMap((r) =>
+        ((r.wrong ?? []) as any[]).map((w) => ({ t: String(r.title).replace(/\.(pdf|html?)$/i, ""), n: String(w.n), q: w.question, his: w.his, slip: w.slip })))
+        .filter((w) => { const k = w.t + "#" + w.n; if (seenW.has(k) || !/\S/.test(String(w.q ?? "").replace(/^(question|q)\s*\d+$/i, ""))) return false; seenW.add(k); return true; })
+        .slice(0, 8).map((w) => `\n  - ${w.t} Q${w.n}: ${qWords(w.q)} — he wrote "${w.his}"${w.slip ? ` (${w.slip})` : ""}`).join("");
       const wrongNs = ((top?.wrong ?? []) as any[]).map((w) => String(w.n));
       if (top && wrongNs.length) {
         const { data: pcRow } = await admin.from("paper_checks").select("at").eq("id", top.id).maybeSingle();
@@ -415,7 +453,10 @@ Reply with JSON only:
         const left = wrongNs.filter((n) => !raised.includes(n));
         const blankNs = ((top.blank ?? []) as string[]).map(String);
         reviewOpen = left.length > 0 || [...wrongNs, ...blankNs].some((n) => !practised.includes(n));
-        const touched = ((said ?? []) as any[]).filter((m) => /\b(?:Question|Q)\s?\d{1,3}\b/i.test(String(m.body))).pop();
+        // the review last moved: a message naming one of THIS paper's wrong or blank questions (23 Dec: a message about Q1, Q3…
+        // made "earlier today" out of a review done yesterday)
+        const mine = new Set([...wrongNs, ...blankNs]);
+        const touched = ((said ?? []) as any[]).filter((m) => [...String(m.body).matchAll(/\b(?:Question|Q)\s?(\d{1,3})\b/gi)].some((x) => mine.has(x[1]))).pop();
         rv = { title: String(top.title), exam: String(top.exam ?? ""), wrong: wrongNs.length, raised, practised,
                toPractise: [...wrongNs, ...blankNs], left, current, lastAt: touched?.created_at, checkedAt: pcRow?.at, byParent: !!top.by_parent };
         if (reviewOpen) reviewTitle = String(top.title);
@@ -427,7 +468,8 @@ Reply with JSON only:
                 const notYet = toPractise.filter((n) => !practised.includes(n));
                 if (!notYet.length) return `Every wrong one has been gone through AND the practice round is finished — this paper is done. Say so if he asks; go on to today's plan.`;
                 return `Every wrong one has been gone through. THE PRACTICE ROUND${practised.length ? ` (done so far: ${practised.map((n) => "Q" + n).join(", ")})` : " (not started)"}: ` +
-                  `one fresh question at a time, each opened with "Practice for Question N:" — still to do: ${notYet.map((n) => "Q" + n).join(", ")}${blankNs.length ? ` (the ones he did not do: ${blankNs.map((n) => "Q" + n).join(", ")})` : ""}.`;
+                  `one fresh question at a time, each opened with "Practice for Question N:" — still to do: ${notYet.map((n) => "Q" + n).join(", ")}${blankNs.length ? ` (the ones he did not do: ${blankNs.map((n) => "Q" + n).join(", ")})` : ""}.` +
+                  PRACTICE_GAME + (earlierWrong ? `\nBONUS ROUND — questions he got wrong on EARLIER papers (after the ones above, one fresh question of each kind, opened "Bonus — from your <paper>:"):${earlierWrong}` : "");
               })());
       }
     } catch (e) { console.error("paper checks failed:", e); }
@@ -860,6 +902,7 @@ Reply with JSON only:
     // her JSON, kept: the reply branch below needs its "start" and "log" (22 Dec: for five weeks the reply was replaced
     // by its "say" first, so her start was never read — "yes" to the warm-up opened whatever the fallback guessed)
     let parsedJ: Record<string, any> | null = null;
+    reply = liftTrailingJson(reply);
     if (reply.trim().startsWith("{")) {
       const j = looseParse(reply);
       parsedJ = j;
@@ -882,7 +925,7 @@ Reply with JSON only:
     if (mode === "reply" && (parsedJ?.say || reply.trim().startsWith("{"))) {
       {
         const j = parsedJ?.say ? parsedJ : looseParse(reply);
-        if (newSitting && opening && !/^\s*good (morning|afternoon|evening)/i.test(String(j.say ?? ""))) j.say = `${opening}\n\n${String(j.say ?? "").trim()}`.trim();
+        if (newSitting && opening && !/^\s*(good (morning|afternoon|evening)|hello again)\b/i.test(String(j.say ?? ""))) j.say = `${opening}\n\n${String(j.say ?? "").trim()}`.trim();
         if (j.say) {
           if (j.log && (j.log.note || j.log.minutes || j.log.confidence)) {
             await write("self_reports").insert({
@@ -978,7 +1021,7 @@ Reply with JSON only:
       const j = looseParse(reply);
       if (j.title) title = String(j.title).slice(0, 80);
     }
-    if (newSitting && opening && !/^\s*good (morning|afternoon|evening)/i.test(reply)) reply = `${opening}\n\n${reply}`;
+    if (newSitting && opening && !/^\s*(good (morning|afternoon|evening)|hello again)\b/i.test(reply)) reply = `${opening}\n\n${reply}`;
     return json({ reply: cleanSay(reply), title, start: fallbackStart() });
   } catch (e) {
     return json({ error: String(e) }, 500);

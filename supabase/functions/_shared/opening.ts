@@ -1,6 +1,6 @@
 // _shared/opening.ts — the first message of every NEW SITTING, written by code, not by the model (Pooja, 22 Dec:
 // "this behaviour has to be non-negotiable"). A sitting ends after an hour with no message. When he comes back:
-//   1. Good morning / afternoon / evening, Atharv!
+//   1. Good morning / afternoon / evening, Atharv! (back the same day: Hello again, Atharv!)
 //   2. What we did — "Earlier today …" (same day) or "Yesterday …" or "On Saturday …" — and where we stopped
 //   3. What comes now, always in this order:
 //        today's warm-up (tables, formulas, conversions) if it is not done today
@@ -71,7 +71,10 @@ export function composeOpening(f: OpeningFacts): string {
 
   // 2. what we did, and where we stopped
   let recap = "";
-  if (r && reviewMoved && !newPaper) {
+  // the review is told with ITS OWN day (23 Dec: he chatted at 9am, came back at 10am, and heard "Earlier today we went
+  // through all the questions you got wrong" — that was yesterday). An unfinished review is always told, however long ago.
+  if (r && !newPaper && r.lastAt && (reviewMoved || !reviewFinished(r))) {
+    const when = whenWord(new Date(r.lastAt), now);
     if (r.left.length) {
       recap = `${when} we were going through the questions you got wrong on ${title}${r.current ? ` — we got to Question ${r.current}` : ""}.`;
     } else if (!reviewFinished(r)) {
@@ -103,5 +106,7 @@ export function composeOpening(f: OpeningFacts): string {
     ? `${paperLine} Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, ${thenWhat}. Ready for the warm-up?`
     : `${paperLine} Let's carry on: ${thenWhat}. Ready?`;
 
-  return `Good ${partOfDay(now)}, ${name}! ${recap}${next}`.replace(/\s+/g, " ").trim();
+  // back the same day: no second "Good morning" (23 Dec) — "Hello again"
+  const hello = dayKey(last) === dayKey(now) ? `Hello again, ${name}!` : `Good ${partOfDay(now)}, ${name}!`;
+  return `${hello} ${recap}${next}`.replace(/\s+/g, " ").trim();
 }

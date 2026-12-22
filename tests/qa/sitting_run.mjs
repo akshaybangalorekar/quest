@@ -48,7 +48,7 @@ add({ id: "s01", name: "greet the next day, warm-up not done", seedWith: { at: A
 
 if (melHour >= 2) add({ id: "s02", name: "greet the same day after 70 minutes, warm-up done", seedWith: { at: AT.earlierToday, warmupDone: true, lines: YESTERDAY },
   call: { mode: "greet", messages: [] },
-  must: [[/^Good (morning|afternoon|evening), \S+!/, "greets for the time of day"], [/\bEarlier today\b/, "says earlier today"],
+  must: [[/^Hello again, \S+!/, "back the same day: hello again, not a second good morning"], [/\bEarlier today\b/, "says earlier today"],
          [/^(?![\s\S]*warm-up)/i, "does not ask for the warm-up again"], [/Let's carry on/, "carries on"]] });
 
 add({ id: "s03", name: "he types first the next day", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
@@ -68,7 +68,7 @@ add({ id: "s05", name: "yes to the opening opens the warm-up", seedWith: { at: A
 
 add({ id: "s06", name: "same sitting: no new greeting", seedWith: { at: AT.tenMinutesAgo, warmupDone: true, lines: YESTERDAY },
   call: { mode: "reply", messages: [{ role: "coach", content: YESTERDAY[2][1] }, { role: "atharv", content: "ok" }] },
-  must: [[/^(?!\s*Good (morning|afternoon|evening))/i, "does not greet again inside a sitting"]],
+  must: [[/^(?!\s*(Good (morning|afternoon|evening)|Hello again))/i, "does not greet again inside a sitting"]],
   judge: ["carries on with the practice round of his AAS paper (rule 0) — does not start something else", "no new greeting"] });
 
 const results = [];
