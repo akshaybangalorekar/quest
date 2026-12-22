@@ -159,6 +159,9 @@ how the week went (from the attempts and tests), the one technique costing him t
 and one concrete thing to do differently next week. Plain words, no jargon, no flattery.`,
 };
 
+/* "Warm-up done", "That's the warm-up done", "warm-up's done", "you've finished your warm-up" */
+const WARMUP_DONE = /warm-?\s?up(\s+is|'s)?\s+(all\s+)?(done|finished|complete)|(that'?s|that is)\s+(the|your|today'?s)\s+warm-?\s?up\s+(done|finished)|finished\s+(the|your|today'?s)\s+warm-?\s?up/i;
+
 /* some models wrap their JSON in a code block (```json … ```): he saw only "```json" (free quality run, 21 Dec) */
 function unfence(t: string): string {
   let s = String(t ?? "").trim();
@@ -502,6 +505,23 @@ Reply with JSON only:
         ...((bs.evidence ?? []) as any[]).map((e) => `- [${e.kind === "official" ? "OFFICIAL" : "guide"}] ${e.claim} Source: ${e.source} — ${e.url} (checked ${e.checked_on})${e.quote ? ` — "${e.quote}"` : ""}`),
       ].filter(Boolean).join("\n");
     } catch (e) { console.error("today plan failed:", e); }
+    // A WARM-UP DONE IN THE CHAT COUNTS (22 Dec: he did it with her in the chat, nothing recorded it, and an hour later
+    // she asked for it again). If she has said today that the warm-up is done, it is done: recorded, and never asked again.
+    if (warmupDue && !toParent) {
+      try {
+        const melToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+        const since = new Date(Date.now() - 20 * 3600e3).toISOString();
+        const { data: todayCoach } = await admin.from("chat_messages").select("body, created_at").eq("student_id", user.id)
+          .eq("role", "coach").gte("created_at", since).order("created_at", { ascending: false }).limit(150);
+        const doneMsg = ((todayCoach ?? []) as any[]).find((m) =>
+          new Date(m.created_at).toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" }) === melToday && WARMUP_DONE.test(String(m.body)));
+        if (doneMsg) {
+          warmupDue = false;
+          planText += "\n(The warm-up IS done today — he did it with you in the chat. Never ask for it again today.)";
+          if (!isQA) await admin.from("warmup_days").upsert({ student_id: user.id, day: melToday }, { onConflict: "student_id,day", ignoreDuplicates: true });
+        }
+      } catch (e) { console.error("warm-up in the chat check failed:", e); }
+    }
     let progressText = "not loaded";
     let boardExams: any[] = [];
     try {
@@ -875,6 +895,10 @@ Reply with JSON only:
           await write("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
+          if (warmupDue && WARMUP_DONE.test(String(j.say)) && !isQA) {
+            const melToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+            await admin.from("warmup_days").upsert({ student_id: user.id, day: melToday }, { onConflict: "student_id,day", ignoreDuplicates: true }).then(() => {}, () => {});
+          }
           let start: any = j.start && typeof j.start === "object" && j.start.action ? j.start : fallbackStart();
           // her words are about the warm-up but the button would open a topic: the warm-up it is
           if (start && start.action !== "warmup" && warmupDue && saidYes && (WARM_WORDS.test(String(j.say ?? "")) && /warm-?\s?up|tables?/i.test(String(j.say ?? "")) || warmupFromTalk()))
