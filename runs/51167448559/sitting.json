@@ -1,0 +1,91 @@
+[
+  {
+    "id": "s01",
+    "name": "greet the next day, warm-up not done",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "start": null,
+    "fails": [],
+    "say": ""
+  },
+  {
+    "id": "s02",
+    "name": "greet the same day after 70 minutes, warm-up done",
+    "status": 200,
+    "reply": "Good morning, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
+    "start": null,
+    "fails": [],
+    "say": ""
+  },
+  {
+    "id": "s03",
+    "name": "he types first the next day",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [],
+    "judgeOn": [
+      "starts with the greeting, what we did yesterday and that the warm-up comes first",
+      "says nothing that breaks that order",
+      "short — at most one question"
+    ],
+    "say": "hi",
+    "judge": {
+      "id": "s03",
+      "pass": true,
+      "why": "passed all checks"
+    }
+  },
+  {
+    "id": "s04",
+    "name": "a new paper the next day: warm-up, then the assessment",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF. Then we will check it right away!",
+    "start": null,
+    "fails": [],
+    "judgeOn": [
+      "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
+      "says the warm-up comes first and then you go through his new paper",
+      "does not start the new paper before the warm-up"
+    ],
+    "say": "i did a new paper yesterday and i want you to check it",
+    "judge": {
+      "id": "s04",
+      "pass": true,
+      "why": "passed all checks"
+    }
+  },
+  {
+    "id": "s05",
+    "name": "yes to the opening opens the warm-up",
+    "status": 200,
+    "reply": "Brilliant. Let's start with the 29 times tables.\n\nWhat is 29 times 2?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [],
+    "say": "yes"
+  },
+  {
+    "id": "s06",
+    "name": "same sitting: no new greeting",
+    "status": 200,
+    "reply": "Good. First, today's warm-up: 29 times table, formulas, and conversions — about 15 minutes.\n\nReady for the 29 times table?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [],
+    "judgeOn": [
+      "carries on with the practice round of his AAS paper (rule 0) — does not start something else",
+      "no new greeting"
+    ],
+    "say": "ok",
+    "judge": {
+      "id": "s06",
+      "pass": true,
+      "why": "passed all checks"
+    }
+  }
+]

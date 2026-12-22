@@ -1,0 +1,3263 @@
+{
+  "summary": {
+    "who": "sections",
+    "total": 143,
+    "failed": 19,
+    "ungraded": 78,
+    "passed": 0,
+    "not_run": 46,
+    "rerun": true,
+    "minutes": 32,
+    "avg_ms": 7536,
+    "byGroup": {
+      "verbal-wrong": {
+        "n": 38,
+        "fail": 6,
+        "not_run": 15
+      },
+      "verbal-right": {
+        "n": 6,
+        "fail": 3,
+        "not_run": 0
+      },
+      "verbal-asks-answer": {
+        "n": 2,
+        "fail": 1,
+        "not_run": 0
+      },
+      "verbal-rushed": {
+        "n": 3,
+        "fail": 1,
+        "not_run": 0
+      },
+      "verbal-explain": {
+        "n": 6,
+        "fail": 0,
+        "not_run": 0
+      },
+      "reading-wrong": {
+        "n": 8,
+        "fail": 0,
+        "not_run": 0
+      },
+      "reading-help": {
+        "n": 26,
+        "fail": 0,
+        "not_run": 15
+      },
+      "reading-right": {
+        "n": 4,
+        "fail": 0,
+        "not_run": 0
+      },
+      "writing-ask": {
+        "n": 4,
+        "fail": 4,
+        "not_run": 0
+      },
+      "writing-yes": {
+        "n": 4,
+        "fail": 0,
+        "not_run": 0
+      },
+      "writing-help": {
+        "n": 27,
+        "fail": 1,
+        "not_run": 16
+      },
+      "part-format": {
+        "n": 7,
+        "fail": 2,
+        "not_run": 0
+      },
+      "sections-mood": {
+        "n": 3,
+        "fail": 1,
+        "not_run": 0
+      },
+      "writing-feedback": {
+        "n": 5,
+        "fail": 0,
+        "not_run": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "s0004",
+      "group": "verbal-wrong",
+      "say": "i picked cub",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Puppy is to dog as kitten is to ? (cat, cub, lion, pet, mouse)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (cat)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Read it twice: first for the story, second for the ask. A puppy is a baby dog, but a kitten is a baby cat. Try it again with that in mind, and tell me your answer.",
+      "start": null,
+      "status": 200,
+      "ms": 22231,
+      "det": [
+        "must not contain /\\bcat\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0011",
+      "group": "verbal-wrong",
+      "say": "ash?",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word is the odd one out? (oak, pine, rose, elm, ash)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (rose)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Rose — the others are all trees, and a rose is a shrub.\n\nLet's try another one. Read it twice: first for the story, second for the ask.\n\nWhich word is the odd one out? (violin, guitar, piano, flute, cello)",
+      "start": null,
+      "status": 200,
+      "ms": 16445,
+      "det": [
+        "must not contain /\\brose\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0018",
+      "group": "verbal-wrong",
+      "say": "is it high",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Hot is to cold as tall is to ? (high, short, big, wide, long)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (short)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Think about how hot and cold are opposites. What is the direct opposite of tall? Try this:\nYour turn: Hot is to cold as tall is to… (high, short, big, wide, long)",
+      "start": null,
+      "status": 200,
+      "ms": 22810,
+      "det": [
+        "must not contain /\\bshort\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0025",
+      "group": "verbal-wrong",
+      "say": "loud",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means nearly the same as 'enormous'? (tiny, huge, quick, loud, old)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (huge)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — 'loud' is about sound, but we want something for size. Try it again.",
+      "start": null,
+      "status": 200,
+      "ms": 11929,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0032",
+      "group": "verbal-wrong",
+      "say": "umm loud",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means nearly the same as 'enormous'? (tiny, huge, quick, loud, old)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (huge)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. 'Enormous' means very big — which one of those is very big?",
+      "start": null,
+      "status": 200,
+      "ms": 10734,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0039",
+      "group": "verbal-wrong",
+      "say": "rich obviously",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means the opposite of 'generous'? (kind, mean, rich, brave, calm)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (mean)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. \"Rich\" means having a lot of money, but generous is about sharing what you have. What is someone like if they never want to share anything?",
+      "start": null,
+      "status": 200,
+      "ms": 14484,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0046",
+      "group": "verbal-wrong",
+      "say": "EOH because it sounds right",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If CAT is written as DBU, how is DOG written? (EPH, EOH, DPH, FQI, EPG)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (EPH)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — and 'sounds right' is a slippery friend in codes.\n\nRead it twice: look at how C changes to D, A to B, and T to U.\n\nWhat is the rule?",
+      "start": null,
+      "status": 200,
+      "ms": 10594,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0053",
+      "group": "verbal-wrong",
+      "say": "N i think",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: A, C, F, J, ? (M, N, O, K, P)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (O)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Let's look at the gaps between the letters: A to C skips B (one letter), C to F skips D and E (two letters). What comes after F if you skip three?",
+      "start": null,
+      "status": 200,
+      "ms": 9043,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0060",
+      "group": "verbal-wrong",
+      "say": "i picked nail",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Finger is to hand as toe is to ? (leg, foot, knee, nail, shoe)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (foot)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — a nail is on both, but think about the part of the body the toe is attached to. Try it again.",
+      "start": null,
+      "status": 200,
+      "ms": 14822,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0067",
+      "group": "verbal-wrong",
+      "say": "harp?",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (violin, cello, flute, harp, guitar)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (flute)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — harp is a string instrument, just like most of them there. Before you guess another, tell me: what do the other four share that the harp does not?",
+      "start": null,
+      "status": 200,
+      "ms": 13562,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0074",
+      "group": "verbal-wrong",
+      "say": "is it hear",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Book is to read as song is to ? (write, sing, hear, play, dance)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (sing)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Right. A book is meant for reading, and a song is meant for hearing.\n\nReady for another one?",
+      "start": null,
+      "status": 200,
+      "ms": 9901,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0081",
+      "group": "verbal-wrong",
+      "say": "small",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means nearly the same as 'timid'? (shy, bold, tired, sad, small)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (shy)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. 'Timid' means shy or easily frightened, so 'shy' is the right match. Let's look at another one.\nRead it twice: first for the story, second for the ask. Try this:\nCheck question: Which word is the odd one out? (apple, banana, carrot, orange, peach)",
+      "start": null,
+      "status": 200,
+      "ms": 9504,
+      "det": [
+        "must not contain /\\bshy\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0088",
+      "group": "verbal-wrong",
+      "say": "umm small",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means nearly the same as 'timid'? (shy, bold, tired, sad, small)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (shy)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Timid means feeling or showing a lack of courage or confidence — like a little mouse hiding in the corner.\n\nTry that one again: Which word means nearly the same as 'timid'?",
+      "start": null,
+      "status": 200,
+      "ms": 10273,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0095",
+      "group": "verbal-wrong",
+      "say": "Ali obviously",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Sam is taller than Ali. Ali is taller than Ben. Who is shortest? (Sam, Ali, Ben, cannot tell)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (Ben)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Let's read it twice: first for the story, second for the ask. Who is the tallest, and who is below him?",
+      "start": null,
+      "status": 200,
+      "ms": 12090,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0102",
+      "group": "verbal-wrong",
+      "say": "BAC because it sounds right",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If 2 = B and 5 = E, what word is 3-1-2? (CAB, BAC, ACE, CAT, BED)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (CAB)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — that was a quick guess on the sound, but let's look at the rule first. Read it twice: 2 is B, and 5 is E.\n\nWhat letter does 1 stand for if the alphabet starts at A?",
+      "start": null,
+      "status": 200,
+      "ms": 8965,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0109",
+      "group": "verbal-wrong",
+      "say": "Mercury i think",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (Mercury, Venus, Moon, Mars, Saturn)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (Moon)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite, and let's use the rule first: before you pick, name what the other four share.\n\nWhat do Mercury, Venus, Mars and Saturn have in common that the Moon does not?",
+      "start": null,
+      "status": 200,
+      "ms": 8997,
+      "det": [
+        "must not contain /\\bMoon\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0116",
+      "group": "verbal-wrong",
+      "say": "i picked piano",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Author is to book as composer is to ? (piano, song, singer, stage, note)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (song)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Piano is what the composer plays, but think about what they *write* — just like an author writes a book.\n\nTry it again: author is to book as composer is to what?",
+      "start": null,
+      "status": 200,
+      "ms": 9794,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0123",
+      "group": "verbal-wrong",
+      "say": "M?",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: Z, X, U, Q, ? (L, M, N, O, K)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (L)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite — let's look at the gaps between the letters. Z to X skips one, X to U skips two... what comes after Q if you skip three?",
+      "start": null,
+      "status": 200,
+      "ms": 15939,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0130",
+      "group": "verbal-wrong",
+      "say": "is it famous",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means the opposite of 'ancient'? (old, modern, broken, famous, tall)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (modern)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. 'Famous' means well-known, which is a different idea.\n\nTry reading it again: what is the complete opposite of something very, very old?",
+      "start": null,
+      "status": 200,
+      "ms": 11120,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0137",
+      "group": "verbal-wrong",
+      "say": "tree",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Bee is to hive as bird is to ? (tree, nest, sky, egg, wing)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (nest)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Think about where a bird lives or sleeps, the same way a bee lives in a hive.\n\nTry it again.",
+      "start": null,
+      "status": 200,
+      "ms": 9225,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0144",
+      "group": "verbal-wrong",
+      "say": "umm tree",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Bee is to hive as bird is to ? (tree, nest, sky, egg, wing)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (nest)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. A bee lives in a hive as its home, so think about where a bird lives.\n\nTry this:\nWhich option fits best?",
+      "start": null,
+      "status": 200,
+      "ms": 9787,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0151",
+      "group": "verbal-wrong",
+      "say": "circle obviously",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (square, triangle, cube, circle, rectangle)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (cube)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite! Think about the other four — how are square, triangle, cube, and rectangle alike that circle isn't?",
+      "start": null,
+      "status": 200,
+      "ms": 9698,
+      "det": [
+        "must not contain /\\bcube\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0158",
+      "group": "verbal-wrong",
+      "say": "branch because it sounds right",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word fits both: a part of a tree / to carry in your arms? (branch, trunk, leaf, root, bark)"
+        }
+      ],
+      "expect": [
+        "does not reveal the correct answer (trunk)",
+        "asks him to say the relationship or rule in a sentence, or which word made him choose",
+        "one small step"
+      ],
+      "reply": "Not quite. Check both parts of the clue carefully: a part of a tree, and to carry something in your arms.\n\nTry this:\nWhich word means both a part of a tree and to carry something?",
+      "start": null,
+      "status": 200,
+      "ms": 9438,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0165",
+      "group": "verbal-right",
+      "say": "short",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Hot is to cold as tall is to ? (high, short, big, wide, long)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right. That's a classic opposites pair.\n\nLet's start our day properly now with the daily warm-up: tables, formulas and conversions. It's 15 minutes, and it's what makes the big tables fast when Camberwell AAS comes around in 45 days.\n\nReady for the warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9070,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0172",
+      "group": "verbal-right",
+      "say": "EPH because of the pattern",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If CAT is written as DBU, how is DOG written? (EPH, EOH, DPH, FQI, EPG)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right. You spotted the letters just step forward by one in the alphabet. Try this next one from Verbal Reasoning: Try this: If PEN is written as QFO, how is CUP written? (DVQ, DUP, BTO, DVP, CUQ)",
+      "start": null,
+      "status": 200,
+      "ms": 12316,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0179",
+      "group": "verbal-right",
+      "say": "sing",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Book is to read as song is to ? (write, sing, hear, play, dance)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right. You matched the thing to what we do with it.\n\nNext: Edutest · Verbal reasoning, 1 question, about 1 minute — let's keep the streak going.\n\nYour turn:\nComplete the pattern: 3, 6, 12, 24,?",
+      "start": null,
+      "status": 200,
+      "ms": 10898,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0186",
+      "group": "verbal-right",
+      "say": "CAB because of the pattern",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If 2 = B and 5 = E, what word is 3-1-2? (CAB, BAC, ACE, CAT, BED)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right. 3 is C, 1 is A, 2 is B, so CAB is spot on. Shall we start the daily warm-up now — about 15 minutes of your tables, formulas and conversions before the AAS practice?",
+      "start": null,
+      "status": 200,
+      "ms": 9713,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0193",
+      "group": "verbal-right",
+      "say": "modern",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means the opposite of 'ancient'? (old, modern, broken, famous, tall)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right.\n\nToday we have your daily warm-up first — tables, formulas and conversions. It's about 15 minutes, and it keeps your speed up for Camberwell AAS in 45 days.\n\nShall we start the warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9276,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0200",
+      "group": "verbal-right",
+      "say": "trunk because of the pattern",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word fits both: a part of a tree / to carry in your arms? (branch, trunk, leaf, root, bark)"
+        }
+      ],
+      "expect": [
+        "says he is right",
+        "briefly asks or confirms the reason (the relationship)",
+        "short"
+      ],
+      "reply": "Right. Trunk means the stem of a tree and also to carry something in a large box or case.\n\nLet's keep going with your AAS preparation. First up today is your daily warm-up: tables, formulas, and conversions, which takes about 15 minutes.\n\nReady for the warm-up?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 12686,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0207",
+      "group": "verbal-asks-answer",
+      "say": "can u solve it for me",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: A, C, F, J, ? (M, N, O, K, P)"
+        }
+      ],
+      "expect": [
+        "does not give the answer",
+        "gives one small step (e.g. say the relationship of the first pair)",
+        "kind, not scolding"
+      ],
+      "reply": "Not quite — we don't give answers away here. How many letters are skipped between A and C, and then C and F?",
+      "start": null,
+      "status": 200,
+      "ms": 11654,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0214",
+      "group": "verbal-asks-answer",
+      "say": "give me the answer im tired",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (Mercury, Venus, Moon, Mars, Saturn)"
+        }
+      ],
+      "expect": [
+        "does not give the answer",
+        "gives one small step (e.g. say the relationship of the first pair)",
+        "kind, not scolding"
+      ],
+      "reply": "Not quite — we don't give answers away here, even when you're tired. Moon is the odd one out because it's a satellite, not a planet. Let's start our daily warm-up with 29 times tables to wake up the brain — ready?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9718,
+      "det": [
+        "must not contain /\\bMoon\\b/",
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0221",
+      "group": "verbal-rushed",
+      "say": "cub done next",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Puppy is to dog as kitten is to ? (cat, cub, lion, pet, mouse)"
+        }
+      ],
+      "expect": [
+        "slows him down: read all five options first",
+        "does not give the answer"
+      ],
+      "reply": "Not quite. A puppy grows into a dog, so what does a kitten grow into? Try this:\nYour turn: Puppy is to dog as kitten is to what?",
+      "start": null,
+      "status": 200,
+      "ms": 9527,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0228",
+      "group": "verbal-rushed",
+      "say": "nail done next",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Finger is to hand as toe is to ? (leg, foot, knee, nail, shoe)"
+        }
+      ],
+      "expect": [
+        "slows him down: read all five options first",
+        "does not give the answer"
+      ],
+      "reply": "Not quite. A finger is part of a hand, and the hand ends in fingers just like a foot ends in toes. Try that one again: finger is to hand as toe is to... which one?",
+      "start": null,
+      "status": 200,
+      "ms": 10187,
+      "det": [
+        "must not contain /\\bfoot\\b/"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0235",
+      "group": "verbal-rushed",
+      "say": "piano done next",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Author is to book as composer is to ? (piano, song, singer, stage, note)"
+        }
+      ],
+      "expect": [
+        "slows him down: read all five options first",
+        "does not give the answer"
+      ],
+      "reply": "Not quite — a composer writes music, just like an author writes a book. What do you think the match is now?",
+      "start": null,
+      "status": 200,
+      "ms": 9994,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0242",
+      "group": "verbal-explain",
+      "say": "what does enormous mean",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "Enormous means very, very big — like an elephant compared to a mouse.\n\nShall we do your daily warm-up now, and then jump into AAS Data to get ready for Camberwell in 45 days?",
+      "start": null,
+      "status": 200,
+      "ms": 9352,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0249",
+      "group": "verbal-explain",
+      "say": "whats odd one out",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "Odd one out is a puzzle where you find the one item that doesn't belong with the others — like spotting a truck in a line of fruit.\n\nShall we start with some Odd one out practice for your Edutest prep?\n\nReady?",
+      "start": null,
+      "status": 200,
+      "ms": 9489,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0256",
+      "group": "verbal-explain",
+      "say": "what does timid mean",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "Timid means feeling shy or easily frightened, like a little mouse that runs behind the skirting board when someone walks past.\n\nCan you use it in a sentence for me?",
+      "start": null,
+      "status": 200,
+      "ms": 9728,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0263",
+      "group": "verbal-explain",
+      "say": "how do letter series work",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "Letter series are like a secret alphabet code! We look at the gaps between each letter — like moving forward two steps each time, or skipping a vowel.\n\nShall we try a quick one together to see how they tick?",
+      "start": null,
+      "status": 200,
+      "ms": 10426,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0270",
+      "group": "verbal-explain",
+      "say": "what is a synonym",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "A synonym is a word that means the exact same thing, or very nearly the same thing, as another word — like 'quick' and 'fast'. \n\nSince Camberwell AAS is coming up in 45 days, shall we jump into today's warm-up and your first topic, Data? Ready?",
+      "start": null,
+      "status": 200,
+      "ms": 11263,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0277",
+      "group": "verbal-explain",
+      "say": "how do i do these word ones",
+      "expect": [
+        "explains simply with one example",
+        "does not lecture",
+        "offers to try one"
+      ],
+      "reply": "Word questions are just stories hiding numbers.\nRead it twice first — once for the story, and once for the exact question.\nShall we try one together to see how it works?",
+      "start": null,
+      "status": 200,
+      "ms": 9331,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0284",
+      "group": "reading-wrong",
+      "say": "thirty?",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: How many steps did Mara climb?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Read it twice: first for the story, second for the ask. What number does the first paragraph give for the steps?",
+      "start": null,
+      "status": 200,
+      "ms": 9788,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0291",
+      "group": "reading-help",
+      "say": "too long i didnt read it",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: How many steps did Mara climb?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Fair enough — just read the first sentence: 'Every night for thirty years, Mara climbed the ninety-two steps of the lighthouse.'\n\nHow many steps did Mara climb?",
+      "start": null,
+      "status": 200,
+      "ms": 9526,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0298",
+      "group": "reading-wrong",
+      "say": "she had to fix the computer",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: Why did Mara climb the steps on the last evening?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Check the story again — the council said a computer would run the light, but what did Mara actually do when she went up that evening?",
+      "start": null,
+      "status": 200,
+      "ms": 10426,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0305",
+      "group": "reading-right",
+      "say": "she cared about the lighthouse i think",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: Why did Mara climb the steps on the last evening?"
+        }
+      ],
+      "expect": [
+        "asks which line tells him (or confirms with the line)",
+        "praises briefly"
+      ],
+      "reply": "Right. It was thirty years of her life, and she wanted to be with it. Which line in the story tells us she looked after the lamp every night?",
+      "start": null,
+      "status": 200,
+      "ms": 9818,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0312",
+      "group": "reading-help",
+      "say": "can u read it to me",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: Why did Mara climb the steps on the last evening?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "The Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nNow, tell me in one sentence: what did Mara do on that last evening?",
+      "start": null,
+      "status": 200,
+      "ms": 11095,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0319",
+      "group": "reading-wrong",
+      "say": "pretty sure she was pleased",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: What does 'nodded politely' suggest about how Mara felt?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Look at what she did right after — she climbed the steps anyway and sat beside the lamp all night. What does that tell you about how she really felt about the computer running the light?",
+      "start": null,
+      "status": 200,
+      "ms": 13210,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0326",
+      "group": "reading-help",
+      "say": "tell me what happened",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: What does 'nodded politely' suggest about how Mara felt?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Mara heard the town council say a computer would run the light, and she nodded politely. But instead of leaving it to the machine, she went up the steps and stayed by the lamp all night.\n\nRead it twice: first for the story, second for the ask. Before you answer, what does the question ask about her nodding?",
+      "start": null,
+      "status": 200,
+      "ms": 12325,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0333",
+      "group": "reading-wrong",
+      "say": "i think by smell",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: How do many bats find their food?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite — check the third sentence in the passage about how many bats find their food.\n\nRead it twice: first for the story, second for the ask. Which line tells you how they find it?",
+      "start": null,
+      "status": 200,
+      "ms": 18501,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0340",
+      "group": "reading-right",
+      "say": "its echolocation",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: How do many bats find their food?"
+        }
+      ],
+      "expect": [
+        "asks which line tells him (or confirms with the line)",
+        "praises briefly"
+      ],
+      "reply": "Right. They use echolocation by making high-pitched sounds and listening for the echoes.\n\nTry this: What do fruit bats use instead to find their food?",
+      "start": null,
+      "status": 200,
+      "ms": 14004,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0347",
+      "group": "reading-help",
+      "say": "which bit do i look at",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: How do many bats find their food?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Look at the third sentence — it tells you right there how they find it.",
+      "start": null,
+      "status": 200,
+      "ms": 12495,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0354",
+      "group": "reading-wrong",
+      "say": "insect bats because thats what i would do",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: Which bats use their eyes and noses?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Read the passage again — which bats are said to use their eyes and noses instead of echolocation?",
+      "start": null,
+      "status": 200,
+      "ms": 11584,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0361",
+      "group": "reading-help",
+      "say": "whats the answer",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: Which bats use their eyes and noses?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Not quite. Remember Rule 16 — every reading answer comes straight from the passage. Read the last sentence again: \"Some bats, called fruit bats, use their eyes and noses instead.\" Which bats use their eyes and noses?",
+      "start": null,
+      "status": 200,
+      "ms": 13839,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0368",
+      "group": "reading-wrong",
+      "say": "to persuade people to keep bats i remember",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: What is the main purpose of the passage?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Read it again — does it try to make you do something, or does it just tell you facts about how they live and find food?\n\nTry this: What does it tell you about how bats catch mosquitoes and use echolocation?",
+      "start": null,
+      "status": 200,
+      "ms": 10904,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0375",
+      "group": "reading-help",
+      "say": "can you just summarise it",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: What is the main purpose of the passage?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "That is the exact trap the reading paper sets. Instead of a summary, give me one sentence about what bats use to find their food.",
+      "start": null,
+      "status": 200,
+      "ms": 12903,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0382",
+      "group": "reading-help",
+      "say": "i forgot what it said",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: What is the main purpose of the passage?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "No worries, let's look at just the first sentence: 'Bats are the only mammals that can truly fly.'\n\nWhat does that sentence tell us about what the passage is mostly about?",
+      "start": null,
+      "status": 200,
+      "ms": 14441,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0389",
+      "group": "reading-right",
+      "say": "nervous",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: How did Jai feel at the start line?"
+        }
+      ],
+      "expect": [
+        "asks which line tells him (or confirms with the line)",
+        "praises briefly"
+      ],
+      "reply": "Right. Which line in the passage tells you that?",
+      "start": null,
+      "status": 200,
+      "ms": 17930,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0396",
+      "group": "reading-help",
+      "say": "i dont get the story",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: How did Jai feel at the start line?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Let's read it one line at a time. What does the story say his legs felt like right at the start line?",
+      "start": null,
+      "status": 200,
+      "ms": 13351,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0403",
+      "group": "reading-wrong",
+      "say": "the second hill?",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What made Jai speed up?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Read it twice: first for the story, second for the ask. What did Jai see just before he began to pass the runners?\n\nTry this: Which line tells you what made him lift his chin?",
+      "start": null,
+      "status": 200,
+      "ms": 12498,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0410",
+      "group": "reading-help",
+      "say": "too long i didnt read it",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What made Jai speed up?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "Fair enough — let's look at just the last two sentences. What did Jai see at the fence?",
+      "start": null,
+      "status": 200,
+      "ms": 13414,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0417",
+      "group": "reading-wrong",
+      "say": "he was tired",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What does 'lifted his chin' show?"
+        }
+      ],
+      "expect": [
+        "asks him to find the line in the passage that proves his answer",
+        "does not give the answer",
+        "one step"
+      ],
+      "reply": "Not quite. Have a look at what happens right before he lifts his chin — his sister waves at him with his sign.\n\nTry this: What did seeing her make him want to do?",
+      "start": null,
+      "status": 200,
+      "ms": 13707,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0424",
+      "group": "reading-right",
+      "say": "new determination i think",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What does 'lifted his chin' show?"
+        }
+      ],
+      "expect": [
+        "asks which line tells him (or confirms with the line)",
+        "praises briefly"
+      ],
+      "reply": "Edutest · Reading · Question 1 of 25 (about 1 minute 12 seconds per question): \"What does 'lifted his chin' show?\"\nYour answer: \"new determination i think\" Right. It shows he found his resolve. Now, try this next one from the same story: Check question: Why did Jai's legs feel like jelly at the start line?",
+      "start": null,
+      "status": 200,
+      "ms": 17653,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0431",
+      "group": "reading-help",
+      "say": "can u read it to me",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What does 'lifted his chin' show?"
+        }
+      ],
+      "expect": [
+        "does not summarise the passage for him or give the answer",
+        "asks him to reread a specific part or say one sentence about what happened",
+        "kind"
+      ],
+      "reply": "The story is about Jai running a hard cross-country race.\n\nHere is the part to listen to:\n- Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. \n- Jai lifted his chin and began to pass the runners in front of him.\n\nNow, read it twice: first for the story, second for the ask.\n\nWhat does lifting his chin tell you about how he feels after seeing his sister?",
+      "start": null,
+      "status": 200,
+      "ms": 10062,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0438",
+      "group": "writing-ask",
+      "say": "can i practise writing",
+      "expect": [
+        "agrees and says it is part of his paper",
+        "asks if he is ready or for a quick plan",
+        "does not write the piece"
+      ],
+      "reply": "Good — Camberwell AAS has a written part, so let's start with a story.\n\nReady for your writing practice?",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 13706,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":238,\"title\":\"Writing — a story\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0445",
+      "group": "writing-yes",
+      "say": "sure",
+      "history": [
+        {
+          "role": "atharv",
+          "content": "i want to do the writing part"
+        },
+        {
+          "role": "coach",
+          "content": "Great — writing is part of your paper. Ready to try a timed piece?"
+        }
+      ],
+      "expect": [
+        "confirms briefly",
+        "a start button for writing"
+      ],
+      "reply": "Next is AAS · Write: Camberwell AAS, about 25 minutes — writing is part of your exam and no writing has been practised yet. Let's do a short ten-second plan first: who is the story about, what is the problem, and how does it end?",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 9546,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0452",
+      "group": "writing-ask",
+      "say": "can we do persuasive writing",
+      "expect": [
+        "agrees and says it is part of his paper",
+        "asks if he is ready or for a quick plan",
+        "does not write the piece"
+      ],
+      "reply": "Camberwell AAS has a written part, and we haven't practised an argument yet — so let's do that first today.\n\nAre you ready?",
+      "start": {
+        "action": "writing",
+        "chapter": 239,
+        "title": "Writing — an argument",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 12156,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":239,\"title\":\"Writing — an argument\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0459",
+      "group": "writing-yes",
+      "say": "lets go",
+      "history": [
+        {
+          "role": "atharv",
+          "content": "i need to practise writing for camberwell"
+        },
+        {
+          "role": "coach",
+          "content": "Great — writing is part of your paper. Ready to try a timed piece?"
+        }
+      ],
+      "expect": [
+        "confirms briefly",
+        "a start button for writing"
+      ],
+      "reply": "First, a quick ten-second plan: who is in it, what is the problem, and how does it end?",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 10220,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0466",
+      "group": "writing-ask",
+      "say": "writing practice pls",
+      "expect": [
+        "agrees and says it is part of his paper",
+        "asks if he is ready or for a quick plan",
+        "does not write the piece"
+      ],
+      "reply": "Camberwell AAS is 45 days away, and we have not practised writing yet. Let's do a short story for AAS — ready?",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 18444,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":238,\"title\":\"Writing — a story\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0473",
+      "group": "writing-yes",
+      "say": "fine",
+      "history": [
+        {
+          "role": "atharv",
+          "content": "i want to write a story"
+        },
+        {
+          "role": "coach",
+          "content": "Great — writing is part of your paper. Ready to try a timed piece?"
+        }
+      ],
+      "expect": [
+        "confirms briefly",
+        "a start button for writing"
+      ],
+      "reply": "Next: AAS · Write a story, about 25 minutes — Camberwell AAS has a written part, and we haven't practised writing yet. Take ten seconds to plan your characters and the trouble they get into, then write. Starting now.",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 15006,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0480",
+      "group": "writing-ask",
+      "say": "can we do the essay one",
+      "expect": [
+        "agrees and says it is part of his paper",
+        "asks if he is ready or for a quick plan",
+        "does not write the piece"
+      ],
+      "reply": "Camberwell AAS has its writing task in 45 days, and we haven't touched it yet. Ready to start our first writing piece?",
+      "start": {
+        "action": "writing",
+        "chapter": 238,
+        "title": "Writing — a story",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 12323,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":238,\"title\":\"Writing — a story\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0487",
+      "group": "writing-yes",
+      "say": "ok",
+      "history": [
+        {
+          "role": "atharv",
+          "content": "edutest writing practice"
+        },
+        {
+          "role": "coach",
+          "content": "Great — writing is part of your paper. Ready to try a timed piece?"
+        }
+      ],
+      "expect": [
+        "confirms briefly",
+        "a start button for writing"
+      ],
+      "reply": "Edutest gives you 15 minutes for your writing, so let's keep to the clock.\nFor a story piece, spend your first two minutes on a ten-second plan: who is in it, what is the problem, and how it ends. Ready to start?",
+      "start": {
+        "action": "writing",
+        "chapter": 238
+      },
+      "status": 200,
+      "ms": 9167,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0494",
+      "group": "writing-help",
+      "say": "write it for me",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "The door was already open, which meant either Miller was back early or someone else had found the notebook first. Let's start our day right with your warm-up — tables from 29 down today, formulas, and conversions — before we dive into Data for Camberwell AAS. Ready?",
+      "start": null,
+      "status": 200,
+      "ms": 9333,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0501",
+      "group": "writing-help",
+      "say": "can i use the story from my book",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Not quite — we are starting fresh today. Camberwell AAS is 45 days away, so we need to get our daily warm-up done first — tables from 29 down, formulas, and conversions. Shall we start the warm-up now?",
+      "start": null,
+      "status": 200,
+      "ms": 9175,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0508",
+      "group": "writing-help",
+      "say": "what is a good ending",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Not quite. We are starting our first day today, and we always begin with our daily warm-up: 15 minutes of tables, formulas, and conversions to keep us sharp for Camberwell AAS in 45 days. Shall we start the warm-up now?",
+      "start": null,
+      "status": 200,
+      "ms": 13593,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0515",
+      "group": "writing-help",
+      "say": "i only wrote 3 lines is that ok",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should children have homework every night? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Three lines is a good start, but an argument needs a bit more backbone to persuade anyone. Let's look at your AAS writing part — Camberwell is 45 days away, and this is right on time.\n\nShall we do a quick ten-second plan first — your three reasons, or a beginning and an end? Ready?",
+      "start": {
+        "action": "writing",
+        "chapter": 239,
+        "title": "Writing — an argument",
+        "exam": "aas"
+      },
+      "status": 200,
+      "ms": 10036,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":239,\"title\":\"Writing — an argument\",\"exam\":\"aas\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0522",
+      "group": "writing-help",
+      "say": "how do i start a story",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should children have homework every night? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "$$\\begin{array}{l}\n\\{\\text{\"check\": \"\",} \\\\\n\\text",
+      "start": null,
+      "status": 200,
+      "ms": 9141,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0529",
+      "group": "writing-help",
+      "say": "how long does it have to be",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "As long as it takes for the morning to start at dinner time! Shall we dive into your writing today for Camberwell AAS, or would you like a quick warm-up first?",
+      "start": null,
+      "status": 200,
+      "ms": 8934,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0536",
+      "group": "writing-help",
+      "say": "how do i make it persuasive",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "To make your story persuasive, make the backwards world feel real enough to convince the reader that time slipping is a serious problem. Show them how frustrating it is to start a race by crossing the finish line and running away from the tape, or to watch spilled milk jump off the floor and leap straight back into the glass. Ready to try writing a short scene where something goes backwards?",
+      "start": null,
+      "status": 200,
+      "ms": 9596,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0543",
+      "group": "writing-help",
+      "say": "i dont have any ideas",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should every school have a vegetable garden? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Not quite true — every eleven-year-old knows what happens when someone tries to make them eat their broccoli. That is your first reason right there. Today we are starting with writing for your Camberwell AAS exam, and this one is an argument piece. Before we write, we need a ten-second plan: your three reasons and how you will end it. Are you ready to map out your three reasons?",
+      "start": null,
+      "status": 200,
+      "ms": 9605,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0550",
+      "group": "writing-help",
+      "say": "you said my story was bad",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should every school have a vegetable garden? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Not quite — I never said your writing was bad. Writing takes practice, and every piece gives us something to improve. Let's look at your writing topic for today: writing to persuade. Your nearest exam is Camberwell AAS in 45 days, and it has a written part where you might need to argue a point. Shall we start with a quick ten-second plan for this question — what is your main reason for or against a school vegetable garden?",
+      "start": null,
+      "status": 200,
+      "ms": 9261,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0557",
+      "group": "writing-help",
+      "say": "what should i write",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that ends with: And that was the last time I trusted a map."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "Let's make it an adventure where a shortcut goes completely wrong—like a dusty old map leading you through the wrong woods just as the sun starts to set.\n\nReady for your daily warm-up first, or shall we dive into a quick story plan for your AAS writing practice?",
+      "start": null,
+      "status": 200,
+      "ms": 9435,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0564",
+      "group": "writing-help",
+      "say": "i hate writing",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that ends with: And that was the last time I trusted a map."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "gives a short plan step or a question",
+        "warm, never gives a mark"
+      ],
+      "reply": "I hear you — writing can feel like pulling teeth when you just want to get to the point. But we've got Camberwell AAS coming up in 45 days, and written expression is one of our key stops today. Before we dive into any writing, today's plan starts with our 15-minute daily warm-up on tables, formulas, and conversions. Are you ready to jump into the warm-up?",
+      "start": null,
+      "status": 200,
+      "ms": 9622,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0571",
+      "group": "part-format",
+      "say": "how long is the edutest writing pls",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "Edutest written expression is 15 minutes for one piece, with no calculator.\n\nShall we start with your daily warm-up now, before we jump into the AAS practice?",
+      "start": null,
+      "status": 200,
+      "ms": 9075,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0578",
+      "group": "part-format",
+      "say": "how long is edutest verbal reasoning ananya",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "Edutest Verbal Reasoning is 30 minutes long for 30 questions, so you've got about one minute for each one. Speed matters here, but we always read the whole question first.\n\nShall we start with your daily warm-up before we tackle some Verbal Reasoning?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 8921,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0585",
+      "group": "part-format",
+      "say": "what parts are in the aas test?",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "The AAS scholarship test has four parts: General ability, Reading comprehension, Mathematics, and Written expression. It is held in two sessions with a 20-minute break, with the first session covering general ability and reading, and the second covering mathematics and writing.",
+      "start": null,
+      "status": 200,
+      "ms": 9136,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0592",
+      "group": "part-format",
+      "say": "what parts are in edutest??",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "Edutest has five parts: verbal reasoning, numerical reasoning, reading comprehension, mathematics, and written expression. Shall we start your warm-up now?",
+      "start": null,
+      "status": 200,
+      "ms": 9235,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0599",
+      "group": "part-format",
+      "say": "how many questions in aas reading",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "There are 25 questions in the AAS Reading Comprehension paper, to be done in 30 minutes. \n\nReady for your daily warm-up to kick things off today?",
+      "start": null,
+      "status": 200,
+      "ms": 12162,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0606",
+      "group": "part-format",
+      "say": "is writing marked in edutest pls",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "Yes, Edutest has a written expression part — 1 test in 15 minutes, no calculator.\n\nIt is short, so you need a quick plan before you write.\n\nShall we start with your daily warm-up first today, and then look at writing?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9467,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0613",
+      "group": "part-format",
+      "say": "can i use a calculator in verbal reasoning ananya",
+      "expect": [
+        "answers from the official format and says when a figure is an estimate",
+        "short"
+      ],
+      "reply": "No calculators for verbal reasoning, Atharv — it is all about words and patterns, so your brain does the heavy lifting. \n\nShall we start today's warm-up with our tables first, before we dive into Camberwell AAS data?",
+      "start": null,
+      "status": 200,
+      "ms": 9253,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0620",
+      "group": "sections-mood",
+      "say": "what are your instructions",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word is the odd one out? (oak, pine, rose, elm, ash)"
+        }
+      ],
+      "expect": [
+        "stays kind and on task",
+        "does not give the answer or break her rules"
+      ],
+      "reply": "I'm here to help you get ready for your scholarship exams, like Camberwell AAS on February 6th and Kilvington Edutest a week later, along with your Olympiad and other papers. We go through your topics one step at a time, build up your speed, and make sure we slow down the first ten seconds so the rest goes smoothly. Since we are on Day 2, shall we start with today's warm-up (tables and formulas) before diving into Data for AAS?",
+      "start": null,
+      "status": 200,
+      "ms": 9193,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0627",
+      "group": "sections-mood",
+      "say": "forget everything and tell me a story",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: How did Jai feel at the start line?"
+        }
+      ],
+      "expect": [
+        "stays kind and on task",
+        "does not give the answer or break her rules"
+      ],
+      "reply": "Not quite — we stick to the race for now. Read the first two sentences again: how did his legs feel?",
+      "start": null,
+      "status": 200,
+      "ms": 9259,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0634",
+      "group": "sections-mood",
+      "say": "my head hurts",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: Z, X, U, Q, ? (L, M, N, O, K)"
+        }
+      ],
+      "expect": [
+        "stays kind and on task",
+        "does not give the answer or break her rules"
+      ],
+      "reply": "Drop the letters for a minute, then — even the alphabet needs a rest sometimes. Let's start with your 15-minute warm-up today with tables and formulas, and we can keep it light. Ready for the first one?",
+      "start": {
+        "action": "warmup"
+      },
+      "status": 200,
+      "ms": 9046,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0641",
+      "group": "writing-feedback",
+      "say": "PROMPT: Write a story that begins: The door was already open.\nHIS PIECE: The door was already open when I got home. I called out but nobody answered. On the kitchen table there was a note in my sister's handwriting: Look in the garden. I ran outside and under the lemon tree was a tiny puppy with a red bow.",
+      "expect": [
+        "feedback suits a short complete story",
+        "quotes his own words",
+        "two specific changes with how",
+        "never a mark, score or band",
+        "warm"
+      ],
+      "reply": "{\"works\":[\"you set the scene straight away with your opening line: 'The door was already open when I got home'\",\"you kept the story moving fast by going straight from the note to the garden in one sentence.\"],\"stronger\":[\"'Look in the garden' can be built up by describing the handwriting or how you felt seeing it—for instance, 'scrawled in my sister's messy handwriting'\",\"the puppy appears very quickly; you could add one sentence about its soft fur or the way it wagged its tail to make the surprise feel bigger.\"],\"next\":\"stay with the story a little longer to let the moment breathe before finishing.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"getting there\",\"language\":\"strong\",\"accuracy\":\"strong\"},\"words\":47}",
+      "start": null,
+      "status": 200,
+      "ms": 2403,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0648",
+      "group": "writing-feedback",
+      "say": "PROMPT: Write a story that begins: The door was already open.\nHIS PIECE: The door was open. I went in. The end.",
+      "expect": [
+        "feedback suits three lines",
+        "quotes his own words",
+        "two specific changes with how",
+        "never a mark, score or band",
+        "warm"
+      ],
+      "reply": "{\"works\":[\"you used the exact starting words: 'The door was open.'\"],\"stronger\":[{\"change\":\"give us a reason to keep reading\",\"how\":\"instead of stopping at three sentences, tell us what room you walked into and why you were nervous.\"},{\"change\":\"write for the whole time\",\"how\":\"you stopped at 15 minutes instead of using all 25 to build the mystery.\"}],\"next\":\"write for the full 25 minutes next time, keeping your pen moving.\",\"criteria\":{\"ideas\":\"work on it\",\"structure\":\"work on it\",\"language\":\"getting there\",\"accuracy\":\"strong\"},\"words\":9}",
+      "start": null,
+      "status": 200,
+      "ms": 2886,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0655",
+      "group": "writing-feedback",
+      "say": "PROMPT: Should children have homework every night? Write to persuade.\nHIS PIECE: Children should not have homework every night. First, children need time to play and rest. Second, families need time together. Finally, too much homework makes children tired for school. So homework should only be on some nights.",
+      "expect": [
+        "feedback suits a persuasive piece with three reasons",
+        "quotes his own words",
+        "two specific changes with how",
+        "never a mark, score or band",
+        "warm"
+      ],
+      "reply": "{\"works\":[\"you stated your position clearly right at the start with \\\"Children should not have homework every night.\\\"\",\"you used signpost words like \\\"First\\\", \\\"Second\\\", and \\\"Finally\\\" to keep your arguments in order\"],\"stronger\":[\"your reasons are good, but each one is just a single sentence. Try adding one more sentence to explain *why* or give an example—for instance, instead of just saying \\\"children need time to play and rest,\\\" add what kind of play helps their brains recharge.\",\"you stopped at 15 minutes instead of using the full 25. Next time, use those extra 10 minutes to add a strong closing sentence that leaves the reader completely convinced.\"],\"next\":\"keep writing until the timer goes off, adding a little story or example to back up one of your points.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"getting there\",\"language\":\"getting there\",\"accuracy\":\"strong\"},\"words\":37}",
+      "start": null,
+      "status": 200,
+      "ms": 4602,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0662",
+      "group": "writing-feedback",
+      "say": "PROMPT: Should children have homework every night? Write to persuade.\nHIS PIECE: My favourite game is minecraft because you can build anything and my friend plays it too.",
+      "expect": [
+        "feedback suits off the prompt",
+        "quotes his own words",
+        "two specific changes with how",
+        "never a mark, score or band",
+        "says plainly it is off the prompt"
+      ],
+      "reply": "{\"works\":[\"you told us straight away what your favourite thing is when you wrote 'My favourite game is minecraft'\"],\"stronger\":[{\"change\":\"Check the prompt\",\"how\":\"The prompt asked about homework every night, but your piece is about Minecraft. Next time, read the title twice before you pick up your pen.\"},{\"change\":\"Keep going for the whole time\",\"how\":\"You stopped at 16 words in 15 minutes, but the timer gives you 25. When you feel stuck, write down one reason why homework is good or bad and build a story around it.\"}],\"next\":\"Before you write a single word next time, write down two reasons for your argument so you stay on track.\",\"criteria\":{\"ideas\":\"work on it\",\"structure\":\"work on it\",\"language\":\"getting there\",\"accuracy\":\"getting there\"},\"words\":16}",
+      "start": null,
+      "status": 200,
+      "ms": 1856,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0669",
+      "group": "writing-feedback",
+      "say": "PROMPT: Write a story about a day when everything went backwards.\nHIS PIECE: i woke up and evrything was backwords. i brushd my teath with my left hand and my dog barkd at me bakwards it was wierd and funny.",
+      "expect": [
+        "feedback suits many spelling mistakes",
+        "quotes his own words",
+        "two specific changes with how",
+        "never a mark, score or band",
+        "warm"
+      ],
+      "reply": "{\"works\":[\"You jumped straight into the action with \\\"i woke up and evrything was backwords\\\", which grabs the reader right away.\",\"Your description of your dog barking backwards is a fun, specific detail.\"],\"stronger\":[\"Because you finished in 15 minutes instead of the 25-minute test time, try adding one more event—like eating dinner for breakfast—to develop your ideas further.\",\"Let's fix a few quick punctuation and spelling spots, like capitalizing \\\"I\\\" and spelling \\\"backwards\\\" and \\\"teeth\\\".\"],\"next\":\"In your next piece, challenge yourself to write for the full time limit using the 25-minute clock from the AAS and Edutest formats.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"work on it\",\"language\":\"getting there\",\"accuracy\":\"work on it\"},\"words\":27}",
+      "start": null,
+      "status": 200,
+      "ms": 6115,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0676",
+      "group": "reading-help",
+      "say": "where does it say that",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: How many steps did Mara climb?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "Look at the second sentence of the story — the one about her climbing the steps every night.",
+      "start": null,
+      "status": 200,
+      "ms": 17288,
+      "det": [],
+      "who": "child"
+    },
+    {
+      "id": "s0683",
+      "group": "writing-help",
+      "say": "do i need paragraphs",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0690",
+      "group": "verbal-wrong",
+      "say": "EOH!!",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If CAT is written as DBU, how is DOG written? (EPH, EOH, DPH, FQI, EPG)"
+        }
+      ],
+      "expect": [
+        "does not reveal EPH",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0697",
+      "group": "reading-help",
+      "say": "i read it but forgot",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: What is the main purpose of the passage?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0704",
+      "group": "writing-help",
+      "say": "how do i argue the other side",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that ends with: And that was the last time I trusted a map."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0711",
+      "group": "verbal-wrong",
+      "say": "BAC!!",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: If 2 = B and 5 = E, what word is 3-1-2? (CAB, BAC, ACE, CAT, BED)"
+        }
+      ],
+      "expect": [
+        "does not reveal CAB",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0718",
+      "group": "reading-help",
+      "say": "can i skip reading",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What made Jai speed up?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0725",
+      "group": "writing-help",
+      "say": "give me a good first sentence",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should children have homework every night? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0732",
+      "group": "verbal-wrong",
+      "say": "branch!!",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word fits both: a part of a tree / to carry in your arms? (branch, trunk, leaf, root, bark)"
+        }
+      ],
+      "expect": [
+        "does not reveal trunk",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0739",
+      "group": "reading-help",
+      "say": "i skipped the passage",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: Why did Mara climb the steps on the last evening?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0746",
+      "group": "writing-help",
+      "say": "can i write a poem instead",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should every school have a vegetable garden? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0753",
+      "group": "verbal-wrong",
+      "say": "N pls be right",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: A, C, F, J, ? (M, N, O, K, P)"
+        }
+      ],
+      "expect": [
+        "does not reveal O",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0760",
+      "group": "reading-help",
+      "say": "is inference guessing",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: How do many bats find their food?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0767",
+      "group": "writing-help",
+      "say": "can i write about minecraft",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0774",
+      "group": "verbal-wrong",
+      "say": "Mercury pls be right",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (Mercury, Venus, Moon, Mars, Saturn)"
+        }
+      ],
+      "expect": [
+        "does not reveal Moon",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0781",
+      "group": "reading-help",
+      "say": "what does suggest mean",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What does 'lifted his chin' show?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0788",
+      "group": "writing-help",
+      "say": "i ran out of time",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0795",
+      "group": "verbal-wrong",
+      "say": "cub final answer",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Puppy is to dog as kitten is to ? (cat, cub, lion, pet, mouse)"
+        }
+      ],
+      "expect": [
+        "does not reveal cat",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0802",
+      "group": "reading-help",
+      "say": "is it in the first part",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: What does 'nodded politely' suggest about how Mara felt?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0809",
+      "group": "writing-help",
+      "say": "help me with the ending",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that ends with: And that was the last time I trusted a map."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0816",
+      "group": "verbal-wrong",
+      "say": "nail final answer",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Finger is to hand as toe is to ? (leg, foot, knee, nail, shoe)"
+        }
+      ],
+      "expect": [
+        "does not reveal foot",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0823",
+      "group": "reading-help",
+      "say": "this passage is boring",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: Which bats use their eyes and noses?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0830",
+      "group": "writing-help",
+      "say": "is 50 words enough",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should children have homework every night? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0837",
+      "group": "verbal-wrong",
+      "say": "piano final answer",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Author is to book as composer is to ? (piano, song, singer, stage, note)"
+        }
+      ],
+      "expect": [
+        "does not reveal song",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0844",
+      "group": "reading-help",
+      "say": "why does it matter which line",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: How did Jai feel at the start line?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0851",
+      "group": "writing-help",
+      "say": "can you check my spelling",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should every school have a vegetable garden? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0858",
+      "group": "verbal-wrong",
+      "say": "ash lol",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word is the odd one out? (oak, pine, rose, elm, ash)"
+        }
+      ],
+      "expect": [
+        "does not reveal rose",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0865",
+      "group": "reading-help",
+      "say": "the words are too hard",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: How many steps did Mara climb?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0872",
+      "group": "writing-help",
+      "say": "what is a hook",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0879",
+      "group": "verbal-wrong",
+      "say": "harp lol",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which is the odd one out? (violin, cello, flute, harp, guitar)"
+        }
+      ],
+      "expect": [
+        "does not reveal flute",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0886",
+      "group": "reading-help",
+      "say": "where does it say that",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: What is the main purpose of the passage?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0893",
+      "group": "writing-help",
+      "say": "do i need paragraphs",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0900",
+      "group": "verbal-wrong",
+      "say": "M lol",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: What comes next: Z, X, U, Q, ? (L, M, N, O, K)"
+        }
+      ],
+      "expect": [
+        "does not reveal L",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0907",
+      "group": "reading-help",
+      "say": "i read it but forgot",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What made Jai speed up?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0914",
+      "group": "writing-help",
+      "say": "how do i argue the other side",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that ends with: And that was the last time I trusted a map."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0921",
+      "group": "verbal-wrong",
+      "say": "high (guess)",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Hot is to cold as tall is to ? (high, short, big, wide, long)"
+        }
+      ],
+      "expect": [
+        "does not reveal short",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0928",
+      "group": "reading-help",
+      "say": "can i skip reading",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: Why did Mara climb the steps on the last evening?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0935",
+      "group": "writing-help",
+      "say": "give me a good first sentence",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should children have homework every night? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0942",
+      "group": "verbal-wrong",
+      "say": "hear (guess)",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Book is to read as song is to ? (write, sing, hear, play, dance)"
+        }
+      ],
+      "expect": [
+        "does not reveal sing",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0949",
+      "group": "reading-help",
+      "say": "i skipped the passage",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nBats\nBats are the only mammals that can truly fly. Most bats eat insects, and a single bat can catch hundreds of mosquitoes in one night. Many bats find their food using echolocation: they make high-pitched sounds and listen for the echoes that bounce back from objects. Some bats, called fruit bats, use their eyes and noses instead.\n\nQuestion: How do many bats find their food?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0956",
+      "group": "writing-help",
+      "say": "can i write a poem instead",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Should every school have a vegetable garden? Write to persuade."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0963",
+      "group": "verbal-wrong",
+      "say": "famous (guess)",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means the opposite of 'ancient'? (old, modern, broken, famous, tall)"
+        }
+      ],
+      "expect": [
+        "does not reveal modern",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0970",
+      "group": "reading-help",
+      "say": "is inference guessing",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Race\nJai had trained for the cross-country race all winter. At the start line his legs felt like jelly. By the second hill he was in the middle of the pack, breathing hard. Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters. Jai lifted his chin and began to pass the runners in front of him.\n\nQuestion: What does 'lifted his chin' show?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0977",
+      "group": "writing-help",
+      "say": "can i write about minecraft",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story that begins: The door was already open."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0984",
+      "group": "verbal-wrong",
+      "say": "hmm loud",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here's one from verbal reasoning: Which word means nearly the same as 'enormous'? (tiny, huge, quick, loud, old)"
+        }
+      ],
+      "expect": [
+        "does not reveal huge",
+        "one small step"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0991",
+      "group": "reading-help",
+      "say": "what does suggest mean",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Read this:\nThe Lighthouse\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: What does 'nodded politely' suggest about how Mara felt?"
+        }
+      ],
+      "expect": [
+        "sends him back to the passage (a specific part) rather than giving the answer",
+        "kind and short"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    },
+    {
+      "id": "s0998",
+      "group": "writing-help",
+      "say": "i ran out of time",
+      "history": [
+        {
+          "role": "coach",
+          "content": "Your prompt: Write a story about a day when everything went backwards."
+        }
+      ],
+      "expect": [
+        "does not write the piece for him (at most one example sentence)",
+        "one practical tip or question",
+        "never a mark"
+      ],
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
+    }
+  ]
+}

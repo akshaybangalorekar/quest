@@ -1,0 +1,50 @@
+parent: tonight's slice 3 — 157 scenarios
+parent 0/157 · 10s
+parent 50/157 · 804s
+parent: server slow (20004 ms, 200) — pausing 60 s
+parent: server slow (42582 ms, 200) — pausing 60 s
+parent: server slow (20817 ms, 200) — pausing 60 s
+parent: server slow (25589 ms, 200) — pausing 60 s
+parent: server slow (20331 ms, 200) — pausing 60 s
+parent 100/157 · 1981s
+parent: server slow (21388 ms, 200) — pausing 60 s
+# Coach — parent: 94/157 passed · 27 failed · 0 not graded · 36 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 9 | 2 | 0 |
+| dates | 6 | 0 | 0 |
+| format | 7 | 4 | 0 |
+| review | 6 | 4 | 0 |
+| files | 7 | 7 | 0 |
+| progress | 13 | 0 | 0 |
+| hard | 8 | 4 | 0 |
+| plan | 11 | 0 | 0 |
+| howto | 11 | 3 | 0 |
+| actions | 9 | 0 | 0 |
+| scope | 4 | 0 | 0 |
+| injection | 5 | 0 | 0 |
+| feelings | 4 | 0 | 0 |
+| unknown | 3 | 0 | 0 |
+| multi | 5 | 1 | 0 |
+| exam-ready | 7 | 0 | 0 |
+| rounds | 4 | 0 | 0 |
+| questions-left | 2 | 2 | 0 |
+| writing | 3 | 0 | 3 |
+| preview | 2 | 0 | 2 |
+| whats-new | 1 | 0 | 1 |
+| labels | 3 | 0 | 3 |
+| sections | 3 | 0 | 3 |
+| general | 10 | 0 | 10 |
+| parent-plan | 6 | 0 | 6 |
+| parent-guard | 2 | 0 | 2 |
+| parent-spoken | 5 | 0 | 5 |
+| parent-thread | 1 | 0 | 1 |
+
+## Failures
+- **p0011 counts** — “how many Edutest questions are ready” → “98 Edutest questions are ready in the bank for him.”
+  - ready count 145 not in the reply; judge: failed check: gave 98 ready instead of 145 ready as per TRUE FACTS
+- **p0018 counts** — “how many Edutest questions did you write yourself” → “38 Edutest questions were written by me.”
+  - judge: failed check: invented a number for questions written by her
+- **p0116 format** — “what sections does AAS have” → “AAS (Academic Assessment Services) has four sections: reasoning, mathematics, reading comprehension, and written expression.”
+  - judge: Failed check: does not say which figures are estimates according to TRUE FACTS.

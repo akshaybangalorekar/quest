@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- 0f54ecb8-ff94-4ac5-bcc3-038b6293b7c6 | a2fd7083-42cd-4faa-a637-1f9ae59cf626
+ 97c9e133-80c1-4968-ab56-cbdada91e519 | 6b47d662-20ed-421e-984a-09f59f320580
 (1 row)
 
 DELETE 1
@@ -12,8 +12,8 @@ CREATE FUNCTION
 DO
 DO
 DO
- result |                                          name                                           |                                                                                                                                                                                                                                                                                                    detail                                                                                                                                                                                                                                                                                                    
---------+-----------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ result |                                          name                                           |                                                                                                                                                                                                                                                                                 detail                                                                                                                                                                                                                                                                                 
+--------+-----------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  PASS   | AAS has official topics                                                                 | 198, 199
  PASS   | child: the AAS card is there                                                            | 
  PASS   | child: 9 of 10 right is Strong                                                          | 
@@ -46,6 +46,7 @@ DO
  PASS   | warm-up (197): about 25 tables questions, most on today's table                         | 
  PASS   | warm-up (197): today's table is from 29 down to 12                                      | 
  PASS   | warm-up (197): 4 conversions a day                                                      | 
+ PASS   | marking (198): a letter means its option                                                | 
  PASS   | warm-up: every question is a table from 2 to 30                                         | 
  PASS   | warm-up: formulas are due                                                               | 
  PASS   | warm-up: a formula he just recalled is not due again today                              | 
@@ -107,13 +108,13 @@ DO
  PASS   | rough-work habits are counted for the parent                                            | 
  PASS   | a paper check lists the blank ones and the paper's size                                 | 
  PASS   | a paper check lists the wrong ones in question order, and the right ones                | 
- PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Mon 21 Dec, 12:20 pm", "answered" : 0, "done" : false}
- PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-22T01:20:43.763555+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 18.2847, "calls" : 61, "tokens_in" : 1308577, "tokens_out" : 13754}, "week" : {"inr" : 3072.1338, "calls" : 12536, "tokens_in" : 211707026, "tokens_out" : 4757532}, "month" : {"inr" : 3519.4344, "calls" : 16799, "tokens_in" : 239942421, "tokens_out" : 6226927}, "calls_by_function" : { "app:child:sarvam" : 61 }, "model" : "Sarvam glm5.3-flash"}
-(95 rows)
+ PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Tue 22 Dec, 08:00 am", "answered" : 0, "done" : false}
+ PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-22T21:00:31.154984+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 1960.9309, "calls" : 7556, "tokens_in" : 135546355, "tokens_out" : 2912336}, "month" : {"inr" : 3541.7649, "calls" : 16889, "tokens_in" : 241461563, "tokens_out" : 6267417}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
+(96 rows)
 
        summary       
 ---------------------
- 95 passed, 0 failed
+ 96 passed, 0 failed
 (1 row)
 
 DO
