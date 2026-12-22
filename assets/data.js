@@ -180,6 +180,7 @@ export const writing_list = (args) => call((a) => sb.rpc("writing_list", a), arg
 export const writing_prompt = (args) => call((a) => sb.rpc("writing_prompt", a), args);
 export const record_table = (args) => call((a) => sb.rpc("record_table", a), args);
 export const record_formula = (args) => call((a) => sb.rpc("record_formula", a), args);
+export const resolve_held = (args) => call((a) => sb.rpc("resolve_held", a), args);
 export const warmup_plan = (args) => call((a) => sb.rpc("warmup_plan", a), args);
 export const finish_warmup = (args) => call((a) => sb.rpc("finish_warmup", a), args);
 export const warmup_done_today = (args) => call((a) => sb.rpc("warmup_done_today", a), args);

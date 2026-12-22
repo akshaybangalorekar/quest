@@ -1243,3 +1243,12 @@ body.watching .msg.me::before { content: "Atharv"; }
 .paperCard .pcTable tr.r-bl td{background:#EFEDE7;color:#77756D}
 .paperCard .pcTable tr.r-un td,.paperCard .pcTable tr.r-held td{background:#FBF0DC}.paperCard .pcTable tr.r-held td.res{color:#8A6418}
 .paperCard .pcTable td.why{color:var(--ink-2);min-width:160px}
+
+/* a held answer: the parent settles it in one tap */
+.paperCard .heldAsk{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.paperCard .heldAsk .ghost.small{padding:3px 9px;font-size:12px}
+.confirmCard .ca{flex-wrap:wrap}
+.confirmCard .ca .caAlso{font-style:normal;font-size:11px;color:#8A6418;white-space:nowrap;flex-basis:100%;text-align:right;margin-top:-2px}
+.confirmCard .ca span{flex:none}
+.confirmCard .ca input{flex:1 1 0;width:auto;min-width:20px}
+.confirmCard .caGrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
