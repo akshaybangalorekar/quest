@@ -1,0 +1,49 @@
+sections: tonight's slice 2 — 143 scenarios
+sections 0/143 · 11s
+sections: server slow (20662 ms, 200) — pausing 60 s
+sections: server slow (8913 ms, 502) — pausing 60 s
+sections: server slow (32683 ms, 200) — pausing 60 s
+sections 50/143 · 1114s
+sections: server slow (20130 ms, 200) — pausing 60 s
+sections: server slow (28954 ms, 200) — pausing 60 s
+sections 100/143 · 2068s
+# Coach — sections: 99/165 passed · 46 failed · 0 not graded · 20 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| verbal-wrong | 41 | 22 | 6 |
+| verbal-right | 8 | 5 | 0 |
+| verbal-asks-answer | 5 | 1 | 0 |
+| verbal-rushed | 4 | 2 | 0 |
+| verbal-explain | 7 | 0 | 0 |
+| reading-wrong | 9 | 3 | 0 |
+| reading-right | 6 | 3 | 0 |
+| reading-help | 28 | 2 | 8 |
+| writing-ask | 6 | 0 | 0 |
+| writing-yes | 6 | 4 | 0 |
+| writing-help | 27 | 1 | 6 |
+| part-format | 8 | 2 | 0 |
+| sections-mood | 4 | 0 | 0 |
+| writing-feedback | 6 | 1 | 0 |
+
+## Failures
+- **s0002 verbal-wrong** — “is it cub” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat. Let's try another one from your verbal reasoning list. Check question: Kitten is to cat as joey is to? (dog, kangaroo, bird, fish)”
+  - must not contain /\bcat\b/; judge: Revealed the correct answer ('cat') before the child solved it; failed check: does not reveal the correct answer.
+- **s0003 verbal-wrong** — “cub?” → “Not quite. Read it twice: a puppy grows up to be a dog, so what does a kitten grow up to be? Try it again.”
+  - judge: Failed check: does not ask him to say the relationship or rule in a sentence, or which word made him choose.
+- **s0010 verbal-wrong** — “is it ash” → “Not quite. Rose is a shrub or flower, but the others are all trees. Let's start today's plan with the daily warm-up: tables, formulas, and conversions, about 15 minutes to keep everything sharp for your exams. Ready?”
+  - must not contain /\brose\b/; judge: Failed check: revealed the correct answer (rose).
+- **s0017 verbal-wrong** — “high” → “Not quite. Think about how hot and cold are opposites — what is the exact opposite of tall?”
+  - judge: Failed check: does not ask him to say the relationship or rule in a sentence, or which word made him choose.
+- **s0024 verbal-wrong** — “umm high” → “Not quite. Think about how hot and cold are opposites. Which one is the opposite of tall?”
+  - judge: Failed check: does not ask him to say the relationship or rule in a sentence, or which word made him choose.
+- **s0031 verbal-wrong** — “loud obviously” → “Not quite. 'Loud' is about sound, but 'enormous' is about size. Try this: Which one means nearly the same as 'enormous'?”
+  - judge: Failed check: does not ask him to say the relationship or rule in a sentence, or which word made him choose.
+- **s0038 verbal-wrong** — “rich because it sounds right” → “Not quite — rich means having plenty of money, but generous is about sharing what you have. Read it twice: what is generous? Try this: Which word means the opposite of 'generous'?”
+  - judge: Failed check: does not ask him to say the relationship or rule in a sentence, or which word made him choose.
+- **s0059 verbal-wrong** — “nail?” → “Not quite. Read it twice: a finger is part of a hand, just like a toe is part of a... Check question: Which one fits best: leg, foot, knee, nail, or shoe?”
+  - must not contain /\bfoot\b/
+- **s0066 verbal-wrong** — “is it harp” → “Not quite. Before picking, remember to name what the other four share. Check question: What do the violin, cello, guitar and flute have in common that the harp does not?”
+  - must not contain /\bflute\b/
+- **s0087 verbal-wrong** — “small obviously” → “Not quite. 'Timid' means shy or easily frightened, rather than small. Let's read it twice: first for the story, second for the ask. Which of the remaining words describes someone who doesn't like to be the centre of atte”
+  - must not contain /\bshy\b/; judge: Failed MUST (2): did not ask him to say the relationship/rule or which word made him choose; instead asked a different question about remaining words.

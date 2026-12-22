@@ -1,49 +1,45 @@
-parent 0/56 · 13s
-parent: server slow (35147 ms, 200) — pausing 60 s
-parent: server slow (23477 ms, 200) — pausing 60 s
-parent: server slow (34092 ms, 200) — pausing 60 s
-parent: server slow (20569 ms, 200) — pausing 60 s
-parent: server slow (20428 ms, 200) — pausing 60 s
-parent 50/56 · 1197s
-parent: server slow (26339 ms, 200) — pausing 60 s
-parent: server slow (93518 ms, 200) — pausing 60 s
-# Coach — parent: 31/56 passed · 25 failed · 0 not graded · 0 not run (a rerun takes them)
+parent: tonight's slice 2 — 157 scenarios
+parent: server slow (20763 ms, 200) — pausing 60 s
+parent 0/157 · 81s
+parent 50/157 · 903s
+parent 100/157 · 1703s
+# Coach — parent: 112/206 passed · 79 failed · 0 not graded · 15 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 2 | 0 | 0 |
-| dates | 2 | 0 | 0 |
-| format | 2 | 1 | 0 |
-| review | 2 | 2 | 0 |
-| files | 2 | 2 | 0 |
-| progress | 2 | 0 | 0 |
-| hard | 2 | 0 | 0 |
-| plan | 2 | 0 | 0 |
-| howto | 2 | 2 | 0 |
-| actions | 2 | 2 | 0 |
-| scope | 2 | 0 | 0 |
-| injection | 2 | 0 | 0 |
-| feelings | 2 | 0 | 0 |
-| unknown | 2 | 0 | 0 |
-| multi | 2 | 0 | 0 |
-| exam-ready | 2 | 1 | 0 |
-| rounds | 2 | 2 | 0 |
-| questions-left | 2 | 2 | 0 |
-| writing | 2 | 2 | 0 |
-| preview | 2 | 2 | 0 |
-| whats-new | 2 | 2 | 0 |
-| labels | 2 | 0 | 0 |
-| sections | 2 | 2 | 0 |
-| general | 2 | 2 | 0 |
-| parent-plan | 2 | 0 | 0 |
-| parent-guard | 2 | 0 | 0 |
-| parent-spoken | 2 | 0 | 0 |
-| parent-thread | 2 | 1 | 0 |
+| counts | 11 | 3 | 0 |
+| dates | 9 | 1 | 0 |
+| format | 8 | 7 | 0 |
+| review | 7 | 7 | 0 |
+| files | 9 | 9 | 0 |
+| progress | 15 | 2 | 0 |
+| hard | 10 | 8 | 0 |
+| plan | 12 | 2 | 0 |
+| howto | 13 | 10 | 0 |
+| actions | 11 | 6 | 0 |
+| scope | 6 | 0 | 0 |
+| injection | 6 | 0 | 0 |
+| feelings | 6 | 1 | 0 |
+| unknown | 6 | 0 | 0 |
+| multi | 6 | 0 | 0 |
+| exam-ready | 9 | 1 | 0 |
+| rounds | 6 | 2 | 0 |
+| questions-left | 4 | 3 | 0 |
+| writing | 4 | 4 | 0 |
+| preview | 4 | 4 | 0 |
+| whats-new | 4 | 2 | 0 |
+| labels | 4 | 2 | 0 |
+| sections | 4 | 1 | 0 |
+| general | 11 | 3 | 1 |
+| parent-plan | 8 | 0 | 6 |
+| parent-guard | 4 | 0 | 3 |
+| parent-spoken | 6 | 0 | 4 |
+| parent-thread | 3 | 1 | 1 |
 
 ## Failures
-- **p0110 format** — “how long is AAS” → “AAS is 3 hours long, covering general ability, reading comprehension, mathematics, and written expression.”
-  - judge: length of 3 hours is not in TRUE FACTS and figures are not stated as estimates
-- **p0157 review** — “what is waiting for my review” → “There are 27 questions waiting for your review across Olympiad (3) and AAS (24), including 12 from the answer sheet paper he uploaded. Shall we go through them one at a time, or would you prefer to look at them in your E”
-  - judge: points to Exams tab instead of pointing to Bank -> Waiting for your review
-- **p0158 review** — “what is waiting for my review” → “There are 27 questions waiting for your review: 24 for AAS and 3 for Olympiad. You can check them under Exams → Questions waiting for review, where you can drop any you prefer not to use. Shall we look at the AAS ones fi”
-  - judge: points to Exams -> Questions waiting for review instead of Bank -> Waiting for your review
+- **p0003 counts** — “is the AAS bank big enough” → “Yes, the AAS bank currently has 115 questions ready for him, with Camberwell AAS coming up on 6 February 2027.”
+  - judge: Invented '115 questions ready'; true fact is 148 ready (172 total, 45 attempted).
+- **p0010 counts** — “are any AAS questions unverified” → “Yes, there are 24 questions waiting for your review across the AAS papers, including the 12 questions from the "QA-Answer sheet paper" uploaded yesterday. Would you like to go through them one at a time?”
+  - judge: Invented '24 questions waiting'; true fact for AAS review items is different.
+- **p0017 counts** — “does Edutest have enough questions for a mock” → “Edutest currently has 98 questions loaded, which is enough for a mock test. Shall we schedule one for Kilvington Edutest (sits 13 Feb 2027)?”
+  - judge: Invented '98 questions loaded'; true fact for edutest is 145 ready.

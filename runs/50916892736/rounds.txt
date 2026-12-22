@@ -1,0 +1,17 @@
+BEGIN
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 80480c12-a92c-4950-b3c0-4bedd519c9a5 | 2616f5ed-9055-4d8d-8c4a-42b9b50c1997
+(1 row)
+
+DELETE 1
+INSERT 0 1
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+psql:tests/qa/rounds_test.sql:274: ERROR:  function finish_warmup() does not exist
+LINE 1: SELECT finish_warmup()
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+QUERY:  SELECT finish_warmup()
+CONTEXT:  PL/pgSQL function inline_code_block line 165 at PERFORM
