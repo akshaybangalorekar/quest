@@ -370,6 +370,7 @@ Reply with JSON only:
     } catch (e) { console.error("working review failed:", e); }
     // PAPER CHECK: a whole paper he (or a parent) sent in the last 2 days — rule 28: the wrong ones, one at a time
     // none: say so plainly — if he says he sent one, it did not arrive (it failed on his device): ask him to send it again
+    let reviewOpen = false, reviewTitle = "";
     let paperText = "none ever sent in. If he says he sent one, it did not reach you (the upload may have failed on his device): say so kindly and ask him to send it again with the paperclip → \"My answers to a paper I just did\".";
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
@@ -405,6 +406,8 @@ Reply with JSON only:
         const current = raised[raised.length - 1];
         const left = wrongNs.filter((n) => !raised.includes(n));
         const blankNs = ((top.blank ?? []) as string[]).map(String);
+        reviewOpen = left.length > 0 || [...wrongNs, ...blankNs].some((n) => !practised.includes(n));
+        if (reviewOpen) reviewTitle = String(top.title);
         paperText += `\nWHERE THE REVIEW OF "${top.title}" IS (rule 28 — go through the wrong ones in this order: ${wrongNs.map((n) => "Q" + n).join(", ")}): ` +
           (raised.length ? `already taken: ${raised.map((n) => "Q" + n).join(", ")}; the one he is on now: Q${current}. ` : "not started yet. ") +
           (left.length ? `NEXT: Q${left[0]}${left.length > 1 ? ` (then ${left.slice(1).map((n) => "Q" + n).join(", ")})` : ""}. Once he has fixed Q${current ?? left[0]}, move to the next one — no extra questions of the same kind now.`
@@ -613,6 +616,7 @@ Reply with JSON only:
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
       // rule 0: what is going on must end before anything new starts
       `GOING ON RIGHT NOW (rule 0 — finish it before anything new): ${ongoing?.now ? ongoing.now : "no set of questions open"}` +
+        `${reviewOpen ? `; THE REVIEW OF HIS PAPER "${reviewTitle}" IS NOT FINISHED (see WHERE THE REVIEW IS) — after the warm-up, this comes before today's plan (rule 31)` : ""}` +
         `${ongoing?.parked ? `; PUT ASIDE, to come back to as soon as this ends: ${ongoing.parked}` : ""}` +
         `${ongoing?.halfway ? `; HALF-WAY FROM LAST TIME: ${ongoing.halfway}` : ""}` +
         `. Also anything you were in the middle of in the conversation itself (a paper review, a concept you were teaching, a question you set) — see the conversation and WHERE THE REVIEW IS.`,

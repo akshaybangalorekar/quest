@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.17";
+import * as data from "./data.js?v=3.126.18";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.17";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.18";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4517,7 +4517,7 @@ async function askParent(text) {
   const said = data?.reply ?? data?.say ?? "";
   if (said) S.pHist = [...S.pHist, { role: "coach", content: said }].slice(-12);
   if (said) keepChat("coach", said, "parent");
-  if (error || data?.error) { pBubble("coach", "I could not reach the coach. Try again in a moment."); return; }
+  if (error || data?.error) { pBubble("coach", await whyNoCoach(error, data)); return; }
   pBubble("coach", said || "I could not reach the coach. Try again in a moment.");
 }
 
@@ -4720,7 +4720,11 @@ function runCoachPlan() {
   // a half-finished session is never thrown away — and never resumed silently: she says it is pending, then it
   // resumes when he agrees (or after a paper or doubt he raises first). It also heads What's next as "from last time".
   const half = restorableSession();
-  S.pendingResume = half && !half.done && (half.si ?? 0) < (half.script?.length ?? 0) ? half : null;
+  // half-way means he answered at least one: a set still on its first question (22 Dec: "you were on question 1 of 8"
+  // of an old Olympiad set) is not pending work, it is a set that never started
+  const answered = half ? (half.script ?? []).slice(0, half.si ?? 0).filter((x) => x.type === "question").length : 0;
+  S.pendingResume = half && !half.done && (half.si ?? 0) < (half.script?.length ?? 0) && answered >= 1
+    && Date.now() - (half.at ?? 0) < 7 * 864e5 ? half : null;
   if (S.pendingResume) { S.planAction = null; return startSession(); }
   const p = S.planAction;
   // from Home the conversation is about everything: no exam or topic left over from an earlier screen
@@ -5166,6 +5170,23 @@ function bubble(role, text, spoken) {
 
 let replySpoken = "";
 
+/* why Ananya did not answer, in plain words (22 Dec: "there is balance in Sarvam but it says it could not reach the
+   coach" — the app's own daily or monthly limit, not Sarvam, was stopping her, and the screen never said so) */
+async function whyNoCoach(error, data) {
+  let body = data ?? null;
+  try { if (!body?.error && error?.context?.json) body = await error.context.clone().json(); } catch (_) {}
+  const why = String(body?.detail ?? body?.error ?? error?.message ?? "");
+  const paused = /AI paused/i.test(String(body?.error ?? "")) || /limit|budget|used up|credit/i.test(why);
+  if (S.isParent && !S.preview) {
+    return paused
+      ? `Ananya is paused: ${why || "a limit is reached"}. This is Quest's own limit, not your Sarvam balance — Settings → AI balance shows today's and this month's use, and you can raise the limit there. Setting the balance again clears a "used up" stop.`
+      : `I could not reach Ananya (${why.slice(0, 120) || "no answer from the server"}). Try again in a moment.`;
+  }
+  return paused
+    ? "Ananya is paused for now. Ask Mum or Dad to look at Settings — then we carry on."
+    : "I could not reach the coach just then. Try again in a moment.";
+}
+
 async function callCoach({ mode, note }) {
   const history = S.chat.slice(-10).map((m) => ({ role: m.role, content: m.text }));
   const { data, error } = await sb.functions.invoke("coach-chat", {
@@ -5173,8 +5194,8 @@ async function callCoach({ mode, note }) {
             hasAttach: typeof S.canAttach === "boolean" ? S.canAttach : true,
             onScreen: S.onScreen ?? null, ongoing: ongoingFacts() },
   });
-  if (error) return null;
-  if (data?.error) return null;
+  if (error || data?.error) { S.lastCoachWhy = await whyNoCoach(error, data); console.warn("coach did not answer:", S.lastCoachWhy); return null; }
+  S.lastCoachWhy = "";
   replySpoken = data?.speak ?? "";
   S.lastTalkAt = Date.now();
   S.lastServerReply = data?.reply ?? null;
@@ -5616,7 +5637,10 @@ function skipButtonFor(q) {
 
 function showQuestion(q) {
   S.forceScroll = true;
-  if (!S.restoring && !S.isParent && !S.preview) keepChat("coach", `Question ${S.si + 1} of ${S.script.length}: ${q.prompt}`, "child");
+  // every card he sees goes in the saved chat too — also one picked up again with "Ready?" (resumed), which is how the
+  // 999999 × 666666 card on his screen never reached the parent's view (22 Dec). The same card twice in a row is kept once.
+  const cardKey = `${q.chapter}:${q.idx}:${S.si}`;
+  if (!S.isParent && !S.preview && S.lastCardSaved !== cardKey) { S.lastCardSaved = cardKey; keepChat("coach", `Question ${S.si + 1} of ${S.script.length}: ${q.prompt}`, "child"); }
   const el = document.createElement("div");
   el.className = "qcard";
   el.innerHTML = `
@@ -5930,7 +5954,7 @@ async function sendMe() {
     S.chat.push({ role: "coach", text: reply });
     // (the server keeps her reply; saving it here as well made every message appear twice in the history)
     if (S.coachStart && !S.script?.length) offerStart(S.coachStart);
-  } else bubble("coach", "I could not reach the coach just then. Try again in a moment.");
+  } else bubble("coach", S.lastCoachWhy || "I could not reach the coach just then. Try again in a moment.");
   if (S.pendingStart && S.script?.length) await beginWork();
 }
 
