@@ -390,6 +390,7 @@ Reply with JSON only:
         `${(r.right_ns ?? []).length ? ` (right: ${(r.right_ns as string[]).map((n) => "Q" + n).join(", ")})` : ""}` +
         `${(r.blank ?? []).length ? `; not answered (not wrong — not done): ${(r.blank as string[]).map((n) => "Q" + n).join(", ")}` : ""}; ` +
         `${r.marked_by === "key" ? "marked against the answer key" : "coach's marking — no answer key"}${r.unsure ? `; ${r.unsure} could not be read` : ""}.` +
+        `${(r.held ?? []).length ? ` HELD, NOT WRONG: ${(r.held as string[]).map((n) => "Q" + n).join(", ")} — the answer key in Quest did not seem to match this paper, so these are waiting for a parent to check the key. Never call them wrong and never review them as mistakes; say plainly that Mum or Dad will check the key first.` : ""}` +
         ((r.wrong ?? []) as any[]).map((w) => `\n  - Q${w.n}: "${String(w.question ?? "").slice(0, 120)}" — he wrote "${w.his}". He was shown: look at "${w.where ?? ""}" / "${w.probe ?? ""}". ` +
           `Held back until he finds it — the slip: ${w.slip ?? ""}; the right step: ${w.fix ?? ""}; a fresh question for the practice round at the END (not now): ${w.check ?? ""}. Photo token [[photo:${w.photo}]]`).join("")).join("\n");
       // WHERE THE REVIEW IS: which wrong questions of the newest paper she has already taken him through (she opens each

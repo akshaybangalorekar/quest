@@ -118,6 +118,7 @@ serveQuest(async (req) => {
       .replace(/\bhis\b/gi, "your").replace(/\bhim\b/gi, "you").replace(/\bhe\b/gi, "you");
 
     let items: any[] = [], title = "", markedBy: "key" | "coach" = "coach", paperTotal: number | null = null, blank: string[] = [];
+    let byOrder = false, suspect = false;   // the questions in Quest carry no printed numbers: they were paired with his by their order
     if (paper_id) {
       // a paper in Quest: his answers against the answer key, with the database's own marking rule
       const { data: paper } = await admin.from("papers").select("id, title").eq("id", paper_id).maybeSingle();
@@ -131,7 +132,7 @@ serveQuest(async (req) => {
       // the 50 of the title, so every question was "50". If the numbers are not there, the order on the paper is used.
       const qn = (s: unknown) => { const t = String(s ?? ""); return t.match(/Q\s*(\d+)\s*$/i)?.[1] ?? [...t.matchAll(/\bQ\s*(\d+)/gi)].pop()?.[1] ?? ""; };
       let pairs = ((qs ?? []) as any[]).map((q) => [qn(q.source_ref), q] as [string, any]);
-      if (new Set(pairs.map((p) => p[0]).filter(Boolean)).size < pairs.length * 0.8) pairs = ((qs ?? []) as any[]).map((q, i) => [String(i + 1), q]);
+      if (new Set(pairs.map((p) => p[0]).filter(Boolean)).size < pairs.length * 0.8) { pairs = ((qs ?? []) as any[]).map((q, i) => [String(i + 1), q]); byOrder = true; }
       const byNum = new Map(pairs);
       paperTotal = byNum.size;
       const read = await readAll(READ_ANSWERS, `Paper: ${title}. It has ${byNum.size} questions, numbered 1 to ${byNum.size}.`, "answers", 3000);
@@ -142,11 +143,25 @@ serveQuest(async (req) => {
         const k = keyOf.get(`${q.chapter}/${q.idx}`);
         const key = String(k?.answer_key ?? k?.answer ?? "").trim();
         let right: boolean | null = null;
-        if (!a.unreadable && key && String(a.his ?? "").trim()) right = !!(await admin.rpc("same_answer", { a: String(a.his), b: key })).data;
+        // one marking rule, the database's: a letter means its option ("A" is "4000" when A is 4000 — 22 Dec: every letter
+        // he wrote was marked wrong against keys written as the option)
+        if (!a.unreadable && key && String(a.his ?? "").trim()) right = !!(await admin.rpc("same_answer_q", { p_chapter: q.chapter, p_idx: q.idx, a: String(a.his), b: key })).data;
         items.push({ n: num(a.n), question: q.prompt, his: String(a.his ?? ""), right, chapter: q.chapter, idx: q.idx, method: k?.method ?? "", key, page: a.page });
       }
       const done = new Set(items.map((x) => x.n));
       blank = [...byNum.keys()].filter((n) => !done.has(n)).sort((a, b) => Number(a) - Number(b));
+      // A MARKING THAT LOOKS BROKEN IS NOT TOLD TO HIM, NOR PUT ON HIS RECORD (22 Dec: "everything is wrong" on a paper he
+      // had 18 of 20 right). Nearly all wrong against a key, or his sheet going past the paper's last question when they
+      // were paired by order, means the key or the numbering is off: the wrong ones are held as "to be checked".
+      {
+        const markedN = items.filter((x) => x.right !== null).length, rightN = items.filter((x) => x.right === true).length;
+        const maxHis = Math.max(0, ...items.map((x) => Number(x.n) || 0), ...read.rows.map((a: any) => Number(num(a.n)) || 0));
+        suspect = markedN >= 6 && (rightN / markedN < 0.3 || (byOrder && maxHis > byNum.size));
+        if (suspect) {
+          console.warn(`check-paper: marking looks wrong (${rightN}/${markedN} right, by order: ${byOrder}, his last ${maxHis} of ${byNum.size}) — held`);
+          for (const x of items) if (x.right === false) { x.right = null; x.held = true; }
+        }
+      }
       // what he got wrong: where to look and one question, from his page (never the answer)
       const wrong = items.filter((x) => x.right === false);
       const groups: any[][] = [];
@@ -203,7 +218,7 @@ serveQuest(async (req) => {
       if (rerr) console.error("working_reviews:", rerr.message);
       (rows ?? []).forEach((r: any, i: number) => { if (items[i]) items[i].review_id = r.id; });
     }
-    const kept = items.map((x) => ({ n: x.n, question: String(x.question ?? "").slice(0, 300), his: x.his, right: x.right, review_id: x.review_id }));
+    const kept = items.map((x) => ({ n: x.n, question: String(x.question ?? "").slice(0, 300), his: x.his, right: x.right, review_id: x.review_id, ...(x.held ? { held: true } : {}) }));
     const right = items.filter((x) => x.right === true).length;
     const base = { student_id: student, sent_by: me.id, by_parent: !!isParent,
       paper_id: paper_id ?? null, title: title || null, pages: list, total: items.length, right_: right, marked_by: markedBy, items: kept };
@@ -211,7 +226,7 @@ serveQuest(async (req) => {
     if (cerr) ({ data: chk } = await admin.from("paper_checks").insert(base).select("id").maybeSingle());   // before migration 190
 
     // what the screen gets: the score, and where to look for each wrong one — never a right answer
-    return json({ id: chk?.id ?? null, title, total: items.length, right, marked_by: markedBy,
+    return json({ id: chk?.id ?? null, title, total: items.length, right, marked_by: markedBy, suspect,
       paper_total: paperTotal, blank, missed_pages: missedPages.sort((a, b) => a - b),
       items: items.map((x) => ({ n: x.n, his: x.his, right: x.right })),
       unsure: items.filter((x) => x.right === null).map((x) => x.n),

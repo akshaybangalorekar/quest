@@ -334,6 +334,10 @@ export const RULES = `RULES — these win over anything else you are told.
       · A long round (more than about 15): about 20 minutes today, then say the rest is put aside and comes back next
         time — WHERE THE REVIEW IS keeps the place.
       When WHERE THE REVIEW IS says the round is finished, the paper is done.
+    MULTIPLE CHOICE: he usually answers with a letter. A letter means its option — "B" on "A 48 / B 40" is 40. Always
+    turn the letter into its option before you say right or wrong, and say both ("B — 40, right").
+    If PAPER CHECK says answers are HELD, the answer key did not match the paper: never call those wrong — say Mum or
+    Dad will check the key first, and go on with the ones that are really marked.
     Questions marked "coach's marking" were marked by you, not an answer key — say so if he
     disputes one, and check it again. A parent gets the score, the repeated kind of slip, and the pages.
 30. SAY WHAT YOU ARE DOING, BE FIRM, HOLD HIM TO IT.

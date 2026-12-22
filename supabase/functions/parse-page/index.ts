@@ -44,10 +44,14 @@ Rules:
 - Put the answer in "a" only if the page states it, or it is a plain arithmetic fact you are sure of.
   Otherwise leave it empty.
 - Never invent a question. Never merge two. Skip headers, instructions and marks like "[2]".
+- "n": the question's number exactly as printed ("Question 14" → "14", "Q7" → "7", "12." → "12"); "" if none is printed.
+  His answers are matched to the questions by this number, so it matters.
+- A question whose words start at the bottom of this page and whose question line is on the next page: still one row,
+  with all the words you can see on this page — never a row for a lone sentence like "A train can hold 10 people."
 
 Reply with JSON only:
 {"strand":"two or three words naming the topic",
- "rows":[{"q":"...","a":"...","options":["A 12","B 18"],
+ "rows":[{"n":"1","q":"...","a":"...","options":["A 12","B 18"],
           "diagram":{"x":0.1,"y":0.3,"w":0.6,"h":0.25,"kind":"complex"}}]}`;
 
 
@@ -112,7 +116,7 @@ Deno.serve(async (req) => {
     if (!row) return json({ error: "no such page", detail: `paper ${paper_id} page ${page}` }, 404);
 
     const { data: paper } = await admin.from("papers")
-      .select("id, exam, student_id, strand_hint").eq("id", paper_id).single();
+      .select("id, exam, student_id, strand_hint, title").eq("id", paper_id).single();
     if (!paper) return json({ error: "no such paper" }, 404);
 
     // the page image, straight from storage
@@ -237,6 +241,7 @@ Two things to check before you start:
           ? x.options.map((o: unknown) => String(o ?? "").trim()).filter((o: string) => o)
           : [];
         return {
+          n: String(x.n ?? "").replace(/[^0-9]/g, "").slice(0, 3),
           q: String(x.q ?? "").trim(),
           ...(String(x.figure_on ?? "") === "next" && x.diagram ? { figure_page: page + 1 } : {}),
           a: String(x.a ?? "").trim(),
@@ -264,6 +269,15 @@ Two things to check before you start:
     await admin.from("paper_pages").update({ done: true })
       .eq("paper_id", paper_id).eq("page_no", page);
 
+    // each question carries its printed number ("<title> · Q14"): his answer sheet is matched to the questions by it
+    // (22 Dec: without numbers they were paired by order, and one split question put every later answer one out)
+    try {
+      for (const r of rows as any[]) {
+        if (!r.n) continue;
+        await admin.from("problems").update({ source_kind: "upload", source_ref: `${String(paper.title ?? "").replace(/\.[a-z0-9]+$/i, "")} · Q${r.n}` })
+          .eq("paper_id", paper_id).eq("prompt", r.q);
+      }
+    } catch (e) { console.error("question numbers failed:", String((e as Error)?.message ?? e)); }
     // the question says which file it came from
     try {
       await asUser.from("problems")

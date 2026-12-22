@@ -133,6 +133,9 @@ begin
   perform pg_temp.check('warm-up (197): about 25 tables questions, most on today''s table', json_array_length(warmup_plan()->'tables') between 20 and 40);
   perform pg_temp.check('warm-up (197): today''s table is from 29 down to 12', (warmup_plan()->>'focus')::int between 12 and 29);
   perform pg_temp.check('warm-up (197): 4 conversions a day', json_array_length(warmup_plan()->'conversions') = 4);
+  -- 198: a letter means its option — "A" is right when A is the answer, wherever the options carry their letters or not
+  perform pg_temp.check('marking (198): a letter means its option', option_text('["A 4000","B 5","C 3004"]'::jsonb, 'B') = '5'
+    and option_text('["4000","5"]'::jsonb, 'a') = '4000' and option_text('["(C) 33"]'::jsonb, 'C') = '33');
   perform pg_temp.check('warm-up: every question is a table from 2 to 30',
     not exists (select 1 from json_array_elements(warmup_plan()->'tables') x where (x->>'a')::int not between 2 and 30));
   perform pg_temp.check('warm-up: formulas are due', json_array_length(warmup_plan()->'formulas') between 1 and 3);
