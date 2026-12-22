@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.18";
+import * as data from "./data.js?v=3.126.19";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.18";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.19";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5177,6 +5177,9 @@ async function whyNoCoach(error, data) {
   try { if (!body?.error && error?.context?.json) body = await error.context.clone().json(); } catch (_) {}
   const why = String(body?.detail ?? body?.error ?? error?.message ?? "");
   const paused = /AI paused/i.test(String(body?.error ?? "")) || /limit|budget|used up|credit/i.test(why);
+  if (/model busy/i.test(String(body?.error ?? ""))) return S.isParent && !S.preview
+    ? `Ananya's AI (Sarvam) was busy just then, even after a second try — nothing is wrong with your balance. Send it again in a moment. (${why.slice(0, 160)})`
+    : "Ananya is thinking about too many things at once — send it again in a moment.";
   if (S.isParent && !S.preview) {
     return paused
       ? `Ananya is paused: ${why || "a limit is reached"}. This is Quest's own limit, not your Sarvam balance — Settings → AI balance shows today's and this month's use, and you can raise the limit there. Setting the balance again clears a "used up" stop.`

@@ -184,7 +184,7 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
     }
   } catch (_) { /* if the check itself fails, carry on: the provider's own credit is the last guard */ }
 
-  let limited = 0, keyBad = 0, lastText = "";
+  let limited = 0, keyBad = 0, busy = 0, lastText = "";
   const errors: string[] = [];
   for (const p of list) {
     // Gemini and Groq take one system message: several are joined (Sarvam and Claude take them as they are)
@@ -206,15 +206,28 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
     const isClaude = p.kind === "anthropic";
     const sendBody = isClaude ? toClaudeBody(p.model, req, messages) : body;
     let r: Response;
-    try {
-      r = await fetch(p.url, { method: "POST",
+    const send = () => fetch(p.url, { method: "POST",
         headers: isClaude
           ? { "content-type": "application/json", "x-api-key": String(p.key), "anthropic-version": "2023-06-01" }
           : p.kind === "sarvam"
             ? { "content-type": "application/json", "api-subscription-key": String(p.key), authorization: `Bearer ${p.key}` }
             : { "content-type": "application/json", authorization: `Bearer ${p.key}` },
         body: JSON.stringify(sendBody) });
-    } catch (e) { lastText = `${p.name}: ${String((e as Error)?.message ?? e)}`; errors.push(lastText); continue; }
+    try {
+      r = await send();
+      // a busy moment (too many requests at once, a server hiccup, a dropped connection) is tried once more after a
+      // short pause before giving up — the background jobs share the same AI, and one busy minute must not leave
+      // Atharv with "could not reach the coach" (22 Dec)
+      if (r.status === 429 || r.status >= 500) {
+        const first = `${p.name} ${r.status}: ${(await r.text()).slice(0, 120)}`;
+        console.warn("model busy, trying once more:", first);
+        await new Promise((ok) => setTimeout(ok, 1800));
+        r = await send();
+      }
+    } catch (e) {
+      try { await new Promise((ok) => setTimeout(ok, 1200)); r = await send(); }
+      catch (e2) { lastText = `${p.name}: ${String((e2 as Error)?.message ?? e2)}`; errors.push(lastText); continue; }
+    }
 
     if (r.ok) {
       const b = isClaude ? fromClaude(await r.json()) : await r.json();
@@ -225,11 +238,16 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
     }
     lastText = `${p.name} ${r.status}: ${(await r.text()).slice(0, 200)}`;
     errors.push(lastText);
-    if (r.status === 429 || r.status === 402) limited++;   // 402 = no credit left (Claude, Sarvam)
+    if (r.status === 402) limited++;   // 402 = no credit left (Claude, Sarvam): that stops the app for an hour
+    else if (r.status === 429 && free) limited++;   // tests: a free limit still answers 429, so the runner waits
+    else if (r.status === 429) busy++;  // too many requests, even after a second try: this call fails, the app does not stop
     else if (r.status === 401 || r.status === 403) keyBad++;
     console.warn("model call failed:", lastText);
   }
 
+  if (busy && busy + limited + keyBad === list.length && !free) {
+    return new Response(JSON.stringify({ error: "model busy", detail: "the AI is busy for a moment — " + errors.join(" | ").slice(0, 400) }), { status: 503 });
+  }
   if (limited + keyBad === list.length) {
     // a free test limit must never stop the app for Atharv
     if (free) return new Response(JSON.stringify({ error: "free limit reached", detail: errors.join(" | ") }), { status: 429 });
