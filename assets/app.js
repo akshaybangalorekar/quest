@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.16";
+import * as data from "./data.js?v=3.126.17";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.16";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.17";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
