@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.24";
+import * as data from "./data.js?v=3.126.25";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.24";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.25";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -792,6 +792,31 @@ function askWhichPaper(box, choices) {
   });
 }
 
+/* "Is this what you wrote?" — every answer read from his sheet, each one a little box he can fix, the ones that could
+   not be read left empty and marked. Resolves to [{n, his}] when he taps "Mark them", or null for "Not now". */
+function confirmAnswers(box, rd, parent) {
+  return new Promise((resolve) => {
+    const rows = rd.rows ?? [];
+    const unsure = rows.filter((r) => r.unsure || !r.his).length;
+    const wrap = document.createElement("div");
+    wrap.className = "msg coach confirmCard";
+    wrap.innerHTML = `<div><b>${parent ? "Is this what he wrote?" : "Is this what you wrote?"}</b> ${esc(rd.title || "")}</div>
+      <div class="sub">${unsure ? `${unsure} I could not read — ${parent ? "fill them in" : "fill them in, or leave one empty if you did not do it"}. ` : ""}Fix any I got wrong, then tap <b>Mark them</b>.</div>
+      <div class="caGrid">${rows.map((r) => `<label class="ca${r.unsure || !r.his ? " unsure" : ""}${r.inQuest === false ? " extra" : ""}" title="${r.inQuest === false ? "Quest's copy of this paper has no question " + esc(r.n) : ""}">
+        <span>${esc(r.n)}</span><input data-n="${esc(r.n)}" value="${esc(r.his ?? "")}" maxlength="24" autocomplete="off" autocapitalize="characters"></label>`).join("")}</div>
+      ${(rd.missed_pages ?? []).length ? `<div class="sub">Page ${rd.missed_pages.join(", ")} could not be read at all — take ${rd.missed_pages.length > 1 ? "them" : "it"} again if answers are missing.</div>` : ""}
+      <div class="bar" style="gap:8px;margin-top:8px"><button class="go small" data-ca="ok">Mark them</button><button class="ghost small" data-ca="no">Not now</button></div>`.replace(/\n\s*/g, " ");
+    box.appendChild(wrap); stickBottom();
+    wrap.querySelector('[data-ca="ok"]').onclick = () => {
+      const out = [...wrap.querySelectorAll("input[data-n]")].map((i) => ({ n: i.dataset.n, his: i.value.trim() })).filter((a) => a.his);
+      wrap.querySelectorAll("input,button").forEach((e) => { e.disabled = true; });
+      keepChat(parent ? "coach" : "atharv", `My answers, checked: ${out.map((a) => `${a.n} ${a.his}`).join(", ")}`, parent ? "parent" : "child");
+      resolve(out);
+    };
+    wrap.querySelector('[data-ca="no"]').onclick = () => { wrap.remove(); resolve(null); };
+  });
+}
+
 /* one listen, for a short answer to a question on a card */
 function listenOnce(done) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -882,8 +907,19 @@ async function checkPaperRun(files, parent) {
   think.remove();
   const { data: choices } = await sb.rpc("paper_choices", { p_exam: parent ? null : (S.track || null) });
   const paperId = (choices ?? []).length ? await askWhichPaper(box, choices) : null;
-  const t2 = say("think", "Marking it… this can take a minute.");
-  const { data, error } = await sb.functions.invoke("check-paper", { body: { pages: paths, paper_id: paperId } });
+  // A PAPER IN QUEST: his sheet is read first, he (or a parent) checks what was read, and only then is it marked —
+  // a child's handwriting is misread too often to mark it unseen (22 Dec)
+  let confirmedAnswers = null;
+  if (paperId) {
+    const t1 = say("think", "Reading your answers… this can take a minute.");
+    const { data: rd, error: rerr } = await sb.functions.invoke("check-paper", { body: { pages: paths, paper_id: paperId, read_only: true } });
+    t1.remove();
+    if (rerr || rd?.error || !rd?.rows?.length) { say("coach", "I could not read the answers on those pages. Try again in good light, the whole page in the photo."); return; }
+    confirmedAnswers = await confirmAnswers(box, rd, parent);
+    if (!confirmedAnswers) { say("coach", "OK — nothing was marked. Send it again whenever you like."); return; }
+  }
+  const t2 = say("think", "Marking it…");
+  const { data, error } = await sb.functions.invoke("check-paper", { body: { pages: paths, paper_id: paperId, ...(confirmedAnswers ? { answers: confirmedAnswers } : {}) } });
   t2.remove();
   if (error || data?.error || !data?.total) {
     say("coach", data?.total === 0 ? "I could not find any answers on those pages. Try again in good light, the whole page in the photo."
@@ -4494,7 +4530,7 @@ async function loadChat(boxId, parentSide) {
       d.className = "msg " + role;
       d.innerHTML = formatCoachHtml(m.body);
       box.appendChild(d);
-      if (role === "coach") showMistakePhotos(d);
+      if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }   // [[paper:22]] showed as text in older messages
     } else {
       bubble(role, m.body);
     }

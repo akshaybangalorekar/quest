@@ -1216,3 +1216,11 @@ body.watching .msg.me::before { content: "Atharv"; }
 .msg .pclock{margin-top:10px}.msg .pclock.stopped .tb i{background:#B8B2A3}
 
 .msg .drawingThumb{display:block;max-width:260px;max-height:200px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* "is this what you wrote?" — the answers read from his sheet, each one fixable before marking */
+.confirmCard .caGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:10px 0 4px}
+.confirmCard .ca{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-size:13px}
+.confirmCard .ca span{min-width:18px;color:var(--mut);font-weight:600}
+.confirmCard .ca input{width:100%;border:0;outline:0;font:inherit;font-size:15px;background:transparent;text-transform:uppercase}
+.confirmCard .ca.unsure{border-color:var(--amber);background:#FFF8EC}
+.confirmCard .ca.extra{opacity:.6}
