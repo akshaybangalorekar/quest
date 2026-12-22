@@ -62,7 +62,10 @@ serveQuest(async (req) => {
     const student = String(who ?? me.id);
     const { data: isParent } = await asUser.rpc("is_parent");
 
-    const { pages = [], paper_id = null } = await req.json();
+    // read_only: read his sheet and send back what was read, for him (or a parent) to check before anything is marked.
+    // answers: the answers as he confirmed them — marked as they are, nothing read again (22 Dec: a child's sheet is
+    // misread too often to mark it unseen — "3 could not read", letters taken for numbers)
+    const { pages = [], paper_id = null, read_only = false, answers = null } = await req.json();
     const list = (Array.isArray(pages) ? pages : []).map(String).slice(0, 12);
     if (!list.length) return json({ error: "no pages" }, 400);
     if (list.some((p) => !p.startsWith(me.id))) return json({ error: "not your pages" }, 403);
@@ -135,7 +138,21 @@ serveQuest(async (req) => {
       if (new Set(pairs.map((p) => p[0]).filter(Boolean)).size < pairs.length * 0.8) { pairs = ((qs ?? []) as any[]).map((q, i) => [String(i + 1), q]); byOrder = true; }
       const byNum = new Map(pairs);
       paperTotal = byNum.size;
-      const read = await readAll(READ_ANSWERS, `Paper: ${title}. It has ${byNum.size} questions, numbered 1 to ${byNum.size}.`, "answers", 3000);
+      const confirmed = Array.isArray(answers) ? (answers as any[]).map((a) => ({ n: num(a?.n), his: String(a?.his ?? "").trim().slice(0, 60), unreadable: false, page: Number(a?.page) || 1 }))
+        .filter((a) => a.n) : null;
+      const read = confirmed ? { rows: confirmed, title: "" }
+        : await readAll(READ_ANSWERS, `Paper: ${title}. It has ${byNum.size} questions, numbered 1 to ${byNum.size}. ` +
+            `Multiple-choice answers are usually a single letter A–E: read them as letters.`, "answers", 3000);
+      if (read_only) {
+        // what was read, question by question 1..N (the paper's numbers), with the ones that could not be read marked
+        const got = new Map(read.rows.map((a: any) => [num(a.n), a]));
+        const top = Math.max(byNum.size, ...read.rows.map((a: any) => Number(num(a.n)) || 0));
+        const rows = Array.from({ length: Math.min(top, 80) }, (_, i) => {
+          const a: any = got.get(String(i + 1));
+          return { n: String(i + 1), his: a && !a.unreadable ? String(a.his ?? "") : "", unsure: !!a?.unreadable, page: a?.page ?? null, inQuest: byNum.has(String(i + 1)) };
+        });
+        return json({ read_only: true, title, paper_total: byNum.size, rows, missed_pages: missedPages.sort((x, y) => x - y) });
+      }
       markedBy = "key";
       for (const a of read.rows) {
         const q = byNum.get(num(a.n));

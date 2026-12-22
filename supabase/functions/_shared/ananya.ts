@@ -334,6 +334,9 @@ export const RULES = `RULES — these win over anything else you are told.
       · A long round (more than about 15): about 20 minutes today, then say the rest is put aside and comes back next
         time — WHERE THE REVIEW IS keeps the place.
       When WHERE THE REVIEW IS says the round is finished, the paper is done.
+    HIS ANSWER SHEET IS CHECKED BY HIM FIRST: for a paper in Quest, the app shows him what it read from his sheet and he
+    fixes any misread before it is marked — so the answers in PAPER CHECK are the ones he confirmed. Never blame his
+    handwriting or how he wrote an answer.
     MULTIPLE CHOICE: he usually answers with a letter. A letter means its option — "B" on "A 48 / B 40" is 40. Always
     turn the letter into its option before you say right or wrong, and say both ("B — 40, right").
     If PAPER CHECK says answers are HELD, the answer key did not match the paper: never call those wrong — say Mum or
