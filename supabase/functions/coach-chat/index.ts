@@ -13,6 +13,7 @@
 
 import { buildEnvelope, checkReply } from "./_shared/coach.ts";
 import { COACH_NAME, PERSONA_CHILD, PERSONA_PARENT, MANUAL, SHAPE } from "./_shared/ananya.ts";
+import { composeOpening } from "./_shared/opening.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch, serveQuest } from "./_shared/llm.ts";
@@ -371,6 +372,9 @@ Reply with JSON only:
     // PAPER CHECK: a whole paper he (or a parent) sent in the last 2 days — rule 28: the wrong ones, one at a time
     // none: say so plainly — if he says he sent one, it did not arrive (it failed on his device): ask him to send it again
     let reviewOpen = false, reviewTitle = "";
+    // the paper review, kept for the opening of a new sitting (rule 31): where it is and when it last moved
+    let rv: null | { title: string; exam: string; wrong: number; raised: string[]; practised: string[]; toPractise: string[];
+                     left: string[]; current?: string; lastAt?: string; checkedAt?: string; byParent: boolean } = null;
     let paperText = "none ever sent in. If he says he sent one, it did not reach you (the upload may have failed on his device): say so kindly and ask him to send it again with the paperclip → \"My answers to a paper I just did\".";
     try {
       const { data: pc } = await asUser.rpc("paper_check_view");
@@ -391,7 +395,7 @@ Reply with JSON only:
       const wrongNs = ((top?.wrong ?? []) as any[]).map((w) => String(w.n));
       if (top && wrongNs.length) {
         const { data: pcRow } = await admin.from("paper_checks").select("at").eq("id", top.id).maybeSingle();
-        const { data: said } = await admin.from("chat_messages").select("body").eq("student_id", user.id).eq("role", "coach")
+        const { data: said } = await admin.from("chat_messages").select("body, created_at").eq("student_id", user.id).eq("role", "coach")
           .gte("created_at", pcRow?.at ?? new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(200);
         const raised: string[] = [], practised: string[] = [];
         const blankAll = ((top.blank ?? []) as string[]).map(String);
@@ -407,6 +411,9 @@ Reply with JSON only:
         const left = wrongNs.filter((n) => !raised.includes(n));
         const blankNs = ((top.blank ?? []) as string[]).map(String);
         reviewOpen = left.length > 0 || [...wrongNs, ...blankNs].some((n) => !practised.includes(n));
+        const touched = ((said ?? []) as any[]).filter((m) => /\b(?:Question|Q)\s?\d{1,3}\b/i.test(String(m.body))).pop();
+        rv = { title: String(top.title), exam: String(top.exam ?? ""), wrong: wrongNs.length, raised, practised,
+               toPractise: [...wrongNs, ...blankNs], left, current, lastAt: touched?.created_at, checkedAt: pcRow?.at, byParent: !!top.by_parent };
         if (reviewOpen) reviewTitle = String(top.title);
         paperText += `\nWHERE THE REVIEW OF "${top.title}" IS (rule 28 — go through the wrong ones in this order: ${wrongNs.map((n) => "Q" + n).join(", ")}): ` +
           (raised.length ? `already taken: ${raised.map((n) => "Q" + n).join(", ")}; the one he is on now: Q${current}. ` : "not started yet. ") +
@@ -422,7 +429,7 @@ Reply with JSON only:
     } catch (e) { console.error("paper checks failed:", e); }
     // WHERE WE STOPPED: a sitting ends after an hour with no message (he may never say "I'm done"). When he comes back
     // after that, she gets the end of the last sitting, so she can say where they are (Pooja, 21 Dec)
-    let stoppedText = "", newSitting = false;
+    let stoppedText = "", newSitting = false, lastSittingAt = "";
     const melbHour = Number(new Date().toLocaleString("en-AU", { timeZone: "Australia/Melbourne", hour: "numeric", hour12: false }));
     const partOfDay = melbHour < 12 ? "morning" : melbHour < 17 ? "afternoon" : "evening";
     try {
@@ -435,6 +442,7 @@ Reply with JSON only:
         const gapMin = Math.round((Date.now() - new Date(prev[0].created_at).getTime()) / 60e3);
         if (gapMin >= 60) {
           newSitting = !toParent && (mode === "reply" || mode === "greet");
+          lastSittingAt = String(prev[0].created_at);
           const ago = gapMin < 180 ? `${gapMin} minutes` : gapMin < 48 * 60 ? `${Math.round(gapMin / 60)} hours` : `${Math.round(gapMin / 1440)} days`;
           stoppedText = `A NEW SITTING — the last one ended ${ago} ago (an hour with no message ends a sitting). How it ended, oldest first:\n` +
             prev.slice(0, 6).reverse().map((m) => `${m.role === "atharv" ? "HIM" : "YOU"}: ${String(m.body).replace(/\s+/g, " ").slice(0, 220)}`).join("\n");
@@ -443,8 +451,10 @@ Reply with JSON only:
     } catch (e) { console.error("where we stopped failed:", e); }
     // LAST TIME: what he agreed to in an earlier sitting, and whether he did it (rule 30)
     let lastText = "nothing recorded";
+    let lastAg: any = null;
     try {
       const { data: la } = await asUser.rpc("last_agreement");
+      lastAg = la;
       if (la?.action) lastText = `on ${la.when} he agreed to ${la.exam ? String(la.exam).toUpperCase() + " · " : ""}${la.title ?? la.action}` +
         `${la.target ? ` (${la.target} questions)` : ""}; he answered ${la.answered} question${la.answered === 1 ? "" : "s"} of it afterwards — ` +
         `${la.done === true ? "he DID it" : la.done === false ? "he did NOT do it (he left without it)" : "check the conversation"}.`;
@@ -471,7 +481,7 @@ Reply with JSON only:
         ((m.examples ?? []) as any[]).map((e) => `\n    example ${e.at}: "${e.question}" — ${e.slip}${e.where ? ` (${e.where})` : ""} — photo token [[photo:${e.id}]]`).join("")).join("\n");
     } catch (e) { console.error("mistake samples failed:", e); }
     // TODAY'S PLAN: what to do today and why — the same plan his Home and the parent's Today screen show (rule 26)
-    let planText = "not loaded", paceText = "no exam date set", basisText = "not loaded", warmupDue = false;
+    let planText = "not loaded", paceText = "no exam date set", basisText = "not loaded", warmupDue = false, planNext = "";
     try {
       const { data: pl } = await asUser.rpc("today_plan");
       if (pl) planText = `${pl.headline}` + (pl.rule ? `\nToday's rule: ${pl.rule}` : "") +
@@ -484,6 +494,7 @@ Reply with JSON only:
         (pl.next ? `\nNEXT: ${pl.next.title}` : "\nEverything in today's plan is done.");
       if (pl?.pace?.note) paceText = pl.pace.note;
       warmupDue = ((pl?.items ?? []) as any[]).some((it) => it.kind === "warmup" && !it.finished);
+      planNext = String(((pl?.items ?? []) as any[]).find((it) => !it.finished && it.kind !== "warmup")?.title ?? "");
       const bs = pl?.basis ?? {};
       basisText = [
         bs.daily_minutes ? `A day is about ${bs.daily_minutes} minutes: ${Math.round((bs.weekly_minutes ?? 240) / 60)} hours a week shared over the ${bs.days_a_week} days a week he has been practising (30–75 min, lighter in the final week).` : "",
@@ -717,6 +728,26 @@ Reply with JSON only:
          : { action: "quest", chapter: topicFromTalk() ?? (topicMap[Number(effChapter)] ? effChapter : weakestTopic()) })
       : null;
 
+    // RULE 31, IN CODE: the first message of a new sitting is written here, not by the model, so it never drifts —
+    // greeting for the time of day, what we did (earlier today / yesterday) and where we stopped, then the order:
+    // warm-up (if not done today) → a new paper → what was left → today's plan. Checked by tests/qa/opening_test.ts.
+    let opening = "";
+    if (newSitting && !toParent) {
+      try {
+        opening = composeOpening({
+          now: new Date(), lastAt: lastSittingAt, name: String(c?.name ?? c?.student?.name ?? "Atharv").split(" ")[0] || "Atharv",
+          warmupDue, review: rv, halfway: ongoing?.halfway ?? null, planNext: planNext || null,
+          lastSet: lastAg?.action && lastAg?.title ? { title: `${lastAg.exam ? String(lastAg.exam).toUpperCase() + " · " : ""}${lastAg.title}`,
+            answered: Number(lastAg.answered ?? 0), target: lastAg.target ?? null, done: lastAg.done ?? null } : null,
+        });
+      } catch (e) { console.error("opening failed:", e); }
+    }
+    // opening the chat after an hour or more: her first words ARE the opening — no model call, nothing to drift
+    if (mode === "greet" && opening) {
+      await write("chat_messages").insert({ student_id: user.id, role: "coach", body: opening, meta: { mode, track, opening: true } });
+      return json({ reply: opening, start: null });
+    }
+
     const history = (messages as Array<{ role: string; content: string }>)
       .slice(-10)
       .map((m) => ({ role: m.role === "atharv" ? "user" : "assistant", content: m.content }));
@@ -729,11 +760,11 @@ Reply with JSON only:
         { role: "system", content: toParent
             ? `${PERSONA_PARENT}\n\n${MANUAL}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${parentFacts}`
             : `${PERSONA_CHILD}\n\n${MANUAL}\n\n${SHAPE}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${facts}` },
-        { role: "system", content: (MODES[mode] ?? MODES.reply) + (newSitting
+        { role: "system", content: (MODES[mode] ?? MODES.reply) + (newSitting && opening
             ? `\n\nTHIS IS THE FIRST MESSAGE OF A NEW SITTING (rule 31 — the last one ended over an hour ago, see WHERE WE STOPPED). ` +
-              `Start your reply with a warm greeting for the time of day — it is ${partOfDay} in Melbourne ("Good ${partOfDay}, Atharv!") — ` +
-              `then one or two lines on where you stopped last time and what today starts with (the warm-up first if today's is not done), ` +
-              `then answer what he just said. Do not simply carry on from the last message as if no time had passed.`
+              `Your "say" MUST begin with exactly this opening, word for word:\n"${opening}"\n` +
+              `Then, in one or two short lines, answer what he just said — inside that order (anything he sends or a quick doubt first, ` +
+              `then the warm-up, then a new paper, then what was left, then today's plan). Do not carry on from the last message as if no time had passed.`
             : "") },
         ...history,
       ],
@@ -805,8 +836,12 @@ Reply with JSON only:
       }
     }
 
+    // her JSON, kept: the reply branch below needs its "start" and "log" (22 Dec: for five weeks the reply was replaced
+    // by its "say" first, so her start was never read — "yes" to the warm-up opened whatever the fallback guessed)
+    let parsedJ: Record<string, any> | null = null;
     if (reply.trim().startsWith("{")) {
       const j = looseParse(reply);
+      parsedJ = j;
 
       if (j.say) reply = String(j.say).trim();
       if (!reply) reply = "Sorry — I lost that one. Say it again, a little slower.";
@@ -823,9 +858,10 @@ Reply with JSON only:
     }
 
     // a reply may carry a note about work done away from the app
-    if (mode === "reply" && reply.trim().startsWith("{")) {
+    if (mode === "reply" && (parsedJ?.say || reply.trim().startsWith("{"))) {
       {
-        const j = looseParse(reply);
+        const j = parsedJ?.say ? parsedJ : looseParse(reply);
+        if (newSitting && opening && !/^\s*good (morning|afternoon|evening)/i.test(String(j.say ?? ""))) j.say = `${opening}\n\n${String(j.say ?? "").trim()}`.trim();
         if (j.say) {
           if (j.log && (j.log.note || j.log.minutes || j.log.confidence)) {
             await write("self_reports").insert({
@@ -917,6 +953,7 @@ Reply with JSON only:
       const j = looseParse(reply);
       if (j.title) title = String(j.title).slice(0, 80);
     }
+    if (newSitting && opening && !/^\s*good (morning|afternoon|evening)/i.test(reply)) reply = `${opening}\n\n${reply}`;
     return json({ reply: cleanSay(reply), title, start: fallbackStart() });
   } catch (e) {
     return json({ error: String(e) }, 500);
