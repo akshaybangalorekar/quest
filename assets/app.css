@@ -1214,3 +1214,5 @@ a{color:var(--pen-blue)}
 body.watching #sComposer, body.watching .sessionTop, body.watching #chatActions, body.watching #startBar { display: none !important; }
 body.watching .msg.me::before { content: "Atharv"; }
 .msg .pclock{margin-top:10px}.msg .pclock.stopped .tb i{background:#B8B2A3}
+
+.msg .drawingThumb{display:block;max-width:260px;max-height:200px;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:#fff}
