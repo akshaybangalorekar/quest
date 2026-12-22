@@ -166,7 +166,7 @@ async function record(fn: string, sent: any, out: string, usage: any) {
 export async function llmFetch(purpose: Purpose, init: { body: string }, fn: string = `${FN_NAME}:${purpose}`): Promise<Response> {
   let req: any;
   try { req = JSON.parse(init.body); } catch { return new Response("bad request body", { status: 400 }); }
-  const messages = req?.messages ?? [];
+  let messages: any[] = req?.messages ?? [];
   const free = freeMode();
   const list = providers(purpose, hasImageIn(messages), free);
   if (!list.length) {
@@ -188,6 +188,11 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
   const errors: string[] = [];
   for (const p of list) {
     // Gemini and Groq take one system message: several are joined (Sarvam and Claude take them as they are)
+    // a conversation must end with HIS turn: Gemini refuses one that ends with hers ("Requests ending with a model turn
+    // are not supported" — the whole nightly run of 22 Dec stopped on it), and Claude would read it as words to continue
+    if (messages.length && messages[messages.length - 1]?.role === "assistant") {
+      messages = [...messages, { role: "user", content: "(Your turn — reply now, following your instructions.)" }];
+    }
     const msgs = p.kind ? messages : (() => {
       const sys = messages.filter((m: any) => m.role === "system").map((m: any) => typeof m.content === "string" ? m.content : JSON.stringify(m.content)).join("\n\n");
       const rest = messages.filter((m: any) => m.role !== "system");
