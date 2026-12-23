@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.34";
+import * as data from "./data.js?v=3.126.35";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.34";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.35";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5225,6 +5225,35 @@ function promptHtml(text) {
   return out.join("\n").replace(/\n*(<table)/g, "\n$1").replace(/(<\/table>)\n*/g, "$1");
 }
 
+/* a reading question carries its whole passage ("passage\n\nQuestion: …"). On a paper the passage is shown ONCE, above
+   the questions on it, and each question card shows only its own question (23 Dec) */
+function splitPassage(text) {
+  const m = String(text ?? "").match(/^([\s\S]*)\n\nQuestion:\s*([\s\S]*)$/);
+  return m ? { passage: m[1], question: m[2] } : { passage: "", question: String(text ?? "") };
+}
+function passageCardHtml(passage, from, to) {
+  const [title, ...rest] = passage.split("\n\n");
+  return `<div class="qcard passageCard" style="border-width:1px;border-color:var(--line);background:var(--paper)">
+      <div class="n">Read this, then answer ${from === to ? `Q${from}` : `Q${from}–Q${to}`}</div>
+      <div style="font-weight:600;margin:4px 0 8px">${esc(title)}</div>
+      <div class="q" style="font-size:16px;white-space:pre-wrap;line-height:1.55">${esc(rest.join("\n\n"))}</div>
+    </div>`;
+}
+/* one paper's question list: a passage card before each new passage, then the questions */
+function paperListHtml(items, card) {
+  const parts = items.map((q) => splitPassage(q.prompt));
+  let out = "";
+  items.forEach((q, n) => {
+    const p = parts[n];
+    if (p.passage && (n === 0 || parts[n - 1].passage !== p.passage)) {
+      let to = n; while (to + 1 < items.length && parts[to + 1].passage === p.passage) to++;
+      out += passageCardHtml(p.passage, n + 1, to + 1);
+    }
+    out += card(q, n, p.question);
+  });
+  return out;
+}
+
 /* ---- the paper report card: score, every question as a tile, the wrong ones grouped by kind of slip ---- */
 const SLIP_GROUP = { "forgot a step": "Stopped one step early", "calculation slip": "Small calculation slips",
   "copied a number wrong": "Copied a number wrong from the question", "misread the question": "Misread the question",
@@ -6449,15 +6478,15 @@ async function startPlacement() {
   const examsSeen = [...new Set(items.map((x) => x.exam).filter(Boolean))];
   $("examWhere").textContent = `${items.length} question${items.length === 1 ? "" : "s"}, ${data.minutes || 20} minutes · ` +
     `across ${examsSeen.length ? examsSeen.map((e) => String(e).toUpperCase()).join(", ") : "the topics"}, easiest first`;
-  $("examList").innerHTML = items.map((q, n) => `
+  $("examList").innerHTML = paperListHtml(items, (q, n, words) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(words)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
       ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
         `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off" value="${esc(q.given ?? "")}">
-    </div>`).join("");
+    </div>`);
   wireTestOptions();
   clearInterval(T.timer);
   const tick = () => {
@@ -6494,15 +6523,15 @@ async function runExam(body, label, fn = "start_exam") {
   $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"}` +
     (data.short ? ` — the real part has ${data.asked}; only ${data.items.length} new ones are ready, so it is shorter` : "") +
     (data.level === 3 ? " · a step harder than last time" : "");
-  $("examList").innerHTML = data.items.map((q, n) => `
+  $("examList").innerHTML = paperListHtml(data.items, (q, n, words) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(words)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
       ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
         `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
-    </div>`).join("");
+    </div>`);
   wireTestOptions();
   clearInterval(T.timer);
   const tick = () => {
@@ -6527,13 +6556,17 @@ async function resumePaper() {
   $("examKind").textContent = data.kind === "placement" ? "Placement check" : data.kind === "quiz" ? "Chapter quiz" : "Test";
   $("examName").textContent = testName();
   $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"} · you stopped partway, this is where you left off`;
-  $("examList").innerHTML = data.items.map((q, n) => `
+  // the same paper as he left it: passages once, options to tap, pictures, and the answers he had already written
+  $("examList").innerHTML = paperListHtml(data.items, (q, n, words) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
-      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
-      <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
-    </div>`).join("");
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(words)}${gateLabel(q)}</div>
+      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
+      ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
+        `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
+      <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off" value="${esc(q.given ?? "")}">
+    </div>`);
+  wireTestOptions();
   clearInterval(T.timer);
   const tick = () => {
     const m = Math.floor(T.left / 60), sec = T.left % 60;

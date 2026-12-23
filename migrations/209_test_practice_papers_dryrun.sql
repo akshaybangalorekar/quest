@@ -12,7 +12,7 @@ declare
   kid uuid := coalesce((select student_id from profiles where student_id = '95ce8d94-799f-4528-b8fe-b840731e6a9e'),
                        (select student_id from profiles where coalesce(name, '') ilike 'atharv%' order by student_id limit 1));
   fam record; part json; p json; f json; it json; k int; n int; eid uuid; opts int; bad int; fresh int; pics int;
-  topics int; spread text; lvl text; ans text; key text; lines int := 0;
+  topics int; spread text; lvl text; ans text; key text; lines int := 0; npas int; breaks int;
 begin
   if kid is null then raise exception 'no student found'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', kid, 'role', 'authenticated')::text, true);
@@ -46,6 +46,15 @@ begin
       raise notice '% · % — asked % in % min, set % (%), level %; 5 options: %/%, new to him: %/%, with a picture: %, not ready: %; topics % of % (%); difficulty %',
         fam.family, part->>'part', part->>'questions', p->>'minutes', n, case when (p->>'short')::boolean then 'SHORT' else 'full' end,
         p->>'level', opts, n, fresh, n, pics, bad, topics, json_array_length(part->'chapters'), spread, lvl;
+
+      -- reading parts: how many passages, and is every passage's questions together (a passage never comes back later)
+      with s as (select k, (regexp_match(i->>'prompt', '^(.*)\n\nQuestion:'))[1] as pas
+                   from json_array_elements(p->'items') with ordinality as t(i, k)),
+           g as (select pas, lag(pas) over (order by k) as prev from s where pas is not null)
+      select count(distinct pas), count(*) filter (where prev is distinct from pas) into npas, breaks from g;
+      if npas > 0 then
+        raise notice '      reading: % passages, %', npas, case when breaks = npas then 'each passage''s questions together' else 'PASSAGES MIXED (' || breaks || ' switches)' end;
+      end if;
 
       -- he answers: the first half right (tapping the right option, as on his screen), then two wrong, the rest blank
       k := 0;
