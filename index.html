@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.34">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.36">
 </head>
 <body>
 
@@ -271,6 +271,8 @@
 
   <div class="card planCard" id="pPlan"><div class="sub">Working out today's plan…</div></div>
 
+  <div class="card" id="pPapersDone" style="display:none"></div>
+
   <div class="card">
     <div class="k">The road to his exams</div>
     <div id="pFlight"><div class="sub">Loading…</div></div>
@@ -361,8 +363,11 @@
     <div class="err" id="roundMsg"></div>
     <div id="roundList" style="margin-top:10px"></div>
     <div id="roundCompare" style="margin-top:10px"></div>
-    <details style="margin-top:14px">
-      <summary class="sub" style="cursor:pointer">Need to erase for good?</summary>
+  </div>
+</details>
+
+<details class="card fold" id="eraseFold">
+  <summary class="foldHead">Delete for good <span class="foldSum">his history · questions</span></summary>
       <div style="margin-top:8px;display:grid;gap:12px">
         <div>
           <div class="sub">Delete his answers, scores and sessions permanently. The questions stay. This cannot be undone.</div>
@@ -379,8 +384,7 @@
           <div class="sub">Delete questions for one exam.</div>
           <div class="bar" style="margin-top:8px;gap:8px;flex-wrap:wrap">
             <select id="wipeExam" class="sel">
-              <option value="">every exam</option><option value="aas">AAS</option><option value="amc">AMC</option>
-              <option value="edutest">Edutest</option><option value="icas">ICAS</option><option value="olympiad">Olympiad</option>
+              <option value="">every exam</option>
             </select>
             <select id="wipeOrigin" class="sel">
               <option value="auto">written by Ananya</option><option value="upload">from your files</option><option value="">both</option>
@@ -394,8 +398,6 @@
         </div>
         <div class="err" id="resetMsg"></div>
       </div>
-    </details>
-  </div>
 </details>
 
 <details class="card fold" id="scanFold">
@@ -418,15 +420,17 @@
     <div class="foldHead">Add a paper</div>
     <button class="ghost small" data-action="closeUpload">Close</button>
   </div>
-  <div class="sub" style="margin:4px 0 12px">Put the paper <b>and</b> its answer key in this one upload, so every answer
-    is checked against the key. It is read on the server — you can close the app once it says "reading".</div>
+  <div class="sub" style="margin:4px 0 12px">Add the paper and, if you have it, its answer key — every answer is then
+    checked against the key. It is read on the server: you can close the app once it says "reading".</div>
   <label class="k">Exam</label>
   <select id="upBank" onchange="toggleOtherSubject()" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px"></select>
   <select id="upOtherSubject" class="hidden" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px">
     <option value="maths">Maths</option><option value="reasoning">Reasoning (words, codes, patterns)</option><option value="reading">Reading</option><option value="writing">Writing</option></select>
-  <label class="k">1. The question paper <span class="sub">(PDF, photo, web page or text — several photos of one paper together are read as its pages; several other files become separate papers)</span></label>
+  <label class="k">1. The question paper</label>
+  <div class="hint" style="margin:2px 0 6px">PDF, photos, a saved web page or text. Several photos together are one paper's pages.</div>
   <input type="file" id="upQ" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm,.txt" style="margin-bottom:12px">
-  <label class="k">2. Its answer key <span class="sub">(if you have one — matched to the questions by number)</span></label>
+  <label class="k">2. Its answer key <span style="text-transform:none;font-weight:400">(optional)</span></label>
+  <div class="hint" style="margin:2px 0 6px">Matched to the questions by number.</div>
   <input type="file" id="upA" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm,.txt" style="margin-bottom:12px">
   <label class="check" style="margin-bottom:12px"><input type="checkbox" id="upOfficial">
     <span>This is an official paper from the exam board (not a tutor's or a practice book's)</span></label>
@@ -462,9 +466,11 @@
   <div class="card">
     <div class="k">Help</div>
     <div class="big" style="font-size:20px">Talking to Ananya</div>
-    <div class="sub" style="margin-top:6px">To answer out loud: tap the <b>microphone</b> beside the message box, say your answer, then say
-      “submit”. To think out loud while you work, tap the microphone in the
-      <b>Talk to Ananya</b> strip. Tap the <b>paperclip</b> to send a photo of your working.</div>
+    <div class="sub" style="margin-top:6px">Answer in the way that is quickest for you:</div>
+    <div class="keyrow"><b>Talk</b><span>tap the <b>microphone</b>, say your answer, then say “submit”</span></div>
+    <div class="keyrow"><b>Type</b><span>tap the <b>keyboard</b> to type, or <b>123</b> for numbers and maths signs</span></div>
+    <div class="keyrow"><b>Write</b><span>tap the <b>pen</b> to write with your finger</span></div>
+    <div class="keyrow"><b>Photo</b><span>tap the <b>paperclip</b> to send a photo of your working or a paper</span></div>
   </div>
 
   <div class="card">
@@ -576,6 +582,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.34"></script>
+<script type="module" src="./assets/app.js?v=3.126.36"></script>
 </body>
 </html>
