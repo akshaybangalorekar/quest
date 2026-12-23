@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.40";
+import * as data from "./data.js?v=3.126.41";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.40";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.41";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4820,14 +4820,20 @@ async function resetProgress() {
 }
 
 async function parentWeekly() {
-  openParentChat();
-  pBubble("me", "Give me this week's summary.");
+  // 23 Dec: the chat was opened without waiting, so its history arrived two seconds later and wiped the question
+  // and the "…" off the screen. Now the history loads first, the question is kept, and the reply (which the server
+  // keeps in the parent's thread itself) is not saved a second time.
+  await openParentChat();
+  const ask = "Give me this week's summary.";
+  pBubble("me", ask);
+  keepChat("atharv", ask, "parent");
+  S.pHist = [...(S.pHist ?? []), { role: "atharv", content: ask }].slice(-12);
   pBubble("think", "…");
   const { data, error } = await sb.functions.invoke("coach-chat", { body: { mode: "parent-weekly" } });
   document.querySelector("#pchatWrap .msg.think")?.remove();
   const said = data?.reply ?? data?.say ?? "";
-  if (said) keepChat("coach", said, "parent");
-  pBubble("coach", error || data?.error ? "The coach is unavailable right now." : data.reply);
+  if (said) S.pHist = [...S.pHist, { role: "coach", content: said }].slice(-12);
+  pBubble("coach", error || data?.error || !said ? await whyNoCoach(error, data) : said);
 }
 
 /* ------------------------------------------------------------- landing -- */
