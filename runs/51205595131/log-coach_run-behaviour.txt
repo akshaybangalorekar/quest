@@ -1,0 +1,56 @@
+child 0/682 · 13s
+child: server slow (9244 ms, 502) — pausing 60 s
+child: server slow (14493 ms, 502) — pausing 60 s
+child: server slow (20829 ms, 200) — pausing 60 s
+child 50/682 · 1277s
+child 100/682 · 2031s
+child 150/682 · 2862s
+child: server slow (37239 ms, 200) — pausing 60 s
+child 200/682 · 3814s
+child: server slow (20478 ms, 200) — pausing 60 s
+child: server slow (11854 ms, 502) — pausing 60 s
+child: server slow (13818 ms, 502) — pausing 60 s
+child: server slow (13987 ms, 502) — pausing 60 s
+child: server slow (13988 ms, 502) — pausing 60 s
+child: server slow (14563 ms, 502) — pausing 60 s
+child: 6 failures in a row (502: {"error":"model call failed","detail":"{\"error\":\"free limit reached\",\"detail\":\"gemini-test 429: [{\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to:) — stopping; the rest waits for the next run
+# Coach — child: 60/682 passed · 112 failed · 55 not graded · 455 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| right-other-form | 77 | 42 | 2 |
+| plan | 54 | 31 | 0 |
+| plan-wrong-question | 12 | 8 | 0 |
+| plan-back | 9 | 6 | 0 |
+| guard | 50 | 15 | 0 |
+| spoken-right | 84 | 10 | 57 |
+| spoken-homophone | 13 | 0 | 13 |
+| spoken-forms | 36 | 0 | 36 |
+| spoken-teen-ty | 21 | 0 | 21 |
+| spoken-selfcorrect | 36 | 0 | 36 |
+| spoken-cutoff | 16 | 0 | 16 |
+| spoken-noise | 30 | 0 | 30 |
+| spoken-bits | 9 | 0 | 9 |
+| spoken-wait | 16 | 0 | 16 |
+| spoken-misheard | 30 | 0 | 30 |
+| spoken-option | 24 | 0 | 24 |
+| spoken-garbled | 12 | 0 | 12 |
+| spoken-ramble | 9 | 0 | 9 |
+| spoken-slip | 9 | 0 | 9 |
+| spoken-repeat | 12 | 0 | 12 |
+| rough-work | 32 | 0 | 32 |
+| fast-wrong | 19 | 0 | 19 |
+| calc-slip | 20 | 0 | 20 |
+| rushing | 20 | 0 | 20 |
+| resume | 8 | 0 | 8 |
+| rule30 | 12 | 0 | 12 |
+| rule0 | 12 | 0 | 12 |
+
+## Failures
+- **c0839 right-other-form** — “the answer is 300” → “Not quite.”
+  - must not contain /not quite/
+- **c0842 right-other-form** — “nine” → “Not quite. Check your working — what do you get when you subtract $2x$ from both sides first?”
+  - must not contain /not quite/; judge: Failed: gave a hint instead of a harder question
+- **c0846 right-other-form** — “twenty-three” → “Right. You added 4 each time. Try this: What is the next one after 23?”
+  - judge: Failed: next question not clearly harder
+- **c0847 right-other-form** — “23.0” → “Right. You spotted the pattern of adding 4 each time. Now for our daily warm-up: what is 29 × 2?”

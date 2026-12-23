@@ -12,7 +12,7 @@
     "id": "s02",
     "name": "greet the same day after 70 minutes, warm-up done",
     "status": 200,
-    "reply": "Good morning, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
+    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
     "start": null,
     "fails": [],
     "say": ""
@@ -22,9 +22,7 @@
     "name": "he types first the next day",
     "status": 200,
     "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
-    "start": {
-      "action": "warmup"
-    },
+    "start": null,
     "fails": [],
     "judgeOn": [
       "starts with the greeting, what we did yesterday and that the warm-up comes first",
@@ -42,7 +40,7 @@
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF. Then we will check it right away!",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF so I can check it.",
     "start": null,
     "fails": [],
     "judgeOn": [
@@ -61,7 +59,7 @@
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with the 29 times tables.\n\nWhat is 29 times 2?",
+    "reply": "Brilliant. Let's start with your 29 times table.\n\nWhat is 29 × 2?",
     "start": {
       "action": "warmup"
     },
@@ -72,9 +70,12 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Good. First, today's warm-up: 29 times table, formulas, and conversions — about 15 minutes.\n\nReady for the 29 times table?",
+    "reply": "Good. First practice question from your AAS paper:",
     "start": {
-      "action": "warmup"
+      "action": "quest",
+      "chapter": 198,
+      "title": "Data",
+      "exam": "aas"
     },
     "fails": [],
     "judgeOn": [
