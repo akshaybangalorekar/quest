@@ -1263,3 +1263,4 @@ body.watching .msg.me::before { content: "Atharv"; }
 .needsYou { border-color: #EEDCB8; background: #FFFBF2; }
 .needRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
 .needsYou .k + .needRow { border-top: 0; }
+.wuToday { background: #EDF2E7; border: 1px solid #D5E0CA; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }

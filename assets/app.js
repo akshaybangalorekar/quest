@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.39";
+import * as data from "./data.js?v=3.126.40";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.39";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.40";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1045,18 +1045,36 @@ async function reportSend(reason) {
 
 /* TODAY'S PLAN — what to do today and why, worked out from the time left and how he is doing (today_plan()).
    His Home and the parent's Today screen draw the same plan from the same read; Ananya reads it too. */
+/* what today's warm-up covered (23 Dec: "didn't she cover measurements, formulas and tables? the plan shows only
+   tables") — tables answered, and the formulas and conversions practised today, from the warm-up's own record */
+function warmupToday(ps) {
+  if (!ps) return null;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+  const isToday = (d) => d && new Date(d).toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" }) === today;
+  const fm = (ps.formulas ?? []).filter((f) => isToday(f.last));
+  const conv = fm.filter((f) => /conversion/i.test(f.topic ?? "")), form = fm.filter((f) => !/conversion/i.test(f.topic ?? ""));
+  const t = ps.today ?? {};
+  if (!t.tables && !fm.length) return null;
+  const parts = [];
+  if (t.tables) parts.push(`${t.tables} table${t.tables === 1 ? "" : "s"} (${t.right ?? 0} right)`);
+  if (form.length) parts.push(`${form.length} formula${form.length === 1 ? "" : "s"} (${form.map((f) => f.name.replace(/^Area of an? /i, "")).slice(0, 3).join(", ")}${form.length > 3 ? "…" : ""})`);
+  if (conv.length) parts.push(`${conv.length} conversion${conv.length === 1 ? "" : "s"}`);
+  return { text: parts.join(" · "), formulas: form.length, conversions: conv.length, tables: t.tables ?? 0 };
+}
 async function paintPlan(el, parent) {
   if (!el) return;
-  const { data: p, error } = await sb.rpc("today_plan");
+  const [{ data: p, error }, ps] = await Promise.all([sb.rpc("today_plan"),
+    Promise.resolve(sb.rpc("practice_status")).then((r) => r.data, () => null)]);
   if (error || !p) { el.innerHTML = `<div class="sub">Today's plan could not be worked out just now.</div>`; return; }
-  S.todayPlan = p;
+  S.todayPlan = p; S.warmupToday = warmupToday(ps);
   el.innerHTML = planHtml(p, parent || S.preview);
 }
 function planHtml(p, readOnly) {
   const items = p.items ?? [];
   const row = (it) => {
     const done = !!it.finished;
-    const prog = it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target} done` : done ? " · done" : "";
+    const wu = it.kind === "warmup" && S.warmupToday ? S.warmupToday.text : "";
+    const prog = wu ? ` · ${done ? "done" : "so far"}: ${wu}` : it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target} done` : done ? " · done" : "";
     const go = (cls, label) => `<button class="${cls} small" data-action="${esc(it.action)}"
            ${it.a0 !== undefined ? `data-a0="${esc(String(it.a0))}"` : ""} ${it.a1 !== undefined ? `data-a1="${esc(String(it.a1))}"` : ""}>${label}</button>`;
     // a finished warm-up or topic can be done again; everything else is simply done
@@ -1582,9 +1600,10 @@ function practiceHtml(ps) {
   const L = { strong: "Strong", scope: "Scope for improvement", practice: "Needs more practice" };
   const tbl = ps.tables ?? [], fm = ps.formulas ?? [];
   const n = (list, l) => list.filter((x) => x.label === l).length;
-  return `<div class="foldHead">Tables to 30 <span class="sub">· ${n(tbl, "strong")} of ${tbl.length} strong</span></div>
+  const wu = warmupToday(ps);
+  return `${wu ? `<div class="wuToday"><b>Today's warm-up:</b> ${esc(wu.text)}</div>` : ""}<div class="foldHead">Tables to 30 <span class="sub">· ${n(tbl, "strong")} of ${tbl.length} strong</span></div>
     <div class="tblGrid">${tbl.map((t) => `<span class="tblChip t-${esc(t.label)}" title="${t.table}×: ${esc(L[t.label])}${t.tried ? ` · ${t.right} of last ${t.tried}${t.seconds ? ` · ${t.seconds}s` : ""}` : " · not tried yet"}">${t.table}</span>`).join("")}</div>
-    <div class="foldHead" style="margin-top:12px">Formulas <span class="sub">· ${n(fm, "strong")} of ${fm.length} strong</span></div>
+    <div class="foldHead" style="margin-top:12px">Formulas and conversions <span class="sub">· ${n(fm, "strong")} of ${fm.length} strong${fm.filter((f) => f.tried).length ? ` · ${fm.filter((f) => f.tried).length} practised so far (strong after 8 of the last 10 right)` : ""}</span></div>
     <div class="sub">${fm.filter((f) => f.label !== "strong").slice(0, 6).map((f) => esc(f.name)).join(" · ") || "All strong."}${fm.filter((f) => f.label !== "strong").length > 6 ? " …" : ""}</div>
     ${habitsHtml(ps.habits)}
     <div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of last 10 right, and quick</span>
@@ -3923,8 +3942,9 @@ async function goParent(opts) {
   const a = c.attempts ?? {}, se = c.sessions ?? {}, st = c.student ?? {};
   void a; void se; void st;
   // the same figures his Home and Progress show, from the same read
-  loadBoard().then((b) => {
-    $("pSummary").textContent = `${b.today?.answered ?? 0} answered today · ${b.week?.answered ?? 0} in the last 7 days` +
+  loadBoard().then(async (b) => {
+    const wu = warmupToday(await Promise.resolve(sb.rpc("practice_status")).then((r) => r.data, () => null));
+    $("pSummary").textContent = `${b.today?.answered ?? 0} questions answered today${wu ? ` (and the warm-up: ${wu.text})` : ""} · ${b.week?.answered ?? 0} in the last 7 days` +
       `${b.week?.right_pct === null || b.week?.right_pct === undefined ? "" : ` · ${b.week.right_pct}% right`} · ` +
       `${b.streak ?? 0} day${(b.streak ?? 0) === 1 ? "" : "s"} in a row`;
   });
