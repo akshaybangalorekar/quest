@@ -438,7 +438,7 @@ Reply with JSON only:
       if (top && wrongNs.length) {
         const { data: pcRow } = await admin.from("paper_checks").select("at").eq("id", top.id).maybeSingle();
         const { data: said } = await admin.from("chat_messages").select("body, created_at").eq("student_id", user.id).eq("role", "coach")
-          .gte("created_at", pcRow?.at ?? new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(200);
+          .or("thread.is.null,thread.eq.child").gte("created_at", pcRow?.at ?? new Date(Date.now() - 14 * 864e5).toISOString()).order("created_at").limit(200);
         const raised: string[] = [], practised: string[] = [];
         const blankAll = ((top.blank ?? []) as string[]).map(String);
         for (const m of (said ?? []) as any[]) {
@@ -555,7 +555,7 @@ Reply with JSON only:
         const melToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
         const since = new Date(Date.now() - 20 * 3600e3).toISOString();
         const { data: todayCoach } = await admin.from("chat_messages").select("body, created_at").eq("student_id", user.id)
-          .eq("role", "coach").gte("created_at", since).order("created_at", { ascending: false }).limit(150);
+          .eq("role", "coach").or("thread.is.null,thread.eq.child").gte("created_at", since).order("created_at", { ascending: false }).limit(150);
         const doneMsg = ((todayCoach ?? []) as any[]).find((m) =>
           new Date(m.created_at).toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" }) === melToday && WARMUP_DONE.test(String(m.body)));
         if (doneMsg) {
@@ -818,7 +818,7 @@ Reply with JSON only:
     const body = {
       model: MODEL,
       temperature: 0.5,
-      max_tokens: 1000,
+      max_tokens: 1500,   // room to finish: replies were cut off mid-sentence at 1000
       messages: [
         { role: "system", content: toParent
             ? `${PERSONA_PARENT}\n\n${MANUAL}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${parentFacts}`
@@ -935,8 +935,10 @@ Reply with JSON only:
         if (nbErr) console.error("notebook write failed:", nbErr.message);
       }
       if (mode !== "reply" && mode !== "decide" && j.say) {
-        await write("chat_messages").insert({
-          student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
+        // a parent's conversation is kept by the app in the parent thread — never in his (23 Dec)
+        if (!isParentTurn) await write("chat_messages").insert({
+          student_id: user.id, role: "coach", body: String(j.say), thread: (mode === "weekly" || mode === "parent-weekly") ? "parent" : "child",
+          meta: { mode, track },
         });
         return json({ reply: cleanSay(String(j.say)) });
       }
@@ -1005,16 +1007,21 @@ Reply with JSON only:
           minutes: Number.isFinite(j.minutes) ? j.minutes : 30,
         };
         const say = String(j.say ?? "").trim() || "Let's get going.";
-        await write("chat_messages").insert({
-          student_id: user.id, role: "coach", body: say,
+        // 23 Dec: dozens of bare "Let's get going." lines filled his chat history — an empty answer is not kept
+        if (String(j.say ?? "").trim()) await write("chat_messages").insert({
+          student_id: user.id, role: "coach", body: say, thread: "child",
           meta: { mode, track, plan },
         });
         return json({ reply: cleanSay(say), plan });
       }
     }
 
-    await write("chat_messages").insert({
-      student_id: user.id, role: "coach", body: reply,
+    // a reply to a parent was saved twice — once here into HIS thread, once by the app into the parent's — so she read
+    // her own notes to Mum as part of his conversation ("where we are", the review, the opening) (23 Dec). The app keeps
+    // a parent's conversation; a weekly report goes to the parent's thread; only his conversation goes to his.
+    const parentFacing = isParentTurn || mode === "weekly" || mode === "parent-weekly";
+    if (!isParentTurn) await write("chat_messages").insert({
+      student_id: user.id, role: "coach", body: reply, thread: parentFacing ? "parent" : "child",
       meta: { mode, track, chapter: chapter ?? c.chapter ?? null },
     });
 

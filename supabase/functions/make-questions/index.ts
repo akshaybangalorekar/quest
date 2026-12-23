@@ -72,6 +72,12 @@ ${scope ? `It must stay inside this exam's scope: ${scope}. Nothing outside that
 
 ${SUBJECT_RULES[subject] ?? ""}
 
+${/matri/i.test(focus) ? `"MATRICES" HERE MEANS NUMBER MATRICES, as in Edutest and AAS reasoning papers — never matrix algebra
+(no adding or multiplying matrices). Each question is a 3 × 3 grid of whole numbers that go together by a rule across
+the rows and/or down the columns (add or subtract the same amount, double, a mix), with one square "?" to find and
+sometimes one square "*" hiding a number. Every one has a "fig": "a 3 × 3 grid, rows: 6, *, 12 / 9, 12, 15 / ?, 15, 18"
+(the exact numbers, row by row). Five options. The rule must give one answer only — check every row and column.
+` : ""}
 Difficulty ${difficulty} of 3 (1 = straightforward, 2 = two steps, 3 = needs a real insight).
 He is a capable, medium-high student: pitch at upper-primary scholarship standard (Year 6 working towards Year 7–8),
 never at beginner level. Avoid one-step questions that are only a single multiplication or addition.
