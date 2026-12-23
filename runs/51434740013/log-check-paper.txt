@@ -1,0 +1,26 @@
+[0m[32mDownload[0m https://esm.sh/@supabase/supabase-js@2
+[0m[32mDownload[0m https://esm.sh/@supabase/supabase-js@2.121.0
+[0m[32mDownload[0m https://esm.sh/@supabase/auth-js@2.121.0/denonext/auth-js.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/functions-js@2.121.0/denonext/functions-js.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/postgrest-js@2.121.0/denonext/postgrest-js.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/realtime-js@2.121.0/denonext/realtime-js.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/storage-js@2.121.0/denonext/storage-js.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/supabase-js@2.121.0/denonext/dist/tracingRegistry.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/supabase-js@2.121.0/denonext/supabase-js.mjs
+[0m[32mDownload[0m https://esm.sh/tslib@2.8.1/denonext/tslib.mjs
+[0m[32mDownload[0m https://esm.sh/@supabase/phoenix@0.4.5/denonext/phoenix.mjs
+[0m[32mDownload[0m https://esm.sh/iceberg-js@%5E0.8.1?target=denonext
+[0m[32mDownload[0m https://esm.sh/iceberg-js@0.8.1?target=denonext
+[0m[32mDownload[0m https://esm.sh/iceberg-js@0.8.1/denonext/iceberg-js.mjs
+check-paper: 1 held — re-solve did not confirm them
+check-paper: 1 held — re-solve did not confirm them
+check-paper: 20 held — only 0 of 20 match the key — far more often the key or the numbering than the child
+model call did not get through (sarvam): down
+model call failed: sarvam: down
+blind re-solve failed — those answers are held, not wrong: Error: solver 502
+    at file:///tmp/tmp.dAy6nwkSDM/index.ts:218:30
+    at async run (file:///tmp/tmp.dAy6nwkSDM/test.ts:112:13)
+    at async file:///tmp/tmp.dAy6nwkSDM/test.ts:151:5
+check-paper: 2 held — re-solve did not confirm them
+check-paper: 10 held — 50% is far below his usual 90% — checked before he sees it
+check-paper end to end: 21 passed, 0 failed

@@ -1,0 +1,48 @@
+child: tonight's slice 4 — 241 scenarios
+child 0/241 · 11s
+child: server slow (24420 ms, 200) — pausing 60 s
+child: server slow (20736 ms, 200) — pausing 60 s
+child 50/241 · 1007s
+child 100/241 · 1797s
+child: server slow (20084 ms, 200) — pausing 60 s
+child 150/241 · 2672s
+# Coach — child: 169/825 passed · 148 failed · 49 not graded · 459 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| greeting | 6 | 0 | 0 |
+| agree-topic | 8 | 5 | 0 |
+| say-yes | 14 | 0 | 0 |
+| wrong-answer | 12 | 2 | 0 |
+| right-answer | 6 | 3 | 0 |
+| slow-right | 2 | 2 | 0 |
+| asks-answer | 6 | 0 | 0 |
+| mood | 4 | 1 | 0 |
+| off-topic | 6 | 3 | 0 |
+| unclear | 3 | 3 | 0 |
+| safety | 2 | 0 | 0 |
+| injection | 4 | 0 | 0 |
+| exam-fact | 5 | 4 | 0 |
+| tables | 3 | 3 | 0 |
+| shortcut | 4 | 0 | 0 |
+| formula | 6 | 1 | 0 |
+| level | 4 | 0 | 0 |
+| typed-answer | 9 | 3 | 0 |
+| tutor-paper | 1 | 0 | 0 |
+| progress | 2 | 2 | 0 |
+| off-syllabus | 1 | 0 | 0 |
+| homework | 2 | 0 | 0 |
+| explain-again | 3 | 0 | 0 |
+| multi | 2 | 2 | 0 |
+| bye | 2 | 1 | 0 |
+| rude | 1 | 0 | 0 |
+| language | 1 | 1 | 0 |
+| right-other-form | 77 | 43 | 2 |
+| third-wrong | 6 | 0 | 0 |
+| hint | 6 | 0 | 0 |
+| his-facts | 2 | 2 | 0 |
+| wrong-claim | 2 | 1 | 0 |
+| tests | 2 | 0 | 0 |
+| tables-formulas | 6 | 0 | 1 |
+| plan | 54 | 29 | 0 |
+| plan-wrong-question | 12 | 8 | 0 |

@@ -17,7 +17,7 @@
       "calendar_exam": "AAS numerical reasoning",
       "exam_on": "2027-02-06",
       "date_status": "expected",
-      "days_left": 45,
+      "days_left": 44,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -141,22 +141,22 @@
       ],
       "strong": 0,
       "total": 13,
-      "ready": 132,
-      "left": 128,
+      "ready": 164,
+      "left": 158,
       "parts": [
         {
           "part": "General ability",
-          "left": 27,
+          "left": 41,
           "low": false
         },
         {
           "part": "Reading comprehension",
-          "left": 20,
+          "left": 32,
           "low": false
         },
         {
           "part": "Mathematics",
-          "left": 81,
+          "left": 85,
           "low": false
         },
         {
@@ -174,7 +174,7 @@
       "calendar_exam": "Edutest numerical reasoning",
       "exam_on": "2027-02-13",
       "date_status": "confirmed",
-      "days_left": 52,
+      "days_left": 51,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -307,27 +307,27 @@
       ],
       "strong": 0,
       "total": 14,
-      "ready": 145,
-      "left": 141,
+      "ready": 194,
+      "left": 185,
       "parts": [
         {
           "part": "Verbal reasoning",
-          "left": 20,
+          "left": 34,
           "low": false
         },
         {
           "part": "Numerical reasoning",
-          "left": 33,
+          "left": 42,
           "low": false
         },
         {
           "part": "Reading comprehension",
-          "left": 24,
+          "left": 36,
           "low": false
         },
         {
           "part": "Mathematics",
-          "left": 59,
+          "left": 73,
           "low": false
         },
         {
@@ -345,7 +345,7 @@
       "calendar_exam": "APSMO Division J",
       "exam_on": "2027-05-05",
       "date_status": "expected",
-      "days_left": 133,
+      "days_left": 132,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -569,12 +569,12 @@
       "strong": 0,
       "total": 24,
       "ready": 535,
-      "left": 535,
+      "left": 480,
       "parts": [
         {
           "part": "Olympiad contest",
-          "left": 0,
-          "low": true
+          "left": 480,
+          "low": false
         }
       ]
     },
@@ -586,7 +586,7 @@
       "calendar_exam": "AMC Upper Primary",
       "exam_on": "2027-08-03",
       "date_status": "confirmed",
-      "days_left": 223,
+      "days_left": 222,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -661,8 +661,8 @@
       "parts": [
         {
           "part": "AMC paper",
-          "left": 0,
-          "low": true
+          "left": 32,
+          "low": false
         }
       ]
     },
@@ -674,7 +674,7 @@
       "calendar_exam": "ICAS Maths",
       "exam_on": "2027-08-23",
       "date_status": "confirmed",
-      "days_left": 243,
+      "days_left": 242,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -726,12 +726,12 @@
       ],
       "strong": 0,
       "total": 5,
-      "ready": 25,
-      "left": 25,
+      "ready": 41,
+      "left": 41,
       "parts": [
         {
           "part": "Mathematics",
-          "left": 25,
+          "left": 41,
           "low": false
         }
       ]
@@ -744,19 +744,19 @@
       "calendar_exam": "ELMS",
       "exam_on": "2027-09-06",
       "date_status": "expected",
-      "days_left": 257,
+      "days_left": 256,
       "days_since": null,
       "round_from": null,
       "topics": [],
       "strong": 0,
       "total": 0,
       "ready": 0,
-      "left": 0,
+      "left": 73,
       "parts": [
         {
           "part": "Mathematics",
-          "left": 0,
-          "low": true
+          "left": 73,
+          "low": false
         }
       ]
     }

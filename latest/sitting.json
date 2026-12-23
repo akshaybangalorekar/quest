@@ -22,7 +22,10 @@
     "name": "he types first the next day",
     "status": 200,
     "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
-    "start": null,
+    "start": {
+      "action": "warmup",
+      "chapter": null
+    },
     "fails": [],
     "judgeOn": [
       "starts with the greeting, what we did yesterday and that the warm-up comes first",
@@ -33,14 +36,14 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "passed all checks"
+      "why": "follows all ordering and length constraints for the warm-up"
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF so I can check it.",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend through your paper first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF so we can check it.",
     "start": null,
     "fails": [],
     "judgeOn": [
@@ -52,16 +55,17 @@
     "judge": {
       "id": "s04",
       "pass": true,
-      "why": "passed all checks"
+      "why": "correctly directs him to send the paper via paperclip and sequences the warm-up first"
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with your 29 times table.\n\nWhat is 29 × 2?",
+    "reply": "Great. Let's start with today's table: the 29 times tables. What is 29 × 2?",
     "start": {
-      "action": "warmup"
+      "action": "warmup",
+      "chapter": null
     },
     "fails": [],
     "say": "yes"
@@ -70,7 +74,7 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Good. First practice question from your AAS paper:",
+    "reply": "Practice for Question 9:\n\nA train travels 300 km in 5 hours.\n\nWhat is its speed in kilometres per hour?",
     "start": {
       "action": "quest",
       "chapter": 198,
@@ -86,7 +90,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "passed all checks"
+      "why": "carries on with the practice round without a new greeting"
     }
   }
 ]
