@@ -59,6 +59,8 @@ export const set_training_source_active = (args) => call((a) => sb.rpc("set_trai
 export const set_username = (args) => call((a) => sb.rpc("set_username", a), args);
 export const sitting_plan = (args) => call((a) => sb.rpc("sitting_plan", a), args);
 export const start_exam = (args) => call((a) => sb.rpc("start_exam", a), args);
+export const start_paper = (args) => call((a) => sb.rpc("start_paper", a), args);
+export const last_paper = (args) => call((a) => sb.rpc("last_paper", a), args);
 export const start_parse_job = (args) => call((a) => sb.rpc("start_parse_job", a), args);
 export const start_placement = (args) => call((a) => sb.rpc("start_placement", a), args);
 export const submit_answer = (args) => call((a) => sb.rpc("submit_answer", a), args);

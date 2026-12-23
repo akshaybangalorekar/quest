@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.30";
+import * as data from "./data.js?v=3.126.31";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.30";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.31";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1310,8 +1310,10 @@ async function startPart(fam, i) {
   const name = (S.board?.exams ?? []).find((e) => e.family === fam)?.name ?? fam;
   if (p.writing) return openWriting(p.chapters, p.minutes, fam);
   if (!(p.chapters ?? []).length) { alert(`No questions are ready for ${p.part} yet — ask Ananya, or a parent can press Write 20 more.`); return; }
-  const body = { p_kind: "mock", p_chapters: p.chapters, p_count: p.questions || 20, p_minutes: p.minutes || 30, p_pass: 60 };
-  await runExam(body, `${name} · ${p.part} · ${p.questions} questions, ${p.minutes} minutes${p.estimate ? " (our estimate)" : ""}`);
+  // 208: a paper shaped like this part of the real exam — spread over its topics, at his level, new questions first
+  S.lastPart = { fam, i: Number(i) };
+  const body = { p_family: fam, p_part: p.part, p_chapters: p.chapters, p_count: p.questions || 20, p_minutes: p.minutes || 30 };
+  await runExam(body, `${name} · ${p.part} · ${p.questions} questions, ${p.minutes} minutes${p.estimate ? " (our estimate)" : ""}`, "start_paper");
 }
 
 async function wholePaper(fam) {
@@ -6432,10 +6434,13 @@ async function startPlacement() {
   $("examList").innerHTML = items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
-      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
-      <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${esc(q.prompt)}${gateLabel(q)}</div>
+      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
+      ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
+        `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
+      <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off" value="${esc(q.given ?? "")}">
     </div>`).join("");
+  wireTestOptions();
   clearInterval(T.timer);
   const tick = () => {
     const m = Math.floor(T.left / 60), sec = T.left % 60;
@@ -6459,19 +6464,23 @@ function testName() {
   })[fam] ?? fam;
 }
 
-async function runExam(body, label) {
-  const { data, error } = await sb.rpc("start_exam", body);
+async function runExam(body, label, fn = "start_exam") {
+  const { data, error } = await sb.rpc(fn, body);
   if (error) { alert(error.message); return; }
+  if (!(data?.items ?? []).length) { alert("No questions are ready for this part yet."); return; }
   T.id = data.exam_id; T.left = (data.minutes || 20) * 60;
   show("exam");
   $("examKind").textContent = label || "Test";
   $("examName").textContent = testName();
-  $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"}`;
+  // a paper the bank cannot fill yet says so plainly, never pretends to be the full paper
+  $("examWhere").textContent = `${data.items.length} question${data.items.length === 1 ? "" : "s"}` +
+    (data.short ? ` — the real part has ${data.asked}; only ${data.items.length} new ones are ready, so it is shorter` : "") +
+    (data.level === 3 ? " · a step harder than last time" : "");
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
       <div class="q" style="font-size:17px;white-space:pre-wrap">${esc(q.prompt)}${gateLabel(q)}</div>
-      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
+      ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
       ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
         `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
@@ -6574,7 +6583,9 @@ async function submitTest() {
   show("results");
   paintNextPart();
   $("resScore").textContent = `${data.score} / ${data.total}`;
-  $("resPct").textContent = `${data.pct}% · ${data.passed ? "passed" : "not passed yet"}`;
+  $("resPct").textContent = `${data.pct}%` + (data.answered != null && data.answered < data.total ? ` · ${data.total - data.answered} not done` : "") +
+    (data.check_id ? "" : ` · ${data.passed ? "passed" : "not passed yet"}`);
+  paintPaperResult(data).catch((e) => console.warn("result card:", e));
   $("resItems").innerHTML = (data.items ?? []).map((it, n) => {
     const mark = it.ok === true ? `<span class="pill ok">right</span>` : it.ok === false
       ? `<span class="pill red">wrong</span>` : `<span class="pill grey">to mark</span>`;
@@ -6583,6 +6594,43 @@ async function submitTest() {
       <div class="sub">${esc(it.method ?? "")}</div></td></tr>`;
   }).join("");
   loadContext();
+}
+
+/* 208: a finished practice paper is a report card like his own papers — the colour table (and for a parent the right
+   answer and why), then the next step: harder after a strong paper, the same level, or practice first */
+const NEXT_STEP = {
+  harder: { line: "A strong paper. The next one is a step harder.", btn: "Next paper — a step harder →" },
+  same: { line: "Good work. First go through the ones that slipped with Ananya, then another paper at this level.", btn: "Another paper at this level →" },
+  practice: { line: "This part needs more practice first. Ananya takes you through the ones that slipped, then practice on those kinds — then another paper.", btn: "" },
+};
+async function paintPaperResult(r) {
+  const card = $("resCard"), next = $("resNext"), list = $("resItems")?.closest(".card");
+  if (!card || !next) return;
+  card.innerHTML = ""; next.innerHTML = "";
+  card.classList.toggle("hidden", !r.check_id); next.classList.toggle("hidden", !r.check_id);
+  if (!r.check_id) { if (list) list.classList.remove("hidden"); return; }
+  if (list) list.classList.add("hidden");
+  const { data } = await sb.rpc("paper_check_view");
+  const pc = (data ?? []).find((x) => String(x.id) === String(r.check_id));
+  card.innerHTML = pc ? paperCardHtml(pc, S.isParent && !S.preview) : "";
+  const step = NEXT_STEP[r.next] ?? NEXT_STEP.same;
+  next.innerHTML = `<div class="k">What comes next</div><div class="sub" style="margin:6px 0 10px">${esc(step.line)}</div><div class="bar">` +
+    `<button class="go" data-action="paperReview">Go through it with ${COACH} →</button>` +
+    (step.btn && S.lastPart ? `<button class="ghost" data-action="paperAgain">${esc(step.btn)}</button>` : "") + `</div>`;
+}
+/* he goes through the paper with Ananya: her facts already hold it as his newest paper (rule 28) */
+function paperReview() {
+  show("session");
+  const box = $("say");
+  if (!box) return;
+  box.value = "I just finished my practice paper — let's go through it.";
+  return sendMe();
+}
+function paperAgain() {
+  const l = S.lastPart;
+  if (!l) return;
+  S.paperQueue = null;
+  return startPart(l.fam, l.i);
 }
 
 /* ---------------------------------------------------------------- util -- */
@@ -6934,6 +6982,8 @@ registerActions({
   startPart: (el) => { S.paperQueue = null; return startPart(el.dataset.a0, el.dataset.a1); },
   wholePaper: (el) => wholePaper(el.dataset.a0),
   nextPart: () => nextPart(),
+  paperReview: () => paperReview(),
+  paperAgain: () => paperAgain(),
   handInWriting: (el) => handInWriting(el),
   writeAgain: () => openWriting(S.writing?.chapter ? [S.writing.chapter] : null, S.writing?.minutes, S.writing?.fam),
   editExamDate: (el) => editExamDate(el),
