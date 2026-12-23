@@ -635,16 +635,28 @@ Reply with JSON only:
         admin.from("problems").select("chapter", { count: "exact", head: true }).in("status", ready).not("diagram_svg", "is", null),
         admin.from("problems").select("chapter", { count: "exact", head: true }).in("status", ready).is("diagram_svg", null).not("diagram_box", "is", null),
       ]);
-      const { data: ex } = await admin.from("problems").select("chapter, idx, prompt").in("status", ready)
-        .not("diagram_svg", "is", null).order("chapter", { ascending: false }).limit(3);
+      // a varied set to show: one per topic, drawn figures and page pictures both
+      const [{ data: exD }, { data: exC }] = await Promise.all([
+        admin.from("problems").select("chapter, idx, prompt").in("status", ready).not("diagram_svg", "is", null)
+          .order("chapter", { ascending: false }).limit(300),
+        admin.from("problems").select("chapter, idx, prompt").in("status", ready).is("diagram_svg", null)
+          .not("diagram_box", "is", null).limit(20),
+      ]);
+      const seen = new Set<number>(), pick: any[] = [];
+      for (const q of [...((exC ?? []) as any[]).slice(0, 3).map((x) => ({ ...x, crop: true })), ...((exD ?? []) as any[])]) {
+        if (seen.has(q.chapter)) continue; seen.add(q.chapter); pick.push(q); if (pick.length >= 14) break;
+      }
+      const title = (n: number) => topicMap[n] ? `${topicMap[n].exam.toUpperCase()} ${topicMap[n].title}` : `topic ${n}`;
       figureText = `${drawn ?? 0} ready questions carry a drawn figure (an SVG, drawn to the house style and checked
        against the question by a second reader before it is kept) and ${cropped ?? 0} carry a picture cut from the page
        of an uploaded paper. A question that points at a drawing it does not have is held back, never given to him.
-       Examples with a drawn figure: ${((ex ?? []) as any[]).map((q) => `"${String(q.prompt).slice(0, 90)}" (chapter ${q.chapter} Q${q.idx})`).join("; ") || "none yet"}.
-       In THIS chat you cannot show a picture: a grid or table written as rows like | 6 | * | 12 | (each row on its own
-       line) is drawn as a grid; anything else with a shape is not. So when a parent asks to see your diagrams, never say
-       figures cannot be shown: give these counts and examples, and say every question with its picture is on his screen
-       and in Exams → Print (the printed paper shows each picture).`;
+       TO SHOW A QUESTION EXACTLY AS HE GETS IT — its words, grid, picture and options — put its token on a line of its
+       own: the app draws the whole question there, picture included. Use these tokens (one per topic, each has a
+       picture); you may also use [[q:CHAPTER:IDX]] for any other question you know by chapter and number:
+${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} — ${q.crop ? "picture from the paper" : "drawn figure"} — "${String(q.prompt).replace(/\s+/g, " ").slice(0, 80)}"`).join("\n") || "       none yet"}
+       When a parent asks to see questions with diagrams, SHOW them with tokens (three to six, of different kinds) —
+       never describe a picture in words instead, and never say pictures cannot be shown in this chat. A grid you write
+       yourself as rows like | 6 | * | 12 | (each row on its own line) is also drawn as a grid.`;
     } catch (e) { console.error("figure counts failed:", e); }
 
     const envelope = buildEnvelope(c, { parent: true, note });
@@ -655,6 +667,7 @@ Reply with JSON only:
       `Child: ${c.student ?? "Atharv"}. XP ${c.xp ?? 0}, streak ${c.streak ?? 0} days.`,
       `Attempts: ${c.attempts_total ?? 0} in total, ${c.attempts_7d ?? 0} in the last 7 days, accuracy ${c.accuracy_7d ?? 0}% over the last week.`,
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
+      figureText ? `PICTURES WITH QUESTIONS — counted live:\n${figureText}` : "",
       `WHAT HE FINDS HARD (named by him or a parent): ${JSON.stringify(hard).slice(0, 900)}`,
       `TODAY in Melbourne: ${melb(new Date().toISOString())}. Say dates as dates, never "yesterday" unless it was.`,
       `PAPER CHECK — papers he did that were sent in (rule 28; photo tokens show his page to a parent):\n${paperText}`,
@@ -681,7 +694,6 @@ Reply with JSON only:
         Object.entries((ambiguous as any[]).reduce((m: Record<string, number>, q: any) => { const k = String(q.exam ?? "?"); m[k] = (m[k] ?? 0) + 1; return m; }, {}))
           .map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}. Each line names the exam and the question's number
        in its paper (e.g. "Q50"), so you can answer about a specific question:\n${reviewLines || "none"}`,
-      figureText ? `PICTURES WITH QUESTIONS — counted live:\n${figureText}` : "",
       `WHERE THE QUESTIONS CAME FROM: ${JSON.stringify(sources)}`,
       `PASSAGES FROM THE MATERIAL she has read — quote the source when you use one. This is live, read at this
        moment; if it is empty then nothing has been read yet: ${JSON.stringify(c.material ?? [])}`,

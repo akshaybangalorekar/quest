@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.37";
+import * as data from "./data.js?v=3.126.38";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.37";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.38";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1064,7 +1064,7 @@ function planHtml(p, readOnly) {
       : go(it === items.find((x) => !x.finished) ? "go" : "ghost", "Start");
     return `<div class="planRow${done ? " isDone" : ""}"><span class="planTick">${done ? "✓" : ""}</span>
       <div style="flex:1;min-width:0"><b>${esc(it.title)}</b> <span class="sub">· about ${it.minutes} min${prog}</span>
-        ${readOnly && it.why ? `<div class="planWhy">Why: ${esc(it.why)}</div>` : ""}</div>${btn}</div>`;
+        ${readOnly && !S.preview && it.why ? `<div class="planWhy">Why: ${esc(it.why)}</div>` : ""}</div>${btn}</div>`;
   };
   const left = items.filter((x) => !x.finished).length;
   return `<div class="k">${readOnly ? "His plan for today" : "Today's plan"}</div>
@@ -1299,10 +1299,12 @@ async function showParts(el) {
   box.innerHTML = `<div class="sub">One moment…</div>`;
   const { data } = await sb.rpc("exam_parts", { p_family: fam });
   const parts = data ?? [];
+  const leftOf = Object.fromEntries(((S.board?.exams ?? []).find((x) => x.family === fam)?.parts ?? []).map((x) => [x.part, x.left]));
+  parts.forEach((p) => { if (p.left == null && leftOf[p.part] != null) p.left = leftOf[p.part]; });
   S.parts = S.parts ?? {}; S.parts[fam] = parts;
   if (!parts.length) { box.innerHTML = `<div class="sub">This exam's parts are not known yet.</div>`; return; }
   box.innerHTML = parts.map((p, i) => `<div class="partRow">
-      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""}${p.left == null ? "" : p.left ? ` · ${p.left} new` : " · all tried — some will repeat"}</div></div>
+      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""}${p.left ? ` · ${p.left} new` : ""}</div></div>
       <button class="ghost small" data-action="startPart" data-a0="${esc(fam)}" data-a1="${i}">Start</button></div>`).join("") +
     (parts.length > 1 ? `<button class="go wide" style="margin-top:10px" data-action="wholePaper" data-a0="${esc(fam)}">The whole paper, part by part →</button>` : "");
 }
@@ -3847,7 +3849,10 @@ async function loadParent() {
 async function paintPapersDone(el) {
   if (!el) return;
   const { data } = await sb.rpc("paper_check_view");
-  const list = [...(data ?? [])].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 5);
+  // the same paper checked again (sent twice) shows once: its newest check
+  const seenT = new Set();
+  const list = [...(data ?? [])].sort((a, b) => Number(b.id) - Number(a.id))
+    .filter((pc) => { const k = String(pc.title ?? pc.id); if (seenT.has(k)) return false; seenT.add(k); return true; }).slice(0, 5);
   if (!list.length) { el.style.display = "none"; return; }
   el.style.display = "";
   el.innerHTML = `<div class="k">His papers</div>` + list.map((pc) => {
@@ -4595,7 +4600,7 @@ async function loadChat(boxId, parentSide) {
       d.innerHTML = formatCoachHtml(m.body);
       if (m.created_at) { ensureDayLine(box, m.created_at); stampTime(d, m.created_at); }
       box.appendChild(d);
-      if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }   // [[paper:22]] showed as text in older messages
+      if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); showQuestionCards(d); }   // [[paper:22]] showed as text in older messages
     } else {
       bubble(role, m.body, undefined, m.created_at ?? null);
     }
@@ -4619,9 +4624,42 @@ function pBubble(role, text, at) {
   d.innerHTML = role === "coach" ? (formatCoachHtml(text) || esc(text)) : esc(text);
   if (role !== "think") { const when = at ?? Date.now(); ensureDayLine($("pchatWrap"), when); stampTime(d, when); }
   $("pchatWrap").appendChild(d);
-  if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); }
+  if (role === "coach") { showMistakePhotos(d); fillPaperCards(d); showQuestionCards(d); }
   stickBottom();
   return d;
+}
+
+/* [[q:215:7]] in a coach message = that question, drawn as he would get it: its words, its grid, its picture (a drawn
+   figure or the piece cut from the paper's page) and its options. 23 Dec: asked to "show the questions with the
+   diagrams like you would present it to my son", she could only describe them — the chat had no way to draw them. */
+function showQuestionCards(el) {
+  if (!el || !/\[\[q:\d+:\d+\]\]/.test(el.innerHTML)) return;
+  el.innerHTML = el.innerHTML.replace(/\[\[q:(\d+):(\d+)\]\]/g,
+    (_, c, i) => `<div class="qcard chatQ" data-ch="${c}" data-idx="${i}" style="border-width:1px;border-color:var(--line);margin:10px 0"><div class="sub">Loading the question…</div></div>`);
+  el.querySelectorAll(".chatQ").forEach(async (box) => {
+    try {
+      const { data, error } = await sb.from("problems").select("chapter, idx, prompt, options, diagram_svg, diagram_url, diagram_box, status")
+        .eq("chapter", Number(box.dataset.ch)).eq("idx", Number(box.dataset.idx)).maybeSingle();
+      if (error || !data) { box.innerHTML = `<div class="sub">(That question could not be found.)</div>`; return; }
+      const { passage, question } = splitPassage(data.prompt);
+      // options stored with their letters ("A 9", "B 12" …) keep one letter, not two
+      const raw = Array.isArray(data.options) ? data.options.map(String) : [];
+      const lettered = raw.length > 1 && raw.every((o, k) => new RegExp(`^\\s*\\(?${"ABCDE"[k]}(?:[).:]|\\s)`).test(o));
+      const opts = lettered ? raw.map((o) => o.replace(/^\s*\(?[A-E](?:[).:]\s*|\s+)/, "")) : raw;
+      box.innerHTML = (passage ? `<div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(passage)}</div>` : "") +
+        `<div class="q" style="font-size:16px;white-space:pre-wrap">${promptHtml(question)}</div>` +
+        (data.diagram_svg ? `<div class="diagram">${data.diagram_svg}</div>`
+          : data.diagram_url ? `<div class="diagram"><img src="${esc(data.diagram_url)}" alt="the picture for this question" loading="lazy"></div>`
+          : data.diagram_box ? `<div class="diagram" id="chatCrop-${data.chapter}-${data.idx}">Loading the picture…</div>` : "") +
+        (opts.length ? `<div class="optList" style="display:grid;gap:6px;margin-top:8px">${opts.map((o, k) =>
+          `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b>${"ABCDE"[k] ?? k + 1}</b>&nbsp; ${esc(o)}</div>`).join("")}</div>` : "") +
+        `<div class="sub" style="margin-top:6px">Question ${data.idx} · topic ${data.chapter}${data.status === "cleared" || data.status === "provisional" ? "" : " · not given to him (" + esc(data.status) + ")"}</div>`;
+      if (!data.diagram_svg && !data.diagram_url && data.diagram_box
+          && !(await pageCrop(data.chapter, data.idx, `chatCrop-${data.chapter}-${data.idx}`))) {
+        const c = document.getElementById(`chatCrop-${data.chapter}-${data.idx}`); if (c) c.textContent = "(The picture could not be opened.)";
+      }
+    } catch (_) { box.innerHTML = `<div class="sub">(That question could not be shown.)</div>`; }
+  });
 }
 
 /* [[photo:123]] in a coach message to a parent = his own page, from a mistake he keeps making. The database only
@@ -4888,7 +4926,9 @@ async function loadWhatsNew(family) {
   if (!card || !box) return;
 
   const { data } = await sb.rpc("tabs_view", { p_exam: family });
-  const all = (data ?? []).filter((t) => t.kind === "upload");   // his own papers; what she wrote is served by her
+  // his own papers; what she wrote is served by her. A paper with nothing to do and nothing done is not on his shelf
+  // (audit 23 Dec: "QA-Answer sheet paper · 0 to do · 0 done")
+  const all = (data ?? []).filter((t) => t.kind === "upload" && (Number(t.servable ?? 0) > 0 || Number(t.attempted ?? 0) > 0));
   if (!all.length) { card.style.display = "none"; return; }
   card.style.display = "";
   S.tabs = all;
