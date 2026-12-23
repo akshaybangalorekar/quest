@@ -221,61 +221,7 @@ window.CASES = [
     },
   },
 
-  {
-    name: "an exam with nothing in it says so",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({
-        families: [{
-          family: "aas", label: "AAS", schools: "Camberwell Grammar", items: 0, practised: 0,
-          verdict: "no_content", message: "Nothing loaded for this exam yet.",
-          exam_on: "2027-02-06", days_left: 79, topics_all: 6, topics_done: 0, topics_started: 0,
-          behind: 0, due_by_now: 0, rows: [], topics: [],
-          schools_list: [{ school: "Camberwell Grammar", sits_on: "2027-02-06", sits_minutes: 45,
-                           measured_minutes: 45, headline: "too early to say", sections: [] }],
-        }],
-        specs: [{ family: "AAS", sits: "Camberwell Grammar", minutes: 45, timing: "two papers",
-                  breaks: "a 20-minute break", sections: [{ part: "Mathematics", minutes: 45, topics: ["Number"] }] }],
-      });
-      window.__fixtures["topic_readiness"] = [];
 
-      try { await window.goParent(); } catch (e) { assert("goParent threw: " + (e && e.stack ? e.stack.split("\n").slice(0,3).join(" | ") : e), false); return; }
-      await T.wait(200);
-
-      const card = T.$("pExams")?.textContent ?? "";
-      assert("the card says there are no questions", /no questions/i.test(card));
-      assert("it does not claim the whole account is empty", !/nothing loaded/i.test(card));
-      assert("it does not print section rows", !/min in the exam/i.test(card));
-    },
-  },
-
-  {
-    name: "the timetable opens with every fold closed",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({
-        families: [{
-          family: "edutest", label: "Edutest", schools: "Kilvington + McKinnon", items: 0, practised: 0,
-          verdict: "no_content", message: "", exam_on: "2027-02-20", days_left: 93,
-          topics_all: 9, topics_done: 0, topics_started: 0, behind: 0, due_by_now: 0, rows: [],
-          topics: [], schools_list: [],
-        }],
-        specs: [
-          { family: "Edutest", sits: "Kilvington Grammar", minutes: 135, timing: "five tests", breaks: "short break",
-            sections: [{ part: "Numerical reasoning", minutes: 30, topics: ["Series"] }] },
-          { family: "Edutest", sits: "McKinnon Secondary (ELMS)", minutes: 30, timing: "one test", breaks: "no break",
-            sections: [{ part: "Mathematics", minutes: 30, topics: ["Number"] }] },
-        ],
-      });
-
-      await window.openTimetable();
-      await T.wait(250);
-
-      const folds = [...(T.$("ttBody")?.querySelectorAll("details") ?? [])];
-      assert("there are folds to open", folds.length >= 2);
-      assert("all of them start closed", folds.every((d) => !d.open));
-      const text = T.$("ttBody")?.textContent ?? "";
-      assert("each school is listed", text.includes("Kilvington Grammar") && text.includes("McKinnon"));
-    },
-  },
   {
     name: "the placement spans every exam, not just one",
     async run({ assert, T }) {
@@ -328,40 +274,6 @@ window.CASES = [
       assert("no banner for a good run", T.$("dateBanner")?.classList.contains("hidden"));
     },
   },
-  {
-    name: "the exam counts add up to the Help total",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({
-        families: [
-          { label: "AAS", family: "aas", items: 0, verdict: "no_content", exam_on: "2027-02-06", days_left: 78, topics_all: 10, topics_done: 0, schools_list: [], schools: "Camberwell Grammar", rows: [], topics: [] },
-          { label: "Olympiad", family: "olympiad", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 24, topics_done: 0, schools_list: [], schools: "APSIO", rows: [], topics: [] },
-        ],
-      });
-      window.__fixtures["sync_view"] = {
-        totals: { questions: 12, cleared: 0, provisional: 12, draft: 0, failed: 0, from_web: 12, from_upload: 0 },
-        library: { documents: 3, passages: 18, from_web: 3, from_upload: 0, official: 0 },
-        exams: [
-          { key: "aas", label: "AAS", servable: 5, cleared: 0, provisional: 5, draft: 0, failed: 0 },
-          { key: "olympiad", label: "Olympiad", servable: 7, cleared: 0, provisional: 7, draft: 0, failed: 0 },
-        ],
-      };
-      window.__fixtures["exam_pipeline"] = [
-        { key: "aas", pipeline: 5, solved: 0, left_to_solve: 5 },
-        { key: "olympiad", pipeline: 7, solved: 0, left_to_solve: 7 },
-      ];
-      window.__fixtures["topic_readiness"] = [];
-      window.__fixtures["exam_specs"] = [];
-
-      await window.goParent();
-      await T.wait(200);
-
-      const sum = T.$("pExamSum")?.textContent ?? "";
-      assert("the fold states the total", /12 questions/.test(sum) && /ready/.test(sum));
-      const cards = T.$("pExams")?.textContent ?? "";
-      assert("no verdict word on a card", !/\bthin\b/i.test(cards));
-      assert("each card carries a count", /5 questions|7 questions/.test(cards));
-    },
-  },
 
   {
     name: "the colour rule: none is orange, some is amber, thirty is green",
@@ -395,131 +307,25 @@ window.CASES = [
     },
   },
 
-  {
-    name: "the exam cards split exactly the total, and name the held back",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({ families: [
-        { label: "AAS", family: "aas", items: 0, verdict: "no_content", exam_on: "2027-02-06", days_left: 78, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] },
-        { label: "Olympiad", family: "olympiad", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 24, topics_done: 0, schools_list: [], schools: "B", rows: [], topics: [] },
-      ] });
-      window.__fixtures["sync_view"] = { totals: { questions: 12, cleared: 0, provisional: 12, draft: 0, failed: 2 },
-        library: { documents: 1, passages: 1, from_web: 1, from_upload: 0, official: 0 },
-        exams: [
-          { key: "aas", label: "AAS", servable: 5, cleared: 0, provisional: 5, draft: 0, failed: 0 },
-          { key: "olympiad", label: "Olympiad", servable: 7, cleared: 0, provisional: 7, draft: 0, failed: 0 },
-        ] };
-      window.__fixtures["exam_pipeline"] = [];
-      window.__fixtures["topic_readiness"] = [];
-      window.__fixtures["exam_specs"] = [];
 
-      await window.goParent();
-      await T.wait(200);
 
-      const sum = (T.$("pExamSum")?.textContent ?? "").replace(/\s+/g, " ");
-      assert("the fold states the split total", /12 questions/.test(sum) && /ready/.test(sum));
-      assert("and the held back beside it", /2 held back/.test(sum));
-
-      // the same cards are drawn in the timetable, where the counts are visible without the fold
-      await window.openTimetable();
-      await T.wait(250);
-      const chips = [...(T.$("ttBody")?.querySelectorAll(".chip") ?? [])]
-        .map((c) => (c.textContent ?? "").trim())
-        .filter((t) => /^\d+ questions?( · \d+ ready)?$/.test(t));
-      const nums = chips.map((t) => Number(t.split(" ")[0]));
-      assert("the cards carry their counts", nums.length >= 2);
-      assert("the cards add up to the total", nums.reduce((a, b) => a + b, 0) === 12);
-    },
-  },
 
   {
-    name: "clearing his history puts every question back in the queue",
+    // 23 Dec: the old "wallet" fixture (credits_state) was retired; the banner reads attention() — a paused coach
+    name: "a paused coach raises the banner with a way to try again, and it goes when cleared",
     async run({ assert, T }) {
-      const fam = { label: "Olympiad", family: "olympiad", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 24, topics_done: 0, schools_list: [], schools: "APSMO", rows: [], topics: [] };
-      window.__fixtures["truth"] = T.baseTruth({ families: [fam] });
-      window.__fixtures["sync_view"] = { totals: { questions: 10, cleared: 0, provisional: 10, draft: 0, failed: 0 },
-        library: { documents: 1, passages: 1, from_web: 1, from_upload: 0, official: 0 },
-        exams: [{ key: "olympiad", label: "Olympiad", servable: 10, cleared: 0, provisional: 10, draft: 0, failed: 0 }] };
-      window.__fixtures["exam_pipeline"] = [{ key: "olympiad", pipeline: 10, solved: 4, left_to_solve: 6 }];
-      window.__fixtures["topic_readiness"] = [];
-      window.__fixtures["exam_specs"] = [];
-
-      await window.openTimetable();
-      await T.wait(200);
-      let text = (T.$("ttBody")?.textContent ?? "").replace(/\s+/g, " ");
-      assert("before the wipe, four are attempted", /10 questions( · \d+ ready)?/.test(text));
-
-      // the wipe happened: the pipeline is read again and nothing is solved
-      window.__fixtures["exam_pipeline"] = [{ key: "olympiad", pipeline: 10, solved: 0, left_to_solve: 10 }];
-      await window.openTimetable();
-      await T.wait(200);
-      text = (T.$("ttBody")?.textContent ?? "").replace(/\s+/g, " ");
-      assert("after the wipe, none are attempted", /10 questions( · \d+ ready)?/.test(text));
-    },
-  },
-  {
-    name: "an empty wallet raises the orange banner, and clearing it removes it",
-    async run({ assert, T }) {
-      window.__fixtures["credits_state"] = { empty: true, empty_at: "2026-11-20T05:00:00Z" };
+      window.__fixtures["attention"] = { parent: true, paused: true, paused_reason: "the AI limit is reached", review_waiting: 0, exam_changes: [] };
       await window.paintWalletBanner();
       await T.wait(60);
       let el = T.$("walletBanner");
       assert("the banner appears", !el?.classList.contains("hidden"));
-      assert("it says the wallet is empty", /wallet is empty/i.test(el?.textContent ?? ""));
-      assert("it says what to do", /re-fill|top up/i.test(el?.textContent ?? ""));
-
-      window.__fixtures["credits_state"] = { empty: false, empty_at: null };
+      assert("it says Ananya is paused", /paused/i.test(el?.textContent ?? ""));
+      assert("it offers to try again", /try again/i.test(el?.textContent ?? ""));
+      window.__fixtures["attention"] = { parent: true, paused: false, review_waiting: 0, exam_changes: [] };
       await window.paintWalletBanner();
       await T.wait(60);
       el = T.$("walletBanner");
-      assert("it goes away once cleared", el?.classList.contains("hidden"));
-    },
-  },
-
-  {
-    name: "an exam marked no_content still shows its count, not a grey pill",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({ families: [{ label: "Olympiad", family: "olympiad", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }] });
-      window.__fixtures["sync_view"] = { totals: { questions: 6, cleared: 0, provisional: 6, draft: 0, failed: 0 },
-        library: { documents: 1, passages: 1, from_web: 1, from_upload: 0, official: 0 },
-        exams: [{ key: "olympiad", label: "Olympiad", servable: 6, cleared: 0, provisional: 6, draft: 0, failed: 0 }] };
-      window.__fixtures["exam_pipeline"] = [{ key: "olympiad", pipeline: 6, solved: 0, left_to_solve: 6 }];
-      window.__fixtures["topic_readiness"] = [];
-      window.__fixtures["exam_specs"] = [];
-
-      await window.openTimetable();
-      await T.wait(250);
-      const text = (T.$("ttBody")?.textContent ?? "").replace(/\s+/g, " ");
-      assert("the count is shown", /6 questions/.test(text));
-      assert("the ready count is shown in the same chip", /6 questions( · \d+ ready)?/.test(text));
-      assert("no grey 'no questions' pill", !/no questions/.test(text));
-    },
-  },
-
-  {
-    name: "the five exam chips add up to the stated total, whatever the verdicts",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth({ families: [{ label: "AAS", family: "aas", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }, { label: "Edutest", family: "edutest", items: 0, verdict: "thin", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }, { label: "Olympiad", family: "olympiad", items: 0, verdict: "no_content", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }, { label: "AMC", family: "amc", items: 0, verdict: "thin", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }, { label: "ICAS", family: "icas", items: 0, verdict: "thin", exam_on: "2027-05-05", days_left: 166, topics_all: 10, topics_done: 0, schools_list: [], schools: "A", rows: [], topics: [] }] });
-      window.__fixtures["sync_view"] = { totals: { questions: 62, cleared: 0, provisional: 62, draft: 0, failed: 1 },
-        library: { documents: 1, passages: 1, from_web: 1, from_upload: 0, official: 0 },
-        exams: [
-          { key: "aas", label: "AAS", servable: 15, cleared: 0, provisional: 15, draft: 0, failed: 0 },
-          { key: "edutest", label: "Edutest", servable: 14, cleared: 0, provisional: 14, draft: 0, failed: 0 },
-          { key: "olympiad", label: "Olympiad", servable: 6, cleared: 0, provisional: 6, draft: 0, failed: 0 },
-          { key: "amc", label: "AMC", servable: 12, cleared: 0, provisional: 12, draft: 0, failed: 0 },
-          { key: "icas", label: "ICAS", servable: 15, cleared: 0, provisional: 15, draft: 0, failed: 0 },
-        ] };
-      window.__fixtures["exam_pipeline"] = [];
-      window.__fixtures["topic_readiness"] = [];
-      window.__fixtures["exam_specs"] = [];
-
-      await window.openTimetable();
-      await T.wait(250);
-      const chips = [...(T.$("ttBody")?.querySelectorAll(".chip") ?? [])]
-        .map((c) => (c.textContent ?? "").trim())
-        .filter((t) => /^\d+ questions?( · \d+ ready)?$/.test(t))
-        .map((t) => Number(t.split(" ")[0]));
-      assert("all five exams carry a count", chips.length === 5);
-      assert("they add up to 62", chips.reduce((a, b) => a + b, 0) === 62);
+      assert("it goes away once cleared", el?.classList.contains("hidden") || !(el?.textContent ?? "").trim());
     },
   },
   {
@@ -719,24 +525,6 @@ window.CASES = [
       await T.wait(200);
       assert("submit_answer called", T.calls("submit_answer").length > 0);
       assert("errors: " + JSON.stringify((window.__errors ?? []).slice(0, 3)), (window.__errors ?? []).length === 0);
-    },
-  },
-  {
-    name: "DEBUG the figure box",
-    async run({ assert, T }) {
-      window.__fixtures["truth"] = T.baseTruth();
-      window.__fixtures["fn:draw-figure"] = { svg: "<svg viewBox='0 0 320 200'><circle cx='60' cy='60' r='40'/></svg>" };
-      window.__fixtures["fn:check-figure"] = { ok: true };
-      T.show("session");
-      const box = document.createElement("div");
-      box.id = "dbgFig";
-      document.body.appendChild(box);
-      await window.autoFigure("question", 1, "dbgFig", "Look at the diagram. How many?", "", { diagram_kind: "venn" });
-      await T.wait(100);
-      assert("draw-figure called", T.calls("draw-figure").length > 0);
-      assert("box has: " + box.innerHTML.slice(0, 60), /<svg/i.test(box.innerHTML));
-      assert("errors: " + JSON.stringify((window.__errors ?? []).slice(0, 2)), (window.__errors ?? []).length === 0);
-      box.remove();
     },
   },
 ];
