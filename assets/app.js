@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.31";
+import * as data from "./data.js?v=3.126.32";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.31";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.32";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5207,6 +5207,24 @@ function gridsAsRows(text) {
   });
 }
 
+/* a question's words, with any number grid drawn as a grid (23 Dec): rows written "| 6 | * | 12 |" on their own lines,
+   or inline as "6, *, 12 / 9, 12, 15 / ?, 15, 18" — Edutest and AAS number matrices are pictures, not sentences */
+function promptHtml(text) {
+  const t = gridsAsRows(String(text ?? "")).replace(/((?:(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5})(?:\s*\/\s*(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5}){1,5})/g, (m) => {
+    const rows = m.split("/").map((r) => r.split(",").map((c) => c.trim()));
+    return rows.length >= 2 && rows.every((r) => r.length === rows[0].length) ? "\n" + rows.map((r) => `| ${r.join(" | ")} |`).join("\n") + "\n" : m;
+  });
+  const out = []; let rows = [];
+  const flush = () => { if (rows.length) out.push(`<table class="qGrid">${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`); rows = []; };
+  for (const line of t.split("\n")) {
+    const l = line.trim();
+    if (/^\|.*\|$/.test(l)) { if (!/^\|[\s:|-]+\|$/.test(l)) rows.push(l.slice(1, -1).split("|").map((c) => c.trim())); continue; }
+    flush(); out.push(esc(line));
+  }
+  flush();
+  return out.join("\n").replace(/\n*(<table)/g, "\n$1").replace(/(<\/table>)\n*/g, "$1");
+}
+
 /* ---- the paper report card: score, every question as a tile, the wrong ones grouped by kind of slip ---- */
 const SLIP_GROUP = { "forgot a step": "Stopped one step early", "calculation slip": "Small calculation slips",
   "copied a number wrong": "Copied a number wrong from the question", "misread the question": "Misread the question",
@@ -5800,7 +5818,7 @@ function showQuestion(q) {
   el.className = "qcard";
   el.innerHTML = `
     <div class="n">QUESTION ${S.si + 1} OF ${S.script.length}</div>
-    <div class="q">${esc(q.prompt)}${gateLabel(q)}</div>
+    <div class="q">${promptHtml(q.prompt)}${gateLabel(q)}</div>
     ${q.answer_by === "llm" ? `<div class="sub" style="margin-top:4px;font-size:12px">
       the answer to this one was worked out by the coach, not taken from your file</div>` : ""}
     <div class="bar">${skipButtonFor(q)}</div>
@@ -6434,7 +6452,7 @@ async function startPlacement() {
   $("examList").innerHTML = items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px;white-space:pre-wrap">${esc(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
       ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
         `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
@@ -6479,7 +6497,7 @@ async function runExam(body, label, fn = "start_exam") {
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px;white-space:pre-wrap">${esc(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : q.diagram_url ? `<div class="diagram"><img src="${esc(q.diagram_url)}" alt="the picture for this question"></div>` : ""}
       ${Array.isArray(q.options) && q.options.length ? `<div class="optRow">${q.options.map((o) =>
         `<button type="button" class="mini opt" data-fill="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
@@ -6512,7 +6530,7 @@ async function resumePaper() {
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}${q.exam ? " · " + esc(String(q.exam).toUpperCase()) : ""}</div>
-      <div class="q" style="font-size:17px">${esc(q.prompt)}${gateLabel(q)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}${gateLabel(q)}</div>
       ${q.diagram_svg ? `<div class="diagram">${q.diagram_svg}</div>` : ""}
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
     </div>`).join("");
@@ -6546,7 +6564,7 @@ async function startTest(chapter, minutes) {
   $("examList").innerHTML = data.items.map((q, n) => `
     <div class="qcard" style="border-width:1px;border-color:var(--line)">
       <div class="n">Q${n + 1}</div>
-      <div class="q" style="font-size:17px">${esc(q.prompt)}</div>
+      <div class="q" style="font-size:17px;white-space:pre-wrap">${promptHtml(q.prompt)}</div>
       <input data-chapter="${q.chapter}" data-idx="${q.idx}" placeholder="Your answer" autocomplete="off">
     </div>`).join("");
   clearInterval(T.timer);
