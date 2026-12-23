@@ -626,6 +626,27 @@ Reply with JSON only:
       paperLines = lines.join("\n");
     } catch (e) { console.error("uploaded papers failed:", e); }
 
+    // pictures (23 Dec: asked "how well do you draw diagrams", she said figures could not be shown — untrue). Questions
+    // carry pictures two ways: a crop cut from an uploaded page, or a figure drawn and then checked. Counted live.
+    let figureText = "";
+    try {
+      const ready = ["cleared", "provisional"];
+      const [{ count: drawn }, { count: cropped }] = await Promise.all([
+        admin.from("problems").select("chapter", { count: "exact", head: true }).in("status", ready).not("diagram_svg", "is", null),
+        admin.from("problems").select("chapter", { count: "exact", head: true }).in("status", ready).is("diagram_svg", null).not("diagram_box", "is", null),
+      ]);
+      const { data: ex } = await admin.from("problems").select("chapter, idx, prompt").in("status", ready)
+        .not("diagram_svg", "is", null).order("chapter", { ascending: false }).limit(3);
+      figureText = `${drawn ?? 0} ready questions carry a drawn figure (an SVG, drawn to the house style and checked
+       against the question by a second reader before it is kept) and ${cropped ?? 0} carry a picture cut from the page
+       of an uploaded paper. A question that points at a drawing it does not have is held back, never given to him.
+       Examples with a drawn figure: ${((ex ?? []) as any[]).map((q) => `"${String(q.prompt).slice(0, 90)}" (chapter ${q.chapter} Q${q.idx})`).join("; ") || "none yet"}.
+       In THIS chat you cannot show a picture: a grid or table written as rows like | 6 | * | 12 | (each row on its own
+       line) is drawn as a grid; anything else with a shape is not. So when a parent asks to see your diagrams, never say
+       figures cannot be shown: give these counts and examples, and say every question with its picture is on his screen
+       and in Exams → Print (the printed paper shows each picture).`;
+    } catch (e) { console.error("figure counts failed:", e); }
+
     const envelope = buildEnvelope(c, { parent: true, note });
     const childEnvelope = buildEnvelope(c, { parent: false, note });
 
@@ -660,6 +681,7 @@ Reply with JSON only:
         Object.entries((ambiguous as any[]).reduce((m: Record<string, number>, q: any) => { const k = String(q.exam ?? "?"); m[k] = (m[k] ?? 0) + 1; return m; }, {}))
           .map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}. Each line names the exam and the question's number
        in its paper (e.g. "Q50"), so you can answer about a specific question:\n${reviewLines || "none"}`,
+      figureText ? `PICTURES WITH QUESTIONS — counted live:\n${figureText}` : "",
       `WHERE THE QUESTIONS CAME FROM: ${JSON.stringify(sources)}`,
       `PASSAGES FROM THE MATERIAL she has read — quote the source when you use one. This is live, read at this
        moment; if it is empty then nothing has been read yet: ${JSON.stringify(c.material ?? [])}`,

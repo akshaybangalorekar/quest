@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.36";
+import * as data from "./data.js?v=3.126.37";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.36";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.37";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -3383,7 +3383,7 @@ async function printQuestions(fam) {
       ${rows.filter((r) => r.chapter === n).map((r, i) => `
         <div class="q"><span class="n">${i + 1}.</span> ${esc(r.prompt)}
           <span class="tag">${r.status === "cleared" ? "verified" : r.status === "provisional" ? "not verified" : r.status === "failed" ? "held back" : "unchecked"}</span>
-          ${r.diagram_svg ? `<div class="fig">${r.diagram_svg}</div>` : ""}
+          ${r.diagram_svg ? `<div class="fig">${r.diagram_svg}</div>` : r.diagram_url ? `<div class="fig"><img src="${esc(r.diagram_url)}" alt="the picture for this question" style="max-width:360px"></div>` : ""}
           <div class="src">${r.derived_from
             ? `${esc(r.source_ref ?? "variation")} — original: “${esc(String(r.derived_from).slice(0, 70))}”`
             : `${r.source_kind === "upload" ? "From your file" : "From the web"}: ${esc(r.source_ref ?? "written by the coach, no source recorded")}`}${r.source_url && !r.derived_from ? ` — ${esc(r.source_url)}` : ""}</div>
@@ -5224,7 +5224,7 @@ function formatCoachHtml(text) {
     .replace(/[ \t]*\b((?:check question|new question|try this(?: one)?|your turn|now you try|one more)[^:\n]{0,40}:)[ \t]*/gi, "\n$1 ");
   const ASK = /^(check question|new question|try this|your turn|now you try|one more)\b[^:]{0,40}:/i;
   const bold = (x) => esc(x).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "");
-  const lines = gridsAsRows(tidy).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const lines = gridsAsRows(rowsOnOwnLines(tidy)).split(/\n+/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return "";
   const out = [];
   let list = [], rows = [];
@@ -5260,6 +5260,11 @@ function formatCoachHtml(text) {
 
 /* "[A 3x3 grid: top row 6, *, 12; middle row 9, 12, 15; bottom row ?, 15, 18]" (how a photo's grid is read out) →
    table rows, so it is drawn as the grid it is */
+/* a grid row written inside a sentence ("…see it: | 6 | * | 12 |" or "|? | 15 | 18 | That's the…") goes on a line of
+   its own, so it is drawn with the other rows instead of being left as text (23 Dec, Pooja's screenshot) */
+function rowsOnOwnLines(text) {
+  return String(text ?? "").replace(/\|(?:[^|\n]{1,14}\|){2,}/g, (row) => `\n${row}\n`);
+}
 function gridsAsRows(text) {
   return String(text ?? "").replace(/\[\s*(?:an?\s+)?\d+\s*[x×]\s*\d+\s+grid\s*:\s*([^\]]+)\]/gi, (all, body) => {
     const rows = body.split(";").map((r) => r.replace(/^\s*(?:top|middle|bottom|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)?\s*row\s*\d*\s*:?\s*/i, "").trim()).filter(Boolean);
@@ -5271,7 +5276,7 @@ function gridsAsRows(text) {
 /* a question's words, with any number grid drawn as a grid (23 Dec): rows written "| 6 | * | 12 |" on their own lines,
    or inline as "6, *, 12 / 9, 12, 15 / ?, 15, 18" — Edutest and AAS number matrices are pictures, not sentences */
 function promptHtml(text) {
-  const t = gridsAsRows(String(text ?? "")).replace(/((?:(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5})(?:\s*\/\s*(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5}){1,5})/g, (m) => {
+  const t = gridsAsRows(rowsOnOwnLines(String(text ?? ""))).replace(/((?:(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5})(?:\s*\/\s*(?:-?\d+(?:\.\d+)?|[?*])(?:,\s*(?:-?\d+(?:\.\d+)?|[?*])){1,5}){1,5})/g, (m) => {
     const rows = m.split("/").map((r) => r.split(",").map((c) => c.trim()));
     return rows.length >= 2 && rows.every((r) => r.length === rows[0].length) ? "\n" + rows.map((r) => `| ${r.join(" | ")} |`).join("\n") + "\n" : m;
   });
