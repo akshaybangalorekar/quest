@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.38">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.39">
 </head>
 <body>
 
@@ -40,8 +40,6 @@
     <nav class="nav" id="navChild" style="display:none">
       <button class="out" data-nav="landing" data-action="goHome">Home</button>
       <button class="out" data-nav="dash" data-action="openDash">Progress</button>
-      <button class="out" data-nav="journal" data-action="openJournal">Journal</button>
-      <button class="out" data-nav="formula" data-action="openFormula">Formulas</button>
       <button class="out" data-nav="help" data-action="openHelp">Help</button>
     </nav>
     <nav class="nav" id="navParent" style="display:none">
@@ -167,8 +165,6 @@
               onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMe()}"></textarea>
     <button class="roundBtn" id="kbBtn" title="Type instead" data-action="openPad" data-target="say" data-mode="text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
     <button class="roundBtn" id="penBtn" title="Write with your finger" data-action="openScribble" data-target="say"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-    <button class="roundBtn numBtn" id="numBtn" title="Numbers and maths signs" data-action="openPad" data-target="say" data-mode="num">123</button>
-    <button class="roundBtn clearBtn" title="Clear what you wrote" data-action="clearField" data-target="say">✕</button>
     <button class="roundBtn" title="Add a photo or a PDF" data-action="takePhoto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.3 20.2a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg></button>
     <button class="roundBtn" title="Send" data-action="sendMe">
@@ -269,6 +265,8 @@
     </div>
   </div>
 
+  <div class="card needsYou" id="pNeeds" style="display:none"></div>
+
   <div class="card planCard" id="pPlan"><div class="sub">Working out today's plan…</div></div>
 
   <div class="card" id="pPapersDone" style="display:none"></div>
@@ -293,6 +291,10 @@
 
 <!-- the question bank: what is in it, what waits for review, the files it came from -->
 <main id="bank" class="hidden">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px">
+  <div><b>Add a paper</b> <span class="sub">· a paper and its answer key become practice he can do, marked against the key</span></div>
+  <button class="go small" data-action="openUpload">＋ Add a paper</button>
+</div>
 <div id="pexamList"><div class="card"><div class="sub">Loading…</div></div></div>
 <div class="secHead">Questions and sources</div>
 <div class="card" style="padding:12px 20px"><div class="sub" id="pExamSum">Loading…</div></div>
@@ -527,6 +529,10 @@
   <div class="card" id="dashPractice"><div class="sub">Loading…</div></div>
   <div class="secHead">Work on next</div>
   <div class="card" id="workOn"><div class="sub">Loading…</div></div>
+  <div class="card"><div class="bar" style="gap:8px">
+    <button class="ghost small" data-action="openJournal">Journal — your session notes</button>
+    <button class="ghost small" data-action="openFormula">Formula board</button>
+  </div></div>
   <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
@@ -582,6 +588,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.38"></script>
+<script type="module" src="./assets/app.js?v=3.126.39"></script>
 </body>
 </html>

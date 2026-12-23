@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.38";
+import * as data from "./data.js?v=3.126.39";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.38";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.39";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1060,8 +1060,9 @@ function planHtml(p, readOnly) {
     const go = (cls, label) => `<button class="${cls} small" data-action="${esc(it.action)}"
            ${it.a0 !== undefined ? `data-a0="${esc(String(it.a0))}"` : ""} ${it.a1 !== undefined ? `data-a1="${esc(String(it.a1))}"` : ""}>${label}</button>`;
     // a finished warm-up or topic can be done again; everything else is simply done
-    const btn = readOnly ? "" : done ? `<span class="planDone">Done ✓</span>${/warmup|topic/.test(it.kind) ? " " + go("ghost", "Again") : ""}`
-      : go(it === items.find((x) => !x.finished) ? "go" : "ghost", "Start");
+    // audit 23 Dec: one way to start (the big button: Ananya runs the plan); the list is a checklist, and only the next
+    // thing on it can also be started straight away
+    const btn = readOnly || done ? "" : it === items.find((x) => !x.finished) ? go("ghost", "Start this") : "";
     return `<div class="planRow${done ? " isDone" : ""}"><span class="planTick">${done ? "✓" : ""}</span>
       <div style="flex:1;min-width:0"><b>${esc(it.title)}</b> <span class="sub">· about ${it.minutes} min${prog}</span>
         ${readOnly && !S.preview && it.why ? `<div class="planWhy">Why: ${esc(it.why)}</div>` : ""}</div>${btn}</div>`;
@@ -1105,7 +1106,7 @@ function planTalk(kind, what) {
 async function askCoachWhatNow() {
   const say = $("coachSay"), go = $("coachGo");
   // no model call here: she says hello herself when he opens the conversation
-  say.textContent = `${COACH} is ready. Tell her what you did at school today, and she'll pick the topic with you.`;
+  say.textContent = `${COACH} takes you through today's plan. Tell her what you did at school, and she'll start with that.`;
   $("coachWhy").textContent = "";
   S.planAction = null;
   go.disabled = false;
@@ -1118,7 +1119,7 @@ async function askCoachWhatNow() {
     return;
   }
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = S.preview ? `See his chat with ${COACH} →` : half ? `Talk to ${COACH} — we left something half-way →` : `Talk to ${COACH} →`;
+  go.textContent = S.preview ? `See his chat with ${COACH} →` : half ? `Carry on with ${COACH} — we left something half-way →` : `Start today with ${COACH} →`;
   go.disabled = false;
   go.dataset.mode = S.preview ? "watch" : half ? "resume" : "talk";
 }
@@ -1180,7 +1181,7 @@ async function paintTrackCard(id) {
       <div id="partsBox" class="hidden" style="margin-top:12px"></div>
     </div>
     <div class="card"><div class="foldHead">Your topics <span class="sub">· ${e.strong} of ${e.total} strong</span></div>${tilesHtml(e.topics)}</div>
-    <div class="card"><div class="foldHead">How the exam works</div>${paperHtml(e, p, false)}</div>`;
+    <details class="card fold"><summary class="foldHead">How the exam works <span class="foldSum">${esc(whenLine(e))}</span></summary><div style="margin-top:10px">${paperHtml(e, p, false)}</div></details>`;
 }
 
 /* the parent's Exams page: the same cards, with the date editable and a parent's two tools */
@@ -3844,6 +3845,31 @@ async function loadParent() {
   S.parentLoadedAt = Date.now();
 }
 
+/* audit 23 Dec: what is waiting for the parent's decision, first on Today — the marking and the bank only work when
+   these are answered: questions held for review, a mark that needs her check, an upload that stopped */
+async function paintNeedsYou(el) {
+  if (!el) return;
+  const [amb, pcs, ups] = await Promise.all([
+    Promise.resolve(sb.rpc("ambiguous_questions", { p_limit: 200 })).then((r) => r.data ?? [], () => []),
+    Promise.resolve(sb.rpc("paper_check_view")).then((r) => r.data ?? [], () => []),
+    Promise.resolve(sb.rpc("papers_list")).then((r) => r.data ?? [], () => []),
+  ]);
+  const seen = new Set();
+  const latest = [...pcs].sort((a, b) => Number(b.id) - Number(a.id))
+    .filter((pc) => { const k = String(pc.title ?? pc.id); if (seen.has(k)) return false; seen.add(k); return true; });
+  const held = latest.filter((pc) => (pc.held ?? []).length);
+  const stopped = (ups ?? []).filter((r) => r.stage === "stopped");
+  const rows = [];
+  if (amb.length) rows.push(`<div class="needRow"><span><b>${amb.length}</b> question${amb.length === 1 ? "" : "s"} waiting for your review — never shown to him until you decide</span>
+      <button class="go small" data-action="openReview">Review →</button></div>`);
+  held.forEach((pc) => rows.push(`<div class="needRow"><span><b>${pc.held.length}</b> mark${pc.held.length === 1 ? "" : "s"} for your check in <b>${esc(pc.title ?? "a paper")}</b> — the key and his answer disagree</span>
+      <button class="go small" data-action="openNeedPaper" data-a0="${esc(String(pc.id))}">Check →</button></div>`));
+  if (stopped.length) rows.push(`<div class="needRow"><span><b>${stopped.length}</b> upload${stopped.length === 1 ? "" : "s"} stopped part-way: ${esc(stopped.map((r) => r.title ?? "a file").join(", ").slice(0, 120))}</span>
+      <button class="ghost small" data-action="openNeedUploads">See →</button></div>`);
+  el.style.display = rows.length ? "" : "none";
+  el.innerHTML = rows.length ? `<div class="k">Needs you</div>${rows.join("")}` : "";
+}
+
 /* audit 23 Dec (pillar 4): his papers — practice papers and the papers he sent — on the parent's Today page, newest
    first: the score in one line, the whole report card (with the right answers and why) one tap away */
 async function paintPapersDone(el) {
@@ -3858,7 +3884,7 @@ async function paintPapersDone(el) {
   el.innerHTML = `<div class="k">His papers</div>` + list.map((pc) => {
     const set = Number(pc.paper_total) || 0, answered = Number(pc.total) || 0, right = Number(pc.right) || 0;
     const pct = set ? Math.round((100 * right) / set) : answered ? Math.round((100 * right) / answered) : 0;
-    return `<details class="paperDone" style="border-top:1px solid var(--line);padding:10px 0">
+    return `<details class="paperDone" data-id="${esc(String(pc.id))}" style="border-top:1px solid var(--line);padding:10px 0">
       <summary style="cursor:pointer">
         <b>${esc(pc.title ?? "Paper")}</b> <span class="sub">· ${esc(pc.at ?? "")}</span>
         <span class="sub" style="float:right;white-space:nowrap">${right} right of ${set || answered}${set && answered < set ? ` · ${set - answered} not done` : ""} · ${pct}%</span>
@@ -3883,6 +3909,7 @@ async function goParent(opts) {
   if (!fresh) await loadParent();
   loadBoard().then((b) => { if ($("pFlight")) $("pFlight").innerHTML = roadHtml(b, false); });
   loadParentWriting();
+  paintNeedsYou($("pNeeds"));
   paintPlan($("pPlan"), true);
   paintPapersDone($("pPapersDone"));
   paintPractice($("pPractice"));
@@ -6188,9 +6215,10 @@ function looksLikeAnswer(text, q) {
 function paintSayHint() {
   const say = $("say");
   if (!say) return;
-  say.placeholder = questionOpen()
-    ? `Your answer to question ${S.si + 1} — say it, write it ✎ or tap 123`
-    : "Tap the mic and talk";
+  const q = questionOpen();
+  say.placeholder = q ? `Your answer to question ${S.si + 1} — say it, type it, or write it ✎` : "Tap the mic and talk";
+  // the keyboard opens on numbers while a question is open (the 123 button left the bar: audit 23 Dec)
+  const kb = $("kbBtn"); if (kb) kb.dataset.mode = q ? "num" : "text";
 }
 
 async function sendMe() {
@@ -6871,6 +6899,16 @@ const CALL = (el, fn) => {
 };
 
 registerActions({
+  openNeedPaper: async (el) => {
+    const box = $("pPapersDone");
+    if (!box) return;
+    if (box.style.display === "none") await paintPapersDone(box);
+    box.querySelectorAll("details.paperDone").forEach((d) => { if (d.dataset.id === String(el.dataset.a0)) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+  },
+  openNeedUploads: async () => {
+    await openBank();
+    const f = $("papersDetails"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  },
   openReview: async () => {
     await openBank();
     const f = $("reviewFold"); if (f) { f.open = true; f.scrollIntoView({ behavior: "smooth", block: "start" }); }

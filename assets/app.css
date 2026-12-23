@@ -1259,3 +1259,7 @@ body.watching .msg.me::before { content: "Atharv"; }
 .qGrid{border-collapse:collapse;margin:10px 0;background:#fff;white-space:normal;width:auto!important}
 .diagram img{max-width:min(100%,380px);height:auto;display:block}
 .qGrid td{border:1.5px solid var(--ink,#1F1E1D);width:56px;height:52px;padding:4px 8px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+/* audit 23 Dec: "Needs you" on the parent's Today */
+.needsYou { border-color: #EEDCB8; background: #FFFBF2; }
+.needRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.needsYou .k + .needRow { border-top: 0; }
