@@ -473,6 +473,17 @@ Reply with JSON only:
               })());
       }
     } catch (e) { console.error("paper checks failed:", e); }
+    // THE LAST PRACTICE PAPER (208): a timed paper like the real exam, and the next step it decided
+    let practicePaperText = "none yet";
+    try {
+      const { data: lp } = await asUser.rpc("last_paper");
+      if (lp && lp.family) {
+        const nextWords = lp.next === "harder" ? "the next paper is a step HARDER — offer it once the review is done"
+          : lp.next === "same" ? "go through the ones that slipped (rule 28), the practice round, then ANOTHER PAPER AT THIS LEVEL"
+          : "MORE PRACTICE FIRST — go through the ones that slipped, then the practice round on those kinds (and the bonus round); offer another paper only after that";
+        practicePaperText = `${String(lp.family).toUpperCase()} · ${lp.part ?? "paper"} (${lp.at}): ${lp.score} of ${lp.total} (${lp.pct}%) at level ${lp.level ?? 2} of 3 — ${nextWords}. Its report card is [[paper:${lp.check_id}]]; it is in PAPER CHECK as his newest paper.`;
+      }
+    } catch (e) { console.error("last paper failed:", e); }
     // WHERE WE STOPPED: a sitting ends after an hour with no message (he may never say "I'm done"). When he comes back
     // after that, she gets the end of the last sitting, so she can say where they are (Pooja, 21 Dec)
     let stoppedText = "", newSitting = false, lastSittingAt = "";
@@ -699,6 +710,7 @@ Reply with JSON only:
       `LAST TIME (rule 30 — if he did not do it, say so plainly once at the start, then that comes first today): ${lastText}`,
       `WHERE WE STOPPED (rule 31): ${stoppedText || "same sitting — the conversation above is the whole story"}`,
       `PAPER CHECK — a paper he just did, sent in (rule 28: the wrong ones one at a time, never the answer; never show photo tokens to him):\n${paperText}`,
+      `HIS LAST PRACTICE PAPER (timed, shaped like the real exam — rule 32): ${practicePaperText}`,
       `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
       `HIS TABLES AND FORMULAS (the daily warm-up on Home keeps them fresh):\n${practiceText}`,
       `STANDING BRIEF — a nightly SUMMARY, for narrative only. Its counts may be a day old. Where it gives a number
