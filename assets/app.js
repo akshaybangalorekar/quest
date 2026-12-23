@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.29";
+import * as data from "./data.js?v=3.126.30";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.29";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.30";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5338,7 +5338,11 @@ async function whyNoCoach(error, data) {
   let body = data ?? null;
   try { if (!body?.error && error?.context?.json) body = await error.context.clone().json(); } catch (_) {}
   const why = String(body?.detail ?? body?.error ?? error?.message ?? "");
-  const paused = /AI paused/i.test(String(body?.error ?? "")) || /limit|budget|used up|credit/i.test(why);
+  // "paused" only when Quest's own limit stopped her, or the AI credit is used up — never because a provider's error
+  // text happens to contain the word "limit" (23 Dec: the backup AI's "Request too large … Limit 8000" told him
+  // "Ananya is paused, ask Mum or Dad", twice, when nothing was paused)
+  const paused = /AI paused/i.test(String(body?.error ?? ""))
+    || (/all providers refused/i.test(String(body?.error ?? "")) && /used up|credit|402/i.test(why));
   if (/model busy/i.test(String(body?.error ?? ""))) return S.isParent && !S.preview
     ? `Ananya's AI (Sarvam) was busy just then, even after a second try — nothing is wrong with your balance. Send it again in a moment. (${why.slice(0, 160)})`
     : "Ananya is thinking about too many things at once — send it again in a moment.";
