@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.35";
+import * as data from "./data.js?v=3.126.36";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.35";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.36";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -668,7 +668,7 @@ function tilesHtml(topics) {
   const tile = (t) => `<div class="tile t-${esc(t.label)}"><span class="tt">${esc(t.title)}</span><em>${esc(LABEL[t.label] ?? t.label)}${t.tried ? ` · ${t.right} of last ${t.tried}` : ""}</em></div>`;
   return Object.entries(groups).map(([sub, ts]) =>
     `${many ? `<div class="subjHead">${esc(sub)}</div>` : ""}<div class="tiles">${ts.map(tile).join("")}</div>`).join("") +
-    `<div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of his last 10 right</span>
+    `<div class="legend"><span><i style="background:#E3EDE1"></i>Strong: 8 of the last 10 right</span>
       <span><i style="background:#F5EBD9"></i>Scope for improvement: 5 to 7</span>
       <span><i style="background:#EDE9DF"></i>Needs more practice: 4 or fewer, or under 5 tried</span></div>`;
 }
@@ -726,7 +726,10 @@ async function goLanding() {
     [b.streak ?? 0, (b.streak ?? 0) === 1 ? "day in a row" : "days in a row"]]);
   const exams = b.exams ?? [];
   const next = exams.find((e) => e.exam_on && e.days_left >= 0);
-  $("examCards").innerHTML = exams.map((e) => {
+  // audit 23 Dec: the exams within about four months come first; the far-off ones (or ones with no topics yet) fold into
+  // one line, so his home shows what he is working towards now, not six cards of "0 new questions to try"
+  const near = (e) => e.exam_on && e.days_left >= 0 && e.days_left <= 120 && e.total;
+  const card = (e) => {
     const pct = e.total ? Math.round((100 * e.strong) / e.total) : 0;
     return `<button class="ecard" data-action="openTrack" data-a0="${esc(e.family)}">
       ${examHead(e, next && next.family === e.family ? `<span class="nextTag">Next up</span>` : "")}
@@ -734,7 +737,12 @@ async function goLanding() {
       <div class="erow"><span>${e.total ? `${e.strong} of ${e.total} topics strong` : "No topics yet"}</span><span>${esc(practisedWord(e))}</span></div>
       <div class="erow"><span>${esc(leftWord(e))}</span></div>
     </button>`;
-  }).join("") || `<div class="card"><div class="sub">No exams yet.</div></div>`;
+  };
+  const soon = exams.filter(near), later = exams.filter((e) => !near(e));
+  $("examCards").innerHTML = (soon.length ? soon : exams).map(card).join("") +
+    (soon.length && later.length ? `<details class="card fold laterExams" style="grid-column:1/-1"><summary class="foldHead">Later exams <span class="foldSum">${esc(later.map((e) => e.badge || e.name).join(" · "))}</span></summary>
+      <div style="margin-top:10px">${later.map(card).join("")}</div></details>` : "") ||
+    `<div class="card"><div class="sub">No exams yet.</div></div>`;
 }
 
 /* ---------------------------------------------------------- attachments --- */
@@ -1056,7 +1064,7 @@ function planHtml(p, readOnly) {
       : go(it === items.find((x) => !x.finished) ? "go" : "ghost", "Start");
     return `<div class="planRow${done ? " isDone" : ""}"><span class="planTick">${done ? "✓" : ""}</span>
       <div style="flex:1;min-width:0"><b>${esc(it.title)}</b> <span class="sub">· about ${it.minutes} min${prog}</span>
-        <div class="planWhy">Why: ${esc(it.why ?? "")}</div></div>${btn}</div>`;
+        ${readOnly && it.why ? `<div class="planWhy">Why: ${esc(it.why)}</div>` : ""}</div>${btn}</div>`;
   };
   const left = items.filter((x) => !x.finished).length;
   return `<div class="k">${readOnly ? "His plan for today" : "Today's plan"}</div>
@@ -1140,8 +1148,8 @@ async function openDash() {
   const nameOf = Object.fromEntries((b.exams ?? []).map((e) => [e.family, e.name]));
   const w = b.work_on ?? [];
   $("workOn").innerHTML = w.length ? w.map((t) => `<div class="wkRow"><span class="dot"></span><div><b>${esc(t.title)}</b>
-      <div class="sub">${esc(nameOf[t.family] ?? "")} · ${t.right} of his last ${t.tried} right</div></div></div>`).join("")
-    : `<div class="sub">Nothing yet — once he has tried a few questions in a topic, the weakest ones show here.</div>`;
+      <div class="sub">${esc(nameOf[t.family] ?? "")} · ${t.right} of the last ${t.tried} right</div></div></div>`).join("")
+    : `<div class="sub">Nothing yet — once a few questions in a topic are tried, the weakest ones show here.</div>`;
 }
 
 /* one exam: how the paper works, his tiles, and the two ways in */
@@ -1171,7 +1179,6 @@ async function paintTrackCard(id) {
       </div>
       <div id="partsBox" class="hidden" style="margin-top:12px"></div>
     </div>
-    <div class="card"><div class="foldHead">Questions to try</div>${partsLeftHtml(e)}</div>
     <div class="card"><div class="foldHead">Your topics <span class="sub">· ${e.strong} of ${e.total} strong</span></div>${tilesHtml(e.topics)}</div>
     <div class="card"><div class="foldHead">How the exam works</div>${paperHtml(e, p, false)}</div>`;
 }
@@ -1247,12 +1254,7 @@ async function openSettings() {
   if (!S.isParent) return goHome();
   show("settings");
   if ($("helpVer")) $("helpVer").textContent = "v" + APP_VERSION;
-  loadTraining().then(() => {
-    const lim = S.limits ?? {};
-    const spent = Number(lim.spend_month?.inr ?? 0) * 1.18;
-    const cap = Number(lim.monthly_spend_cap_inr ?? 0);
-    if ($("spendSum")) $("spendSum").textContent = `₹${Math.round(spent).toLocaleString("en-IN")} this month${cap ? ` of ₹${Math.round(cap).toLocaleString("en-IN")}` : ""}`;
-  });
+  loadTraining();     // fills the AI balance card and its closed line from the same figures (one source)
   renderScans();
   renderRounds();
 }
@@ -1268,6 +1270,9 @@ async function renderRounds() {
     sel.innerHTML = `<option value="">Every exam</option>` +
       (b.exams ?? []).map((e) => `<option value="${esc(e.family)}">${esc(e.name)}</option>`).join("");
   }
+  const wx = $("wipeExam");    // the same exams as everywhere else (ELMS was missing from a typed-in list)
+  if (wx && wx.options.length <= 1) wx.innerHTML = `<option value="">every exam</option>` +
+    (b.exams ?? []).map((e) => `<option value="${esc(e.family)}">${esc(e.name)}</option>`).join("");
   const { data: rv } = await sb.rpc("rounds_view");
   const rounds = rv?.rounds ?? [];
   if ($("roundSum")) $("roundSum").textContent = rounds.length
@@ -1297,7 +1302,7 @@ async function showParts(el) {
   S.parts = S.parts ?? {}; S.parts[fam] = parts;
   if (!parts.length) { box.innerHTML = `<div class="sub">This exam's parts are not known yet.</div>`; return; }
   box.innerHTML = parts.map((p, i) => `<div class="partRow">
-      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""} · ${p.left ?? 0} new</div></div>
+      <div><b>${esc(p.part)}</b><div class="sub">${p.minutes ? `${p.minutes} min` : ""}${p.questions ? ` · ${p.writing ? "one piece" : `${p.questions} questions`}` : ""}${p.estimate ? " · our estimate" : ""}${p.left == null ? "" : p.left ? ` · ${p.left} new` : " · all tried — some will repeat"}</div></div>
       <button class="ghost small" data-action="startPart" data-a0="${esc(fam)}" data-a1="${i}">Start</button></div>`).join("") +
     (parts.length > 1 ? `<button class="go wide" style="margin-top:10px" data-action="wholePaper" data-a0="${esc(fam)}">The whole paper, part by part →</button>` : "");
 }
@@ -1583,11 +1588,11 @@ function practiceHtml(ps) {
       <span><i style="background:#F5EBD9"></i>Scope for improvement</span><span><i style="background:#EDE9DF"></i>Needs more practice</span></div>`;
 }
 function habitsHtml(h) {
-  if (!h || !h.multi_step) return `<div class="foldHead" style="margin-top:12px">Rough work</div><div class="sub">No questions with several steps this week yet.</div>`;
+  if (!h || !h.multi_step) return "";       // nothing to say yet: say nothing (audit 23 Dec)
   return `<div class="foldHead" style="margin-top:12px">Rough work <span class="sub">· last 7 days</span></div>
     <div class="sub">Working shown on <b>${h.with_working} of ${h.multi_step}</b> questions with several steps ·
       ${h.too_fast} answered in under 20 seconds${h.too_fast ? ` (${h.too_fast_wrong} of them wrong)` : ""} ·
-      ${h.calc_slips} calculation slip${h.calc_slips === 1 ? "" : "s"} found in his photos</div>`;
+      ${h.calc_slips} calculation slip${h.calc_slips === 1 ? "" : "s"} found in the photos of the working</div>`;
 }
 async function paintPractice(box) {
   if (!box) return;
@@ -1663,6 +1668,7 @@ async function loadTraining() {
       const monthCap = Number(bal.month_cap_inr ?? 1000);
       const entered = Number(bal.balance_inr ?? 0);
       const setOn = bal.balance_set_at ? new Date(bal.balance_set_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
+      if ($("spendSum")) $("spendSum").textContent = `${rupee(monthSpent)} this month of ${rupee(monthCap)}`;
       $("spendCard").innerHTML = `
         <div class="k" style="margin-bottom:6px">Sarvam balance</div>
         <div class="bar" style="gap:8px;flex-wrap:wrap;align-items:center">
@@ -1674,7 +1680,7 @@ async function loadTraining() {
         </div>
         <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px">
           <span><b style="font-size:19px">${entered ? rupee(bal.estimated_left_inr) : "—"}</b>
-            <span class="sub">${entered ? `estimated left (you entered ${rupee(entered)} on ${esc(setOn)}, about ${rupee(bal.spent_since_inr)} used since)` : "enter your balance to see what is left"}</span></span>
+            <span class="sub">${entered ? `estimated left (you entered ${rupee(entered)}${setOn ? ` on ${esc(setOn)}` : ""}, about ${rupee(bal.spent_since_inr)} used since)` : "enter your balance to see what is left"}</span></span>
           <span><b style="font-size:19px">${rupee(monthSpent)}</b> <span class="sub">of ${rupee(monthCap)} this month</span></span>
           <span><b style="font-size:19px">${bal.today?.calls ?? 0}</b> <span class="sub">of ${capCalls} AI calls today</span></span>
         </div>
@@ -2615,7 +2621,7 @@ function paintNextMenu() {
     const prog = it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target}` : "";
     return `<div class="nstep ${st === "now" ? "isNow" : ""}"><span class="ndot n-${st}">${st === "done" ? "✓" : st === "now" ? "▶" : i + 1}</span>
       <div><b>${esc(it.title)}</b> <span class="sub">· ${st === "now" ? "now · " : ""}about ${it.minutes} min${prog}</span>
-      ${it.why ? `<div class="nwhy">${esc(it.why)}</div>` : ""}</div></div>`;
+      ${it.why && (S.isParent || S.preview) ? `<div class="nwhy">${esc(it.why)}</div>` : ""}</div></div>`;   // the reasons are the parent's (audit 23 Dec)
   }).join("");
   const extra = (S.menuActions ?? []).join("");
   const pend = S.pendingResume ? pendingFacts(S.pendingResume) : null;
@@ -3836,6 +3842,27 @@ async function loadParent() {
   S.parentLoadedAt = Date.now();
 }
 
+/* audit 23 Dec (pillar 4): his papers — practice papers and the papers he sent — on the parent's Today page, newest
+   first: the score in one line, the whole report card (with the right answers and why) one tap away */
+async function paintPapersDone(el) {
+  if (!el) return;
+  const { data } = await sb.rpc("paper_check_view");
+  const list = [...(data ?? [])].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 5);
+  if (!list.length) { el.style.display = "none"; return; }
+  el.style.display = "";
+  el.innerHTML = `<div class="k">His papers</div>` + list.map((pc) => {
+    const set = Number(pc.paper_total) || 0, answered = Number(pc.total) || 0, right = Number(pc.right) || 0;
+    const pct = set ? Math.round((100 * right) / set) : answered ? Math.round((100 * right) / answered) : 0;
+    return `<details class="paperDone" style="border-top:1px solid var(--line);padding:10px 0">
+      <summary style="cursor:pointer">
+        <b>${esc(pc.title ?? "Paper")}</b> <span class="sub">· ${esc(pc.at ?? "")}</span>
+        <span class="sub" style="float:right;white-space:nowrap">${right} right of ${set || answered}${set && answered < set ? ` · ${set - answered} not done` : ""} · ${pct}%</span>
+      </summary>
+      <div style="margin-top:10px">${paperCardHtml(pc, true)}</div>
+    </details>`;
+  }).join("");
+}
+
 const BANK_LABEL = {
   "Olympiad book": "Olympiad topics",
   "APSMO Division J": "APSMO Division J",
@@ -3852,6 +3879,7 @@ async function goParent(opts) {
   loadBoard().then((b) => { if ($("pFlight")) $("pFlight").innerHTML = roadHtml(b, false); });
   loadParentWriting();
   paintPlan($("pPlan"), true);
+  paintPapersDone($("pPapersDone"));
   paintPractice($("pPractice"));
   if (!opts?.quiet) { show("parent"); S.view = "parent"; renderHard(); }
   const c = S.pctx ?? {};
@@ -4063,6 +4091,7 @@ function openUpload() {
   const panel = $("upPanel"), host = $("upHost");
   if (!panel || !host) return;
   host.appendChild(panel);
+  host.closest("details")?.setAttribute("open", "");   // opened from anywhere, the form is never inside a closed fold
   panel.classList.remove("hidden");
   // one option per exam family (the same list his paperclip offers)
   const FAMILIES = UPLOAD_EXAMS;
@@ -4169,15 +4198,46 @@ async function preparePaperPages(paperId, fileOrFiles, onPage) {
   for (const file of files) {
     if (fileKind(file) === "pdf") {
       const pages = await pdfToPages(file, 40);
-      for (let i = 0; i < pages.length; i++) { onPage?.(no + 1, "…"); await put(pages[i].blob, pages[i].text, "jpg", "image/jpeg"); }
+      if (pages.cut) throw new Error(`${file.name} has ${pages.length + pages.cut} pages; up to 40 can be read at once. Split it into parts and upload each.`);
+      for (let i = 0; i < pages.length; i++) { onPage?.(no + 1, pages.length); await put(pages[i].blob, pages[i].text, "jpg", "image/jpeg"); }
     } else if ((file.type || "").startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name)) {
       onPage?.(no + 1, files.length); await put(file, "", "jpg", file.type || "image/jpeg");
     } else {
-      const text = await file.text();
-      onPage?.(no + 1, files.length);
-      await put(new Blob([text], { type: "text/plain" }), text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "), "txt", "text/plain");
+      // audit 23 Dec: a web page or text file was one "page" and the reader sees at most 12,000 characters of a page,
+      // so a long practice page lost every question past the first few. Now it is split, at question boundaries,
+      // into pages the reader can take whole; a drawing inside a question is named, never silently dropped.
+      const chunks = textPages(await file.text(), /\.html?$/i.test(file.name) || /html/.test(file.type || ""));
+      for (const c of chunks) { onPage?.(no + 1, chunks.length); await put(new Blob([c], { type: "text/plain" }), c, "txt", "text/plain"); }
     }
   }
+}
+
+/* a web page or text file as reader-sized pages: question blocks kept whole, about 9,000 characters a page */
+function textPages(raw, isHtml, size = 9000) {
+  let blocks = [];
+  if (isHtml && typeof DOMParser !== "undefined") {
+    const doc = new DOMParser().parseFromString(String(raw ?? ""), "text/html");
+    doc.querySelectorAll("script, style, noscript").forEach((n) => n.remove());
+    doc.querySelectorAll("svg, img, canvas").forEach((n) => n.replaceWith(doc.createTextNode(" [this question has a drawing] ")));
+    // a page that is not drawn has no line breaks in its text: put one after every block, so questions stay apart
+    doc.querySelectorAll("p, div, li, br, h1, h2, h3, h4, h5, h6, tr, section, article").forEach((n) => n.after(doc.createTextNode("\n")));
+    const qs = [...doc.querySelectorAll(".q, .question, [class*='question']")].filter((n) => !n.parentElement?.closest(".q, .question"));
+    const clean = (t) => String(t ?? "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+    blocks = qs.length >= 3 ? qs.map((n) => clean(n.innerText || n.textContent)) : clean(doc.body?.innerText || doc.body?.textContent || "").split(/\n{2,}|\n(?=\s*(?:Q(?:uestion)?\s*)?\d{1,3}[.)]\s)/);
+  } else {
+    blocks = String(raw ?? "").split(/\n\s*\n|\n(?=\s*(?:Q(?:uestion)?\s*)?\d{1,3}[.)]\s)/);
+  }
+  const pages = []; let cur = "";
+  for (const b of blocks.map((x) => x.trim()).filter(Boolean)) {
+    // a single block longer than a page (a long reading passage) is cut at sentence ends
+    const parts = b.length <= size ? [b] : b.match(new RegExp(`[\\s\\S]{1,${size}}(?:[.!?](?=\\s)|$)`, "g")) ?? [b];
+    for (const part of parts) {
+      if (cur && cur.length + part.length + 2 > size) { pages.push(cur); cur = ""; }
+      cur = cur ? `${cur}\n\n${part}` : part;
+    }
+  }
+  if (cur) pages.push(cur);
+  return pages.length ? pages : [String(raw ?? "").slice(0, size)];
 }
 
 /* the PDF reader, kept with the app (assets/vendor/pdfjs, pdf.js 4.6.82 "legacy" build): the normal build needs
@@ -4211,6 +4271,7 @@ async function pdfToPages(file, maxPages) {
     await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
     out.push({ blob: await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.82)), text });
   }
+  out.cut = Math.max(0, doc.numPages - maxPages);    // pages past the limit: said out loud, never dropped in silence
   return out;
 }
 
@@ -6659,6 +6720,9 @@ async function paintPaperResult(r) {
   if (!card || !next) return;
   card.innerHTML = ""; next.innerHTML = "";
   card.classList.toggle("hidden", !r.check_id); next.classList.toggle("hidden", !r.check_id);
+  // one way back to Ananya on this page: "Go through it with Ananya" replaces the plain "Back to Ananya" (audit 23 Dec)
+  const back = document.querySelector('#results .backAnanya');
+  if (back) back.classList.toggle("hidden", !!r.check_id);
   if (!r.check_id) { if (list) list.classList.remove("hidden"); return; }
   if (list) list.classList.add("hidden");
   const { data } = await sb.rpc("paper_check_view");
@@ -6776,6 +6840,8 @@ registerActions({
     const v = $("wipeFrom")?.value ?? "all";
     const days = v === "all" ? null : Number(v);
     const from = days ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : null;
+    // a permanent delete is asked once more, in words (audit 23 Dec: the button deleted at the first tap)
+    if (!confirm(`Delete ${days ? `the last ${days} days of` : "all of"} his answers, scores and sessions for good? The questions stay. This cannot be undone.`)) return;
     const msg = $("resetMsg");
     if (msg) msg.textContent = "Wiping…";
     const { data, error } = await sb.rpc("wipe_history", { p_from: from });
@@ -6792,13 +6858,15 @@ registerActions({
   wipeQuestions: async () => {
     const exam = $("wipeExam")?.value || null;
     const origin = $("wipeOrigin")?.value || null;
+    const examName = exam ? ($("wipeExam")?.selectedOptions?.[0]?.textContent ?? exam) : "every exam";
+    if (!confirm(`Delete the questions ${origin === "auto" ? "Ananya wrote" : origin === "upload" ? "from your files" : "(written and from files)"} for ${examName} for good? This cannot be undone.`)) return;
     const msg = $("resetMsg");
     if (msg) msg.textContent = "Deleting…";
     const { data, error } = await sb.rpc("wipe_questions", { p_exam: exam, p_origin: origin });
     if (msg) msg.textContent = error
       ? "Could not delete: " + error.message
       : `Deleted ${data?.deleted ?? 0} question${(data?.deleted ?? 0) === 1 ? "" : "s"}` +
-        `${exam ? ` from ${exam.toUpperCase()}` : " from every exam"}${origin ? ` (${origin === "auto" ? "written by her" : "from your files"})` : ""}.`;
+        `${exam ? ` from ${examName}` : " from every exam"}${origin ? ` (${origin === "auto" ? "written by her" : "from your files"})` : ""}.`;
     loadSync(); loadTraining();
   },
   dismissScanBanner: () => { const el = $("scanBanner"); if (el) el.className = "hidden"; },
