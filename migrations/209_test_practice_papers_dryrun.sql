@@ -48,9 +48,9 @@ begin
         p->>'level', opts, n, fresh, n, pics, bad, topics, json_array_length(part->'chapters'), spread, lvl;
 
       -- reading parts: how many passages, and is every passage's questions together (a passage never comes back later)
-      with s as (select k, (regexp_match(i->>'prompt', '^(.*)\n\nQuestion:'))[1] as pas
-                   from json_array_elements(p->'items') with ordinality as t(i, k)),
-           g as (select pas, lag(pas) over (order by k) as prev from s where pas is not null)
+      with s as (select t.pos, (regexp_match(t.i->>'prompt', '^(.*)\n\nQuestion:'))[1] as pas
+                   from json_array_elements(p->'items') with ordinality as t(i, pos)),
+           g as (select pas, lag(pas) over (order by pos) as prev from s where pas is not null)
       select count(distinct pas), count(*) filter (where prev is distinct from pas) into npas, breaks from g;
       if npas > 0 then
         raise notice '      reading: % passages, %', npas, case when breaks = npas then 'each passage''s questions together' else 'PASSAGES MIXED (' || breaks || ' switches)' end;
