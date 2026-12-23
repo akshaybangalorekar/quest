@@ -1256,3 +1256,6 @@ body.watching .msg.me::before { content: "Atharv"; }
 /* a grid in her message (number matrices, tables of values) — drawn as a grid (23 Dec) */
 .msg .msgGrid{border-collapse:collapse;margin:8px 0;background:#fff;width:auto!important;white-space:normal}
 .msg .msgGrid td{border:1.5px solid var(--ink,#1F1E1D);width:56px;height:52px;padding:4px 8px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.qGrid{border-collapse:collapse;margin:10px 0;background:#fff;white-space:normal;width:auto!important}
+.diagram img{max-width:min(100%,380px);height:auto;display:block}
+.qGrid td{border:1.5px solid var(--ink,#1F1E1D);width:56px;height:52px;padding:4px 8px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}

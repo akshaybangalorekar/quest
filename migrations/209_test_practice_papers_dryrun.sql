@@ -47,14 +47,14 @@ begin
         fam.family, part->>'part', part->>'questions', p->>'minutes', n, case when (p->>'short')::boolean then 'SHORT' else 'full' end,
         p->>'level', opts, n, fresh, n, pics, bad, topics, json_array_length(part->'chapters'), spread, lvl;
 
-      -- he answers: the first half right (by the option letter when there are options), then two wrong, the rest blank
+      -- he answers: the first half right (tapping the right option, as on his screen), then two wrong, the rest blank
       k := 0;
       for it in select value from json_array_elements(p->'items') loop
         k := k + 1;
         select coalesce(nullif(btrim(a.answer_key), ''), a.answer) into key from problem_answers a
          where a.chapter = (it->>'chapter')::int and a.idx = (it->>'idx')::int;
         if k <= n / 2 then
-          ans := coalesce((select substr(o #>> '{}', 1, 1) from json_array_elements(case when json_typeof(it->'options') = 'array' then it->'options' else '[]'::json end) o
+          ans := coalesce((select o #>> '{}' from json_array_elements(case when json_typeof(it->'options') = 'array' then it->'options' else '[]'::json end) o
                             where same_answer_q((it->>'chapter')::int, (it->>'idx')::int, o #>> '{}', key) limit 1), key);
         elsif k <= n / 2 + 2 then ans := 'zzz';
         else ans := null;
