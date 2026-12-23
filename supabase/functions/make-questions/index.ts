@@ -62,19 +62,33 @@ argue (persuasive). Say the form ("Write a story…" / "Write to persuade…") a
 No options. No figure.`,
 };
 
-/* how close two questions are: the same words (3+ letters) and the same numbers, whatever the order */
-export function tokensOf(t: string): { words: Set<string>; nums: string } {
-  const low = String(t ?? "").toLowerCase();
-  const words = new Set((low.match(/[a-z]{3,}/g) ?? []).filter((w) => !["the", "and", "what", "how", "many", "which", "with", "from", "that", "this", "are", "has", "have", "its"].includes(w)));
-  const nums = (low.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(",");
-  return { words, nums };
+/* how close two questions are (23 Dec, second pass). The first rule compared whole prompts, so every question on one
+   reading passage looked like a copy of the others (they share the passage), and short templates ("opposite of VICTORY"
+   / "opposite of PERMIT", two different number grids) looked alike too. Now: a passage question is compared only with
+   questions on the SAME passage, and only by its own question; the numbers must be the same and in the same order;
+   and when both answers are known they must be the same answer. Same words (80%) — or, with two or more of the same
+   numbers, half the words — and the same answer is the same question. */
+export type Tok = { passage: string; words: Set<string>; nums: string; count: number; ans: string };
+const STOP = new Set(["the", "and", "what", "how", "many", "which", "with", "from", "that", "this", "are", "has", "have", "its", "is", "of", "in", "to", "a", "an"]);
+export function answerKey(a: unknown): string {
+  return String(a ?? "").toLowerCase().replace(/^\s*\(?[a-e]\)?[).:]\s+/, "").split(/\s+[—–-]\s+/)[0].replace(/[^a-z0-9.]/g, "");
 }
-export function tooClose(a: { words: Set<string>; nums: string }, b: { words: Set<string>; nums: string }): boolean {
+export function tokensOf(t: string, answer?: unknown): Tok {
+  const text = String(t ?? "");
+  const m = text.match(/^([\s\S]*)\n\nQuestion:\s*([\s\S]*)$/);
+  const passage = m ? m[1].slice(0, 200) : "";
+  const q = m ? m[2] : text;
+  const words = new Set((q.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => !STOP.has(w)));
+  const list = q.match(/\d+(?:\.\d+)?/g) ?? [];
+  return { passage, words, nums: list.join(","), count: list.length, ans: answerKey(answer) };
+}
+export function tooClose(a: Tok, b: Tok): boolean {
+  if (a.passage !== b.passage || a.nums !== b.nums) return false;
   if (!a.words.size || !b.words.size) return false;
   let both = 0; for (const w of a.words) if (b.words.has(w)) both++;
   const jac = both / (a.words.size + b.words.size - both);
-  const sameNums = !!a.nums && a.nums === b.nums && a.nums.split(",").length >= 2;
-  return jac >= 0.75 || (sameNums && jac >= 0.4);
+  if (a.ans && b.ans) return a.ans === b.ans && (jac >= 0.8 || (a.count >= 2 && jac >= 0.5));
+  return jac >= 0.9;                                    // an answer is missing: only near-identical words count
 }
 
 const PROMPT = (focus: string, difficulty: number, seeds: string, scope: string, subject = "maths") => subject !== "maths"
@@ -393,7 +407,7 @@ serveQuest(async (req) => {
 
     let added = 0;
     let seenPrompts: Set<string> | null = null;
-    let examPrompts: Array<{ words: Set<string>; nums: string }> | null = null;
+    let examPrompts: Tok[] | null = null;
     const drawn: Array<{ chapter: number; idx: number; prompt: string; what: string }> = [];
     for (const row of rows) {
       idx += 1;
@@ -413,11 +427,14 @@ serveQuest(async (req) => {
       // 23 Dec: "a 13 m ladder… 5 m from the wall" came back twice, copied from his tutor's paper with options added —
       // a question too close to ANY question of this exam (his papers included) is the same question: skipped
       if (!examPrompts) {
-        const { data: ep } = await admin.from("problems").select("prompt").in("chapter", examStrands.length ? examStrands : [ch.n])
+        const chs = examStrands.length ? examStrands : [ch.n];
+        const { data: ep } = await admin.from("problems").select("chapter,idx,prompt").in("chapter", chs)
           .neq("status", "retired").limit(4000);
-        examPrompts = ((ep ?? []) as any[]).map((r) => tokensOf(String(r.prompt)));
+        const { data: ea } = await admin.from("problem_answers").select("chapter,idx,answer_key,answer").in("chapter", chs).limit(4000);
+        const keyOf = new Map(((ea ?? []) as any[]).map((r) => [`${r.chapter}:${r.idx}`, r.answer_key ?? r.answer]));
+        examPrompts = ((ep ?? []) as any[]).map((r) => tokensOf(String(r.prompt), keyOf.get(`${r.chapter}:${r.idx}`)));
       }
-      const mine = tokensOf(prompt);
+      const mine = tokensOf(prompt, row.a);
       if (examPrompts.some((t) => tooClose(mine, t))) { console.warn("skipped, too close to one already in the bank:", prompt.slice(0, 80)); idx -= 1; continue; }
       examPrompts.push(mine);
       seenPrompts.add(sameText(prompt));
