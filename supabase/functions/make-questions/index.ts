@@ -62,6 +62,21 @@ argue (persuasive). Say the form ("Write a story…" / "Write to persuade…") a
 No options. No figure.`,
 };
 
+/* how close two questions are: the same words (3+ letters) and the same numbers, whatever the order */
+export function tokensOf(t: string): { words: Set<string>; nums: string } {
+  const low = String(t ?? "").toLowerCase();
+  const words = new Set((low.match(/[a-z]{3,}/g) ?? []).filter((w) => !["the", "and", "what", "how", "many", "which", "with", "from", "that", "this", "are", "has", "have", "its"].includes(w)));
+  const nums = (low.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(",");
+  return { words, nums };
+}
+export function tooClose(a: { words: Set<string>; nums: string }, b: { words: Set<string>; nums: string }): boolean {
+  if (!a.words.size || !b.words.size) return false;
+  let both = 0; for (const w of a.words) if (b.words.has(w)) both++;
+  const jac = both / (a.words.size + b.words.size - both);
+  const sameNums = !!a.nums && a.nums === b.nums && a.nums.split(",").length >= 2;
+  return jac >= 0.75 || (sameNums && jac >= 0.4);
+}
+
 const PROMPT = (focus: string, difficulty: number, seeds: string, scope: string, subject = "maths") => subject !== "maths"
   ? NON_MATHS_PROMPT(focus, seeds, scope, subject) : `You are writing practice questions for an 11-year-old preparing for Australian
 maths competitions and scholarship tests.
@@ -378,6 +393,7 @@ serveQuest(async (req) => {
 
     let added = 0;
     let seenPrompts: Set<string> | null = null;
+    let examPrompts: Array<{ words: Set<string>; nums: string }> | null = null;
     const drawn: Array<{ chapter: number; idx: number; prompt: string; what: string }> = [];
     for (const row of rows) {
       idx += 1;
@@ -394,6 +410,16 @@ serveQuest(async (req) => {
         seenPrompts = new Set(((ex ?? []) as any[]).map((r) => sameText(r.prompt)));
       }
       if (seenPrompts.has(sameText(prompt))) { idx -= 1; continue; }
+      // 23 Dec: "a 13 m ladder… 5 m from the wall" came back twice, copied from his tutor's paper with options added —
+      // a question too close to ANY question of this exam (his papers included) is the same question: skipped
+      if (!examPrompts) {
+        const { data: ep } = await admin.from("problems").select("prompt").in("chapter", examStrands.length ? examStrands : [ch.n])
+          .neq("status", "retired").limit(4000);
+        examPrompts = ((ep ?? []) as any[]).map((r) => tokensOf(String(r.prompt)));
+      }
+      const mine = tokensOf(prompt);
+      if (examPrompts.some((t) => tooClose(mine, t))) { console.warn("skipped, too close to one already in the bank:", prompt.slice(0, 80)); idx -= 1; continue; }
+      examPrompts.push(mine);
       seenPrompts.add(sameText(prompt));
 
       const { error } = await admin.from("problems").insert({
