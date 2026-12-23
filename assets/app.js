@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.28";
+import * as data from "./data.js?v=3.126.29";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -441,7 +441,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.28";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.29";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5161,16 +5161,29 @@ function formatCoachHtml(text) {
     .replace(/[ \t]*\b((?:check question|new question|try this(?: one)?|your turn|now you try|one more)[^:\n]{0,40}:)[ \t]*/gi, "\n$1 ");
   const ASK = /^(check question|new question|try this|your turn|now you try|one more)\b[^:]{0,40}:/i;
   const bold = (x) => esc(x).replace(/\*\*([^*]+?)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "");
-  const lines = tidy.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const lines = gridsAsRows(tidy).split(/\n+/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) return "";
   const out = [];
-  let list = [];
+  let list = [], rows = [];
+  // a grid (a number matrix, a table of values) is drawn as a grid, not read out as text (23 Dec: "it does not show the
+  // grid, it shows it in text"): rows written | 6 | * | 12 |, one per line; a |---| line under a header is skipped
+  const flushRows = () => {
+    if (!rows.length) return;
+    out.push(`<table class="msgGrid">${rows.map((r) => `<tr>${r.map((c) => `<td>${bold(c)}</td>`).join("")}</tr>`).join("")}</table>`);
+    rows = [];
+  };
   const flush = () => {
     if (!list.length) return;
     out.push(`<ul class="msgList">${list.map((x) => `<li>${bold(x)}</li>`).join("")}</ul>`);
     list = [];
   };
   lines.forEach((l) => {
+    if (/^\|.*\|$/.test(l)) {
+      flush();
+      if (!/^\|[\s:|-]+\|$/.test(l)) rows.push(l.slice(1, -1).split("|").map((c) => c.trim()));
+      return;
+    }
+    flushRows();
     const bullet = l.match(/^[-•*]\s+(.*)$/);
     if (bullet) { list.push(bullet[1]); return; }
     flush();
@@ -5178,8 +5191,18 @@ function formatCoachHtml(text) {
     out.push(ask ? `<div class="askQ"><span class="askL">${esc(ask[0].replace(/:$/, ""))}</span>${bold(l.slice(ask[0].length).trim())}</div>`
                  : `<p class="msgP">${bold(l)}</p>`);
   });
-  flush();
+  flush(); flushRows();
   return out.join("");
+}
+
+/* "[A 3x3 grid: top row 6, *, 12; middle row 9, 12, 15; bottom row ?, 15, 18]" (how a photo's grid is read out) →
+   table rows, so it is drawn as the grid it is */
+function gridsAsRows(text) {
+  return String(text ?? "").replace(/\[\s*(?:an?\s+)?\d+\s*[x×]\s*\d+\s+grid\s*:\s*([^\]]+)\]/gi, (all, body) => {
+    const rows = body.split(";").map((r) => r.replace(/^\s*(?:top|middle|bottom|first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)?\s*row\s*\d*\s*:?\s*/i, "").trim()).filter(Boolean);
+    if (rows.length < 2) return all;
+    return "\n" + rows.map((r) => "| " + r.split(",").map((c) => c.trim()).join(" | ") + " |").join("\n") + "\n";
+  });
 }
 
 /* ---- the paper report card: score, every question as a tile, the wrong ones grouped by kind of slip ---- */
@@ -5231,7 +5254,7 @@ function reportTable(pc, nums, right, wrongSet, blank, forParent) {
       : forParent ? [r.slip ?? w.slip, r.why ?? w.fix].filter(Boolean).join(" — ") || "Ananya goes through it with him"
       : r.where ?? w.where ?? "We'll go through it together.";
     return `<tr class="r-${st}"><td class="q">Q${esc(n)}</td><td class="his">${esc(r.his ?? (st === "bl" ? "" : "—"))}</td>` +
-      (forParent ? `<td class="key">${st === "no" ? esc(r.key ?? "") : ""}</td>` : "") +
+      (forParent ? `<td class="key">${st === "no" ? esc(r.key ?? r.key_letter ?? "") : ""}</td>` : "") +
       `<td class="res">${res}</td><td class="why">${esc(why)}${st === "held" && forParent && pc.id ? `<div class="heldAsk">` +
         `<button class="ghost small" data-held="${esc(String(pc.id))}" data-n="${esc(n)}" data-v="his">His answer is right</button>` +
         `<button class="ghost small" data-held="${esc(String(pc.id))}" data-n="${esc(n)}" data-v="key">The key is right</button></div>` : ""}</td></tr>`;
@@ -6308,6 +6331,14 @@ async function askDoubt(input) {
     } catch (e) { think.remove(); bubble("coach", "That one did not work: " + e.message); }
   }
   if (!first) return;
+  // 23 Dec: she had asked for a photo of Question 11 of his paper for the practice round, and got "Read it twice. What
+  // have you tried so far?" back — a photo she asked for goes to HER, with the question's words, and she carries on
+  const lastCoachText = [...(S.chat ?? [])].reverse().find((m) => m.role === "coach")?.text ?? "";
+  const asked = /\b(?:photo|picture|photograph)/i.test(lastCoachText) && /\b(?:Question|Q)\s?\d{1,3}\b/.test(lastCoachText);
+  if (asked && $("say")) {
+    $("say").value = `Here is the question from my paper you asked for, as you read it from my photo: “${first.question}”`;
+    return sendMe();
+  }
   // the question goes on his screen; Ananya takes him through it one step at a time — he finds the answer
   S.onScreen = { chapter: first.chapter, idx: first.idx, prompt: first.question, kind: "photo" };
   const msg = `Here is the question I read:\n\n“${first.question}”\n\n` +
