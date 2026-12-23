@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.41";
+import * as data from "./data.js?v=3.126.42";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -47,10 +47,7 @@ async function paintWalletBanner() {
         parts.push(`<b>Ananya is paused</b> — ${esc(a.paused_reason || "the AI limit is reached")}.`);
         button = `<button class="mini" data-action="walletRefilled">Try again now</button>`;
       }
-      if (n) {
-        parts.push(`<b>${qs}</b> ${n === 1 ? "is" : "are"} waiting for your review.`);
-        if (!button) button = `<button class="mini" data-action="openReview">Review now</button>`;
-      }
+      void qs;   // questions waiting for review are on Today's "Needs you" card — not repeated in this strip (audit 23 Dec)
       const changed = a.exam_changes ?? [];
       if (changed.length) {
         parts.push(`<b>${esc(changed.join(", "))}</b>: the official site changed — have a look.`);
@@ -441,7 +438,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.41";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.42";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1279,6 +1276,7 @@ async function openSettings() {
 }
 async function openParentHelp() {
   await openSettings();
+  const m = $("moreFold"); if (m) m.open = true;
   const f = $("scanFold"); if (f) f.open = true;
 }
 
@@ -4820,20 +4818,49 @@ async function resetProgress() {
 }
 
 async function parentWeekly() {
-  // 23 Dec: the chat was opened without waiting, so its history arrived two seconds later and wiped the question
-  // and the "…" off the screen. Now the history loads first, the question is kept, and the reply (which the server
-  // keeps in the parent's thread itself) is not saved a second time.
+  // 23 Dec: the weekly summary is an assessment, like a paper's report card, counted from his own records in one
+  // read (weekly_review) — not a paragraph written by the model. The history loads first, so nothing is wiped.
   await openParentChat();
   const ask = "Give me this week's summary.";
   pBubble("me", ask);
   keepChat("atharv", ask, "parent");
-  S.pHist = [...(S.pHist ?? []), { role: "atharv", content: ask }].slice(-12);
-  pBubble("think", "…");
-  const { data, error } = await sb.functions.invoke("coach-chat", { body: { mode: "parent-weekly" } });
-  document.querySelector("#pchatWrap .msg.think")?.remove();
-  const said = data?.reply ?? data?.say ?? "";
-  if (said) S.pHist = [...S.pHist, { role: "coach", content: said }].slice(-12);
-  pBubble("coach", error || data?.error || !said ? await whyNoCoach(error, data) : said);
+  const [{ data: w, error }, board] = await Promise.all([sb.rpc("weekly_review"), loadBoard()]);
+  if (error || !w) { pBubble("coach", "The weekly summary could not be worked out just now: " + (error?.message ?? "no data")); return; }
+  const text = weeklyText(w, board);
+  pBubble("coach", text);
+  keepChat("coach", text, "parent");
+  S.pHist = [...(S.pHist ?? []), { role: "atharv", content: ask }, { role: "coach", content: text }].slice(-12);
+}
+function weeklyText(w, board) {
+  const name = Object.fromEntries((board?.exams ?? []).map((e) => [e.family, e.badge || e.name]));
+  const pct = (r, n) => n ? `${Math.round((100 * r) / n)}%` : "—";
+  const top = (x) => `${x.topic}${name[x.exam] ? ` (${name[x.exam]})` : ""}`;
+  const L = [];
+  L.push(`**This week · ${w.from} – ${w.to}**`);
+  L.push(`- ${w.answered} questions, ${w.right} right (${pct(w.right, w.answered)})${w.prev_answered ? ` — the week before: ${w.prev_answered} at ${pct(w.prev_right, w.prev_answered)}` : ""}`);
+  const wu = [];
+  if (w.tables?.n) wu.push(`${w.tables.n} tables (${w.tables.right} right)`);
+  if (w.formulas?.n) wu.push(`${w.formulas.different} formulas and conversions practised`);
+  L.push(`- Practised on ${w.days} day${w.days === 1 ? "" : "s"}${wu.length ? ` · warm-up: ${wu.join(", ")}` : ""}${w.writing ? ` · ${w.writing} writing piece${w.writing === 1 ? "" : "s"}` : ""}`);
+  L.push("", "**Improved**");
+  if ((w.improved ?? []).length) w.improved.slice(0, 5).forEach((x) => L.push(`- ${top(x)}: ${x.now} this week, was ${x.before}`));
+  else L.push("- Nothing moved up clearly yet (a topic needs 4 or more answers this week and before to compare).");
+  if ((w.strong ?? []).length) { L.push("", "**Strong this week**"); w.strong.slice(0, 5).forEach((x) => L.push(`- ${top(x)}: ${x.now}`)); }
+  L.push("", "**Needs work**");
+  if ((w.to_improve ?? []).length) w.to_improve.forEach((x) => L.push(`- ${top(x)}: ${x.now} this week${x.before ? ` (before: ${x.before})` : ""}`));
+  else L.push("- No topic under 60% this week.");
+  if ((w.mistakes ?? []).length) { L.push("", "**Mistakes that came back**"); w.mistakes.slice(0, 4).forEach((m) => L.push(`- ${m.mistake}: ${m.times} times in his working`)); }
+  if ((w.papers ?? []).length) {
+    L.push("", "**Papers**");
+    w.papers.forEach((p) => L.push(`- ${p.title ?? "A paper"} (${p.at}): ${p.right} right of ${p.answered} answered${p.set && p.set > p.answered ? `, ${p.set - p.answered} not done` : ""}`));
+  }
+  const next = [];
+  (w.to_improve ?? []).slice(0, 2).forEach((x) => next.push(`practise ${top(x)}`));
+  if ((w.mistakes ?? [])[0]) next.push(`fix the habit "${w.mistakes[0].mistake}" (write every step)`);
+  const nx = (board?.exams ?? []).find((e) => e.exam_on && e.days_left >= 0);
+  if (nx) next.push(`one timed practice paper for ${nx.name} (${nx.days_left} days to go)`);
+  if (next.length) { L.push("", "**Next week**"); next.forEach((n) => L.push(`- ${n[0].toUpperCase()}${n.slice(1)}`)); }
+  return L.join("\n");
 }
 
 /* ------------------------------------------------------------- landing -- */
@@ -6329,21 +6356,24 @@ function wantsMoreQuestions(text) {
 }
 
 async function writeMoreQuestions() {
-  const fam = (TRACKS.find((t) => t.id === S.track) ?? {}).name ?? "Olympiad";
-  const exam = FAMILY_EXAM[fam] ?? "Olympiad book";
-  const { data, error } = await sb.functions.invoke("make-questions", { body: { exam, count: 20 } });
-  const added = (data?.added ?? 0) + extra;
-  const figs = data?.figures ?? 0;
+  // 23 Dec (the every-action test): this threw "extra is not defined" on every call, so "Ask for questions" never
+  // wrote anything. It now writes for the exam he is on (or the nearest one), by its key, a batch the writer can finish.
+  const exams = S.board?.exams ?? (await loadBoard()).exams ?? [];
+  const famKey = (S.track && exams.some((e) => e.family === S.track)) ? S.track
+    : (exams.find((e) => e.exam_on && e.days_left >= 0) ?? exams[0])?.family ?? "aas";
+  const name = exams.find((e) => e.family === famKey)?.name ?? famKey.toUpperCase();
+  const { data, error } = await sb.functions.invoke("make-questions", { body: { exam: famKey, count: 6 } });
+  const added = Number(data?.added ?? 0);
+  const figs = Number(data?.figures ?? 0);
   await sb.rpc("log_topup", {
-    p_exam: exam, p_asked: 20, p_made: added,
+    p_exam: famKey, p_asked: 6, p_made: added,
     p_reason: error ? error.message : "Atharv asked for more questions",
   });
   if (error || !added) {
     return "I could not write any just now. Ask your mum or dad to add some from the parent view, and I will try again.";
   }
-  return `Done — ${added} new ${exam === "Olympiad book" ? "Olympiad" : fam} questions are in your bank`
-    + (figs ? `, ${figs} of them with a figure` : "")
-    + ". Tap Resume or start a chapter and they will come up.";
+  return `Done — ${added} new ${name} question${added === 1 ? " is" : "s are"} in your bank` + (figs ? `, ${figs} of them with a figure` : "") +
+    ". Start the next topic and they will come up.";
 }
 
 /* before he goes: the techniques from today, ready to be written up */
@@ -6789,7 +6819,7 @@ async function submitTest() {
   }
   const { data, error } = await sb.rpc("finish_exam", { p_exam_id: T.id });
   $("subBtn").disabled = false;
-  if (error) { $("examErr").textContent = error.message; return; }
+  if (error || !data) { $("examErr").textContent = error?.message ?? "The paper could not be marked just now — your answers are kept. Try Submit again."; return; }
   $("examErr").textContent = "";
   show("results");
   paintNextPart();
@@ -7001,17 +7031,14 @@ registerActions({
     paintWalletBanner();
   },
   dismissJobBanner: () => { const el = $("dateBanner"); if (el) el.className = "hidden"; },
-  addAlertTo: (el) => addAlertTo(el),
   addFromChat: (el) => addFromChat(el),
   addTrainingSource: (el) => addTrainingSource(el),
   advance: (el) => advance(el),
-  applyContent: (el) => applyContent(el),
   askForEarlyMock: (el) => askForEarlyMock(el),
   backToCoach: (el) => backToCoach(el),
   beginNow: (el) => beginNow(el),
   check: (el) => check(el),
   closeUpload: (el) => closeUpload(el),
-  createChild: (el) => createChild(el),
   dismissDateBanner: (el) => dismissDateBanner(el),
   editDate: (el) => editDate(el),
   endSession: (el) => endSession(el),
@@ -7048,10 +7075,8 @@ registerActions({
   runCoachPlan: (el) => runCoachPlan(el),
   beginPlanned: () => beginPlanned(),
   saveChildPassword: (el) => saveChildPassword(el),
-  saveName: (el) => saveName(el),
   saveNewPassword: (el) => saveNewPassword(el),
   savePassword: (el) => savePassword(el),
-  scanContent: (el) => scanContent(el),
   sendMe: (el) => sendMe(el),
   sendParent: (el) => sendParent(el),
   signIn: (el) => signIn(el),
@@ -7062,7 +7087,6 @@ registerActions({
   startQuiz: (el) => startQuiz(el),
   submitTest: (el) => submitTest(el),
   takePhoto: (el) => takePhoto(el),
-  testAlertEmail: (el) => testAlertEmail(el),
   testMic: (el) => testMic(el),
   toggleMic: (el) => toggleMic(el),
 
@@ -7197,7 +7221,6 @@ registerActions({
   startWarmup: () => startWarmup(),
   parentAttach: () => parentAttach(),
   sayTap: () => sayTap(),
-  ansTap: () => ansTap(),
   answerMic: () => answerMic(),
   planTalk: (el) => planTalk(el.dataset.a0, el.dataset.a1),
   reportOpen: () => reportOpen(),

@@ -1264,3 +1264,6 @@ body.watching .msg.me::before { content: "Atharv"; }
 .needRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
 .needsYou .k + .needRow { border-top: 0; }
 .wuToday { background: #EDF2E7; border: 1px solid #D5E0CA; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
+/* audit 23 Dec: Settings → More holds the rarely-used tools, each its own small fold */
+details.subFold { border-top: 1px solid var(--line); padding: 10px 0 6px; }
+details.subFold > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }

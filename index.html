@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.41">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.42">
 </head>
 <body>
 
@@ -315,20 +315,6 @@
     </div>
   </details></div>
 
-  <div class="card" id="trainCard"><details id="trainFold">
-    <summary class="foldHead">Websites she reads</summary>
-    <div class="sub" style="margin-top:6px">Besides your files, Ananya learns only from these sites.</div>
-    <div id="trainList" style="margin-top:8px"></div>
-    <div id="trainAdd" style="margin-top:10px;display:none">
-      <div class="bar">
-        <input id="trName" placeholder="Name, e.g. AMC past papers" style="max-width:220px">
-        <input id="trUrl" placeholder="https://…" style="max-width:220px">
-        <button class="ghost small" data-action="addTrainingSource">Add a site</button>
-      </div>
-      <div class="err" id="trMsg"></div>
-    </div>
-    <div class="err" id="trainMsg"></div>
-  </details></div>
 </main>
 
 
@@ -353,20 +339,6 @@
   </div>
 </details>
 
-<details class="card fold" id="roundFold">
-  <summary class="foldHead">Start a new round <span class="foldSum" id="roundSum"></span></summary>
-  <div style="margin-top:10px">
-    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers stay in the Journal,
-      and you can compare this round with the last one. You can undo it for 7 days.</div>
-    <div class="bar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-      <select id="roundExam" class="sel"></select>
-      <button class="go small" data-action="startRound">Start a new round</button>
-    </div>
-    <div class="err" id="roundMsg"></div>
-    <div id="roundList" style="margin-top:10px"></div>
-    <div id="roundCompare" style="margin-top:10px"></div>
-  </div>
-</details>
 
 <details class="card fold" id="eraseFold">
   <summary class="foldHead">Delete for good <span class="foldSum">his history · questions</span></summary>
@@ -402,16 +374,49 @@
       </div>
 </details>
 
-<details class="card fold" id="scanFold">
+
+
+<details class="card fold" id="moreFold">
+  <summary class="foldHead">More <span class="foldSum">new round · what runs by itself · websites she reads · what Ananya is told</span></summary>
+  <div style="margin-top:8px;display:grid;gap:4px">
+<details class="subFold" id="roundFold">
+  <summary class="foldHead">Start a new round <span class="foldSum" id="roundSum"></span></summary>
+  <div style="margin-top:10px">
+    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers stay in the Journal,
+      and you can compare this round with the last one. You can undo it for 7 days.</div>
+    <div class="bar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <select id="roundExam" class="sel"></select>
+      <button class="go small" data-action="startRound">Start a new round</button>
+    </div>
+    <div class="err" id="roundMsg"></div>
+    <div id="roundList" style="margin-top:10px"></div>
+    <div id="roundCompare" style="margin-top:10px"></div>
+  </div>
+</details>
+<details class="subFold" id="scanFold">
   <summary class="foldHead">What runs by itself <span class="foldSum" id="scanSum"></span></summary>
   <div id="scanList" style="margin-top:6px"><div class="sub">Loading…</div></div>
 </details>
-
-<details class="card fold" id="rulesFold">
+<div id="trainCard"><details id="trainFold" class="subFold">
+    <summary class="foldHead">Websites she reads</summary>
+    <div class="sub" style="margin-top:6px">Besides your files, Ananya learns only from these sites.</div>
+    <div id="trainList" style="margin-top:8px"></div>
+    <div id="trainAdd" style="margin-top:10px;display:none">
+      <div class="bar">
+        <input id="trName" placeholder="Name, e.g. AMC past papers" style="max-width:220px">
+        <input id="trUrl" placeholder="https://…" style="max-width:220px">
+        <button class="ghost small" data-action="addTrainingSource">Add a site</button>
+      </div>
+      <div class="err" id="trMsg"></div>
+    </div>
+    <div class="err" id="trainMsg"></div>
+  </details></div>
+<details class="subFold" id="rulesFold">
   <summary class="foldHead">What Ananya is told</summary>
   <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
 </details>
-
+  </div>
+</details>
 <div class="card fold"><div class="foldHead" style="display:flex;justify-content:space-between;align-items:center;width:100%">
   App <span class="foldSum"><span id="helpVer">—</span> · <button class="linkBtn" data-action="freshCopy">Refresh</button></span></div></div>
 </main>
@@ -517,10 +522,7 @@
 
 <!-- how it is going -->
 <main id="dash" class="hidden">
-  <div class="card">
-    <div class="k">The road to your exams</div>
-    <div id="dashRoad"></div>
-  </div>
+  <div id="dashRoad" class="hidden"></div>
   <div class="card">
     <div class="sub">Last 7 days</div>
     <div class="stats" id="weekStats"></div>
@@ -588,6 +590,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.41"></script>
+<script type="module" src="./assets/app.js?v=3.126.42"></script>
 </body>
 </html>
