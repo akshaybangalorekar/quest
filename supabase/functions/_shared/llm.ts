@@ -163,6 +163,26 @@ async function record(fn: string, sent: any, out: string, usage: any) {
  * Takes the same JSON body the functions already build (model is ignored), tries the providers
  * allowed for this purpose in order, and returns an OpenAI-shaped Response.
  */
+/* a request small enough for the free backup: about 6,000 tokens of words (~4 characters a token), leaving room for
+   the answer. The newest messages are kept whole; the system words are cut from the end. */
+export function fitSmall(list: any[], budget = 22000): any[] {
+  const text = (m: any) => typeof m?.content === "string" ? m.content : JSON.stringify(m?.content ?? "");
+  let out = list.filter(Boolean).map((m) => ({ ...m, content: text(m) }));
+  const total = () => out.reduce((n, m) => n + m.content.length, 0);
+  // older conversation first goes
+  while (total() > budget && out.filter((m) => m.role !== "system").length > 2) {
+    const k = out.findIndex((m) => m.role !== "system");
+    out.splice(k, 1);
+  }
+  // then the system words, longest first, cut from the end
+  while (total() > budget) {
+    const sys = out.filter((m) => m.role === "system").sort((a, b) => b.content.length - a.content.length)[0];
+    if (!sys || sys.content.length < 400) break;
+    sys.content = sys.content.slice(0, Math.max(400, sys.content.length - (total() - budget) - 20)) + " …";
+  }
+  return out;
+}
+
 export async function llmFetch(purpose: Purpose, init: { body: string }, fn: string = `${FN_NAME}:${purpose}`): Promise<Response> {
   let req: any;
   try { req = JSON.parse(init.body); } catch { return new Response("bad request body", { status: 400 }); }
@@ -193,9 +213,13 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
     if (messages.length && messages[messages.length - 1]?.role === "assistant") {
       messages = [...messages, { role: "user", content: "(Your turn — reply now, following your instructions.)" }];
     }
-    const msgs = p.kind ? messages : (() => {
-      const sys = messages.filter((m: any) => m.role === "system").map((m: any) => typeof m.content === "string" ? m.content : JSON.stringify(m.content)).join("\n\n");
-      const rest = messages.filter((m: any) => m.role !== "system");
+    // the free backup (Groq) takes at most 8,000 tokens a minute, answer included: a long request gets the short
+    // version the caller sent (req.slim), and anything still too long is cut to fit (23 Dec: "Requested 24036")
+    const small = p.name.startsWith("groq");
+    const source = small ? fitSmall(Array.isArray(req.slim) && req.slim.length ? req.slim : messages) : messages;
+    const msgs = p.kind ? source : (() => {
+      const sys = source.filter((m: any) => m.role === "system").map((m: any) => typeof m.content === "string" ? m.content : JSON.stringify(m.content)).join("\n\n");
+      const rest = source.filter((m: any) => m.role !== "system");
       return sys ? [{ role: "system", content: sys }, ...rest] : rest;
     })();
     const body: Record<string, unknown> = {
@@ -203,7 +227,7 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
       messages: msgs,
       temperature: req.temperature ?? 0.2,
       // reasoning models spend tokens thinking before they answer: never give them too little room
-      max_tokens: Math.max(Number(req.max_tokens ?? 1200), 1024),
+      max_tokens: small ? 1024 : Math.max(Number(req.max_tokens ?? 1200), 1024),
     };
     if (req.response_format) body.response_format = req.response_format;
     if (p.name.startsWith("groq") && p.model.includes("gpt-oss")) body.reasoning_effort = "low";
@@ -223,15 +247,20 @@ export async function llmFetch(purpose: Purpose, init: { body: string }, fn: str
       // a busy moment (too many requests at once, a server hiccup, a dropped connection) is tried once more after a
       // short pause before giving up — the background jobs share the same AI, and one busy minute must not leave
       // Atharv with "could not reach the coach" (22 Dec)
-      if (r.status === 429 || r.status >= 500) {
-        const first = `${p.name} ${r.status}: ${(await r.text()).slice(0, 120)}`;
-        console.warn("model busy, trying once more:", first);
-        await new Promise((ok) => setTimeout(ok, 1800));
+      // the paid AI (Sarvam, Claude) gets two more tries, 2 s then 5 s apart: a busy moment usually clears in seconds
+      // (23 Dec 09:09: one busy Sarvam moment, and he was told "could not reach the coach")
+      const waits = p.kind ? [2000, 5000] : [1800];
+      for (const w of waits) {
+        if (!(r.status === 429 || r.status >= 500)) break;
+        const first = `${p.name} ${r.status}: ${(await r.text()).slice(0, 160)}`;
+        console.warn("model busy, trying again:", first);
+        await new Promise((ok) => setTimeout(ok, w));
         r = await send();
       }
     } catch (e) {
-      try { await new Promise((ok) => setTimeout(ok, 1200)); r = await send(); }
-      catch (e2) { lastText = `${p.name}: ${String((e2 as Error)?.message ?? e2)}`; errors.push(lastText); continue; }
+      console.warn(`model call did not get through (${p.name}):`, String((e as Error)?.message ?? e).slice(0, 160));
+      try { await new Promise((ok) => setTimeout(ok, 2000)); r = await send(); }
+      catch (e2) { lastText = `${p.name}: ${String((e2 as Error)?.message ?? e2)}`; errors.push(lastText); console.warn("model call failed:", lastText); continue; }
     }
 
     if (r.ok) {

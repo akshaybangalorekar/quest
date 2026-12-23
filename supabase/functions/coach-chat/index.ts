@@ -12,7 +12,7 @@
 // from the database with his own login, so it can only see his rows.
 
 import { buildEnvelope, checkReply } from "./_shared/coach.ts";
-import { COACH_NAME, PERSONA_CHILD, PERSONA_PARENT, MANUAL, SHAPE } from "./_shared/ananya.ts";
+import { COACH_NAME, PERSONA_CHILD, PERSONA_PARENT, MANUAL, SHAPE, GUARDRAILS } from "./_shared/ananya.ts";
 import { composeOpening } from "./_shared/opening.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -833,7 +833,28 @@ Reply with JSON only:
       ],
     };
 
-    const r = await llmFetch("child", { body: JSON.stringify(body),
+    // the backup AI (Groq, free) takes at most 8,000 tokens a minute; her full manual and facts are ~24,000, so when
+    // Sarvam failed the backup always failed too and he saw "could not reach the coach" (log, 23 Dec 09:09). The backup
+    // gets a short version: who she is, the guard rails, how to write, and the facts that decide this reply.
+    const cap = (t: unknown, n: number) => { const x = String(t ?? ""); return x.length > n ? x.slice(0, n) + " …" : x; };
+    const slimFacts = toParent ? cap(parentFacts, 7000) : [
+      `Today is ${c.today}. His name is ${c.name ?? "Atharv"}.`,
+      `The question on his screen right now: ${onScreen?.prompt ? cap(JSON.stringify(onScreen), 800) : "nothing — no question is open"}`,
+      `GOING ON RIGHT NOW (finish it before anything new): ${cap(ongoing?.now ?? "no set of questions open", 600)}${reviewOpen ? `; THE REVIEW OF HIS PAPER "${reviewTitle}" IS NOT FINISHED` : ""}`,
+      screenMethod ? `ITS WORKED METHOD — for you only, never say it: ${cap(screenMethod, 700)}` : "",
+      `WHERE WE STOPPED: ${cap(stoppedText || "same sitting — the conversation above is the whole story", 1000)}`,
+      `PAPER CHECK (the wrong ones one at a time, never the answer):\n${cap(paperText, 4500)}`,
+      `TODAY'S PLAN:\n${cap(planText, 1200)}`,
+      `OFFICIAL TOPICS HE CAN START, as Topic=number ("start": {"action":"quest","chapter":<number>}; never a number not listed):\n${cap(topicText || "none", 1800)}`,
+      note ? `Extra note from the app: ${cap(note, 600)}` : "",
+    ].filter(Boolean).join("\n");
+    const slim = [
+      { role: "system", content: toParent ? `${PERSONA_PARENT}\n\n${GUARDRAILS}\n\nWHAT YOU KNOW RIGHT NOW:\n${slimFacts}`
+          : `${PERSONA_CHILD}\n\n${GUARDRAILS}\n\n${SHAPE}\n\nWHAT YOU KNOW RIGHT NOW:\n${slimFacts}` },
+      body.messages[1],
+      ...history.slice(-6).map((m) => ({ ...m, content: cap(m.content, 700) })),
+    ];
+    const r = await llmFetch("child", { body: JSON.stringify({ ...body, slim }),
     });
     if (!r.ok) return json({ error: "model call failed", detail: await r.text() }, 502);
 
