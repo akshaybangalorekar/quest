@@ -704,7 +704,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       envelope.text,
       `Child: ${c.student ?? "Atharv"}. XP ${c.xp ?? 0}, streak ${c.streak ?? 0} days.`,
       `HIS BOARD — his quick-reference sheet of what he has been taught. WHERE IT IS (say exactly this if asked, nothing
-       else): the parent taps "His board" on her Today page; he taps "My board" at the top of his Progress page.
+       else): the parent taps "His board" on her Today page; he taps "My board" at the top of his Home.
        Conversions and formulas appear once the warm-up covers them; you save a trick once he has used it right:
        ON IT RIGHT NOW (read live this moment): ${boardLine(boardPending)}
        Anything you said earlier in this conversation about his board — where it is, or what is on it — may be out of

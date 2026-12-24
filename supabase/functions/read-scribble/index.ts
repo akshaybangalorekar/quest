@@ -24,7 +24,16 @@ working written beside it. Wobbly finger lines are fine — read them sensibly. 
 work anything out, never add what is not there. If something cannot be read, say so. At most 120 words.
 Reply with JSON only: {"text":"the description","sure":true}`;
 
-const READ = (kind: string) => kind === "drawing" ? DRAW : `This is an 11-year-old's handwriting, written with a finger on a tablet: ${kind === "chat"
+// a PAGE of writing he did on paper for the written-expression practice (24 Dec): copied word for word, his spelling
+// and punctuation exactly as written — the feedback on accuracy needs his real mistakes, never a tidied version
+const PAGE = `This is a photo of a page an 11-year-old handwrote on paper: a story or a persuasive piece, practice for a
+scholarship test's written-expression section. Copy it out EXACTLY as written, word for word, in order: keep his
+spelling mistakes, his punctuation (or missing punctuation), his capital letters and his paragraph breaks (a blank line
+between paragraphs). Never correct, improve, finish or summarise it, and never add a title he did not write. Crossed-out
+words are left out. If a word cannot be read, write [?] in its place. If the photo holds no handwriting, text is "".
+Reply with JSON only: {"text":"the whole piece","sure":true}`;
+
+const READ = (kind: string) => kind === "page" ? PAGE : kind === "drawing" ? DRAW : `This is an 11-year-old's handwriting, written with a finger on a tablet: ${kind === "chat"
   ? "a short message to his maths coach (words, numbers and maths signs)."
   : "his answer to one maths question — usually a number, a fraction (3/4), a mixed number (1 1/2), a decimal, a negative, a time (3:45), a ratio (2:3), a letter (A–E) for a multiple-choice question, a short word, or a number with a unit (96 cm², 60 km/h)."}
 Write down EXACTLY what he wrote — never correct it, never work anything out, never add anything. Finger writing is
@@ -51,14 +60,16 @@ serveQuest(async (req) => {
 
     let text = "", sure = false;
     for (let tries = 0; tries < 2 && !text; tries++) {
-      const r = await llmFetch("child", { body: JSON.stringify({ model: MODEL, temperature: 0, max_tokens: kind === "drawing" ? 600 : 300,
+      const r = await llmFetch("child", { body: JSON.stringify({ model: MODEL, temperature: 0, max_tokens: kind === "page" ? 3000 : kind === "drawing" ? 600 : 300,
         messages: [{ role: "system", content: READ(String(kind)) },
-                   { role: "user", content: [{ type: "text", text: kind === "drawing" ? "Describe what he drew." : "Read what he wrote." }, { type: "image_url", image_url: { url } }] }] }) });
+                   { role: "user", content: [{ type: "text", text: kind === "drawing" ? "Describe what he drew." : kind === "page" ? "Copy out what he wrote, exactly." : "Read what he wrote." }, { type: "image_url", image_url: { url } }] }] }) });
       if (!r.ok) { if (tries) return json({ error: `could not read it (${r.status})` }, 502); continue; }
       const raw = String((await r.json())?.choices?.[0]?.message?.content ?? "");
       try {
         const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
-        text = String(j.text ?? "").replace(/\s+/g, " ").trim().slice(0, kind === "drawing" ? 900 : kind === "chat" ? 400 : 60);
+        text = kind === "page"
+          ? String(j.text ?? "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000)
+          : String(j.text ?? "").replace(/\s+/g, " ").trim().slice(0, kind === "drawing" ? 900 : kind === "chat" ? 400 : 60);
         sure = j.sure !== false;
       } catch (e) { console.error("read-scribble: reply not JSON, trying again:", e); }
     }

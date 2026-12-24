@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.49";
+import * as data from "./data.js?v=3.126.50";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -56,8 +56,10 @@ async function paintWalletBanner() {
       const spent = Number(a.month_spent_inr ?? 0), cap = Number(a.month_cap_inr ?? 1000);
       if (cap && spent >= 0.8 * cap) parts.push(`AI this month: ₹${spent} of ₹${cap}.`);
       if (a.balance_entered && a.low) parts.push(`Sarvam balance is low — about ₹${Math.round(a.estimated_left_inr)} left.`);
-    } else if (n) {
-      parts.push(`Tell Mum or Dad: <b>${qs}</b> in Quest ${n === 1 ? "is" : "are"} waiting for them to check.`);
+    } else {
+      // never an amount: only that the credit is used up, and who can fix it (24 Dec)
+      if (a.ai_out) parts.push(`<b>Ananya's AI credit has run out.</b> Please tell Mum or Dad to top it up — then she can talk again.`);
+      if (n) parts.push(`Tell Mum or Dad: <b>${qs}</b> in Quest ${n === 1 ? "is" : "are"} waiting for them to check.`);
     }
     if (!parts.length) { el.className = "hidden"; return; }
     el.className = "";
@@ -452,7 +454,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.49";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.50";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -596,6 +598,9 @@ function stopJobWatch() {
 
 /* a note that follows him across screens */
 async function paintNote() {
+  // the strip at the top (a pause, the AI credit running out, questions to check) is painted whatever happens to the
+  // note below — 24 Dec: it sat after the "no note" return, so without a note it never appeared at all
+  paintWalletBanner();
   const bar = $("noteBar");
   if (!bar) return;
   const { data } = await sb.rpc("parse_note");
@@ -612,7 +617,6 @@ async function paintNote() {
   checkExamDates();
   paintTemple();
   paintPowers();
-  paintWalletBanner();
   paintScanBanner();
   paintJobBanner();
   // no autoTrain() here any more: it started a daily paid "read sources and write questions" job just by
@@ -1412,6 +1416,32 @@ async function openWriting(chapters, minutes, fam) {
   S.wrTimer = setInterval(tickWriting, 1000);
   $("wrBody").focus();
 }
+/* his writing done on paper (24 Dec): a photo of the page, copied out word for word by read-scribble (Sarvam — his
+   writing never goes to Gemini), into the box so he can check it before he hands it in */
+function writingPhoto() { $("wrPhoto")?.click(); }
+async function readWritingPhoto(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const msg = $("wrMsg");
+  msg.className = "err";
+  msg.textContent = "Reading your page…";
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    const path = `${user.id}/writing-${Date.now()}.jpg`;
+    const up = await sb.storage.from("working").upload(path, await shrinkImage(file, 2200), { upsert: true, contentType: "image/jpeg" });
+    if (up.error) throw new Error(up.error.message);
+    const { data, error } = await sb.functions.invoke("read-scribble", { body: { path, kind: "page" } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (!data?.text) { msg.textContent = "I could not read that page — take the photo straight on, in good light, with the whole page in it."; return; }
+    const box = $("wrBody");
+    box.value = box.value.trim() ? `${box.value.trim()}\n\n${data.text}` : data.text;
+    countWords();
+    msg.textContent = "Here is what I read. Check it and fix any word I misread ([?] means I could not read it) — then Hand it in.";
+    msg.className = "sub";   // a note, not an error (the box turns back to an error style on the next problem)
+  } catch (e) {
+    msg.textContent = "Could not read the photo: " + (e?.message ?? e);
+  } finally { input.value = ""; }
+}
 function tickWriting() {
   if (S.view !== "writing" || !S.writing?.started) return;
   const left = S.writing.minutes * 60 - Math.floor((Date.now() - S.writing.started) / 1000);
@@ -1426,6 +1456,7 @@ function countWords() {
 async function handInWriting(el) {
   const body = $("wrBody").value.trim();
   if (!S.writing?.prompt) return;
+  $("wrMsg").className = "err";
   if (body.split(/\s+/).filter(Boolean).length < 5) { $("wrMsg").textContent = "Write a little more first — at least a few sentences."; return; }
   el.disabled = true;
   clearInterval(S.wrTimer);
@@ -1475,7 +1506,11 @@ async function loadParentWriting() {
         <div>${esc(String(w.prompt).slice(0, 120))}</div></summary>
       <div class="wrText">${esc(w.body)}</div>
       ${feedbackHtml(w.feedback)}</details>`).join("")
-    : `<div class="sub">Nothing written yet. He writes from an exam's page (Timed test → Written expression) or when Ananya suggests it.</div>`;
+    : `<div class="sub">Nothing written yet. It comes onto his plan as "Write: …" when he has not written for a week, and Ananya suggests it.</div>`;
+  box.insertAdjacentHTML("afterbegin", `<div class="sub" style="margin-bottom:8px">Timed writing practice for the written part of
+    AAS and Edutest: a story or a persuasive piece to a prompt, timed like the exam. He types it, or writes on paper and sends
+    a photo. Ananya gives feedback on ideas, structure, language and spelling — never a mark. It is on his plan at least once a
+    week (every 4 days in the last weeks before an exam).</div>`);
 }
 
 /* multiple-choice options in a test: tap one to choose it */
@@ -1668,6 +1703,54 @@ async function openTimetable() {
   return next ? openTrack(next.family) : goLanding();
 }
 
+/* the AI balance as a waveform (24 Dec): the line is the balance day by day — it falls with use and jumps at a recharge;
+   the bars along the bottom are what each day used; a green dot marks each recharge. Below it, each month in words. */
+async function paintBalanceChart(box) {
+  if (!box) return;
+  const { data: h, error } = await sb.rpc("balance_history");
+  if (error || !h) { box.innerHTML = `<div class="sub">Could not draw it: ${esc(error?.message ?? "no data")}</div>`; return; }
+  box.innerHTML = balanceChartHtml(h);
+}
+function balanceChartHtml(h) {
+  const rupee = (n) => "₹" + Math.round(Number(n ?? 0)).toLocaleString("en-IN");
+  const days = h.days ?? [], months = h.months ?? [], recharges = (h.recharges ?? []).filter((r) => r.added > 0);
+  if (!days.length) return `<div class="sub">Nothing used yet.</div>`;
+  const W = 640, H = 170, L = 8, R = 8, T = 18, B = 22, n = days.length;
+  const x = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1));
+  const bals = days.map((d) => d.balance).filter((v) => v != null).map(Number);
+  const maxBal = Math.max(1, ...bals, ...recharges.map((r) => Number(r.entered)));
+  const maxUse = Math.max(1, ...days.map((d) => Number(d.used)));
+  const yB = (v) => T + (H - T - B - 34) * (1 - Number(v) / maxBal);          // the balance line: top part
+  const useH = (v) => 30 * (Number(v) / maxUse);                               // the use bars: a 30px band at the bottom
+  const barW = Math.max(1.5, Math.min(8, (W - L - R) / n - 1));
+  const bars = days.map((d, i) => Number(d.used) > 0
+    ? `<rect x="${(x(i) - barW / 2).toFixed(1)}" y="${(H - B - useH(d.used)).toFixed(1)}" width="${barW.toFixed(1)}" height="${useH(d.used).toFixed(1)}" fill="#C96442" opacity="0.75"/>` : "").join("");
+  let path = "", on = false;
+  days.forEach((d, i) => {
+    if (d.balance == null) { on = false; return; }
+    path += `${on ? "L" : "M"}${x(i).toFixed(1)},${yB(d.balance).toFixed(1)} `; on = true;
+  });
+  const dayIdx = Object.fromEntries(days.map((d, i) => [d.day, i]));
+  const dots = recharges.map((r) => {
+    const i = dayIdx[r.day]; if (i == null) return "";
+    return `<circle cx="${x(i).toFixed(1)}" cy="${yB(r.entered).toFixed(1)}" r="4.5" fill="#4F7A4A"/>
+      <text x="${Math.min(W - 40, x(i) + 6).toFixed(1)}" y="${(yB(r.entered) - 6).toFixed(1)}" font-size="11" fill="#4F7A4A">+${rupee(r.added)}</text>`;
+  }).join("");
+  const ticks = days.map((d, i) => ({ d, i })).filter(({ d, i }) => i === 0 || String(d.day).slice(8, 10) === "01")
+    .map(({ d, i }) => `<line x1="${x(i).toFixed(1)}" y1="${T}" x2="${x(i).toFixed(1)}" y2="${H - B}" stroke="#E6E1D6"/>
+      <text x="${(x(i) + 3).toFixed(1)}" y="${H - 6}" font-size="11" fill="#6B6A63">${new Date(d.day + "T00:00").toLocaleDateString("en-AU", { month: "short" })}</text>`).join("");
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" style="width:100%;height:auto;display:block" aria-labelledby="balT balD">
+    <title id="balT">AI balance and use, day by day</title>
+    <desc id="balD">The line is the estimated Sarvam balance each day; bars are rupees used each day; green dots are recharges.</desc>
+    <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#E6E1D6"/>${ticks}${bars}
+    ${path ? `<path d="${path}" fill="none" stroke="#1F1E1D" stroke-width="2" stroke-linejoin="round"/>` : ""}${dots}</svg>`;
+  const legend = `<div class="balLegend"><span><i class="lgLine"></i>Balance</span><span><i class="lgBar"></i>Used each day</span><span><i class="lgDot"></i>Recharge</span></div>`;
+  const rows = months.slice().reverse().map((m) => `<div class="cmpRow"><span>${esc(m.month)}</span>
+      <span>used <b>${rupee(m.used)}</b>${Number(m.recharged) > 0 ? ` · recharged <b style="color:#4F7A4A">${rupee(m.recharged)}</b>` : ""}</span></div>`).join("");
+  const noLine = !bals.length ? `<div class="sub">Enter your balance above and the line starts from today.</div>` : "";
+  return svg + legend + noLine + `<div style="margin-top:8px">${rows}</div>`;
+}
+
 async function loadTraining() {
   // Help shows counts, so it re-reads the shared view rather than trusting an older copy
   await loadSync();
@@ -1682,15 +1765,29 @@ async function loadTraining() {
     const days = Math.round((Date.now() - new Date(d)) / 86400000);
     return days <= 0 ? "read today" : days === 1 ? "read yesterday" : `read ${days} days ago`;
   };
-  list.innerHTML = rows.length ? rows.map((x) => `
+  // what each site gave (24 Dec): the passages she took, for which exam, and the questions written from it — kept,
+  // waiting to be checked, or dropped. One read for the questions: site_questions().
+  const { data: sq } = await sb.rpc("site_questions");
+  const host = (u) => String(u ?? "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+  const byHost = Object.fromEntries((sq ?? []).map((r) => [r.host, r]));
+  const FAM = { aas: "AAS", edutest: "Edutest", amc: "AMC", icas: "ICAS", apsmo: "Olympiad", olympiad: "Olympiad", elms: "ELMS", general: "every exam" };
+  const qLine = (q) => {
+    if (!q) return "No questions written from it yet.";
+    const bits = [q.in_use ? `<b>${q.in_use}</b> in use` : "", q.waiting ? `${q.waiting} waiting to be checked` : "", q.dropped ? `${q.dropped} dropped (failed the check)` : ""].filter(Boolean);
+    return `Questions from it${(q.exams ?? []).length ? ` (${esc(q.exams.map((e) => FAM[e] ?? e).join(", "))})` : ""}: ${bits.join(" · ")}.`;
+  };
+  list.innerHTML = rows.length ? rows.map((x) => {
+    const q = byHost[host(x.url)];
+    const read = x.passages ? `took ${x.passages} passage${x.passages === 1 ? "" : "s"}${x.note ? ` (${esc(x.note)})` : ""} · ${when(x.last_read)}`
+      : x.last_read ? `${when(x.last_read)} — nothing useful on it` : (x.active ? "could not be read yet — nothing taken from it" : "paused");
+    return `
     <div class="srcRow">
-      <span class="dot ${x.passages ? "green" : x.active ? "amber" : "grey"}"></span>
-      <span class="srcName">${esc(x.name)}
-        <span class="sub" style="display:block">${esc(KIND[x.kind] ?? x.kind)}${x.url ? ` · ${esc(String(x.url).replace(/^https?:\/\//, ""))}` : ""}</span></span>
-      <span class="srcWhen">${x.found_by === "coach" ? `<span class="chip" style="font-size:10.5px">found by her</span> ` : ""}${x.passages ? `${x.passages} passage${x.passages === 1 ? "" : "s"} · ${when(x.last_read)}` : when(x.last_read)}</span>
-      ${S.isParent ? `<button class="mini" data-id="${x.id}" data-on="${x.active ? "1" : ""}"
-          data-action="toggleTrainingSource" data-id="${x.id}" data-on="${x.active ? "1" : ""}">${x.active ? "Pause" : "Resume"}</button>` : ""}
-    </div>`).join("") : `<div class="sub">No sources yet.</div>`;
+      <span class="dot ${q?.in_use ? "green" : x.passages ? "green" : x.active ? "amber" : "grey"}"></span>
+      <span class="srcName">${esc(x.name)}${x.found_by === "coach" ? ` <span class="chip" style="font-size:10.5px">found by her</span>` : ""}
+        <span class="sub" style="display:block">${esc(KIND[x.kind] ?? x.kind)} · for ${esc(FAM[x.family] ?? x.family ?? "every exam")} · ${read}</span>
+        <span class="sub" style="display:block">${qLine(q)}</span></span>
+      ${S.isParent ? `<button class="mini" data-action="toggleTrainingSource" data-id="${x.id}" data-on="${x.active ? "1" : ""}">${x.active ? "Pause" : "Resume"}</button>` : ""}
+    </div>`; }).join("") : `<div class="sub">No sources yet.</div>`;
 
   if (ups) ups.innerHTML = "";
 
@@ -1712,29 +1809,35 @@ async function loadTraining() {
       const monthCap = Number(bal.month_cap_inr ?? 1000);
       const entered = Number(bal.balance_inr ?? 0);
       const setOn = bal.balance_set_at ? new Date(bal.balance_set_at).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
-      if ($("spendSum")) $("spendSum").textContent = `${rupee(monthSpent)} this month of ${rupee(monthCap)}`;
+      if ($("spendSum")) $("spendSum").textContent = entered ? `about ${rupee(bal.estimated_left_inr)} left` : "enter your balance";
+      // Pooja, 24 Dec: the balance she enters, then what is used, then a month-by-month picture of use and recharges
       $("spendCard").innerHTML = `
-        <div class="k" style="margin-bottom:6px">Sarvam balance</div>
+        <label class="k" for="balIn" style="margin-bottom:6px;display:block">1 · Your Sarvam balance now</label>
         <div class="bar" style="gap:8px;flex-wrap:wrap;align-items:center">
           <span class="sub">₹</span>
           <input id="balIn" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 850"
-            value="${entered ? esc(String(Math.round(entered))) : ""}" style="width:120px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
-          <button class="mini" data-action="saveBalance">Save</button>
-          <span class="sub">Copy it from dashboard.sarvam.ai → Billing whenever you top up.</span>
+            style="width:120px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+          <button class="mini" data-action="saveBalance">Save</button> <span class="sub" id="balMsg"></span>
         </div>
-        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px">
+        <div class="sub" style="margin-top:4px">Copy it from dashboard.sarvam.ai → Billing whenever you top up. A figure higher than what
+          was left is counted as a recharge.</div>
+        <div class="k" style="margin:14px 0 6px">2 · Use</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px">
           <span><b style="font-size:19px">${entered ? rupee(bal.estimated_left_inr) : "—"}</b>
-            <span class="sub">${entered ? `estimated left (you entered ${rupee(entered)}${setOn ? ` on ${esc(setOn)}` : ""}, about ${rupee(bal.spent_since_inr)} used since)` : "enter your balance to see what is left"}</span></span>
-          <span><b style="font-size:19px">${rupee(monthSpent)}</b> <span class="sub">of ${rupee(monthCap)} this month</span></span>
-          <span><b style="font-size:19px">${bal.today?.calls ?? 0}</b> <span class="sub">of ${capCalls} AI calls today</span></span>
+            <span class="sub">${entered ? `left (estimated — you entered ${rupee(entered)}${setOn ? ` on ${esc(setOn)}` : ""})` : "left — enter your balance above"}</span></span>
+          <span><b style="font-size:19px">${rupee(monthSpent)}</b> <span class="sub">used this month</span></span>
+          <span><b style="font-size:19px">${rupee(Number(bal.today?.inr ?? 0) * 1.18)}</b> <span class="sub">used today</span></span>
         </div>
+        <div class="k" style="margin:14px 0 6px">3 · Month by month</div>
+        <div id="balChart"><div class="sub">Loading…</div></div>
         <details style="margin-top:10px"><summary style="cursor:pointer"><span class="sub">How this is worked out</span></summary>
           <div class="sub" style="margin-top:8px">Sarvam does not let apps read your balance, so the app estimates it: the
             figure you enter, minus what it has counted since (Sarvam's published prices plus 18% GST). If Sarvam ever
-            says the credit has run out, Ananya pauses and the strip at the top tells you. The monthly limit is
-            ${rupee(monthCap)}; one day can use at most ${rupee(S.limits?.daily_spend_cap_inr ?? 150)}.
-            Today by task: ${perFn}.</div>
+            says the credit has run out, Ananya pauses, the strip at the top tells you, and Atharv is told to ask you to
+            top it up. Limits: ${rupee(monthCap)} a month, ${rupee(S.limits?.daily_spend_cap_inr ?? 150)} a day,
+            ${capCalls} AI calls a day (${bal.today?.calls ?? 0} so far today: ${perFn}).</div>
         </details>`;
+      paintBalanceChart($("balChart"));
     }
   } catch (_) {}
 
@@ -1986,7 +2089,13 @@ async function renderScans() {
       <div style="margin-top:4px;font-size:14px">${result}</div>
     </div>`;
   const fmtLast = cron["quest-learn-exams"]?.last_run && (!f.last_run || cron["quest-learn-exams"].last_run > f.last_run) ? cron["quest-learn-exams"].last_run : f.last_run;
-  const fmtResult = (f.exams ?? []).map((e) => `${esc(e.exam)}: ${esc(e.note ?? "not checked yet")}${e.waiting ? " — <b>a change is waiting for you</b>" : ""}`).join("<br>");
+  // 24 Dec: "a change is waiting for you" did not say what, or where to go. Now it says both, with the button there.
+  const fmtResult = (f.exams ?? []).map((e) => e.waiting
+      ? `<div class="needInline"><b>Needs you — ${esc(e.exam)}:</b> its official website now gives a different format (sections,
+          minutes or number of questions) from the Exams page. Open that exam's card on Exams, read what changed, and press
+          <b>Use it</b> (the plan and practice papers follow the new format) or <b>Keep ours</b>.
+          <button class="go small" data-action="openFormats">Show me on Exams →</button></div>`
+      : `${esc(e.exam)}: ${esc(e.note ?? "not checked yet")}`).join("<br>");
   const siteLast = si?.last_run ?? cron["quest-read-sites"]?.last_run;
   const siteResult = si ? `${si.read} of ${si.sites} sites read${si.failed ? `, ${si.failed} could not be opened${(si.failed_names ?? []).length ? ` (${esc(si.failed_names.join(", "))})` : ""}` : ""}${si.status === "failed" && si.error ? ` — ${esc(si.error)}` : ""}.` : "Not run yet.";
   const readResult = reads.length ? reads.map((r) => `${esc(r.title)}: ${r.stage === "done" ? `read — ${r.ready} ready, ${r.to_review} for you to review` : esc(r.detail ?? r.stage)}`).join("<br>") : "No files yet.";
@@ -1994,14 +2103,14 @@ async function renderScans() {
   box.innerHTML =
     row("Exam formats", "Reads each exam's official page and compares sections, minutes and questions with the Exams page. Unchanged pages cost nothing; a change waits for your yes.",
         "every Monday, about 7:15 am", when(fmtLast), fmtResult, "formats") +
-    row("Websites Ananya reads", "Fetches the text of each site in Bank → Websites she reads, so her questions draw on it. No AI.",
+    row("Websites Ananya reads", "Fetches the text of each site in Settings → Websites she reads, so her questions draw on it. No AI.",
         "every Monday, about 7:35 am", when(siteLast), siteResult, "sites") +
     row("Reading an upload", "Reads the paper and its answer key, then solves every question again and compares it with the key.",
         "straight after each upload", reads[0] ? when(reads[0].uploaded) : "not yet", readResult, "") +
     row("Keeping questions ready", "When any part of an exam has fewer than 15 questions he has not tried (3 prompts for writing), Ananya writes more for that part and checks each one — nearest exam first, two parts at a time.",
         "every hour, at about 23 past", tp ? when(tp.last_run) : "not yet", topResult, "");
   const waiting = (f.exams ?? []).filter((e) => e.waiting).length;
-  if ($("scanSum")) $("scanSum").textContent = waiting ? `${waiting} change${waiting === 1 ? "" : "s"} waiting for you` : "4 checks";
+  if ($("scanSum")) $("scanSum").textContent = waiting ? `needs you: ${waiting} exam format${waiting === 1 ? "" : "s"} to decide` : "nothing needs you";
 }
 
 /* which exam he is inside, shown beside the title — and nothing on the home screen */
@@ -3317,6 +3426,7 @@ async function loadContext() {
   S.freshness = fresh ?? [];
   await checkReset();
   checkRunningJob();
+  paintNote();   // the strips at the top, on every start (they were painted only after an upload finished reading)
   // reading is never resumed just by opening the app: each page read is a paid model call,
   // so it runs only after a parent uploads or presses "read again"
   const { data } = await sb.rpc("coach_context");
@@ -3918,6 +4028,9 @@ async function paintNeedsYou(el) {
       <button class="go small" data-action="openReview">Review →</button></div>`);
   held.forEach((pc) => rows.push(`<div class="needRow"><span><b>${pc.held.length}</b> mark${pc.held.length === 1 ? "" : "s"} for your check in <b>${esc(pc.title ?? "a paper")}</b> — the key and his answer disagree</span>
       <button class="go small" data-action="openNeedPaper" data-a0="${esc(String(pc.id))}">Check →</button></div>`));
+  const att = await Promise.resolve(sb.rpc("attention")).then((r) => r.data ?? {}, () => ({}));
+  (att.exam_changes ?? []).forEach((name) => rows.push(`<div class="needRow"><span><b>${esc(name)}</b>: the official website now gives a different format — choose Use it or Keep ours</span>
+      <button class="go small" data-action="openFormats">See it →</button></div>`));
   if (stopped.length) rows.push(`<div class="needRow"><span><b>${stopped.length}</b> upload${stopped.length === 1 ? "" : "s"} stopped part-way: ${esc(stopped.map((r) => r.title ?? "a file").join(", ").slice(0, 120))}</span>
       <button class="ghost small" data-action="openNeedUploads">See →</button></div>`);
   el.style.display = rows.length ? "" : "none";
@@ -4953,7 +5066,15 @@ document.addEventListener("toggle", async (e) => {
   if (e.target?.id !== "rulesFold" || !e.target.open) return;
   const box = $("rulesText");
   box.textContent = "Loading…";
-  const { data, error } = await sb.functions.invoke("coach-chat", { body: { mode: "rules" } });
+  const [{ data, error }, st] = await Promise.all([
+    sb.functions.invoke("coach-chat", { body: { mode: "rules" } }),
+    Promise.resolve(sb.rpc("coach_brief_status")).then((r) => r.data ?? {}, () => ({})),
+  ]);
+  const at = st.at ? new Date(st.at).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "not yet";
+  if ($("rulesHead")) $("rulesHead").innerHTML = `This is read live, now, from the instructions Ananya runs on — the same
+    text she is given in full before <b>every</b> reply, so a change to them shows here the moment it goes live
+    (${esc(APP_VERSION)}). Before every reply she is also given his live progress: topics, papers, today's plan, the
+    warm-up and his board. Every morning at 4:00 am she rebuilds her summary of his progress — last done: <b>${esc(at)}</b>.`;
   box.textContent = error || !data?.child
     ? "Could not load the instructions just now."
     : `WITH ATHARV\n\n${data.child}\n\n\nWITH YOU\n\n${data.parent}\n\n\n${data.manual}`;
@@ -5623,8 +5744,10 @@ async function whyNoCoach(error, data) {
       ? `Ananya is paused: ${why || "a limit is reached"}. This is Quest's own limit, not your Sarvam balance — Settings → AI balance shows today's and this month's use, and you can raise the limit there. Setting the balance again clears a "used up" stop.`
       : `I could not reach Ananya (${why.slice(0, 120) || "no answer from the server"}). Try again in a moment.`;
   }
+  const credit = /used up|credit|402|balance/i.test(why);
   return paused
-    ? "Ananya is paused for now. Ask Mum or Dad to look at Settings — then we carry on."
+    ? (credit ? "Ananya's AI credit has run out. Please tell Mum or Dad to top it up — then we carry on."
+              : "Ananya is paused for now. Ask Mum or Dad to look at Settings — then we carry on.")
     : "I could not reach the coach just then. Try again in a moment.";
 }
 
@@ -7072,15 +7195,17 @@ registerActions({
     loadTraining();
   },
   saveBalance: async () => {
-    const v = Number($("balIn")?.value ?? 0);
-    if (!Number.isFinite(v) || v < 0) return;
-    await sb.rpc("set_model_balance", { p_inr: v });
+    const raw = String($("balIn")?.value ?? "").trim();
+    const v = Number(raw);
+    const say = (t) => { const m = $("balMsg"); if (m) m.textContent = t; };
+    if (!raw || !Number.isFinite(v) || v < 0) { say("Type the balance Sarvam shows, in rupees."); return; }
+    const { error } = await sb.rpc("set_model_balance", { p_inr: v });
+    if (error) { say("Not saved: " + error.message); return; }
     // a topped-up wallet means the "no credit" flag is stale: clear it and try again now
     try { await sb.rpc("clear_credits_flag"); } catch (_) {}
     $("dateBanner") && ($("dateBanner").className = "hidden");
-    const msg = $("trainMsg");
-    if (msg) msg.textContent = "Balance saved.";
     await loadTraining();
+    const m = $("balMsg"); if (m) m.textContent = "Saved.";
     paintWalletBanner();
   },
   dismissJobBanner: () => { const el = $("dateBanner"); if (el) el.className = "hidden"; },
@@ -7109,6 +7234,7 @@ registerActions({
   openDash: (el) => openDash(el),
   openFormula: (el) => openFormula(el),
   boardAdd: () => boardAdd(),
+  writingPhoto: () => writingPhoto(),
   boardRemove: (el) => boardRemove(el),
   printBoard: () => printBoard(),
   openHelp: (el) => openHelp(el),
@@ -7458,7 +7584,7 @@ api = {
   askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, handleParentFile, toggleOtherSubject, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
-  openJournal, openFormula, boardAdd, boardRemove, printBoard, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
+  openJournal, openFormula, boardAdd, boardRemove, printBoard, writingPhoto, readWritingPhoto, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
 };
 } catch (e) { console.warn("handler list incomplete:", e.message); }
 for (const [k, v] of Object.entries(api)) if (typeof v === "function") window[k] = v;
