@@ -28,8 +28,9 @@ Reply with JSON only: {"text":"the description","sure":true}`;
 // and punctuation exactly as written — the feedback on accuracy needs his real mistakes, never a tidied version
 const PAGE = `This is a photo of a page an 11-year-old handwrote on paper: a story or a persuasive piece, practice for a
 scholarship test's written-expression section. Copy it out EXACTLY as written, word for word, in order: keep his
-spelling mistakes, his punctuation (or missing punctuation), his capital letters and his paragraph breaks (a blank line
-between paragraphs). Never correct, improve, finish or summarise it, and never add a title he did not write. Crossed-out
+spelling mistakes, his punctuation (or missing punctuation) and his capital letters. Paragraphs: a line that simply
+reaches the edge of the page carries on in the same paragraph (join it with a space); start a new paragraph (a blank
+line) only where he left a gap between lines or indented a new line. Never correct, improve, finish or summarise it, and never add a title he did not write. Crossed-out
 words are left out. If a word cannot be read, write [?] in its place. If the photo holds no handwriting, text is "".
 Reply with JSON only: {"text":"the whole piece","sure":true}`;
 
