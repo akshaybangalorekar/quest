@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.50";
+import * as data from "./data.js?v=3.126.51";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -454,7 +454,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.50";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.51";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1730,6 +1730,9 @@ function balanceChartHtml(h) {
     if (d.balance == null) { on = false; return; }
     path += `${on ? "L" : "M"}${x(i).toFixed(1)},${yB(d.balance).toFixed(1)} `; on = true;
   });
+  const lastI = days.map((d) => d.balance != null).lastIndexOf(true);
+  const nowDot = lastI >= 0 ? `<circle cx="${x(lastI).toFixed(1)}" cy="${yB(days[lastI].balance).toFixed(1)}" r="4" fill="#1F1E1D"/>
+      <text x="${(x(lastI) - 6).toFixed(1)}" y="${(yB(days[lastI].balance) - 8).toFixed(1)}" font-size="11" fill="#1F1E1D" text-anchor="end">${rupee(days[lastI].balance)} now</text>` : "";
   const dayIdx = Object.fromEntries(days.map((d, i) => [d.day, i]));
   const dots = recharges.map((r) => {
     const i = dayIdx[r.day]; if (i == null) return "";
@@ -1743,11 +1746,12 @@ function balanceChartHtml(h) {
     <title id="balT">AI balance and use, day by day</title>
     <desc id="balD">The line is the estimated Sarvam balance each day; bars are rupees used each day; green dots are recharges.</desc>
     <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="#E6E1D6"/>${ticks}${bars}
-    ${path ? `<path d="${path}" fill="none" stroke="#1F1E1D" stroke-width="2" stroke-linejoin="round"/>` : ""}${dots}</svg>`;
+    ${path ? `<path d="${path}" fill="none" stroke="#1F1E1D" stroke-width="2" stroke-linejoin="round"/>` : ""}${nowDot}${dots}</svg>`;
   const legend = `<div class="balLegend"><span><i class="lgLine"></i>Balance</span><span><i class="lgBar"></i>Used each day</span><span><i class="lgDot"></i>Recharge</span></div>`;
   const rows = months.slice().reverse().map((m) => `<div class="cmpRow"><span>${esc(m.month)}</span>
       <span>used <b>${rupee(m.used)}</b>${Number(m.recharged) > 0 ? ` · recharged <b style="color:#4F7A4A">${rupee(m.recharged)}</b>` : ""}</span></div>`).join("");
-  const noLine = !bals.length ? `<div class="sub">Enter your balance above and the line starts from today.</div>` : "";
+  const noLine = !bals.length ? `<div class="sub">Enter your balance above and the line starts from today.</div>`
+    : bals.length === 1 ? `<div class="sub">The balance line starts from the day you first entered it, and grows from here.</div>` : "";
   return svg + legend + noLine + `<div style="margin-top:8px">${rows}</div>`;
 }
 
@@ -1768,8 +1772,23 @@ async function loadTraining() {
   // what each site gave (24 Dec): the passages she took, for which exam, and the questions written from it — kept,
   // waiting to be checked, or dropped. One read for the questions: site_questions().
   const { data: sq } = await sb.rpc("site_questions");
-  const host = (u) => String(u ?? "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-  const byHost = Object.fromEntries((sq ?? []).map((r) => [r.host, r]));
+  const norm = (u) => String(u ?? "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const hostOf = (u) => norm(u).split("/")[0];
+  // each page of questions goes to the site whose address it starts with (the longest match, at a "/" boundary);
+  // a page on a known host but under no listed address goes to that host's main site; anything else is "Other sites"
+  const bySrc = {}, other = {};
+  const add = (box, key, g) => {
+    const t = (box[key] ??= { in_use: 0, waiting: 0, dropped: 0, exams: [] });
+    t.in_use += g.in_use; t.waiting += g.waiting; t.dropped += g.dropped;
+    t.exams = [...new Set([...t.exams, ...(g.exams ?? [])])];
+  };
+  (sq ?? []).forEach((g) => {
+    const page = g.page ?? g.host;
+    const cands = rows.map((x) => ({ x, u: norm(x.url) })).filter(({ u }) => u && (page === u || page.startsWith(u + "/")));
+    let hit = cands.sort((a, b) => b.u.length - a.u.length)[0]?.x;
+    if (!hit) hit = rows.filter((x) => hostOf(x.url) === g.host).sort((a, b) => norm(a.url).length - norm(b.url).length)[0];
+    if (hit) add(bySrc, hit.id, g); else add(other, g.host, g);
+  });
   const FAM = { aas: "AAS", edutest: "Edutest", amc: "AMC", icas: "ICAS", apsmo: "Olympiad", olympiad: "Olympiad", elms: "ELMS", general: "every exam" };
   const qLine = (q) => {
     if (!q) return "No questions written from it yet.";
@@ -1777,7 +1796,7 @@ async function loadTraining() {
     return `Questions from it${(q.exams ?? []).length ? ` (${esc(q.exams.map((e) => FAM[e] ?? e).join(", "))})` : ""}: ${bits.join(" · ")}.`;
   };
   list.innerHTML = rows.length ? rows.map((x) => {
-    const q = byHost[host(x.url)];
+    const q = bySrc[x.id];
     const read = x.passages ? `took ${x.passages} passage${x.passages === 1 ? "" : "s"}${x.note ? ` (${esc(x.note)})` : ""} · ${when(x.last_read)}`
       : x.last_read ? `${when(x.last_read)} — nothing useful on it` : (x.active ? "could not be read yet — nothing taken from it" : "paused");
     return `
@@ -1787,7 +1806,10 @@ async function loadTraining() {
         <span class="sub" style="display:block">${esc(KIND[x.kind] ?? x.kind)} · for ${esc(FAM[x.family] ?? x.family ?? "every exam")} · ${read}</span>
         <span class="sub" style="display:block">${qLine(q)}</span></span>
       ${S.isParent ? `<button class="mini" data-action="toggleTrainingSource" data-id="${x.id}" data-on="${x.active ? "1" : ""}">${x.active ? "Pause" : "Resume"}</button>` : ""}
-    </div>`; }).join("") : `<div class="sub">No sources yet.</div>`;
+    </div>`; }).join("") + (Object.keys(other).length ? `<div class="k" style="margin-top:12px">Other sites she wrote questions from</div>` +
+      Object.entries(other).map(([h, q]) => `<div class="srcRow"><span class="dot ${q.in_use ? "green" : "grey"}"></span>
+        <span class="srcName">${esc(h)}<span class="sub" style="display:block">${qLine(q)}</span></span></div>`).join("") : "")
+    : `<div class="sub">No sources yet.</div>`;
 
   if (ups) ups.innerHTML = "";
 
