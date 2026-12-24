@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.49">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.50">
 </head>
 <body>
 
@@ -111,6 +111,7 @@
 
 <!-- landing: pick the exam -->
 <main id="landing" class="hidden">
+  <button class="card boardTop" data-action="openFormula"><b>My board</b><span class="sub">tricks · conversions · formulas</span><span class="boardGo">→</span></button>
   <div class="card hero">
     <div class="big" id="hello">Hello</div>
     <div class="sub" id="coachSay" style="margin-top:6px">Ananya is ready.</div>
@@ -219,6 +220,11 @@
     <textarea id="wrBody" rows="14" class="wrBox" placeholder="Plan for ten seconds, then write here…" spellcheck="false"></textarea>
     <div class="bar" style="justify-content:space-between;margin-top:6px">
       <span class="sub" id="wrCount">0 words</span><span class="sub" id="wrClock"></span></div>
+    <div class="bar" style="margin-top:8px;gap:8px;align-items:center">
+      <button class="ghost small" data-action="writingPhoto">Wrote it on paper? Send a photo</button>
+      <input type="file" id="wrPhoto" accept="image/*" capture="environment" class="hidden" onchange="readWritingPhoto(this)">
+      <span class="sub">In the exam you write on paper — practise the same way.</span>
+    </div>
     <div class="bar" style="margin-top:10px;gap:8px">
       <button class="go" id="wrHand" data-action="handInWriting">Hand it in</button>
       <button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button>
@@ -296,6 +302,7 @@
   <div><b>Add a paper</b> <span class="sub">· a paper and its answer key become practice he can do, marked against the key</span></div>
   <button class="go small" data-action="openUpload">＋ Add a paper</button>
 </div>
+<div id="upHost"></div>
 <div id="pexamList"><div class="card"><div class="sub">Loading…</div></div></div>
 <div class="secHead">Questions and sources</div>
 <div class="card" style="padding:12px 20px"><div class="sub" id="pExamSum">Loading…</div></div>
@@ -310,9 +317,7 @@
   <div class="card"><details id="papersDetails">
     <summary class="foldHead">Files you uploaded</summary>
     <div style="margin-top:10px">
-      <div id="pPapers"><div class="sub">No files yet.</div></div>
-      <div class="bar" style="margin-top:10px"><button class="go small" data-action="openUpload">＋ Add a file</button></div>
-      <div id="upHost"></div>
+      <div id="pPapers"><div class="sub">No files yet. Add one with "＋ Add a paper" at the top of this page.</div></div>
     </div>
   </details></div>
 
@@ -383,8 +388,14 @@
 <details class="subFold" id="roundFold">
   <summary class="foldHead">Start a new round <span class="foldSum" id="roundSum"></span></summary>
   <div style="margin-top:10px">
-    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers are kept,
-      and you can compare this round with the last one. You can undo it for 7 days.</div>
+    <div class="sub"><b>What it is for:</b> a fresh start, when his old answers no longer show where he is now — after a
+      long break, after an exam is over, or after a big jump in what he can do.</div>
+    <div class="sub" style="margin-top:6px"><b>What happens:</b> Strong / Needs practice, his Progress and today's plan
+      count only the answers he gives from today. Nothing is deleted — his old answers are kept and you can compare this
+      round with the last one below. You can undo it for 7 days.</div>
+    <div class="sub" style="margin-top:6px"><b>When not to:</b> to hide a bad week. The plan uses those answers to decide
+      what he practises.</div>
+    <div class="sub" style="margin-top:6px"><b>How:</b> choose one exam (or every exam), then Start a new round.</div>
     <div class="bar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       <select id="roundExam" class="sel"></select>
       <button class="go small" data-action="startRound">Start a new round</button>
@@ -396,11 +407,13 @@
 </details>
 <details class="subFold" id="scanFold">
   <summary class="foldHead">What runs by itself <span class="foldSum" id="scanSum"></span></summary>
+  <div class="sub" style="margin-top:8px">Four jobs Quest does on its own, so you don't have to. Nothing here needs you
+    unless a line says <b>Needs you</b> — then it says what to do and takes you there.</div>
   <div id="scanList" style="margin-top:6px"><div class="sub">Loading…</div></div>
 </details>
 <div id="trainCard"><details id="trainFold" class="subFold">
     <summary class="foldHead">Websites she reads</summary>
-    <div class="sub" style="margin-top:6px">Besides your files, Ananya learns only from these sites.</div>
+    <div class="sub" style="margin-top:6px">Besides your files, Ananya learns only from these sites. Each line says which exam it is for, what she took from it, and how the questions she wrote from it did: <b>in use</b> passed her check and he can get them; <b>dropped</b> failed the check and are never shown to him.</div>
     <div id="trainList" style="margin-top:8px"></div>
     <div id="trainAdd" style="margin-top:10px;display:none">
       <div class="bar">
@@ -413,7 +426,8 @@
     <div class="err" id="trainMsg"></div>
   </details></div>
 <details class="subFold" id="rulesFold">
-  <summary class="foldHead">What Ananya is told</summary>
+  <summary class="foldHead">What Ananya is told <span class="foldSum">her guard rails and instructions</span></summary>
+  <div class="sub" id="rulesHead" style="margin-top:10px"></div>
   <pre id="rulesText" class="sub" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin-top:10px">Open to load…</pre>
 </details>
   </div>
@@ -531,7 +545,6 @@
 
 <main id="dash" class="hidden">
   <div id="dashRoad" class="hidden"></div>
-  <div class="card"><button class="ghost" data-action="openFormula" style="width:100%">My board — tricks, conversions and formulas →</button></div>
   <div class="card">
     <div class="sub">Last 7 days</div>
     <div class="stats" id="weekStats"></div>
@@ -595,6 +608,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.49"></script>
+<script type="module" src="./assets/app.js?v=3.126.50"></script>
 </body>
 </html>
