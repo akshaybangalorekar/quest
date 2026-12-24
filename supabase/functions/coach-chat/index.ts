@@ -700,6 +700,16 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
     const parentFacts = [
       envelope.text,
       `Child: ${c.student ?? "Atharv"}. XP ${c.xp ?? 0}, streak ${c.streak ?? 0} days.`,
+      `HIS BOARD — his quick-reference sheet of what he has been taught. WHERE IT IS (say exactly this if asked, nothing
+       else): the parent taps "His board" on her Today page; he taps "My board" at the top of his Progress page.
+       Conversions and formulas appear once the warm-up covers them; you save a trick once he has used it right:
+       ON IT RIGHT NOW (read live this moment): ${boardLine(boardPending)}
+       Anything you said earlier in this conversation about his board — where it is, or what is on it — may be out of
+       date (a parent can remove things): answer ONLY from these lines, and if you said something different before, say
+       plainly that it has changed.
+       When a parent asks you to put a trick, conversion or formula on his board, check it is correct, then put one line
+       exactly like [[board:trick|Multiply by 25|Multiply by 100, then divide by 4|25 × 36 = 3600 ÷ 4 = 900]]
+       (kind | name | how it works | an example) — the app saves it and shows the parent it was added.`,
       `Attempts: ${c.attempts_total ?? 0} in total, ${c.attempts_7d ?? 0} in the last 7 days, accuracy ${c.accuracy_7d ?? 0}% over the last week.`,
       `Sessions logged in the last 7 days: ${c.sessions_7d ?? 0}.`,
       figureText ? `PICTURES WITH QUESTIONS — counted live:\n${figureText}` : "",
@@ -712,13 +722,6 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `HOW THE PLAN IS WORKED OUT, AND WHERE EACH RULE COMES FROM (rule 26 — quote the source and its link when a parent
        asks why, how long or where from; official = the exam board; guide = a tutoring company's advice, say which):\n${basisText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
-      `HIS BOARD — his quick-reference sheet of what he has been taught. WHERE IT IS (say exactly this if asked, nothing
-       else): the parent taps "His board" on her Today page; he taps "My board" at the top of his Progress page.
-       Conversions and formulas appear once the warm-up covers them; you save a trick once he has used it right:
-       ${boardLine(boardPending)}
-       When a parent asks you to put a trick, conversion or formula on his board, check it is correct, then put one line
-       exactly like [[board:trick|Multiply by 25|Multiply by 100, then divide by 4|25 × 36 = 3600 ÷ 4 = 900]]
-       (kind | name | how it works | an example) — the app saves it and shows the parent it was added.`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}
        When the parent asks what mistakes he makes, where he goes wrong, or for an example: name the repeated ones with
