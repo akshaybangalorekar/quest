@@ -44,6 +44,15 @@ const BANNED: [RegExp, string][] = [
 ];
 
 const MODES: Record<string, string> = {
+  // 24 Dec: he left the chat for the warm-up (or a set), came back a minute later, and got a brand-new "welcome back,
+  // it's been a week" about an old set — the conversation he was in, and what he had asked for, were forgotten
+  back: `He has come back to THIS conversation a few minutes after leaving it (the note from the app says for what, and
+whether it got done). It is the SAME sitting: no hello, no "welcome back", no "it's been …", no new check-in question.
+Read the conversation above and carry it on, in one or two short lines: say where things stand now (what he left for —
+done, or not finished — and what he asked for or agreed comes next), then ask ONE question so he can choose
+("Warm-up first, or straight into reading?"). Never bring up an older unfinished set unless he asks. Do not set a
+question and do not start anything: wait for his answer.
+Reply with JSON only: {"say":"..."}`,
   greet: `Open the conversation. You speak first; he has not said anything yet.
 Write it like a person who is glad to see him, in two or three short lines:
 1. Hello by name — "Hi Atharv, it's Ananya." This is a NEW session: whatever question was left hanging at the end of

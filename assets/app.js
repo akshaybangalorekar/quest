@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.52";
+import * as data from "./data.js?v=3.126.53";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -454,7 +454,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.52";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.53";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1160,9 +1160,10 @@ async function askCoachWhatNow() {
     return;
   }
   const half = restorableSession() && !S.ctx?.placement_due;
-  go.textContent = S.preview ? `See his chat with ${COACH} →` : half ? `Carry on with ${COACH} — we left something half-way →` : `Start today with ${COACH} →`;
+  const talking = S.lastTalkAt && Date.now() - S.lastTalkAt < 60 * 60e3;   // the same sitting: back to the chat he was in
+  go.textContent = S.preview ? `See his chat with ${COACH} →` : talking ? `Back to ${COACH} →` : half ? `Carry on with ${COACH} — we left something half-way →` : `Start today with ${COACH} →`;
   go.disabled = false;
-  go.dataset.mode = S.preview ? "watch" : half ? "resume" : "talk";
+  go.dataset.mode = S.preview ? "watch" : talking ? "talk" : half ? "resume" : "talk";
 }
 
 /* Progress: this week, one card of tiles per exam, and what to work on next */
@@ -5897,14 +5898,33 @@ async function startSession(chapterOverride, forceMode, mode) {
       // the conversation is going on right now (on his other device, a few minutes ago): carry on, no new hello
       const lastAt = new Date(past[past.length - 1].created_at ?? 0).getTime();
       liveElsewhere = Date.now() - lastAt < 60 * 60e3;   // the same sitting: an hour without a message ends one
+      S.lastChatAt = lastAt;
       // today's first message brings its own "Today" line
     }
   } catch (_) {}
   S.drawingHistory = false;
-  if (liveElsewhere && !chapterOverride && !S.pendingResume) {
+  if (liveElsewhere && !chapterOverride) {
+    // the same sitting: the conversation carries on. An old half-way set does not take over (24 Dec: "Carry on … half-way"
+    // greeted him afresh about question 3 of an Olympiad set from last week, 20 seconds after he had asked for reading)
+    S.pendingResume = null;
     S.coachStart = null;
     $("budgetBar")?.classList.add("hidden");
     paintActions(); stickBottom();
+    const left = S.leftChat && Date.now() - S.leftChat.at < 60 * 60e3 ? S.leftChat : null;
+    if (left) {
+      S.leftChat = null;
+      try { const { data } = await sb.rpc("today_plan"); if (data) S.todayPlan = data; } catch (_) {}
+      const item = (S.todayPlan?.items ?? []).find((x) => x.kind === left.action || (left.action === "quest" && x.kind === "topic"));
+      const mins = Math.max(1, Math.round((Date.now() - left.at) / 60e3));
+      const what = left.action === "warmup" ? "the warm-up" : left.title || left.action;
+      const status = item ? (item.finished ? "it is FINISHED" : item.done ? `he did part of it (${item.done} done) and did not finish` : "he did NOT do it") : "check the facts for whether it was done";
+      const think = bubble("think", "…");
+      const back = await callCoach({ mode: "back", note: `He left this chat ${mins} minute${mins === 1 ? "" : "s"} ago for ${what}; ${status}. He has just come back to the chat.` });
+      think.remove();
+      if (back) { bubble("coach", back, replySpoken); S.chat.push({ role: "coach", text: back }); }
+      else bubble("coach", S.lastCoachWhy || "I could not reach the coach just then. Try again in a moment.");
+      stickBottom();
+    }
     return;
   }
 
@@ -5939,7 +5959,10 @@ function pendingFacts(st) {
 }
 function openingNote() {
   const st = S.pendingResume;
-  const gap = Number(S.ctx?.days_since_last ?? 0);
+  // days since he last talked to her (his chat), never more than the sessions count says — 24 Dec: "it's been a week"
+  // the day after a chat, because the count of sessions was old
+  const byChat = S.lastChatAt ? Math.floor((Date.now() - S.lastChatAt) / 864e5) : null;
+  const gap = Math.min(Number(S.ctx?.days_since_last ?? 0), byChat ?? Infinity);
   const next = (S.todayPlan?.items ?? []).find((x) => !x.finished);
   if (st) {
     const f = pendingFacts(st);
@@ -5973,15 +5996,33 @@ function offerStart(start) {
     : a === "part" ? (topic ? `Start ${topic.replace(/^Timed: /, "the timed part: ")} →` : "Start the timed part →")
     : a === "resume" ? "Carry on where we stopped →"
     : topic ? `Start ${topic} →` : "Start →";
-  // no Start button: he has agreed, so it starts — a quiet line says what, and saying "wait" or "stop" holds it
+  // he has agreed, so it starts by itself — but only after time to read her reply (24 Dec: it jumped to the warm-up in
+  // under two seconds, before her answer to his question could be read). A countdown says what is starting; "Start now"
+  // goes at once, "Not yet" stays in the chat (saying "wait" or "stop" holds it too).
+  const words = String(S.chat?.[S.chat.length - 1]?.text ?? "").split(/\s+/).filter(Boolean).length;
+  let left = Math.min(20, Math.max(8, 4 + Math.ceil(words / 4)));
   const card = document.createElement("div");
-  card.className = "sysline";
+  card.className = "sysline startCount";
   card.id = "startBar";
-  card.textContent = label.replace(/^Start /, "Starting ").replace(/ →$/, "…");
+  const what = label.replace(/^Start /, "").replace(/ →$/, "");
+  card.innerHTML = `<span id="startLeft"></span> <button class="mini" data-action="startNow">Start now</button> <button class="ghost small" data-action="startNotYet">Not yet</button>`;
   $("chatWrap").appendChild(card);
   stickBottom?.();
-  clearTimeout(S.autoStart);
-  S.autoStart = setTimeout(() => { if (document.getElementById("startBar")) beginPlanned(); }, 1800);
+  const paint = () => { const el = $("startLeft"); if (el) el.textContent = `Starting ${what} in ${left} s…`; };
+  paint();
+  clearInterval(S.autoStart);
+  S.autoStart = setInterval(() => {
+    if (!document.getElementById("startBar")) { clearInterval(S.autoStart); return; }
+    left -= 1; paint();
+    if (left <= 0) { clearInterval(S.autoStart); beginPlanned(); }
+  }, 1000);
+}
+function startNow() { clearInterval(S.autoStart); if (document.getElementById("startBar")) beginPlanned(); }
+function startNotYet() {
+  clearInterval(S.autoStart);
+  const bar = document.getElementById("startBar");
+  if (!bar) return;
+  bar.innerHTML = `Not started. Say "go" when you are ready — or <button class="linkBtn" data-action="startNow">start it now</button>.`;
 }
 
 async function beginPlanned() {
@@ -5990,6 +6031,7 @@ async function beginPlanned() {
   // what he agreed to, kept: if he walks away, Ananya says so next time (rule 30)
   // something half-way is never thrown away by a detour: it is put aside and comes back after
   if (p.action !== "resume") parkSession();
+  S.leftChat = { action: p.action, title: p.title || S.chapterTitle || "", at: Date.now() };
   if (!S.isParent && !S.preview) sb.rpc("note_agreement", { p_action: p.action, p_chapter: Number(p.chapter) || null, p_exam: p.exam ?? S.track ?? null,
     p_title: p.title || S.chapterTitle || null, p_target: ["quest", "drill", "quiz"].includes(p.action) ? (S.sitting?.questions ?? 10) : null }).then(() => {}, () => {});
   if (p.action === "placement") return startPlacement();
@@ -6472,7 +6514,11 @@ async function sendMe() {
     return;
   }
   if (document.getElementById("startBar") && /^(wait|stop|hold on|not yet|no|no wait|later)\b/i.test(text)) {
-    clearTimeout(S.autoStart); document.getElementById("startBar")?.remove();
+    clearInterval(S.autoStart); document.getElementById("startBar")?.remove();
+  }
+  // "go" while something is waiting to start: it starts (after "Not yet", or to skip the countdown)
+  if (document.getElementById("startBar") && /^(go|start( it)?|ready|ok(ay)?|yes|let'?s go|start now)[.!]?$/i.test(text)) {
+    box.value = ""; heard = ""; bubble("me", text); S.chat.push({ role: "atharv", text }); return startNow();
   }
   if (S.script?.[S.si]?.type === "question" && /^(skip|skip it|skip this( one)?|next|next one|next question|pass)[.!]?$/i.test(text)) {
     box.value = ""; heard = ""; bubble("me", text); return advance();
@@ -7256,6 +7302,8 @@ registerActions({
   openDash: (el) => openDash(el),
   openFormula: (el) => openFormula(el),
   boardAdd: () => boardAdd(),
+  startNow: () => startNow(),
+  startNotYet: () => startNotYet(),
   writingPhoto: () => writingPhoto(),
   boardRemove: (el) => boardRemove(el),
   printBoard: () => printBoard(),
