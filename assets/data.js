@@ -62,6 +62,8 @@ export const start_exam = (args) => call((a) => sb.rpc("start_exam", a), args);
 export const start_paper = (args) => call((a) => sb.rpc("start_paper", a), args);
 export const last_paper = (args) => call((a) => sb.rpc("last_paper", a), args);
 export const weekly_review = (args) => call((a) => sb.rpc("weekly_review", a), args);
+export const parent_edit_question = (args) => call((a) => sb.rpc("parent_edit_question", a), args);
+export const topic_blurbs = (args) => call((a) => sb.rpc("topic_blurbs", a), args);
 export const start_parse_job = (args) => call((a) => sb.rpc("start_parse_job", a), args);
 export const start_placement = (args) => call((a) => sb.rpc("start_placement", a), args);
 export const submit_answer = (args) => call((a) => sb.rpc("submit_answer", a), args);

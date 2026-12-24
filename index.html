@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.42">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.45">
 </head>
 <body>
 
@@ -116,7 +116,7 @@
     <div class="sub" id="coachSay" style="margin-top:6px">Ananya is ready.</div>
     <button class="go wide" id="coachGo" data-action="runCoachPlan" disabled>Talk to Ananya →</button>
     <div class="hint" id="coachWhy"></div>
-    <div class="stats" id="todayStats"></div>
+    <div class="stats hidden" id="todayStats"></div>
   </div>
   <div class="card planCard" id="planCard"><div class="sub">Working out today's plan…</div></div>
   <div class="secHead">Your exams</div>
@@ -507,7 +507,6 @@
     <div class="sub">One note per session, newest first. Tap one to read it again.</div>
   </div>
   <div class="card"><div id="journalList"><div class="sub">Loading…</div></div></div>
-  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- the formula board -->
@@ -517,7 +516,6 @@
     <div class="sub">The board beside your desk. Tick a card once you have written it there, in your own hand.</div>
   </div>
   <div class="card"><div id="formulaList"><div class="sub">Loading…</div></div></div>
-  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
 </main>
 
 <!-- how it is going -->
@@ -529,13 +527,9 @@
   </div>
   <div id="dashExams"><div class="card"><div class="sub">Loading…</div></div></div>
   <div class="card" id="dashPractice"><div class="sub">Loading…</div></div>
-  <div class="secHead">Work on next</div>
-  <div class="card" id="workOn"><div class="sub">Loading…</div></div>
-  <div class="card"><div class="bar" style="gap:8px">
-    <button class="ghost small" data-action="openJournal">Journal — your session notes</button>
-    <button class="ghost small" data-action="openFormula">Formula board</button>
-  </div></div>
-  <div class="card backAnanyaCard"><button class="ghost backAnanya" data-action="returnToSession">← Back to Ananya</button></div>
+  <div class="secHead">Weakest topics right now</div>
+  <div class="card"><div class="sub" style="margin-bottom:8px">The topics with the fewest right in your last 10. Today's plan picks from these each day.</div>
+    <div id="workOn"><div class="sub">Loading…</div></div></div>
 </main>
 
 <main id="chapter" class="hidden">
@@ -590,6 +584,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.42"></script>
+<script type="module" src="./assets/app.js?v=3.126.45"></script>
 </body>
 </html>
