@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.45";
+import * as data from "./data.js?v=3.126.46";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -328,7 +328,7 @@ document.addEventListener("keydown", (e) => {
 });   // read-only view for the checks
 
 /* his screen, seen by a parent: looking around is fine, doing his work is not */
-const PREVIEW_OK = new Set(["goHome", "goLanding", "openDash", "openJournal", "openFormula", "openHelp", "openTrack",
+const PREVIEW_OK = new Set(["goHome", "goLanding", "openDash", "openJournal", "openFormula", "printBoard", "openHelp", "openTrack",
   "showParts", "exitPreview", "toggleOpen", "openTab", "openTimetable", "runCoachPlan"]);
 function runAction(el) {
   const name = el.dataset.action;
@@ -452,7 +452,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.45";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.46";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -5933,7 +5933,6 @@ async function nextStep() {
 
   if (S.si >= S.script.length) {
     bubble("coach", "That is the whole set done — well worked. Close the session below, or ask me anything about what we just did.");
-    if (!S.boardShown) { S.boardShown = true; showBoardReminder(S.chapter).catch(() => {}); }
     const done = document.createElement("div");
     done.className = "qcard";
     done.innerHTML = `<div class="q" style="font-size:16px">What next?</div>
@@ -6400,30 +6399,6 @@ async function writeMoreQuestions() {
     ". Start the next topic and they will come up.";
 }
 
-/* before he goes: the techniques from today, ready to be written up */
-async function showBoardReminder(chapter) {
-  if (!chapter) return;
-  const { data: note } = await sb.from("chapter_notes").select("ideas").eq("chapter", chapter).maybeSingle();
-  const ideas = (note?.ideas ?? []).map(String).filter(Boolean);
-  if (!ideas.length) return;
-
-  const { data: { user } } = await sb.auth.getUser();
-  const { data: board } = await sb.from("formula_board").select("technique").eq("student_id", user.id).eq("chapter", chapter);
-  const on = new Set((board ?? []).map((b) => b.technique));
-
-  const el = document.createElement("div");
-  el.className = "qcard";
-  el.innerHTML = `<div class="n">BEFORE YOU GO</div>
-    <div class="q" style="font-size:16px">Put these on the board beside your desk, in your own hand.</div>
-    ${ideas.map((t) => `<label style="display:flex;gap:10px;align-items:flex-start;font-size:15px">
-        <input type="checkbox" ${on.has(t) ? "checked" : ""} style="width:19px;height:19px;margin-top:2px"
-          onchange="tickFormula(${chapter}, ${JSON.stringify(t).replace(/"/g, "&quot;")}, this.checked)">
-        <span>${esc(t)}</span></label>`).join("")}
-    <div class="bar"><button class="ghost small" data-action="openFormula">See the whole board</button></div>`;
-  $("chatWrap").appendChild(el);
-  stickBottom();
-}
-
 function backButton() {
   return `<div class="card"><button class="ghost" data-action="returnToSession">← Back to ${COACH}</button></div>`;
 }
@@ -6461,37 +6436,78 @@ async function openJournal() {
     </details>`).join("");
 }
 
-async function openFormula() {
-  show("formula");
-  paintBackAnanya();
-  const { data, error } = { data: (S.TR ?? {}).board ?? null, error: null };
-  if (error) { $("formulaList").innerHTML = `<div class="sub">${esc(error.message)}</div>`; return; }
-  const rows = data ?? [];
-  const byChapter = {};
-  rows.forEach((r) => { (byChapter[r.chapter] ??= { title: r.chapter_title, items: [] }).items.push(r); });
-
-  $("formulaList").innerHTML = Object.entries(byChapter)
-    .filter(([, v]) => v.items.some((i) => i.touched) || v.items.some((i) => i.on_board))
-    .map(([n, v]) => `
-      <div style="border-top:1px solid var(--line);padding:12px 0">
-        <div style="font-weight:650;font-size:15.5px">${esc(String(v.title).replace(/^\d+ · /, "").split(" · ").pop())}</div>
-        ${v.items.map((i) => `
-          <label style="display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-size:14.5px">
-            <input type="checkbox" ${i.on_board ? "checked" : ""} style="width:19px;height:19px;margin-top:2px"
-              onchange="tickFormula(${n}, ${JSON.stringify(i.technique).replace(/"/g, "&quot;")}, this.checked)">
-            <span>${esc(i.technique)}</span>
-          </label>`).join("")}
-      </div>`).join("")
-    || `<div class="sub">Nothing to write up yet. As you meet a technique in a chapter, it appears here.</div>`;
+/* his board: the tricks, conversion tables and formulas he has been taught, for a quick look (Pooja, 24 Dec).
+   Conversions and formulas appear once he has met them in the warm-up; tricks are saved by Ananya when she has taught
+   one in his chat, or added here by a parent. One read: my_board(). */
+function boardHtml(b, forPrint = false) {
+  const edit = !!b.can_edit && !forPrint;
+  const learning = (l) => l === "strong" ? "" : ` <span class="bLearn">still learning</span>`;
+  const rm = (id) => edit ? ` <button class="ghost small bRm" data-action="boardRemove" data-id="${id}">Remove</button>` : "";
+  const who = (r) => r.source === "ananya" ? `from ${COACH}` : (S.isParent && !S.preview ? "added by you" : "added by Mum");
+  const added = b.added ?? [];
+  const tricks = (b.tricks ?? []).map((t) => `<div class="bRow"><b>${esc(t.title)}</b> — ${esc(t.how)}${t.example ? `<div class="bEg">e.g. ${esc(t.example)}</div>` : ""}
+      ${forPrint ? "" : `<div class="bSrc">${esc(who(t))}${t.at ? `, ${esc(t.at)}` : ""}${rm(t.id)}</div>`}</div>`).join("");
+  const convAdded = added.filter((r) => r.kind === "conversion");
+  const conv = (b.conversions ?? []).map((g) => `<div class="bRow"><b>${esc(g.group)}</b><div class="bFacts">${g.facts.map((f) =>
+      `<span class="bFact">${esc(f.fact)}${learning(f.label)}</span>`).join("")}</div></div>`).join("")
+    + convAdded.map((r) => `<div class="bRow"><b>${esc(r.title)}</b> — ${esc(r.how)}${r.example ? `<div class="bEg">e.g. ${esc(r.example)}</div>` : ""}${forPrint ? "" : `<div class="bSrc">${esc(who(r))}${rm(r.id)}</div>`}</div>`).join("");
+  const fmAdded = added.filter((r) => r.kind === "formula");
+  const fm = (b.formulas ?? []).map((f) => `<div class="bRow"><b>${esc(f.name)}</b> — ${esc(f.formula)}${learning(f.label)}</div>`).join("")
+    + fmAdded.map((r) => `<div class="bRow"><b>${esc(r.title)}</b> — ${esc(r.how)}${r.example ? `<div class="bEg">e.g. ${esc(r.example)}</div>` : ""}${forPrint ? "" : `<div class="bSrc">${esc(who(r))}${rm(r.id)}</div>`}</div>`).join("");
+  const sec = (title, body, empty) => `<div class="card"><div class="secHead" style="margin:0 0 6px">${title}</div>${body || `<div class="sub">${empty}</div>`}</div>`;
+  return sec("Fast tricks", tricks, `None yet. When ${COACH} teaches ${S.isParent && !S.preview ? "him" : "you"} a shortcut, it is saved here.`)
+    + sec("Conversion tables", conv, "These appear as the warm-up covers them.")
+    + sec("Formulas", fm, "These appear as the warm-up covers them.");
 }
 
-async function tickFormula(chapter, technique, on) {
-  const { data: { user } } = await sb.auth.getUser();
-  if (on) {
-    await sb.from("formula_board").upsert({ student_id: user.id, chapter, technique });
-  } else {
-    await sb.from("formula_board").delete().eq("student_id", user.id).eq("chapter", chapter).eq("technique", technique);
-  }
+async function openFormula() {
+  show("formula");
+  const parent = S.isParent && !S.preview;
+  $("boardTitle").textContent = parent ? "His board" : "My board";
+  $("boardSub").textContent = parent
+    ? `What he has been taught, for a quick look. Conversions and formulas appear once the warm-up covers them; ${COACH} saves a trick when she has taught him one. Add anything he learnt at school or tuition below.`
+    : "What you have been taught, all in one place. Have a look before you start.";
+  $("formulaList").innerHTML = `<div class="card"><div class="sub">Loading…</div></div>`;
+  const { data, error } = await sb.rpc("my_board");
+  if (error) { $("formulaList").innerHTML = `<div class="card"><div class="sub">Could not load the board: ${esc(error.message)}</div></div>`; return; }
+  S.myBoard = data ?? {};
+  $("formulaList").innerHTML = boardHtml(S.myBoard);
+  $("boardAdd").classList.toggle("hidden", !S.myBoard.can_edit || !!S.preview);
+}
+
+async function boardAdd() {
+  const kind = $("bKind").value, title = $("bTitle").value.trim(), how = $("bHow").value.trim(), example = $("bEg").value.trim();
+  const msg = $("bMsg");
+  if (!title || !how) { msg.textContent = "Give it a name and say how it works."; return; }
+  msg.textContent = "Saving…";
+  const { error } = await sb.rpc("board_add", { p_kind: kind, p_title: title, p_how: how, p_example: example });
+  if (error) { msg.textContent = "Not saved: " + error.message; return; }
+  ["bTitle", "bHow", "bEg"].forEach((id) => { $(id).value = ""; });
+  msg.textContent = `Added "${title}" to his board.`;
+  await openFormula();
+}
+
+async function boardRemove(el) {
+  const id = Number(el?.dataset?.id);
+  if (!id) return;
+  const { error } = await sb.rpc("board_remove", { p_id: id });
+  if (error) { $("bMsg").textContent = "Not removed: " + error.message; return; }
+  await openFormula();
+}
+
+function printBoard() {
+  const b = S.myBoard ?? {};
+  const name = S.isParent && !S.preview ? "His board" : "My board";
+  const w = window.open("", "_blank");
+  if (!w) { window.print(); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${name}</title><style>
+    body{font-family:system-ui,sans-serif;margin:28px;color:#1F1E1D;line-height:1.45;font-size:14px}
+    h1{font-size:20px;margin:0 0 10px}.card{margin:0 0 14px;page-break-inside:avoid}
+    .secHead{font-weight:700;font-size:15px;border-bottom:1px solid #ccc;padding-bottom:3px}
+    .bRow{margin:6px 0}.bEg{color:#555;font-size:13px}.bFacts{display:flex;flex-wrap:wrap;gap:4px 16px}
+    .bLearn{font-size:11px;color:#8a6420}.sub{color:#777}</style></head><body>
+    <h1>${name}</h1>${boardHtml(b, true)}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
 
 async function endSession() {
@@ -7079,6 +7095,9 @@ registerActions({
   leavePaper: (el) => leavePaper(el),
   openDash: (el) => openDash(el),
   openFormula: (el) => openFormula(el),
+  boardAdd: () => boardAdd(),
+  boardRemove: (el) => boardRemove(el),
+  printBoard: () => printBoard(),
   openHelp: (el) => openHelp(el),
   openJournal: (el) => openJournal(el),
   openParentChat: (el) => openParentChat(el),
@@ -7426,7 +7445,7 @@ api = {
   askCoachWhatNow, runCoachPlan, planTalk, reportOpen, reportSend, handleParentFile, toggleOtherSubject, scanContent, applyContent, forgotPassword, saveNewPassword,
   openTrack, startMock, runExam, beginWork, startSolo, openDash,
   readPaper, extractOne, updateDest, buildScript, toggleMic, askDoubt, handlePhoto,
-  openJournal, openFormula, tickFormula, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
+  openJournal, openFormula, boardAdd, boardRemove, printBoard, openPad, padKey, padDone, closePad, useSystemKeyboard, paintPad, buildTracks, fileToBase64, loadParent, paintTopProgress, checkRunningJob, needsFigure, openPaper, pickOption, uploadAndRead, dismissNote, paintNote, paintOptions, testMic, freshCopy, paintDiag, growSay, stickBottom, bubble, checkReset, startPlacement, solveBlanks, paintActions, rich, startChapter, backToCoach, startThinking, resumeSession, returnToSession, backButton, leavePaper, createChild, deleteChild, removeParent, retryReading, preparePages, generateFor, printQuestions, startDeleteAccount, loadParents, saveOriginal, stageFiles, openHelp, openTimetable, toneForCount, paintWalletBanner, gateLabel, check, endSession, readSessionFromServer, autoFigure, startChapter, backToCoach, enqueue, refreshVisible, afterWrite, findSources, autoTrain, trainNow, verifyBank, loadTraining, addTrainingSource, toggleTrainingSource, resumePaper, closeEmptyPaper, beginNow, checkExamDates, loadAlertTo, testAlertEmail, addAlertTo, removeAlertTo, paintDateBanner, dismissDateBanner, loadChat, keepChat, parentDictate, addFromChat, formatCoachHtml, wipe, loadTough, paintExamTag, loadWhatsNew, openTab, tabFacts, loadRequests, writeMoreQuestions, wantsMoreQuestions, quizReady, askForEarlyMock, takePhoto, askPhotoReason, strandMode, strandModeChanged, cutFromPage, beep, uploadAndRead, deletePaper, buildTracks, roadHtml, loadPapersToRead, runServerQueue, editDate, setExamDate, saveName, savePassword, saveChildPassword, loadAccount
 };
 } catch (e) { console.warn("handler list incomplete:", e.message); }
 for (const [k, v] of Object.entries(api)) if (typeof v === "function") window[k] = v;

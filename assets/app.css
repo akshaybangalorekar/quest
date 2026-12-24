@@ -282,7 +282,7 @@ h1{font-size:17px;letter-spacing:-.01em}
 .pkRow{display:flex;gap:6px}
 .pkGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .roundBtn.numBtn{font-size:13px;font-weight:700;letter-spacing:.02em}
-.roundBtn.clearBtn{font-size:15px;color:var(--muted)}
+.roundBtn.clearBtn{font-size:15px;color:var(--mut)}
 .pkRow .pk{flex:1}
 .pk{background:#f6f5fb;border:1px solid var(--line);border-radius:9px;padding:0;height:42px;min-width:0;
   font:inherit;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;
@@ -1038,28 +1038,28 @@ button.go:focus,button.go:active,button.go:hover{background:var(--acc);border-co
 .fb.nudge{background:#F6EBDD;border:1px solid #EEDCB8;border-radius:12px;padding:10px 12px}
 
 /* his own page, shown to a parent as the example of a mistake he keeps making */
-.mistakePhoto { display: block; margin: 8px 0; color: var(--muted); font-size: 13px; }
+.mistakePhoto { display: block; margin: 8px 0; color: var(--mut); font-size: 13px; }
 .mistakePhoto img { display: block; max-width: 100%; max-height: 360px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 
 /* today's plan: what to do and why, the same on his Home and the parent's Today */
 .planHead { font-size: 15px; line-height: 1.45; margin: 4px 0 10px; }
 .planRule { background: #F6EBDD; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 14px; }
 .planRow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
-.planRow.isDone b { color: var(--muted); text-decoration: line-through; }
+.planRow.isDone b { color: var(--mut); text-decoration: line-through; }
 .planTick { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: #fff; font-size: 13px; }
 .planRow.isDone .planTick { background: var(--good); border-color: var(--good); }
-.planWhy { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.planWhy { color: var(--mut); font-size: 13px; margin-top: 2px; }
 .planDone { color: var(--good); font-size: 13px; white-space: nowrap; }
 
 /* "Something wrong with this question?" */
 .reportRow { margin-top: 8px; }
-.reportRow .linkish { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.reportRow .linkish { background: none; border: 0; padding: 0; color: var(--mut); font-size: 12px; text-decoration: underline; cursor: pointer; }
 .reportRow #reportBox { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
 /* how the plan is worked out: his parts of the paper, and the sources with links */
 .basis summary { cursor: pointer; font-weight: 600; margin-top: 10px; }
 .evRow { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.evKind { flex: 0 0 auto; align-self: flex-start; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--ghost, #EDE9DF); color: var(--muted); }
+.evKind { flex: 0 0 auto; align-self: flex-start; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--ghost, #EDE9DF); color: var(--mut); }
 .evKind.isOfficial { background: #E3EDE1; color: var(--good); }
 
 /* he speaks 99% of the time: the microphone is the big, obvious button; the keyboard is there only when asked for */
@@ -1268,3 +1268,13 @@ body.watching .msg.me::before { content: "Atharv"; }
 details.subFold { border-top: 1px solid var(--line); padding: 10px 0 6px; }
 details.subFold > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
 .planWhat { margin-top: 2px; font-size: 13.5px; }
+
+/* his board (219) */
+#formula .bRow{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+#formula .bRow:first-of-type{border-top:0}
+#formula .bEg{color:var(--mut);font-size:14px}
+#formula .bSrc{color:var(--mut);font-size:12.5px;margin-top:2px}
+#formula .bFacts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:2px}
+#formula .bLearn{font-size:11.5px;color:var(--warn);background:#F5EBD9;border-radius:999px;padding:0 7px;margin-left:4px}
+#formula .bRm{margin-left:8px;padding:2px 8px;font-size:12px}
+#boardAdd select,#boardAdd input{display:block;width:100%;margin:6px 0;box-sizing:border-box}

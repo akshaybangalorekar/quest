@@ -70,7 +70,12 @@ Reply with JSON only:
 {"check":"ONLY if he just answered a sum: work it out yourself here, step by step, and write the correct answer — he never sees this. Then mark him against YOUR worked answer, not a guess. Otherwise \"\".",
  "say":"your reply, short",
  "log":{"minutes":number or 0,"note":"what he did, in his own words","confidence":1-5 or null,"topics":["what he named"]} or null,
- "start":{"action":"...","chapter":number or null} or null}
+ "start":{"action":"...","chapter":number or null} or null,
+ "board":{"kind":"trick"|"conversion"|"formula","title":"short name, e.g. Multiply by 25","how":"the rule in one line","example":"one worked example"} or null}
+"board" saves a fast trick, conversion or formula to HIS BOARD (his quick-reference sheet). Fill it ONLY in the reply
+where he has just used something you taught him and got it right — that is what makes it taught. Never for something
+already on his board (see HIS BOARD), never for a guess, and the example must be correct: work it out in "check" first.
+When you fill it, say so in one short line ("That's on your board now.").
 
 When he is stuck in the middle of a question and talks to you, do not give the answer. Ask one
 question back that moves him a step — what is it asking, what does he know, what is the first small
@@ -107,13 +112,7 @@ Write only what today's evidence shows. Do not repeat a note already in your not
 Reply with JSON only: {"title":"...","say":"...","notebook":[...]}
 
 
-Never send him to another screen — the formula board, the journal, progress — in the middle of a
-chapter. Those come after the chapter is finished, and only then. If he has not finished, say what
-is left and that you will do the board together at the end.
-
-End the note with one line about the formula board: name the one or two techniques from this
-chapter he should write up on the board beside his desk, in his own hand, before he goes. Say it
-once, kindly, and make it the last thing — "Before you go, put the ten-minus-one trick on your board."`,
+Never send him to another screen in the middle of a chapter. End the note there.`,
 
   decide: `Decide what he should do in this session, right now. Reply with JSON only:
 {"action":"quest|drill|quiz|paper|mock|placement|rest","chapter":number or null,"minutes":number,
@@ -191,6 +190,23 @@ function looseParse(raw: string): Record<string, any> {
   return j;
 }
 
+/* his board (219): what is already on it, in one line for her facts */
+function boardLine(b: any): string {
+  const t = ((b?.tricks ?? []) as any[]).map((x) => x.title);
+  const a = ((b?.added ?? []) as any[]).map((x) => x.title);
+  const c = ((b?.conversions ?? []) as any[]).flatMap((g) => (g.facts ?? []).map((f: any) => f.fact));
+  const f = ((b?.formulas ?? []) as any[]).map((x) => x.name);
+  return `tricks: ${[...t].join("; ") || "none"} | conversions: ${[...c, ...a.filter((_, i) => b.added[i].kind === "conversion")].join("; ") || "none"} | formulas: ${[...f, ...a.filter((_, i) => b.added[i].kind === "formula")].join("; ") || "none"}`;
+}
+/* a board entry she gave is checked before it is kept: a known kind, a name, a rule, nothing absurdly long */
+function boardEntry(x: any): { kind: string; title: string; how: string; example: string } | null {
+  if (!x || typeof x !== "object") return null;
+  const kind = String(x.kind ?? "").toLowerCase();
+  const title = String(x.title ?? "").trim(), how = String(x.how ?? "").trim(), example = String(x.example ?? "").trim();
+  if (!["trick", "conversion", "formula"].includes(kind) || !title || !how || title.length > 80 || how.length > 300) return null;
+  return { kind, title, how, example: example.slice(0, 200) };
+}
+
 /* the words he sees: never a second JSON object folded inside, never a literal "\n" (quality run, Dec 2026:
    24 replies showed {"say": …} and 22 showed \n on his screen) */
 function cleanSay(say: string): string {
@@ -265,6 +281,23 @@ serveQuest(async (req) => {
     const write = (table: string) => (isQA ? noop : admin.from(table)) as any;
     if (!user) return json({ error: "not signed in" }, 401);
 
+    // a parent asked for something on his board: her [[board:kind|name|how|example]] lines are saved through board_add
+    // (a parent's own permission) and shown as a plain confirmation (219)
+    const boardTokens = async (text: string): Promise<string> => {
+      if (!/\[\[board:/i.test(text)) return text;
+      for (const m of [...text.matchAll(/\[\[board:([^\]]+)\]\]/gi)]) {
+        const [kind, title, how, example] = m[1].split("|").map((x) => x.trim());
+        const be = boardEntry({ kind, title, how, example });
+        let line = "";
+        if (be) {
+          const { error: bErr } = isQA ? { error: null } : await asUser.rpc("board_add", { p_kind: be.kind, p_title: be.title, p_how: be.how, p_example: be.example });
+          line = bErr ? `(Could not add "${be.title}" to his board: ${bErr.message})` : `✓ Added to his board: ${be.title} — ${be.how}${be.example ? ` (e.g. ${be.example})` : ""}`;
+        }
+        text = text.replace(m[0], line);
+      }
+      return text;
+    };
+
     const { mode = "reply", track = "olympiad", chapter, messages = [], note, onScreen, ongoing,
             prompt: wPrompt = "", body: wBody = "", notes = "", minutes = 25, seconds = 0 } = await req.json();
     // the parent's Help screen shows the coach's instructions word for word — no model call
@@ -316,12 +349,14 @@ Reply with JSON only:
     const effChapter = chapter ?? c.chapter ?? null;
     let pack: any = {};
     let solo: any = {};
-    let boardPending: any = [];
+    let boardPending: any = {};
+    {
+      const { data: b2 } = await asUser.rpc("my_board");
+      boardPending = b2 ?? {};
+    }
     if (!toParent) {
       const { data: s2 } = await asUser.rpc("solo_activity");
       solo = s2 ?? {};
-      const { data: b2 } = await asUser.rpc("board_pending");
-      boardPending = b2 ?? [];
     }
     if (effChapter && !toParent) {
       const { data: p } = await asUser.rpc("chapter_pack", { p_chapter: effChapter });
@@ -677,6 +712,12 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `HOW THE PLAN IS WORKED OUT, AND WHERE EACH RULE COMES FROM (rule 26 — quote the source and its link when a parent
        asks why, how long or where from; official = the exam board; guide = a tutoring company's advice, say which):\n${basisText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
+      `HIS BOARD — his quick-reference sheet of what he has been taught (the parent opens it with "His board" on Today;
+       conversions and formulas appear once the warm-up covers them, you save a trick once he has used it right):
+       ${boardLine(boardPending)}
+       When a parent asks you to put a trick, conversion or formula on his board, check it is correct, then put one line
+       exactly like [[board:trick|Multiply by 25|Multiply by 100, then divide by 4|25 × 36 = 3600 ÷ 4 = 900]]
+       (kind | name | how it works | an example) — the app saves it and shows the parent it was added.`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}
        When the parent asks what mistakes he makes, where he goes wrong, or for an example: name the repeated ones with
@@ -717,7 +758,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `Average seconds per question (14 days): ${c.avg_seconds ?? 0}. Slowest: ${JSON.stringify(c.slowest ?? [])}.`,
       `Work he reported doing on paper: ${JSON.stringify(c.self_reports ?? [])}`,
       `What he did in the app on his own: ${JSON.stringify(solo ?? {})}`,
-      `Still missing from his formula board: ${JSON.stringify(boardPending ?? [])}`,
+      `HIS BOARD (his quick-reference sheet — already on it, do not add again): ${boardLine(boardPending)}`,
       `THIS WEEK'S FOCUS (decided by the calendar, not by mood): ${JSON.stringify(c.focus ?? {})}`,
       `Exam note: ELMS at McKinnon has its own format — always describe it from FORMATS, never as the Kilvington Edutest paper.`,
       `UPLOADED PAPERS HE CAN PRACTISE (one question at a time, any time — practice is not a test):\n${paperLines || "none"}`,
@@ -986,7 +1027,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
           student_id: user.id, role: "coach", body: String(j.say), thread: (mode === "weekly" || mode === "parent-weekly") ? "parent" : "child",
           meta: { mode, track },
         });
-        return json({ reply: cleanSay(String(j.say)) });
+        return json({ reply: cleanSay(toParent ? await boardTokens(String(j.say)) : String(j.say)) });
       }
     }
 
@@ -1008,6 +1049,12 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
           await write("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
+          const be = boardEntry(j.board);
+          if (be && !isQA) {
+            const { error: bErr } = await admin.from("quick_ref").upsert({ student_id: user.id, ...be, source: "ananya" },
+              { onConflict: "student_id,title", ignoreDuplicates: true });
+            if (bErr) console.error("board save failed:", bErr.message);
+          }
           if (warmupDue && WARMUP_DONE.test(String(j.say)) && !isQA) {
             const melToday = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
             await admin.from("warmup_days").upsert({ student_id: user.id, day: melToday }, { onConflict: "student_id,day", ignoreDuplicates: true }).then(() => {}, () => {});
@@ -1096,6 +1143,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       if (j.title) title = String(j.title).slice(0, 80);
     }
     if (newSitting && opening && !/^\s*(good (morning|afternoon|evening)|hello again)\b/i.test(reply)) reply = `${opening}\n\n${reply}`;
+    if (toParent) reply = await boardTokens(reply);
     return json({ reply: cleanSay(reply), title, start: fallbackStart() });
   } catch (e) {
     return json({ error: String(e) }, 500);

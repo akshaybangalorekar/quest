@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Coach">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./assets/app.css?v=3.126.45">
+<link rel="stylesheet" href="./assets/app.css?v=3.126.46">
 </head>
 <body>
 
@@ -255,6 +255,7 @@
       <button class="go small" data-action="openParentChat">Ask the coach →</button>
       <button class="ghost small" data-action="parentWeekly">This week's summary</button>
       <button class="ghost small" data-action="toggleHard" id="hardBtn">What he finds hard</button>
+      <button class="ghost small" data-action="openFormula">His board</button>
       <button class="ghost small" data-action="goLanding">Go to his screen →</button>
     </div>
     <div id="hardWrap" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
@@ -382,7 +383,7 @@
 <details class="subFold" id="roundFold">
   <summary class="foldHead">Start a new round <span class="foldSum" id="roundSum"></span></summary>
   <div style="margin-top:10px">
-    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers stay in the Journal,
+    <div class="sub">His progress counts again from today. Nothing is deleted: his old answers are kept,
       and you can compare this round with the last one. You can undo it for 7 days.</div>
     <div class="bar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       <select id="roundExam" class="sel"></select>
@@ -509,18 +510,28 @@
   <div class="card"><div id="journalList"><div class="sub">Loading…</div></div></div>
 </main>
 
-<!-- the formula board -->
+<!-- his board: tricks, conversion tables and formulas he has been taught -->
 <main id="formula" class="hidden">
   <div class="card">
-    <div class="big" style="font-size:21px">Formula board</div>
-    <div class="sub">The board beside your desk. Tick a card once you have written it there, in your own hand.</div>
+    <div class="big" style="font-size:21px" id="boardTitle">My board</div>
+    <div class="sub" id="boardSub"></div>
+    <div class="bar" style="margin-top:10px"><button class="ghost small" data-action="printBoard">Print it</button></div>
   </div>
-  <div class="card"><div id="formulaList"><div class="sub">Loading…</div></div></div>
+  <div id="formulaList"></div>
+  <div class="card hidden" id="boardAdd">
+    <div class="secHead" style="margin:0 0 6px">Add something he was taught</div>
+    <select id="bKind" aria-label="What it is"><option value="trick">A fast trick</option><option value="conversion">A conversion</option><option value="formula">A formula</option></select>
+    <input id="bTitle" placeholder="Name, e.g. Multiply by 25" maxlength="80">
+    <input id="bHow" placeholder="How it works, e.g. multiply by 100, then divide by 4" maxlength="300">
+    <input id="bEg" placeholder="An example (optional), e.g. 25 × 36 = 3600 ÷ 4 = 900" maxlength="200">
+    <div class="bar"><button class="go" data-action="boardAdd">Add to his board</button></div>
+    <div class="sub" id="bMsg"></div>
+  </div>
 </main>
 
-<!-- how it is going -->
 <main id="dash" class="hidden">
   <div id="dashRoad" class="hidden"></div>
+  <div class="card"><button class="ghost" data-action="openFormula" style="width:100%">My board — tricks, conversions and formulas →</button></div>
   <div class="card">
     <div class="sub">Last 7 days</div>
     <div class="stats" id="weekStats"></div>
@@ -584,6 +595,6 @@
 </footer>
 
 <script src="./supabase.js"></script>
-<script type="module" src="./assets/app.js?v=3.126.45"></script>
+<script type="module" src="./assets/app.js?v=3.126.46"></script>
 </body>
 </html>
