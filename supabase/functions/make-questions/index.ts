@@ -225,7 +225,13 @@ serveQuest(async (req) => {
     }
     if (!user) return json({ error: "not signed in" }, 401);
 
-    const { chapter, count = 6, exam = null, focus = null, subject = "maths", section = null, auto = false } = await req.json();
+    const reqBody: any = await req.json();
+    // 24 Dec: "Ask Ananya to fix it" in the parent's review list only flagged the question and nothing happened. Now
+    // it rewrites that one question, checks it like a new one (answerable, solved independently, reviewed), and
+    // replaces it — or says plainly why it could not.
+    if (reqBody?.fix) return await fixQuestion(asUser, admin, Number(reqBody.fix.chapter), Number(reqBody.fix.idx));
+
+    const { chapter, count = 6, exam = null, focus = null, subject = "maths", section = null, auto = false } = reqBody;
 
     // which exam a topic belongs to is strands.exam_id → exams.key (chapters.source is no longer the exam:
     // "book" now means an official topic, "upload" a holding tab)
@@ -332,6 +338,14 @@ serveQuest(async (req) => {
       if (body) materialNote = `\n\nMaterial she has read on this topic — base the questions on its content and style, never copy it word for word:\n${body}`;
     } catch (e) { console.error("make-questions step failed:", String((e as Error)?.message ?? e)); }
 
+    // 24 Dec: the prompt said "the stated minutes" but none was stated — Edutest's 15 came out as 20. The exam's own
+    // profile says how long its writing part is.
+    let writeMinutes = 25;
+    if (ch.subject === "writing") {
+      const { data: prof } = await admin.from("exam_profiles").select("sections").eq("family", keyOfId[ch.exam_id] ?? "").maybeSingle();
+      const sec = ((prof?.sections ?? []) as any[]).find((x) => /written|writing/i.test(String(x?.part ?? "")));
+      if (Number(sec?.minutes) > 0) writeMinutes = Number(sec.minutes);
+    }
     const r = await llmFetch("text", { body: JSON.stringify({
         model: MODEL,
         temperature: 0.85,
@@ -344,7 +358,7 @@ serveQuest(async (req) => {
             `Topic: ${String(ch.title).split(" · ").pop()} (${ch.title}). ` +
             `This is one of the official topics for this exam. ${ch.subject === "reading"
               ? `Write one passage and ${Math.min(n, 6)} questions on it.` : ch.subject === "writing"
-              ? `Write ${Math.min(n, 4)} different prompts.` : `Write ${n} questions inside it.`}` },
+              ? `Write ${Math.min(n, 4)} different prompts. He has ${writeMinutes} minutes — say exactly that in each prompt.` : `Write ${n} questions inside it.`}` },
         ],
       }),
     });
@@ -486,6 +500,60 @@ serveQuest(async (req) => {
     return json({ error: String(e) }, 500);
   }
 });
+
+const FIX_PROMPT = `You repair one practice question for an 11-year-old preparing for Australian scholarship tests.
+It was held back for the reason given. Rewrite it so that it is complete and unambiguous: every number and fact
+needed is in the words, there is exactly one correct answer, and it tests the same skill at the same difficulty.
+Do not refer to a picture, diagram, table or figure unless you describe what must be drawn in "fig".
+Keep it short and in plain Australian English. If it had answer options, give 4 or 5 options with exactly one correct.
+Reply with JSON only: {"q":"the question","options":["...","..."] or null,"a":"the correct answer (one of the options if
+there are options)","m":"one or two lines: how to get it","fig":null or {"what":"exactly what to draw, with every label"}}`;
+
+async function fixQuestion(asUser: any, admin: any, chapter: number, idx: number) {
+  const { data: isParent } = await asUser.rpc("is_parent");
+  if (!isParent) return json({ fixed: false, why: "only a parent can ask for a rewrite" }, 403);
+  const { data: p } = await admin.from("problems")
+    .select("chapter, idx, prompt, options, status_note, diagram_box, diagram_url, paper_id").eq("chapter", chapter).eq("idx", idx).maybeSingle();
+  if (!p) return json({ fixed: false, why: "that question was not found" }, 404);
+  // a picture from the paper is cut, never redrawn — and she cannot see it, so she cannot safely rewrite around it
+  if (p.diagram_box || p.diagram_url) return json({ fixed: false, why: "it has a picture taken from the paper, which Ananya cannot see — correct it yourself with Edit, or drop it" });
+  const { data: a } = await admin.from("problem_answers").select("answer, answer_key, method").eq("chapter", chapter).eq("idx", idx).maybeSingle();
+  const { data: st } = await admin.from("strands").select("title, subject").eq("n", chapter).maybeSingle();
+  const subj = st?.subject ?? "maths";
+  if (subj === "reading" || subj === "writing") return json({ fixed: false, why: `a ${subj} question is best corrected by hand — use Edit, or drop it` });
+  const raw = await ask([
+    { role: "system", content: FIX_PROMPT + `\n\nEvery question must keep these:\n${GUARDRAILS}` },
+    { role: "user", content: `Topic: ${st?.title ?? chapter}\nWhy it was held back: ${p.status_note ?? "not recorded"}\n` +
+      `The question: ${p.prompt}\nIts options: ${JSON.stringify(p.options ?? null)}\nThe stored answer: ${a?.answer_key ?? a?.answer ?? "none"}` },
+  ], 0.4, 1200);
+  let row: any = null;
+  try { row = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)); } catch (_) { row = null; }
+  const q = String(row?.q ?? "").trim(), ans = String(row?.a ?? "").trim();
+  if (!q || !ans) return json({ fixed: false, why: "Ananya could not rewrite it just now — try again, or correct it with Edit" });
+  let opts: string[] | undefined = Array.isArray(row?.options) ? row.options.map(String).filter(Boolean) : undefined;
+  if (opts) {
+    const norm = (x: string) => x.toLowerCase().replace(/^\s*\(?[a-e][).:]?\s+/, "").replace(/\s+/g, "");
+    if (opts.length < 3 || opts.filter((o) => norm(o) === norm(ans)).length !== 1) opts = undefined;
+  }
+  const FIG_WORD = /\b(picture|diagram|figure|table|chart|graph|drawing|image|shown|below)\b/i;
+  let svg: string | null = null;
+  if (row?.fig?.what) svg = await drawFigure(q, String(row.fig.what));
+  if (FIG_WORD.test(q) && !svg) return json({ fixed: false, why: "the rewrite needed a drawing that could not be made and checked — correct it with Edit, or drop it" });
+  const v = await checkQuestion(q, !!svg, ans, opts);
+  if (!v.ok) return json({ fixed: false, why: "the rewrite did not pass the independent solve — correct it with Edit, or drop it" });
+  const rv = await reviewQuestion(q, ans, String(row?.m ?? ""), opts, String(st?.title ?? ""));
+  if (!rv.ok) return json({ fixed: false, why: `the reviewer still found a problem: ${String(rv.why ?? "").slice(0, 160)}` });
+  const { error } = await admin.from("problems").update({
+    prompt: q, options: opts ?? null, ...(svg ? { diagram_svg: svg } : {}),
+    status: "provisional", status_note: "rewritten by Ananya at a parent's request — solved and reviewed again",
+  }).eq("chapter", chapter).eq("idx", idx);
+  if (error) return json({ fixed: false, why: /duplicate|unique/i.test(error.message) ? "the rewrite is the same as a question already in this topic — drop this one" : error.message });
+  await admin.from("problem_answers").upsert({ chapter, idx, answer: `${ans} — ${row?.m ?? ""}`.trim(), answer_key: ans,
+    method: String(row?.m ?? "").slice(0, 500), mark_mode: "llm", solved_by: "llm", verified: false }, { onConflict: "chapter,idx" });
+  await admin.from("content_changes").insert({ chapter, idx, before_answer: a?.answer ?? null, after_answer: ans,
+    reason: "rewritten by Ananya at a parent's request", source: "make-questions:fix", changed_at: new Date().toISOString() });
+  return json({ fixed: true, prompt: q, options: opts ?? null, answer: ans, figure: !!svg });
+}
 
 async function ask(messages: unknown[], temperature: number, maxTokens: number) {
   const r = await llmFetch("text", { body: JSON.stringify({ model: MODEL, temperature, max_tokens: maxTokens, messages }),

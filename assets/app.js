@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.42";
+import * as data from "./data.js?v=3.126.43";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -114,8 +114,9 @@ async function renderAmbiguous() {
       const ans = r.answer_key ? `<span>Stored answer: <b>${esc(String(r.answer_key))}</b></span>`
                                : `<span>No stored answer — you would mark it</span>`;
       return `
-      <div class="reviewRow">
-        <div style="font-size:15px;line-height:1.5">${esc(r.prompt)}</div>
+      <div class="reviewRow" data-ch="${r.chapter}" data-idx="${r.idx}">
+        <div style="font-size:15px;line-height:1.5;white-space:pre-wrap">${promptHtml(r.prompt)}</div>
+        ${r.has_figure ? `<div class="diagram reviewFig" id="revFig-${r.chapter}-${r.idx}"></div>` : ""}
         ${opts}
         <div class="sub" style="margin-top:6px">${ans}${r.has_figure ? " · has a figure" : ""}</div>
         <div class="sub" style="margin-top:2px">Why it is waiting: ${esc(String(r.why).slice(0, 200))}</div>
@@ -123,10 +124,23 @@ async function renderAmbiguous() {
         <div class="bar" style="margin-top:8px;gap:8px">
           <button class="mini" data-action="approveAmbiguous" data-a0="${r.chapter}" data-a1="${r.idx}">Looks right — use it</button>
           <button class="ghost small" data-action="fixAmbiguous" data-a0="${r.chapter}" data-a1="${r.idx}">Ask Ananya to fix it</button>
+          <button class="ghost small" data-action="editAmbiguous" data-a0="${r.chapter}" data-a1="${r.idx}">Edit it myself</button>
           <button class="ghost small dangerText" data-action="dropAmbiguous" data-a0="${r.chapter}" data-a1="${r.idx}">Drop it</button>
         </div>
+        <div class="reviewMsg sub" style="margin-top:6px"></div>
+        <div class="reviewEdit"></div>
       </div>`;
     }).join("");
+  S.reviewRows = Object.fromEntries(rows.map((r) => [`${r.chapter}:${r.idx}`, r]));
+  // the question's own picture, so the decision is made looking at what he would see
+  rows.filter((r) => r.has_figure).forEach(async (r) => {
+    const box = document.getElementById(`revFig-${r.chapter}-${r.idx}`);
+    if (!box) return;
+    const { data: q } = await sb.from("problems").select("diagram_svg, diagram_url").eq("chapter", r.chapter).eq("idx", r.idx).maybeSingle();
+    if (q?.diagram_svg) box.innerHTML = q.diagram_svg;
+    else if (q?.diagram_url) box.innerHTML = `<img src="${esc(q.diagram_url)}" alt="the picture for this question">`;
+    else if (!(await pageCrop(r.chapter, r.idx, box.id))) box.remove();
+  });
 }
 
 /* the powers he has earned, named from the epics, and the next one within reach */
@@ -438,7 +452,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.42";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.43";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -7203,16 +7217,61 @@ registerActions({
   },
 
   fixAmbiguous: async (el) => {
+    // 24 Dec: this only flagged the question and nothing visible happened. Now she rewrites it, it is solved and
+    // reviewed again, and the row shows the new question — or why it could not be fixed.
     const chapter = Number(el.dataset.a0), idx = Number(el.dataset.a1);
-    el.disabled = true; el.textContent = "Asking her…";
-    try {
-      await sb.rpc("set_question_status", { p_chapter: chapter, p_idx: idx, p_status: "draft",
-        p_note: "parent asked for a rewrite" });
-      await sb.functions.invoke("train-coach", { body: { mode: "align", chapter } }).catch(() => {});
-      el.textContent = "She will rewrite it, then it is checked again";
-    } catch (e) { el.textContent = "Could not ask her"; }
-    renderAmbiguous();
-  renderHard();
+    const row = el.closest(".reviewRow"), msg = row?.querySelector(".reviewMsg");
+    row?.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    if (msg) msg.textContent = "Ananya is rewriting it, then it is solved and checked again — about a minute…";
+    const { data, error } = await sb.functions.invoke("make-questions", { body: { fix: { chapter, idx } } });
+    row?.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+    if (data?.fixed) {
+      row.innerHTML = `<div class="sub" style="color:var(--good);font-weight:600">Rewritten and checked — it is ready for him now:</div>
+        <div style="font-size:15px;line-height:1.5;margin-top:6px;white-space:pre-wrap">${promptHtml(data.prompt)}</div>
+        ${Array.isArray(data.options) ? `<div class="sub" style="margin-top:4px">${data.options.map((o) => esc(String(o))).join(" · ")}</div>` : ""}
+        <div class="sub" style="margin-top:4px">Answer: <b>${esc(String(data.answer))}</b>${data.figure ? " · a figure was drawn and checked" : ""}</div>`;
+      paintNeedsYou($("pNeeds"));
+      return;
+    }
+    if (msg) msg.textContent = `Not fixed: ${data?.why ?? error?.message ?? "Ananya did not answer"}`;
+  },
+  editAmbiguous: (el) => {
+    // a parent corrects it herself: the words, the options (one per line), the answer, and a picture if it needs one
+    const r = S.reviewRows?.[`${el.dataset.a0}:${el.dataset.a1}`]; const row = el.closest(".reviewRow");
+    const box = row?.querySelector(".reviewEdit"); if (!r || !box) return;
+    box.innerHTML = `<div class="editForm" style="display:grid;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
+      <label class="k">The question</label><textarea class="edQ" rows="4" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">${esc(r.prompt)}</textarea>
+      <label class="k">Options <span style="text-transform:none;font-weight:400">(one per line — leave empty if he writes the answer)</span></label>
+      <textarea class="edO" rows="4" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">${esc((r.options ?? []).join("\n"))}</textarea>
+      <label class="k">The answer</label><input class="edA" value="${esc(r.answer_key ?? "")}" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px">
+      <label class="k">A picture <span style="text-transform:none;font-weight:400">(optional — a photo or drawing of what he needs to see)</span></label>
+      <input type="file" class="edP" accept="image/*">
+      <div class="bar" style="gap:8px"><button class="go small" data-action="saveEditAmbiguous" data-a0="${r.chapter}" data-a1="${r.idx}">Save — use it</button>
+        <button class="ghost small" data-action="cancelEditAmbiguous">Cancel</button></div>
+      <div class="err edErr"></div></div>`;
+  },
+  cancelEditAmbiguous: (el) => { const b = el.closest(".reviewEdit"); if (b) b.innerHTML = ""; },
+  saveEditAmbiguous: async (el) => {
+    const chapter = Number(el.dataset.a0), idx = Number(el.dataset.a1);
+    const f = el.closest(".editForm"), err = f.querySelector(".edErr");
+    const opts = f.querySelector(".edO").value.split("\n").map((x) => x.trim()).filter(Boolean);
+    el.disabled = true; err.textContent = "Saving…";
+    let picture = null;
+    const file = f.querySelector(".edP").files?.[0];
+    if (file) {
+      const { data: owner } = await sb.rpc("my_student_id");
+      const path = `${owner}/fig-${chapter}-${idx}-${Date.now()}.${(file.name.split(".").pop() || "jpg").toLowerCase()}`;
+      const up = await sb.storage.from("papers").upload(path, file, { upsert: true, contentType: file.type || "image/jpeg" });
+      if (up.error) { el.disabled = false; err.textContent = "The picture could not be saved: " + up.error.message; return; }
+      picture = sb.storage.from("papers").getPublicUrl(path).data?.publicUrl ?? null;
+    }
+    const { error } = await sb.rpc("parent_edit_question", { p_chapter: chapter, p_idx: idx, p_prompt: f.querySelector(".edQ").value,
+      p_options: opts.length >= 2 ? opts : null, p_answer: f.querySelector(".edA").value, p_picture: picture });
+    el.disabled = false;
+    if (error) { err.textContent = error.message; return; }
+    const row = el.closest(".reviewRow");
+    if (row) row.innerHTML = `<div class="sub" style="color:var(--good);font-weight:600">Saved — your corrected question is ready for him.</div>`;
+    paintNeedsYou($("pNeeds"));
   },
 
   openPExams: () => openPExams(),
