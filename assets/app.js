@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.46";
+import * as data from "./data.js?v=3.126.47";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -452,7 +452,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.46";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.47";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -3194,8 +3194,18 @@ $("appTitleText").textContent = "Quest Coach";
 async function start() {
   // a watchdog: if the app is still on the boot card after ten seconds,
   // put a screen up rather than leaving "One moment…" for ever
+  // 24 Dec: on a slow start this put HIS Home up before the role was known, so a parent saw the child's page for a
+  // few seconds. Until the role is confirmed the boot card stays, with a note; only then is a screen chosen.
+  const roleKnown = () => S.isParent === true || S.isParent === false;
+  const bootNote = (text) => {
+    if (!$("boot")) return;
+    show("boot");
+    $("boot").innerHTML = `<div class="card" style="text-align:center;padding:34px"><div class="k">Quest Coach</div>
+      <div class="sub">${esc(text)}</div></div>`;
+  };
   const watchdog = setTimeout(() => {
     if (!$("boot") || $("boot").classList.contains("hidden")) return;
+    if (!roleKnown()) { bootNote("Still starting — the connection is slow. If nothing changes in a minute, reload."); return; }
     try { goLanding(); } catch (_) { show("signin"); }
     const note = $("err");
     if (note) note.textContent = "The app was slow to start. Tap Start, and if that fails, reload.";
@@ -3204,9 +3214,12 @@ async function start() {
   try {
     await bootInner();
   } catch (e) {
-    try { goLanding(); } catch (_) { show("signin"); }
-    const note = $("err");
-    if (note) note.textContent = "Something went wrong starting up: " + (e?.message ?? e);
+    if (!roleKnown()) bootNote("Something went wrong starting up: " + (e?.message ?? e) + ". Reload to try again.");
+    else {
+      try { goLanding(); } catch (_) { show("signin"); }
+      const note = $("err");
+      if (note) note.textContent = "Something went wrong starting up: " + (e?.message ?? e);
+    }
   } finally {
     clearTimeout(watchdog);
   }
