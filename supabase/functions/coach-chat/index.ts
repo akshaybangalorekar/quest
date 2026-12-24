@@ -712,8 +712,9 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `HOW THE PLAN IS WORKED OUT, AND WHERE EACH RULE COMES FROM (rule 26 — quote the source and its link when a parent
        asks why, how long or where from; official = the exam board; guide = a tutoring company's advice, say which):\n${basisText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
-      `HIS BOARD — his quick-reference sheet of what he has been taught (the parent opens it with "His board" on Today;
-       conversions and formulas appear once the warm-up covers them, you save a trick once he has used it right):
+      `HIS BOARD — his quick-reference sheet of what he has been taught. WHERE IT IS (say exactly this if asked, nothing
+       else): the parent taps "His board" on her Today page; he taps "My board" at the top of his Progress page.
+       Conversions and formulas appear once the warm-up covers them; you save a trick once he has used it right:
        ${boardLine(boardPending)}
        When a parent asks you to put a trick, conversion or formula on his board, check it is correct, then put one line
        exactly like [[board:trick|Multiply by 25|Multiply by 100, then divide by 4|25 × 36 = 3600 ÷ 4 = 900]]
