@@ -17,7 +17,7 @@
       "calendar_exam": "AAS numerical reasoning",
       "exam_on": "2027-02-06",
       "date_status": "expected",
-      "days_left": 44,
+      "days_left": 43,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -141,27 +141,27 @@
       ],
       "strong": 0,
       "total": 13,
-      "ready": 164,
-      "left": 158,
+      "ready": 180,
+      "left": 164,
       "parts": [
         {
           "part": "General ability",
-          "left": 41,
+          "left": 43,
           "low": false
         },
         {
           "part": "Reading comprehension",
-          "left": 32,
+          "left": 34,
           "low": false
         },
         {
           "part": "Mathematics",
-          "left": 85,
+          "left": 87,
           "low": false
         },
         {
           "part": "Written expression",
-          "left": 4,
+          "left": 5,
           "low": false
         }
       ]
@@ -174,7 +174,7 @@
       "calendar_exam": "Edutest numerical reasoning",
       "exam_on": "2027-02-13",
       "date_status": "confirmed",
-      "days_left": 51,
+      "days_left": 50,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -307,32 +307,32 @@
       ],
       "strong": 0,
       "total": 14,
-      "ready": 194,
-      "left": 185,
+      "ready": 203,
+      "left": 193,
       "parts": [
         {
           "part": "Verbal reasoning",
-          "left": 34,
-          "low": false
-        },
-        {
-          "part": "Numerical reasoning",
-          "left": 42,
-          "low": false
-        },
-        {
-          "part": "Reading comprehension",
           "left": 36,
           "low": false
         },
         {
+          "part": "Numerical reasoning",
+          "left": 44,
+          "low": false
+        },
+        {
+          "part": "Reading comprehension",
+          "left": 38,
+          "low": false
+        },
+        {
           "part": "Mathematics",
-          "left": 73,
+          "left": 75,
           "low": false
         },
         {
           "part": "Written expression",
-          "left": 4,
+          "left": 5,
           "low": false
         }
       ]
@@ -345,7 +345,7 @@
       "calendar_exam": "APSMO Division J",
       "exam_on": "2027-05-05",
       "date_status": "expected",
-      "days_left": 132,
+      "days_left": 131,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -568,12 +568,12 @@
       ],
       "strong": 0,
       "total": 24,
-      "ready": 535,
-      "left": 480,
+      "ready": 542,
+      "left": 485,
       "parts": [
         {
           "part": "Olympiad contest",
-          "left": 480,
+          "left": 485,
           "low": false
         }
       ]
@@ -586,7 +586,7 @@
       "calendar_exam": "AMC Upper Primary",
       "exam_on": "2027-08-03",
       "date_status": "confirmed",
-      "days_left": 222,
+      "days_left": 221,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -656,12 +656,12 @@
       ],
       "strong": 0,
       "total": 7,
-      "ready": 32,
-      "left": 32,
+      "ready": 34,
+      "left": 34,
       "parts": [
         {
           "part": "AMC paper",
-          "left": 32,
+          "left": 34,
           "low": false
         }
       ]
@@ -674,7 +674,7 @@
       "calendar_exam": "ICAS Maths",
       "exam_on": "2027-08-23",
       "date_status": "confirmed",
-      "days_left": 242,
+      "days_left": 241,
       "days_since": null,
       "round_from": null,
       "topics": [
@@ -726,12 +726,12 @@
       ],
       "strong": 0,
       "total": 5,
-      "ready": 41,
-      "left": 41,
+      "ready": 42,
+      "left": 42,
       "parts": [
         {
           "part": "Mathematics",
-          "left": 41,
+          "left": 42,
           "low": false
         }
       ]
@@ -744,18 +744,18 @@
       "calendar_exam": "ELMS",
       "exam_on": "2027-09-06",
       "date_status": "expected",
-      "days_left": 256,
+      "days_left": 255,
       "days_since": null,
       "round_from": null,
       "topics": [],
       "strong": 0,
       "total": 0,
       "ready": 0,
-      "left": 73,
+      "left": 75,
       "parts": [
         {
           "part": "Mathematics",
-          "left": 73,
+          "left": 75,
           "low": false
         }
       ]

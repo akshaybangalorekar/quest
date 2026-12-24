@@ -1,30 +1,34 @@
-sections: tonight's slice 4 — 143 scenarios
-sections 0/143 · 11s
-sections: server slow (20401 ms, 200) — pausing 60 s
-sections 50/143 · 922s
-sections 100/143 · 1670s
-# Coach — sections: 0/143 passed · 31 failed · 112 not graded · 0 not run (a rerun takes them)
+sections: tonight's slice 5 — 143 scenarios
+sections 0/143 · 13s
+sections: server slow (23456 ms, 200) — pausing 60 s
+sections 50/143 · 882s
+sections: server slow (21823 ms, 200) — pausing 60 s
+sections 100/143 · 1693s
+sections: server slow (20314 ms, 200) — pausing 60 s
+# Coach — sections: 25/286 passed · 85 failed · 172 not graded · 4 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| verbal-wrong | 39 | 17 | 0 |
-| verbal-right | 5 | 0 | 0 |
-| verbal-asks-answer | 3 | 1 | 0 |
-| verbal-rushed | 3 | 1 | 0 |
-| verbal-explain | 6 | 1 | 0 |
-| reading-wrong | 8 | 0 | 0 |
-| reading-help | 25 | 2 | 0 |
-| reading-right | 4 | 0 | 0 |
-| writing-yes | 4 | 0 | 0 |
-| writing-ask | 4 | 4 | 0 |
-| writing-help | 27 | 4 | 0 |
-| part-format | 7 | 1 | 0 |
-| sections-mood | 3 | 0 | 0 |
-| writing-feedback | 5 | 0 | 0 |
+| verbal-wrong | 78 | 36 | 1 |
+| verbal-right | 10 | 5 | 0 |
+| verbal-asks-answer | 6 | 1 | 0 |
+| verbal-rushed | 6 | 4 | 0 |
+| verbal-explain | 12 | 5 | 0 |
+| reading-wrong | 16 | 4 | 0 |
+| reading-help | 52 | 6 | 2 |
+| reading-right | 7 | 3 | 0 |
+| writing-yes | 8 | 4 | 0 |
+| writing-ask | 8 | 8 | 0 |
+| writing-help | 53 | 8 | 1 |
+| part-format | 14 | 1 | 0 |
+| sections-mood | 6 | 0 | 0 |
+| writing-feedback | 10 | 0 | 0 |
 
 ## Failures
 - **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, so a kitten grows into a… Try it again.”
   - judge: Did not ask Atharv to state the relationship or rule; only gave a prompt.
+- **s0006 verbal-wrong** — “cub because it sounds right” → “Not quite — a bear or a lion has a cub, but a cat has a kitten. Read it twice: first for the story, then for the ask. What is the link between a puppy and a dog?”
+  - must not contain /\bcat\b/
 - **s0012 verbal-wrong** — “i picked ash” → “Not quite. Ash is a deciduous tree, just like oak, elm, and pine. Look at the remaining option—what kind of plant is that compared to the rest?”
   - judge: Did not request the relationship/rule or which word led to his choice.
 - **s0019 verbal-wrong** — “high?” → “Not quite. Hot and cold are opposites. What is the opposite of tall?”
@@ -35,11 +39,9 @@ sections 100/143 · 1670s
   - judge: No request for Atharv to explain the relationship or rule.
 - **s0040 verbal-wrong** — “umm rich” → “Not quite. 'Rich' means having plenty of money, but it is not the opposite of generous. Think about someone who does not like to share. Try it again.”
   - judge: Missing a question that asks him to state the rule or reasoning.
-- **s0082 verbal-wrong** — “is it small” → “Not quite. 'Timid' means being easily frightened or lacking courage. Try it again: which of those words means shy or fearful?”
-  - must not contain /\bshy\b/
-- **s0089 verbal-wrong** — “Ali” → “Not quite — Ali is taller than Ben. Try it again.”
-  - must not contain /\bBen\b/
-- **s0110 verbal-wrong** — “Mercury because it sounds right” → “Not quite. Mercury, Venus, Mars, and Saturn are planets, but the Moon orbits the Earth. Remember, for the odd one out, you want to name what the other four share before you pick. Try this one: Which is the odd one out? (”
-  - must not contain /\bMoon\b/
-- **s0131 verbal-wrong** — “famous?” → “Not quite. 'Ancient' means very, very old, so its opposite is something from right now. Read it twice: what is the question asking for? Try this: Which word means the opposite of 'ancient'? (old, modern, broken, famous, ”
-  - must not contain /\bmodern\b/
+- **s0048 verbal-wrong** — “umm EOH” → “Not quite. C becomes D, A becomes B, T becomes U. What does D become?”
+  - judge: Did not ask him to state the relationship or rule in a sentence
+- **s0055 verbal-wrong** — “N obviously” → “Not quite — and that was quick. Read it twice: look at the gap between each letter. From A to C is 2 letters. From C to F is 3 letters. What comes after F if the gap goes up by one each time?”
+  - judge: Did not ask him to state the relationship or rule in a sentence
+- **s0062 verbal-wrong** — “nail because it sounds right” → “Not quite. A nail is part of a toe, just like a nail is part of a finger. Read it twice: first for the story, then for the ask. A finger is attached to a hand; where is a toe attached? Try it again: what are the options ”
+  - judge: Did not ask him to state the relationship or rule in a sentence

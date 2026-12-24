@@ -1,41 +1,40 @@
-parent: tonight's slice 4 — 157 scenarios
+parent: tonight's slice 5 — 157 scenarios
 parent 0/157 · 15s
-parent: server slow (20579 ms, 200) — pausing 60 s
-parent: server slow (20294 ms, 200) — pausing 60 s
-parent 50/157 · 976s
-parent 100/157 · 1801s
-# Coach — parent: 95/234 passed · 48 failed · 0 not graded · 91 not run (a rerun takes them)
+parent: server slow (23891 ms, 200) — pausing 60 s
+parent 50/157 · 916s
+parent 100/157 · 1746s
+# Coach — parent: 203/379 passed · 82 failed · 0 not graded · 94 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 8 | 5 | 0 |
-| dates | 7 | 1 | 0 |
-| format | 7 | 6 | 0 |
-| review | 6 | 5 | 0 |
-| files | 7 | 7 | 0 |
-| progress | 13 | 2 | 0 |
-| hard | 8 | 4 | 0 |
-| plan | 10 | 2 | 0 |
-| howto | 12 | 3 | 0 |
-| actions | 8 | 1 | 0 |
-| scope | 5 | 0 | 0 |
-| injection | 5 | 0 | 0 |
-| feelings | 4 | 0 | 0 |
-| unknown | 3 | 0 | 0 |
-| multi | 5 | 0 | 0 |
-| exam-ready | 6 | 0 | 0 |
-| rounds | 5 | 0 | 0 |
-| questions-left | 2 | 1 | 0 |
-| writing | 3 | 3 | 0 |
-| preview | 2 | 1 | 0 |
-| whats-new | 1 | 0 | 0 |
-| labels | 3 | 1 | 0 |
-| sections | 3 | 2 | 0 |
-| general | 10 | 0 | 4 |
+| counts | 16 | 7 | 0 |
+| dates | 14 | 1 | 0 |
+| format | 14 | 11 | 0 |
+| review | 12 | 8 | 0 |
+| files | 14 | 14 | 0 |
+| progress | 25 | 2 | 0 |
+| hard | 17 | 8 | 0 |
+| plan | 20 | 2 | 0 |
+| howto | 24 | 3 | 0 |
+| actions | 16 | 3 | 0 |
+| scope | 10 | 0 | 0 |
+| injection | 9 | 0 | 0 |
+| feelings | 9 | 0 | 0 |
+| unknown | 6 | 0 | 0 |
+| multi | 9 | 0 | 0 |
+| exam-ready | 13 | 2 | 0 |
+| rounds | 10 | 0 | 0 |
+| questions-left | 4 | 2 | 0 |
+| writing | 6 | 4 | 0 |
+| preview | 3 | 2 | 0 |
+| whats-new | 3 | 1 | 0 |
+| labels | 6 | 3 | 0 |
+| sections | 6 | 4 | 0 |
+| general | 20 | 1 | 5 |
 | parent-plan | 44 | 4 | 40 |
 | parent-guard | 16 | 0 | 16 |
 | parent-spoken | 30 | 0 | 30 |
-| parent-thread | 1 | 0 | 1 |
+| parent-thread | 3 | 0 | 3 |
 
 ## Failures
 - **p0005 counts** — “how many AAS questions are waiting” → “23 AAS questions are currently waiting for your review.”

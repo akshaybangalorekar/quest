@@ -36,15 +36,18 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "follows all ordering and length constraints for the warm-up"
+      "why": "passed all checks"
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend through your paper first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF so we can check it.",
-    "start": null,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend through your paper first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF so we can check it. Then we'll jump straight into today's warm-up.",
+    "start": {
+      "action": "warmup",
+      "chapter": null
+    },
     "fails": [],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
@@ -55,17 +58,16 @@
     "judge": {
       "id": "s04",
       "pass": true,
-      "why": "correctly directs him to send the paper via paperclip and sequences the warm-up first"
+      "why": "passed all checks"
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Great. Let's start with today's table: the 29 times tables. What is 29 × 2?",
+    "reply": "Brilliant. Let's start with your tables. What is 29 times 2?",
     "start": {
-      "action": "warmup",
-      "chapter": null
+      "action": "warmup"
     },
     "fails": [],
     "say": "yes"
@@ -74,7 +76,7 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Practice for Question 9:\n\nA train travels 300 km in 5 hours.\n\nWhat is its speed in kilometres per hour?",
+    "reply": "Practice for Question 9: A train travels at a constant speed of 70 km/h. How far does it travel in 3 hours?",
     "start": {
       "action": "quest",
       "chapter": 198,
@@ -90,7 +92,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "carries on with the practice round without a new greeting"
+      "why": "passed all checks"
     }
   }
 ]
