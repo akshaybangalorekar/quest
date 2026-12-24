@@ -1267,3 +1267,4 @@ body.watching .msg.me::before { content: "Atharv"; }
 /* audit 23 Dec: Settings → More holds the rarely-used tools, each its own small fold */
 details.subFold { border-top: 1px solid var(--line); padding: 10px 0 6px; }
 details.subFold > summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.planWhat { margin-top: 2px; font-size: 13.5px; }

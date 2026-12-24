@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.44";
+import * as data from "./data.js?v=3.126.45";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -452,7 +452,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.44";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.45";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -1078,6 +1078,8 @@ async function paintPlan(el, parent) {
     Promise.resolve(sb.rpc("practice_status")).then((r) => r.data, () => null)]);
   if (error || !p) { el.innerHTML = `<div class="sub">Today's plan could not be worked out just now.</div>`; return; }
   S.todayPlan = p; S.warmupToday = warmupToday(ps);
+  const ns = (p.items ?? []).filter((x) => x.kind === "topic" && x.a0).map((x) => Number(x.a0));
+  if (ns.length) S.blurbs = { ...(S.blurbs ?? {}), ...((await Promise.resolve(sb.rpc("topic_blurbs", { p_ns: ns })).then((r) => r.data, () => null)) ?? {}) };
   el.innerHTML = planHtml(p, parent || S.preview);
 }
 function planHtml(p, readOnly) {
@@ -1085,6 +1087,11 @@ function planHtml(p, readOnly) {
   const row = (it) => {
     const done = !!it.finished;
     const wu = it.kind === "warmup" && S.warmupToday ? S.warmupToday.text : "";
+    // 24 Dec: one line on what the row covers (the reasons stay the parent's)
+    const what = it.kind === "topic" ? (S.blurbs?.[String(it.a0)] ?? "")
+      : it.kind === "mistake" ? "Short questions where this slip is easy to make — write every step before answering."
+      : it.kind === "writing" ? "One piece of writing, timed like the exam, then Ananya's feedback."
+      : it.kind === "paper" ? "A full practice paper, every part in order, timed like the real exam." : "";
     const prog = wu ? ` · ${done ? "done" : "so far"}: ${wu}` : it.target > 1 ? ` · ${Math.min(it.done ?? 0, it.target)} of ${it.target} done` : done ? " · done" : "";
     const go = (cls, label) => `<button class="${cls} small" data-action="${esc(it.action)}"
            ${it.a0 !== undefined ? `data-a0="${esc(String(it.a0))}"` : ""} ${it.a1 !== undefined ? `data-a1="${esc(String(it.a1))}"` : ""}>${label}</button>`;
@@ -1094,6 +1101,7 @@ function planHtml(p, readOnly) {
     const btn = readOnly || done ? "" : it === items.find((x) => !x.finished) ? go("ghost", "Start this") : "";
     return `<div class="planRow${done ? " isDone" : ""}"><span class="planTick">${done ? "✓" : ""}</span>
       <div style="flex:1;min-width:0"><b>${esc(it.title)}</b> <span class="sub">· about ${it.minutes} min${prog}</span>
+        ${what ? `<div class="sub planWhat">${esc(what)}</div>` : ""}
         ${readOnly && !S.preview && it.why ? `<div class="planWhy">Why: ${esc(it.why)}</div>` : ""}</div>${btn}</div>`;
   };
   const left = items.filter((x) => !x.finished).length;
@@ -1177,8 +1185,10 @@ async function openDash() {
     </button>`).join("")}</div>` || `<div class="card"><div class="sub">No topics yet.</div></div>`;
   const nameOf = Object.fromEntries((b.exams ?? []).map((e) => [e.family, e.name]));
   const w = b.work_on ?? [];
+  if (w.length) S.blurbs = { ...(S.blurbs ?? {}), ...((await Promise.resolve(sb.rpc("topic_blurbs", { p_ns: w.map((t) => Number(t.n)) })).then((r) => r.data, () => null)) ?? {}) };
   $("workOn").innerHTML = w.length ? w.map((t) => `<div class="wkRow"><span class="dot"></span><div><b>${esc(t.title)}</b>
-      <div class="sub">${esc(nameOf[t.family] ?? "")} · ${t.right} of the last ${t.tried} right</div></div></div>`).join("")
+      <div class="sub">${esc(nameOf[t.family] ?? "")} · ${t.right} of the last ${t.tried} right</div>
+      ${S.blurbs?.[String(t.n)] ? `<div class="sub" style="margin-top:2px">${esc(S.blurbs[String(t.n)])}</div>` : ""}</div></div>`).join("")
     : `<div class="sub">Nothing yet — once a few questions in a topic are tried, the weakest ones show here.</div>`;
 }
 
