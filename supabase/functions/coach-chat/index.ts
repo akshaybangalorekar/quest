@@ -38,6 +38,9 @@ const BANNED: [RegExp, string][] = [
   [/listen to me/gi, "read what I write"],
   [/my voice|voice on|voice off/gi, "what I write"],
   [/i worked on my own tab|the self.?log tab|the self.?log/gi, "our conversation"],
+  // 24 Dec: she sent a parent to "Today → his writing → His board"; the board is a button at the top of Today
+  [/Today\s*(→|->|>)\s*(the\s+)?["“]?his writing["”]?\s*(fold\s*)?(→|->|>)\s*/gi, "Today → "],
+  [/\b(his|the) formula board\b/gi, "$1 board"],
 ];
 
 const MODES: Record<string, string> = {
