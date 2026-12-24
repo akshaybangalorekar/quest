@@ -73,11 +73,13 @@ const STOP = new Set(["the", "and", "what", "how", "many", "which", "with", "fro
 export function answerKey(a: unknown): string {
   return String(a ?? "").toLowerCase().replace(/^\s*\(?[a-e]\)?[).:]\s+/, "").split(/\s+[—–-]\s+/)[0].replace(/[^a-z0-9.]/g, "");
 }
-export function tokensOf(t: string, answer?: unknown): Tok {
+export function tokensOf(t: string, answer?: unknown, options?: unknown): Tok {
   const text = String(t ?? "");
   const m = text.match(/^([\s\S]*)\n\nQuestion:\s*([\s\S]*)$/);
   const passage = m ? m[1].slice(0, 200) : "";
-  const q = m ? m[2] : text;
+  // 24 Dec: "Which word does not belong?" is the same line every time — the question is in its options, so the
+  // options are part of what is compared (odd one out and analogies wrote nothing: every new one looked like a copy)
+  const q = (m ? m[2] : text) + (Array.isArray(options) ? " " + options.map(String).join(" ") : "");
   const words = new Set((q.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => !STOP.has(w)));
   const list = q.match(/\d+(?:\.\d+)?/g) ?? [];
   return { passage, words, nums: list.join(","), count: list.length, ans: answerKey(answer) };
@@ -390,6 +392,7 @@ serveQuest(async (req) => {
     // ---- the gate: a question that cannot be answered on its own is never stored ----
     const FIG_WORD = /\b(picture|diagram|figure|table|chart|graph|drawing|image|shown|below)\b/i;
     const survivors: any[] = [];
+    const why: string[] = [];          // 24 Dec: say why each one was refused, so a part that writes nothing can be fixed
     for (const row of rows) {
       const q = String((row as any).q ?? "");
       const hasFig = !!(row as any)?.fig?.what;
@@ -398,22 +401,22 @@ serveQuest(async (req) => {
         if (q.split(/\s+/).length <= 60 && !(row as any).options && String((row as any).a ?? "").length > 10) survivors.push(row);
         continue;
       }
-      if (subj !== "reading" && FIG_WORD.test(q) && !hasFig) continue;   // points at a drawing that does not exist
-      if (subj !== "maths" && !Array.isArray((row as any).options)) continue;   // these parts are all multiple choice
+      if (subj !== "reading" && FIG_WORD.test(q) && !hasFig) { why.push("points at a drawing it does not have"); continue; }
+      if (subj !== "maths" && !Array.isArray((row as any).options)) { why.push("no valid options (exactly one must match the answer)"); continue; }
 
       // solved independently; kept only if that solve reaches the same answer we are about to store
       const v = await checkQuestion(q, hasFig, String((row as any).a ?? ""),
         Array.isArray((row as any).options) ? (row as any).options : undefined);
-      if (!v.ok) continue;                                 // unverified is not good enough
+      if (!v.ok) { why.push("the independent solve did not reach the same answer"); continue; }   // unverified is not good enough
       // the second key: an independent reviewer, looking for ambiguity, bad options, the wrong form, anything unsuitable
       const rv = await reviewQuestion(q, String((row as any).a ?? ""), String((row as any).m ?? ""),
         Array.isArray((row as any).options) ? (row as any).options : undefined, String(ch.title ?? ""));
-      if (!rv.ok) { console.warn("held back by the reviewer:", rv.why); continue; }
+      if (!rv.ok) { console.warn("held back by the reviewer:", rv.why); why.push(`reviewer: ${String(rv.why ?? "").slice(0, 120)}`); continue; }
       survivors.push(row);
     }
     rows.length = 0;
     rows.push(...survivors);
-    if (!rows.length) return json({ added: 0, difficulty, focus, rejected: "none were answerable" });
+    if (!rows.length) return json({ added: 0, difficulty, focus, rejected: "none were answerable", why });
 
     const { data: maxRow } = await admin.from("problems")
       .select("idx").eq("chapter", ch.n).order("idx", { ascending: false }).limit(1).maybeSingle();
@@ -442,13 +445,13 @@ serveQuest(async (req) => {
       // a question too close to ANY question of this exam (his papers included) is the same question: skipped
       if (!examPrompts) {
         const chs = examStrands.length ? examStrands : [ch.n];
-        const { data: ep } = await admin.from("problems").select("chapter,idx,prompt").in("chapter", chs)
+        const { data: ep } = await admin.from("problems").select("chapter,idx,prompt,options").in("chapter", chs)
           .neq("status", "retired").limit(4000);
         const { data: ea } = await admin.from("problem_answers").select("chapter,idx,answer_key,answer").in("chapter", chs).limit(4000);
         const keyOf = new Map(((ea ?? []) as any[]).map((r) => [`${r.chapter}:${r.idx}`, r.answer_key ?? r.answer]));
-        examPrompts = ((ep ?? []) as any[]).map((r) => tokensOf(String(r.prompt), keyOf.get(`${r.chapter}:${r.idx}`)));
+        examPrompts = ((ep ?? []) as any[]).map((r) => tokensOf(String(r.prompt), keyOf.get(`${r.chapter}:${r.idx}`), r.options));
       }
-      const mine = tokensOf(prompt, row.a);
+      const mine = tokensOf(prompt, row.a, (row as any).options);
       if (examPrompts.some((t) => tooClose(mine, t))) { console.warn("skipped, too close to one already in the bank:", prompt.slice(0, 80)); idx -= 1; continue; }
       examPrompts.push(mine);
       seenPrompts.add(sameText(prompt));
