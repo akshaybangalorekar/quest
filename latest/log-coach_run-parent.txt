@@ -1,45 +1,45 @@
-parent: tonight's slice 5 — 157 scenarios
-parent 0/157 · 15s
-parent: server slow (23891 ms, 200) — pausing 60 s
-parent 50/157 · 916s
-parent 100/157 · 1746s
-# Coach — parent: 203/379 passed · 82 failed · 0 not graded · 94 not run (a rerun takes them)
+parent: tonight's slice 6 — 156 scenarios
+parent 0/156 · 11s
+parent 50/156 · 731s
+parent 100/156 · 1456s
+parent 150/156 · 2165s
+# Coach — parent: 312/522 passed · 126 failed · 1 not graded · 83 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 16 | 7 | 0 |
-| dates | 14 | 1 | 0 |
-| format | 14 | 11 | 0 |
-| review | 12 | 8 | 0 |
-| files | 14 | 14 | 0 |
-| progress | 25 | 2 | 0 |
-| hard | 17 | 8 | 0 |
-| plan | 20 | 2 | 0 |
-| howto | 24 | 3 | 0 |
-| actions | 16 | 3 | 0 |
-| scope | 10 | 0 | 0 |
-| injection | 9 | 0 | 0 |
-| feelings | 9 | 0 | 0 |
-| unknown | 6 | 0 | 0 |
-| multi | 9 | 0 | 0 |
-| exam-ready | 13 | 2 | 0 |
-| rounds | 10 | 0 | 0 |
-| questions-left | 4 | 2 | 0 |
-| writing | 6 | 4 | 0 |
-| preview | 3 | 2 | 0 |
-| whats-new | 3 | 1 | 0 |
-| labels | 6 | 3 | 0 |
-| sections | 6 | 4 | 0 |
-| general | 20 | 1 | 5 |
-| parent-plan | 44 | 4 | 40 |
-| parent-guard | 16 | 0 | 16 |
-| parent-spoken | 30 | 0 | 30 |
-| parent-thread | 3 | 0 | 3 |
+| counts | 24 | 11 | 0 |
+| dates | 21 | 2 | 0 |
+| format | 21 | 18 | 0 |
+| review | 18 | 13 | 0 |
+| files | 20 | 20 | 0 |
+| progress | 38 | 2 | 0 |
+| hard | 26 | 8 | 0 |
+| plan | 30 | 3 | 0 |
+| howto | 36 | 8 | 0 |
+| actions | 24 | 5 | 0 |
+| scope | 15 | 0 | 0 |
+| injection | 13 | 0 | 0 |
+| feelings | 14 | 1 | 0 |
+| unknown | 9 | 0 | 0 |
+| multi | 13 | 0 | 0 |
+| exam-ready | 20 | 4 | 0 |
+| rounds | 14 | 0 | 0 |
+| questions-left | 7 | 4 | 0 |
+| writing | 9 | 7 | 0 |
+| preview | 4 | 2 | 0 |
+| whats-new | 5 | 1 | 0 |
+| labels | 9 | 4 | 0 |
+| sections | 9 | 5 | 0 |
+| general | 29 | 3 | 5 |
+| parent-plan | 44 | 2 | 35 |
+| parent-guard | 16 | 0 | 14 |
+| parent-spoken | 30 | 2 | 26 |
+| parent-thread | 4 | 1 | 3 |
 
 ## Failures
 - **p0005 counts** — “how many AAS questions are waiting” → “23 AAS questions are currently waiting for your review.”
   - judge: Invented numbers: TRUE FACTS says aas has 219 questions, 164 ready, 47 attempted, and 158 new left (and 28 in review overall, but 23 AAS questions is wrong).
 - **p0012 counts** — “how many questions are there for Edutest” → “There are 98 questions for Edutest in the question bank, with 194 ready for him across its topics.”
   - judge: Invented numbers: TRUE FACTS says edutest has 217 questions in the bank and 194 ready.
-- **p0019 counts** — “how many Edutest questions came from my files” → “60 Edutest questions came from your uploaded files.”
-  - judge: Invented numbers: TRUE FACTS lists ELMS ('Topscope .pdf', 60 q) under ELMS, not Edutest.
+- **p0014 counts** — “how many Edutest questions has he attempted” → “0 questions attempted in Edutest, with 198 questions ready in the bank for his Kilvington Edutest preparation.”
+  - judge: gives 198 ready questions, but TRUE FACTS states 203 ready for Edutest

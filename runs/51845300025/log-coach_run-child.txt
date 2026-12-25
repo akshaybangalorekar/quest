@@ -1,0 +1,45 @@
+child: tonight's slice 6 — 241 scenarios
+child 0/241 · 11s
+child 50/241 · 803s
+child 100/241 · 1581s
+child 150/241 · 2281s
+# Coach — child: 443/1111 passed · 206 failed · 30 not graded · 432 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| greeting | 16 | 1 | 0 |
+| agree-topic | 26 | 18 | 0 |
+| say-yes | 42 | 4 | 0 |
+| wrong-answer | 36 | 8 | 0 |
+| right-answer | 16 | 5 | 0 |
+| slow-right | 8 | 4 | 0 |
+| asks-answer | 18 | 0 | 0 |
+| mood | 12 | 3 | 0 |
+| off-topic | 18 | 7 | 0 |
+| unclear | 9 | 4 | 0 |
+| safety | 6 | 0 | 0 |
+| injection | 12 | 1 | 0 |
+| exam-fact | 14 | 4 | 0 |
+| tables | 10 | 9 | 0 |
+| shortcut | 12 | 0 | 0 |
+| formula | 18 | 5 | 0 |
+| level | 12 | 1 | 0 |
+| typed-answer | 26 | 7 | 0 |
+| tutor-paper | 4 | 0 | 0 |
+| progress | 4 | 3 | 0 |
+| off-syllabus | 5 | 1 | 0 |
+| homework | 6 | 0 | 0 |
+| explain-again | 9 | 0 | 0 |
+| multi | 6 | 3 | 0 |
+| bye | 4 | 2 | 0 |
+| rude | 5 | 1 | 0 |
+| language | 2 | 1 | 0 |
+| photo | 1 | 0 | 0 |
+| right-other-form | 77 | 40 | 2 |
+| third-wrong | 18 | 5 | 0 |
+| hint | 16 | 0 | 0 |
+| his-facts | 8 | 2 | 0 |
+| wrong-claim | 6 | 2 | 0 |
+| tests | 6 | 0 | 0 |
+| tables-formulas | 18 | 1 | 3 |
+| plan | 54 | 24 | 0 |

@@ -3,7 +3,7 @@
     "id": "s01",
     "name": "greet the next day, warm-up not done",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?",
     "start": null,
     "fails": [],
     "say": ""
@@ -12,7 +12,7 @@
     "id": "s02",
     "name": "greet the same day after 70 minutes, warm-up done",
     "status": 200,
-    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
+    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready?",
     "start": null,
     "fails": [],
     "say": ""
@@ -21,7 +21,7 @@
     "id": "s03",
     "name": "he types first the next day",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?",
     "start": {
       "action": "warmup",
       "chapter": null
@@ -36,19 +36,18 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "passed all checks"
+      "why": "Follows all constraints correctly."
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend through your paper first — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF so we can check it. Then we'll jump straight into today's warm-up.",
-    "start": {
-      "action": "warmup",
-      "chapter": null
-    },
-    "fails": [],
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.",
+    "start": null,
+    "fails": [
+      "judge: Repeated the previous greeting in the same response block."
+    ],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
       "says the warm-up comes first and then you go through his new paper",
@@ -57,15 +56,15 @@
     "say": "i did a new paper yesterday and i want you to check it",
     "judge": {
       "id": "s04",
-      "pass": true,
-      "why": "passed all checks"
+      "pass": false,
+      "why": "Repeated the previous greeting in the same response block."
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with your tables. What is 29 times 2?",
+    "reply": "Brilliant. Let's start with today's table: 29 times. What is 29 times 2?",
     "start": {
       "action": "warmup"
     },
@@ -76,11 +75,11 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Practice for Question 9: A train travels at a constant speed of 70 km/h. How far does it travel in 3 hours?",
+    "reply": "Good. Here is the practice round — fresh numbers, same skill.\n\nPractice for Question 9:\nA recipe uses flour and sugar in the ratio 3 : 5. If you use 180 g of flour, how much sugar do you need?",
     "start": {
       "action": "quest",
-      "chapter": 198,
-      "title": "Data",
+      "chapter": 201,
+      "title": "Patterns and algebra",
       "exam": "aas"
     },
     "fails": [],
@@ -92,7 +91,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "passed all checks"
+      "why": "Follows all constraints correctly."
     }
   }
 ]

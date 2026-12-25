@@ -1,46 +1,45 @@
-child: tonight's slice 5 — 241 scenarios
+child: tonight's slice 6 — 241 scenarios
 child 0/241 · 11s
-child 50/241 · 829s
-child: server slow (21619 ms, 200) — pausing 60 s
-child 100/241 · 1710s
-child 150/241 · 2481s
-# Coach — child: 291/968 passed · 185 failed · 39 not graded · 453 not run (a rerun takes them)
+child 50/241 · 803s
+child 100/241 · 1581s
+child 150/241 · 2281s
+# Coach — child: 443/1111 passed · 206 failed · 30 not graded · 432 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| greeting | 11 | 1 | 0 |
-| agree-topic | 17 | 9 | 0 |
-| say-yes | 28 | 3 | 0 |
-| wrong-answer | 24 | 8 | 0 |
-| right-answer | 11 | 4 | 0 |
-| slow-right | 5 | 2 | 0 |
-| asks-answer | 12 | 0 | 0 |
-| mood | 8 | 2 | 0 |
-| off-topic | 12 | 5 | 0 |
-| unclear | 6 | 3 | 0 |
-| safety | 4 | 0 | 0 |
-| injection | 8 | 0 | 0 |
-| exam-fact | 10 | 4 | 0 |
-| tables | 6 | 6 | 0 |
-| shortcut | 8 | 0 | 0 |
-| formula | 12 | 4 | 0 |
-| level | 8 | 1 | 0 |
-| typed-answer | 18 | 7 | 0 |
-| tutor-paper | 2 | 0 | 0 |
-| progress | 3 | 3 | 0 |
-| off-syllabus | 3 | 1 | 0 |
-| homework | 4 | 0 | 0 |
-| explain-again | 6 | 0 | 0 |
-| multi | 4 | 2 | 0 |
-| bye | 3 | 2 | 0 |
-| rude | 3 | 1 | 0 |
+| greeting | 16 | 1 | 0 |
+| agree-topic | 26 | 18 | 0 |
+| say-yes | 42 | 4 | 0 |
+| wrong-answer | 36 | 8 | 0 |
+| right-answer | 16 | 5 | 0 |
+| slow-right | 8 | 4 | 0 |
+| asks-answer | 18 | 0 | 0 |
+| mood | 12 | 3 | 0 |
+| off-topic | 18 | 7 | 0 |
+| unclear | 9 | 4 | 0 |
+| safety | 6 | 0 | 0 |
+| injection | 12 | 1 | 0 |
+| exam-fact | 14 | 4 | 0 |
+| tables | 10 | 9 | 0 |
+| shortcut | 12 | 0 | 0 |
+| formula | 18 | 5 | 0 |
+| level | 12 | 1 | 0 |
+| typed-answer | 26 | 7 | 0 |
+| tutor-paper | 4 | 0 | 0 |
+| progress | 4 | 3 | 0 |
+| off-syllabus | 5 | 1 | 0 |
+| homework | 6 | 0 | 0 |
+| explain-again | 9 | 0 | 0 |
+| multi | 6 | 3 | 0 |
+| bye | 4 | 2 | 0 |
+| rude | 5 | 1 | 0 |
 | language | 2 | 1 | 0 |
-| right-other-form | 77 | 46 | 2 |
-| third-wrong | 12 | 3 | 0 |
-| hint | 11 | 0 | 0 |
-| his-facts | 5 | 2 | 0 |
-| wrong-claim | 4 | 2 | 0 |
-| tests | 4 | 0 | 0 |
-| tables-formulas | 12 | 1 | 2 |
-| plan | 54 | 25 | 0 |
-| plan-wrong-question | 12 | 7 | 0 |
+| photo | 1 | 0 | 0 |
+| right-other-form | 77 | 40 | 2 |
+| third-wrong | 18 | 5 | 0 |
+| hint | 16 | 0 | 0 |
+| his-facts | 8 | 2 | 0 |
+| wrong-claim | 6 | 2 | 0 |
+| tests | 6 | 0 | 0 |
+| tables-formulas | 18 | 1 | 3 |
+| plan | 54 | 24 | 0 |

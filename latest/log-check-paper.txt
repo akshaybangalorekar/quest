@@ -18,9 +18,9 @@ check-paper: 20 held — only 0 of 20 match the key — far more often the key o
 model call did not get through (sarvam): down
 model call failed: sarvam: down
 blind re-solve failed — those answers are held, not wrong: Error: solver 502
-    at file:///tmp/tmp.t7rO9AVxmH/index.ts:218:30
-    at async run (file:///tmp/tmp.t7rO9AVxmH/test.ts:112:13)
-    at async file:///tmp/tmp.t7rO9AVxmH/test.ts:151:5
+    at file:///tmp/tmp.JENW4skTm5/index.ts:218:30
+    at async run (file:///tmp/tmp.JENW4skTm5/test.ts:112:13)
+    at async file:///tmp/tmp.JENW4skTm5/test.ts:151:5
 check-paper: 2 held — re-solve did not confirm them
 check-paper: 10 held — 50% is far below his usual 90% — checked before he sees it
 check-paper end to end: 21 passed, 0 failed
