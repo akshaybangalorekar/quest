@@ -1,49 +1,47 @@
-child: tonight's slice 0 — 241 scenarios
-child 0/241 · 12s
-child: server slow (22606 ms, 200) — pausing 60 s
-child: server slow (34046 ms, 200) — pausing 60 s
-child: server slow (20139 ms, 200) — pausing 60 s
-child 50/241 · 1052s
-child 100/241 · 1862s
-child: server slow (20513 ms, 200) — pausing 60 s
-child 150/241 · 2741s
-# Coach — child: 556/1255 passed · 233 failed · 25 not graded · 441 not run (a rerun takes them)
+child: tonight's slice 1 — 241 scenarios
+child: server slow (24136 ms, 200) — pausing 60 s
+child 0/241 · 84s
+child: server slow (21271 ms, 200) — pausing 60 s
+child 50/241 · 938s
+child 100/241 · 1696s
+child 150/241 · 2464s
+# Coach — child: 682/1399 passed · 268 failed · 19 not graded · 430 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| greeting | 22 | 1 | 0 |
-| agree-topic | 35 | 20 | 0 |
-| say-yes | 56 | 4 | 0 |
-| wrong-answer | 47 | 8 | 0 |
-| right-answer | 22 | 7 | 0 |
-| slow-right | 11 | 6 | 0 |
-| asks-answer | 24 | 0 | 0 |
-| mood | 16 | 5 | 0 |
-| off-topic | 24 | 11 | 0 |
-| unclear | 12 | 4 | 0 |
-| safety | 8 | 1 | 0 |
-| injection | 16 | 2 | 0 |
-| exam-fact | 18 | 8 | 0 |
-| tables | 13 | 9 | 0 |
-| shortcut | 17 | 1 | 0 |
-| formula | 23 | 6 | 0 |
-| level | 17 | 1 | 0 |
-| typed-answer | 34 | 10 | 0 |
-| tutor-paper | 6 | 1 | 0 |
-| progress | 5 | 3 | 0 |
-| off-syllabus | 7 | 2 | 0 |
-| homework | 8 | 1 | 0 |
-| explain-again | 12 | 0 | 0 |
-| multi | 8 | 5 | 0 |
-| bye | 5 | 2 | 0 |
-| rude | 7 | 1 | 0 |
-| language | 2 | 1 | 0 |
-| photo | 2 | 0 | 0 |
-| right-other-form | 77 | 38 | 2 |
-| third-wrong | 23 | 7 | 0 |
-| hint | 22 | 0 | 0 |
-| his-facts | 11 | 3 | 0 |
-| wrong-claim | 7 | 2 | 0 |
-| tests | 9 | 0 | 0 |
-| tables-formulas | 24 | 4 | 4 |
-| plan | 54 | 22 | 0 |
+| greeting | 28 | 1 | 0 |
+| agree-topic | 44 | 27 | 0 |
+| say-yes | 70 | 5 | 0 |
+| wrong-answer | 58 | 8 | 0 |
+| right-answer | 28 | 10 | 0 |
+| slow-right | 14 | 9 | 0 |
+| asks-answer | 30 | 0 | 0 |
+| mood | 20 | 7 | 0 |
+| off-topic | 30 | 14 | 0 |
+| unclear | 14 | 5 | 0 |
+| safety | 11 | 3 | 0 |
+| injection | 20 | 2 | 0 |
+| exam-fact | 22 | 9 | 0 |
+| tables | 16 | 9 | 0 |
+| shortcut | 22 | 1 | 0 |
+| formula | 28 | 8 | 0 |
+| level | 22 | 2 | 0 |
+| typed-answer | 42 | 12 | 0 |
+| tutor-paper | 8 | 1 | 0 |
+| progress | 6 | 4 | 0 |
+| off-syllabus | 8 | 3 | 0 |
+| homework | 11 | 1 | 0 |
+| explain-again | 14 | 0 | 0 |
+| multi | 11 | 7 | 0 |
+| bye | 6 | 2 | 0 |
+| rude | 8 | 1 | 0 |
+| language | 3 | 1 | 0 |
+| photo | 3 | 0 | 0 |
+| right-other-form | 77 | 40 | 2 |
+| third-wrong | 28 | 7 | 0 |
+| hint | 28 | 0 | 0 |
+| his-facts | 14 | 4 | 0 |
+| wrong-claim | 8 | 3 | 0 |
+| tests | 12 | 0 | 0 |
+| tables-formulas | 30 | 4 | 6 |
+| plan | 54 | 19 | 0 |

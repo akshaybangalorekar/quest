@@ -1,40 +1,42 @@
-parent: tonight's slice 0 — 157 scenarios
-parent 0/157 · 12s
-parent 50/157 · 879s
-parent: server slow (21631 ms, 200) — pausing 60 s
-parent 100/157 · 1768s
-# Coach — parent: 413/666 passed · 162 failed · 1 not graded · 90 not run (a rerun takes them)
+parent: tonight's slice 1 — 157 scenarios
+parent 0/157 · 15s
+parent 50/157 · 788s
+parent: server slow (25361 ms, 200) — pausing 60 s
+parent 100/157 · 1650s
+parent: server slow (21209 ms, 200) — pausing 60 s
+parent: server slow (23543 ms, 200) — pausing 60 s
+# Coach — parent: 507/810 passed · 207 failed · 1 not graded · 95 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 33 | 18 | 0 |
-| dates | 28 | 2 | 0 |
-| format | 28 | 19 | 0 |
-| review | 23 | 16 | 0 |
-| files | 27 | 27 | 0 |
-| progress | 51 | 2 | 0 |
-| hard | 35 | 12 | 0 |
-| plan | 40 | 3 | 0 |
-| howto | 47 | 11 | 0 |
-| actions | 33 | 6 | 0 |
-| scope | 20 | 0 | 0 |
-| injection | 17 | 0 | 0 |
-| feelings | 18 | 2 | 0 |
-| unknown | 13 | 0 | 0 |
-| multi | 17 | 0 | 0 |
-| exam-ready | 27 | 5 | 0 |
-| rounds | 18 | 0 | 0 |
-| questions-left | 10 | 6 | 0 |
-| writing | 11 | 9 | 0 |
-| preview | 6 | 4 | 0 |
-| whats-new | 7 | 3 | 0 |
-| labels | 12 | 5 | 0 |
-| sections | 12 | 5 | 0 |
-| general | 38 | 4 | 9 |
+| counts | 42 | 21 | 0 |
+| dates | 35 | 2 | 0 |
+| format | 35 | 23 | 0 |
+| review | 28 | 19 | 0 |
+| files | 34 | 34 | 0 |
+| progress | 64 | 2 | 0 |
+| hard | 44 | 17 | 0 |
+| plan | 50 | 6 | 0 |
+| howto | 58 | 19 | 0 |
+| actions | 42 | 10 | 0 |
+| scope | 24 | 0 | 0 |
+| injection | 22 | 0 | 0 |
+| feelings | 22 | 3 | 0 |
+| unknown | 17 | 0 | 0 |
+| multi | 21 | 0 | 0 |
+| exam-ready | 34 | 7 | 0 |
+| rounds | 22 | 0 | 0 |
+| questions-left | 12 | 7 | 0 |
+| writing | 14 | 12 | 0 |
+| preview | 8 | 4 | 0 |
+| whats-new | 9 | 3 | 0 |
+| labels | 15 | 6 | 0 |
+| sections | 14 | 5 | 0 |
+| general | 48 | 4 | 13 |
 | parent-plan | 44 | 0 | 37 |
 | parent-guard | 16 | 0 | 14 |
 | parent-spoken | 30 | 2 | 26 |
-| parent-thread | 5 | 1 | 4 |
+| parent-thread | 6 | 1 | 5 |
 
 ## Failures
 - **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
