@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- 5d3501a2-b4e6-4614-8554-fc49ba9c7657 | 52d4ffcb-6614-49b6-8b9a-4c03d6286c04
+ d500c080-e0a4-4f96-85c8-7b990b0b2ace | 48e7322c-f955-4cda-a8cd-11614b087c39
 (1 row)
 
 DELETE 1
@@ -108,8 +108,8 @@ DO
  PASS   | rough-work habits are counted for the parent                                            | 
  PASS   | a paper check lists the blank ones and the paper's size                                 | 
  PASS   | a paper check lists the wrong ones in question order, and the right ones                | 
- PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Fri 25 Dec, 07:43 am", "answered" : 0, "done" : false}
- PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-25T20:43:59.242463+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 200.6682, "calls" : 1411, "tokens_in" : 13574188, "tokens_out" : 387036}, "month" : {"inr" : 3573.8911, "calls" : 17456, "tokens_in" : 243419954, "tokens_out" : 6393817}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
+ PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Sat 26 Dec, 06:31 am", "answered" : 0, "done" : false}
+ PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-26T19:31:35.536578+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 162.1989, "calls" : 1121, "tokens_in" : 11032641, "tokens_out" : 294627}, "month" : {"inr" : 3573.8911, "calls" : 17456, "tokens_in" : 243419954, "tokens_out" : 6393817}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
 (96 rows)
 
        summary       

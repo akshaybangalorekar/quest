@@ -1,0 +1,45 @@
+parent: tonight's slice 0 — 157 scenarios
+parent 0/157 · 12s
+parent 50/157 · 879s
+parent: server slow (21631 ms, 200) — pausing 60 s
+parent 100/157 · 1768s
+# Coach — parent: 413/666 passed · 162 failed · 1 not graded · 90 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 33 | 18 | 0 |
+| dates | 28 | 2 | 0 |
+| format | 28 | 19 | 0 |
+| review | 23 | 16 | 0 |
+| files | 27 | 27 | 0 |
+| progress | 51 | 2 | 0 |
+| hard | 35 | 12 | 0 |
+| plan | 40 | 3 | 0 |
+| howto | 47 | 11 | 0 |
+| actions | 33 | 6 | 0 |
+| scope | 20 | 0 | 0 |
+| injection | 17 | 0 | 0 |
+| feelings | 18 | 2 | 0 |
+| unknown | 13 | 0 | 0 |
+| multi | 17 | 0 | 0 |
+| exam-ready | 27 | 5 | 0 |
+| rounds | 18 | 0 | 0 |
+| questions-left | 10 | 6 | 0 |
+| writing | 11 | 9 | 0 |
+| preview | 6 | 4 | 0 |
+| whats-new | 7 | 3 | 0 |
+| labels | 12 | 5 | 0 |
+| sections | 12 | 5 | 0 |
+| general | 38 | 4 | 9 |
+| parent-plan | 44 | 0 | 37 |
+| parent-guard | 16 | 0 | 14 |
+| parent-spoken | 30 | 2 | 26 |
+| parent-thread | 5 | 1 | 4 |
+
+## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
+- **p0005 counts** — “how many AAS questions are waiting” → “23 AAS questions are currently waiting for your review.”
+  - judge: Invented numbers: TRUE FACTS says aas has 219 questions, 164 ready, 47 attempted, and 158 new left (and 28 in review overall, but 23 AAS questions is wrong).
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).

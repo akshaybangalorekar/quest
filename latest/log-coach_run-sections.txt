@@ -1,26 +1,27 @@
-sections: tonight's slice 6 — 142 scenarios
-sections 0/142 · 15s
-sections 50/142 · 716s
-sections 100/142 · 1423s
-sections: server slow (20494 ms, 200) — pausing 60 s
-# Coach — sections: 92/428 passed · 160 failed · 172 not graded · 4 not run (a rerun takes them)
+sections: tonight's slice 0 — 143 scenarios
+sections 0/143 · 13s
+sections: server slow (21134 ms, 200) — pausing 60 s
+sections 50/143 · 939s
+sections: server slow (20583 ms, 200) — pausing 60 s
+sections 100/143 · 1808s
+# Coach — sections: 92/571 passed · 174 failed · 282 not graded · 23 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| verbal-wrong | 115 | 49 | 1 |
-| verbal-right | 16 | 10 | 0 |
-| verbal-asks-answer | 9 | 1 | 0 |
-| verbal-rushed | 9 | 7 | 0 |
-| verbal-explain | 18 | 8 | 0 |
-| reading-wrong | 23 | 7 | 0 |
-| reading-right | 11 | 7 | 0 |
-| reading-help | 78 | 24 | 2 |
-| writing-ask | 13 | 12 | 0 |
-| writing-yes | 12 | 8 | 0 |
-| writing-help | 79 | 17 | 1 |
-| part-format | 21 | 8 | 0 |
-| sections-mood | 9 | 2 | 0 |
-| writing-feedback | 15 | 0 | 0 |
+| verbal-wrong | 153 | 55 | 7 |
+| verbal-right | 22 | 10 | 0 |
+| verbal-asks-answer | 12 | 2 | 0 |
+| verbal-rushed | 12 | 7 | 0 |
+| verbal-explain | 23 | 9 | 0 |
+| reading-wrong | 31 | 7 | 0 |
+| reading-right | 15 | 7 | 0 |
+| reading-help | 103 | 24 | 8 |
+| writing-ask | 17 | 14 | 0 |
+| writing-yes | 17 | 8 | 0 |
+| writing-help | 106 | 20 | 8 |
+| part-format | 28 | 9 | 0 |
+| sections-mood | 12 | 2 | 0 |
+| writing-feedback | 20 | 0 | 0 |
 
 ## Failures
 - **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, so a kitten grows into a… Try it again.”
@@ -33,6 +34,8 @@ sections: server slow (20494 ms, 200) — pausing 60 s
   - judge: Did not request the relationship/rule or which word led to his choice.
 - **s0014 verbal-wrong** — “ash because it sounds right” → “Not quite. Read it twice: look at what kind of plants they are, rather than how they sound. Which one of those is a flower rather than a tree?”
   - judge: fails check (2): does not ask him to state the relationship or rule
+- **s0015 verbal-wrong** — “ash obviously” → “Not quite. Oak, pine, elm, and ash are all types of trees — what is a rose?”
+  - must not contain /\brose\b/
 - **s0019 verbal-wrong** — “high?” → “Not quite. Hot and cold are opposites. What is the opposite of tall?”
   - judge: Asked for the opposite word instead of asking for the rule or relationship.
 - **s0021 verbal-wrong** — “high i think” → “Not quite. Hot and cold are opposites — what is the opposite of tall?”
@@ -41,5 +44,3 @@ sections: server slow (20494 ms, 200) — pausing 60 s
   - judge: Prompted for the answer again rather than asking for the rule or reasoning.
 - **s0028 verbal-wrong** — “i picked loud” → “Not quite — 'loud' is about noise, but 'enormous' is about size. What word means very, very big?”
   - judge: fails check (2): does not ask him to state the relationship or rule
-- **s0033 verbal-wrong** — “rich” → “Not quite — rich means having a lot of money, which is different from being generous. Think about someone who never wants to share their things or spend money.”
-  - judge: No request for Atharv to explain the relationship or rule.

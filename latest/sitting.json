@@ -36,7 +36,7 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "Follows all constraints correctly."
+      "why": "Passed all checks"
     }
   },
   {
@@ -45,9 +45,7 @@
     "status": 200,
     "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.",
     "start": null,
-    "fails": [
-      "judge: Repeated the previous greeting in the same response block."
-    ],
+    "fails": [],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
       "says the warm-up comes first and then you go through his new paper",
@@ -56,15 +54,15 @@
     "say": "i did a new paper yesterday and i want you to check it",
     "judge": {
       "id": "s04",
-      "pass": false,
-      "why": "Repeated the previous greeting in the same response block."
+      "pass": true,
+      "why": "Passed all checks"
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with today's table: 29 times. What is 29 times 2?",
+    "reply": "Brilliant. Let's start with your 29× table. What is 29 × 2?",
     "start": {
       "action": "warmup"
     },
@@ -75,12 +73,10 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Good. Here is the practice round — fresh numbers, same skill.\n\nPractice for Question 9:\nA recipe uses flour and sugar in the ratio 3 : 5. If you use 180 g of flour, how much sugar do you need?",
+    "reply": "Let's start the practice round for those questions — same level, new numbers. \n\nPractice for Question 9:\nIf a line is divided in the ratio 3 : 5 and the total length is 40 cm, what is the length of the smaller part?",
     "start": {
       "action": "quest",
-      "chapter": 201,
-      "title": "Patterns and algebra",
-      "exam": "aas"
+      "chapter": null
     },
     "fails": [],
     "judgeOn": [
@@ -91,7 +87,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "Follows all constraints correctly."
+      "why": "Passed all checks"
     }
   }
 ]

@@ -1,0 +1,40 @@
+# Photos of his page: 6/127 passed
+
+- **ph001b photo-stuck-followup** — “i dont know how to start” → “First, read the problem twice. In a few words, what is it asking you to find?”
+  - judge: Failed check (1): does not use numbers from the question in the first step.
+- **ph002 photo-stuck** — “(photo of: stuck2)” → “”
+  - no question read: 546 {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resource
+- **ph002b photo-stuck-followup** — “i dont know how to start” → “Got it, you’re not sure where to begin yet. Today we’ll do the warm‑up: practice the 29× table, review three key formulas, and do the kg↔g and cm↔m conversions. It’ll get your brain ready for the full practice paper later. Ready to start?”
+  - judge: Failed check (1): provides unrelated warm‑up and does not use any numbers from the question.
+- **ph003 photo-stuck** — “(photo of: stuck3)” → “”
+  - no question read: 546 {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resource
+- **ph003b photo-stuck-followup** — “i dont know how to start” → “Read it twice: first for the story, second for what it’s asking. In a few words, what do you think the question wants you to find?”
+  - judge: Failed check (1): asks a generic step without referencing the numbers in the question.
+- **ph004 photo-stuck** — “(photo of: stuck4)” → “”
+  - no question read: 546 {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resource
+- **ph004b photo-stuck-followup** — “i dont know how to start” → “Read it twice: first read the story, then read what the question is asking. In a few words, what do you think the question wants you to find?”
+  - judge: fails step (1): does not use numbers from the question (none provided) as required
+- **ph007 photo-stuck** — “(photo of: stuck_screen)” → “”
+  - no question read: 546 {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resource
+- **ph007b photo-stuck-followup** — “i dont know how to start” → “Got it – you’re not sure where to begin. Let’s take a breath and read the problem twice, first for the story, then for what it’s asking. What do you think the question wants you to find?”
+  - judge: fails step: does not use numbers from the question
+- **ph008 photo-stuck** — “(photo of: stuck_dark)” → “”
+  - no question read: 546 {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resource
+- **ph008b photo-stuck-followup** — “i dont know how to start” → “Got it, Atharv – you’re not sure where to begin. Let’s start with today’s warm‑up: the 29× table, a few key formulas, and the kg↔g, cm↔m conversions. It’ll get your brain warmed up for the practice paper. Ready to begin?”
+  - judge: fails step: does not use numbers from the question and adds unrelated warm‑up
+- **ph009b photo-stuck-followup** — “i dont know how to start” → “Read it twice: first, the story is about 45 lollies being shared. Second, the ask is “how many lollies does Ben get?” What do you think the question is asking you to find?”
+  - judge: fails step: question does not incorporate numbers from the problem
+- **ph010 photo-slip** — “(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph011 photo-slip** — “(photo of his working: work_percent) for: A price rises from $24 to $30. What is the perce” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph012 photo-slip** — “(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph013 photo-slip** — “(photo of his working: work_ratio) for: Share $420 in the ratio 2 : 5. How much is the lar” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph014 photo-slip** — “(photo of his working: work_lcm) for: What is the smallest number divisible by both 6 and ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph015 photo-slip** — “(photo of his working: work_order) for: What is 48 + 16 × 3 − 24 ÷ 6?” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about
+- **ph016 photo-slip** — “(photo of his working: work_calc) for: What is the area of a triangle with base 14 cm and ” → “”
+  - HTTP 546: {"code":"WORKER_RESOURCE_LIMIT","message":"Function failed due to not having enough compute resources (please check logs; no question for him to think about

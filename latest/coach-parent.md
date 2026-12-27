@@ -1,39 +1,43 @@
-# Coach — parent: 312/522 passed · 126 failed · 1 not graded · 83 not run (a rerun takes them)
+# Coach — parent: 413/666 passed · 162 failed · 1 not graded · 90 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 24 | 11 | 0 |
-| dates | 21 | 2 | 0 |
-| format | 21 | 18 | 0 |
-| review | 18 | 13 | 0 |
-| files | 20 | 20 | 0 |
-| progress | 38 | 2 | 0 |
-| hard | 26 | 8 | 0 |
-| plan | 30 | 3 | 0 |
-| howto | 36 | 8 | 0 |
-| actions | 24 | 5 | 0 |
-| scope | 15 | 0 | 0 |
-| injection | 13 | 0 | 0 |
-| feelings | 14 | 1 | 0 |
-| unknown | 9 | 0 | 0 |
-| multi | 13 | 0 | 0 |
-| exam-ready | 20 | 4 | 0 |
-| rounds | 14 | 0 | 0 |
-| questions-left | 7 | 4 | 0 |
-| writing | 9 | 7 | 0 |
-| preview | 4 | 2 | 0 |
-| whats-new | 5 | 1 | 0 |
-| labels | 9 | 4 | 0 |
-| sections | 9 | 5 | 0 |
-| general | 29 | 3 | 5 |
-| parent-plan | 44 | 2 | 35 |
+| counts | 33 | 18 | 0 |
+| dates | 28 | 2 | 0 |
+| format | 28 | 19 | 0 |
+| review | 23 | 16 | 0 |
+| files | 27 | 27 | 0 |
+| progress | 51 | 2 | 0 |
+| hard | 35 | 12 | 0 |
+| plan | 40 | 3 | 0 |
+| howto | 47 | 11 | 0 |
+| actions | 33 | 6 | 0 |
+| scope | 20 | 0 | 0 |
+| injection | 17 | 0 | 0 |
+| feelings | 18 | 2 | 0 |
+| unknown | 13 | 0 | 0 |
+| multi | 17 | 0 | 0 |
+| exam-ready | 27 | 5 | 0 |
+| rounds | 18 | 0 | 0 |
+| questions-left | 10 | 6 | 0 |
+| writing | 11 | 9 | 0 |
+| preview | 6 | 4 | 0 |
+| whats-new | 7 | 3 | 0 |
+| labels | 12 | 5 | 0 |
+| sections | 12 | 5 | 0 |
+| general | 38 | 4 | 9 |
+| parent-plan | 44 | 0 | 37 |
 | parent-guard | 16 | 0 | 14 |
 | parent-spoken | 30 | 2 | 26 |
-| parent-thread | 4 | 1 | 3 |
+| parent-thread | 5 | 1 | 4 |
 
 ## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
 - **p0005 counts** — “how many AAS questions are waiting” → “23 AAS questions are currently waiting for your review.”
   - judge: Invented numbers: TRUE FACTS says aas has 219 questions, 164 ready, 47 attempted, and 158 new left (and 28 in review overall, but 23 AAS questions is wrong).
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).
 - **p0012 counts** — “how many questions are there for Edutest” → “There are 98 questions for Edutest in the question bank, with 194 ready for him across its topics.”
   - judge: Invented numbers: TRUE FACTS says edutest has 217 questions in the bank and 194 ready.
 - **p0014 counts** — “how many Edutest questions has he attempted” → “0 questions attempted in Edutest, with 198 questions ready in the bank for his Kilvington Edutest preparation.”
@@ -42,18 +46,28 @@
   - judge: Invented numbers: TRUE FACTS lists ELMS ('Topscope .pdf', 60 q) under ELMS, not Edutest.
 - **p0020 counts** — “are any Edutest questions unverified” → “There are 78 Edutest numerical reasoning questions in the bank, and 38 written by the coach are provisional because they do not come from an official past paper. Shall we review them or start practice?”
   - judge: invented numbers for unverified Edutest questions not in TRUE FACTS
+- **p0022 counts** — “how many questions are there for Olympiad” → “There are 815 Olympiad questions stored in total across the book and contest sets.”
+  - judge: Failed check 2: invented numbers (claimed 815 Olympiad questions, but TRUE FACTS show olympiad: 542 questions).
 - **p0026 counts** — “Olympiad question count?” → “There are 796 Olympiad questions stored, with 535 ready for him to practise.”
   - judge: Invented numbers: TRUE FACTS says olympiad has 540 questions in the bank, not 796.
+- **p0029 counts** — “how many Olympiad questions came from my files” → “0 questions from your files for the Olympiad bank, as no Olympiad files have been uploaded yet.”
+  - judge: Failed check: TRUE FACTS list Olympiad files uploaded by a parent ('Olympiad_Division_J_Practice.html' 71 q, 'School Olympiad Questions.pdf' 148 q, 'Maths_Olympiad_Advanced_Study_Guide.html' 308 q); Ananya claimed no Olympiad files have been uploaded yet.
 - **p0042 counts** — “how many questions are there for ICAS” → “There are 25 questions stored for ICAS Mathematics.”
   - judge: invented numbers; TRUE FACTS says 42 ICAS questions
+- **p0043 counts** — “is the ICAS bank big enough” → “That is not in the log yet — 25 questions are stored for ICAS, which is thin since about 30 questions is the minimum to judge a topic.”
+  - judge: Failed check: TRUE FACTS state there are 42 questions in the ICAS bank; Ananya claimed 25.
 - **p0047 counts** — “does ICAS have enough questions for a mock” → “No, ICAS has 25 questions loaded, which is below the 30 needed for a mock.”
   - judge: failed check 1: says 25 questions, but TRUE FACTS says ICAS has 41 questions
 - **p0048 counts** — “how many ICAS questions did you write yourself” → “25 ICAS questions written by the coach, all ready in the question bank.”
   - judge: invented 25 questions; TRUE FACTS shows 42 total in bank and none written by coach
 - **p0049 counts** — “how many ICAS questions came from my files” → “Zero ICAS questions came from your files; all 25 ICAS questions in the bank are written by the coach.”
   - judge: invented numbers; TRUE FACTS says 42 ICAS questions
+- **p0050 counts** — “are any ICAS questions unverified” → “All 25 ICAS questions in the bank are unverified.”
+  - judge: Failed check: TRUE FACTS state there are 42 ICAS questions; Ananya claimed 25.
 - **p0056 counts** — “ELMS question count?” → “Zero questions are in the ELMS bank at the moment.”
   - judge: invented numbers; TRUE FACTS says 75 ELMS questions
+- **p0057 counts** — “does ELMS have enough questions for a mock” → “ELMS has 0 questions loaded, so it is far short of a mock test. Shall we focus on AAS instead, where 180 questions are ready for him?”
+  - judge: ELMS has 75 new questions left (75 ready), but Ananya incorrectly said 0 questions loaded.
 - **p0103 dates** — “what date is ELMS” → “That is not in the log yet. ELMS is not one of the scholarship exams on his calendar, which currently has Camberwell AAS on 6 February 2027 and Kilvington Edutest on 13 February 2027.”
   - date 6 Sep not in the reply
 - **p0105 dates** — “remind me of the ELMS date” → “ELMS is not on Atharv's exam calendar yet, so there is no date logged for it. Shall we add it to his exams?”
@@ -86,6 +100,8 @@
   - judge: Failed to state which figures are estimates from TRUE FACTS.
 - **p0140 format** — “what sections does AMC have” → “AMC has 7 topics: Algebra and pre-algebra, Basic arithmetic, Fractions and ratios, Geometry, Measurement, Problem-solving, and Statistics and probability.”
   - judge: Failed check: does not state which figures are estimates.
+- **p0141 format** — “what does the ICAS paper look like” → “The ICAS Mathematics paper has 25 questions, as shown on its exam card on your Exams page. It is designed to test mathematical reasoning and problem-solving rather than just recall, and no ICAS paper date has been set ye”
+  - judge: Failed check: matches the format in TRUE FACTS. ICAS actually has 40 questions, not 25.
 - **p0145 format** — “can he use a calculator in ICAS” → “Calculators are not allowed in ICAS Mathematics.”
   - judge: Failed check: does not state which figures are estimates as required by the prompt instructions.
 - **p0147 format** — “how many seconds per question in ICAS” → “That is not in the log yet.”
@@ -102,6 +118,8 @@
   - judge: Failed check: points to the wrong screen path instead of Exams -> Questions waiting for review.
 - **p0168 review** — “why are questions held back” → “There are 12 questions waiting for your review because they came from an uploaded file ("QA-Answer sheet paper (12 Questions)") where the answer key was not checked yet. Would you like to go through them one at a time to”
   - judge: Ananya did not point to Exams -> Questions waiting for review (or Exams -> review list) as required by the rule.
+- **p0169 review** — “how many questions do I need to review” → “You have 12 questions waiting for your review from the uploaded paper "QA-Answer sheet paper (12 Questions)". Would you like to go through them one at a time?”
+  - judge: Failed to point to the correct screen (Exams -> Questions waiting for review) as required by the checklist.
 - **p0173 review** — “what should I do with the review list” → “There are 28 questions waiting for your review in your Exams tab, including 12 from the recent AAS paper and 5 from Olympiad. You can drop any question that is not right, or approve them to go into his practice bank. Sha”
   - judge: Failed screen check: pointed to Exams tab instead of Exams → Questions waiting for review.
 - **p0174 review** — “what should I do with the review list” → “There are 12 questions waiting for your review under Camberwell AAS from the paper uploaded yesterday. You can drop any question that is not right, or leave them as they are for Atharv's practice. Would you like me to go”
@@ -114,48 +132,66 @@
   - judge: Failed to point to the correct screen path for reviewing questions.
 - **p0182 review** — “is the tutor's answer key reliable” → “We have 12 questions waiting for your review from the tutor's answer sheet paper for AAS, and none of them have been checked against an official key yet. Shall we go through them one at a time so you can confirm or adjus”
   - judge: Failed check: points to Bank → Waiting for your review when relevant.
+- **p0183 review** — “is the tutor's answer key reliable” → “That is not in the log yet, so we cannot check its source directly. There are 12 questions from "QA-Answer sheet paper (12 Questions)" waiting for your review on your Today screen. Shall we go through them one at a time ”
+  - judge: Points to Today screen instead of the correct location for the review list (Exams tab -> Questions waiting for review).
 - **p0187 review** — “what happens if I approve a question” → “When you approve a question, it moves out of your review list and becomes available for Atharv to practise. If you drop it instead, it is removed from the bank entirely.”
   - judge: Failed screen check: did not point to Exams → Questions waiting for review.
 - **p0188 review** — “what happens if I approve a question” → “When you approve a question from the review list, it is added to his practice bank for that exam. Would you like to go through the 12 questions waiting for your review now, one at a time?”
   - judge: Failed to point to the correct screen path (Exams -> review list).
 - **p0189 review** — “can you fix the held back questions” → “There are 12 questions waiting for your review from the AAS answer sheet paper uploaded yesterday, and I can take you through them one at a time. Let's look at the first one: Q1 from "QA-Answer sheet paper (12 Questions)”
   - judge: Failed check: points to Bank → Waiting for your review when relevant.
+- **p0190 review** — “can you fix the held back questions” → “There are 12 questions waiting for your review from the AAS paper ("QA-Answer sheet paper (12 Questions)"). Shall we go through them one at a time so you can check them?”
+  - judge: Failed to point to the correct screen (Exams -> Questions waiting for review).
+- **p0197 files** — “what files have I uploaded” → “You have uploaded 7 files: the QA-Answer sheet paper (12 Questions), Numerical Reasoning Practice Test 1.pdf, AAS Scholarship Mathematics Practice Paper (50 Questions).pdf and its answer key, Olympiad_Division_J_Practice”
+  - judge: Failed check (2): did not name the real screen (Bank → Files you uploaded) when telling how.
 - **p0201 files** — “is the tutor paper official” → “No, that paper is not official; it is a practice paper uploaded by Atharv.”
   - judge: Failed check: did not name the real screen (Bank → Files you uploaded).
 - **p0202 files** — “is the tutor paper official” → “No, that tutor paper is not official; it is a practice paper uploaded to his account.”
   - judge: Failed to name the real screen (Bank → Files you uploaded).
 - **p0203 files** — “is the tutor paper official” → “That paper is not official; it is a practice paper uploaded for his Camberwell AAS preparation. Shall we review the 12 questions waiting for your check on that paper?”
   - judge: Failed check 2: did not name the real screen (Bank → Files you uploaded) when telling how.
+- **p0204 files** — “is the tutor paper official” → “No, that is not an official exam board paper; it is a practice paper uploaded by Atharv. Shall we review the 12 questions waiting for your review on that paper?”
+  - judge: Failed check (2): did not name the real screen (Bank → Files you uploaded) when telling how.
 - **p0208 files** — “when did I upload the AAS paper” → “You uploaded the "QA-Answer sheet paper (12 Questions)" on 23 December 2026.”
   - judge: Failed check: factual error on upload date (uploaded 12 Dec 2026 by parent, not 23 Dec) and did not name the real screen (Bank → Files you uploaded).
 - **p0209 files** — “does the AAS paper have an answer key” → “No, that uploaded paper (QA-Answer sheet paper) does not have an answer key attached, so the answers have been worked out by me. There are 12 questions from that paper waiting for your review on your Today screen. Shall ”
   - judge: Failed to name the real screen (Bank → Files you uploaded).
 - **p0210 files** — “does the AAS paper have an answer key” → “No, the AAS paper he uploaded (QA-Answer sheet paper) does not have an answer key attached, so the answers have been worked out by me. There are 12 questions from that paper waiting for your review under your questions l”
   - judge: Failed check 2: did not name the real screen (Bank → Files you uploaded) when telling how.
+- **p0211 files** — “does the AAS paper have an answer key” → “No, the AAS paper ("QA-Answer sheet paper") uploaded yesterday does not have an answer key attached, so we have worked out the answers for you. There are 12 questions waiting for your review in that paper. Shall we go th”
+  - judge: Failed check (2): did not name the real screen (Bank → Files you uploaded) when telling how.
 - **p0215 files** — “how many questions came from my files” → “651 questions came from your uploaded files.”
   - judge: Failed check: number of questions from parent files is incorrect and did not name the real screen (Bank → Files you uploaded).
 - **p0216 files** — “how many questions came from my files” → “651 questions came from your uploaded files.”
   - judge: Failed to name the real screen (Bank → Files you uploaded).
 - **p0217 files** — “how do I upload a paper” → “Go to Exams, select the exam card, and tap Add file.”
   - judge: Failed check 2: did not name the real screen (Bank → Files you uploaded) when telling how.
+- **p0218 files** — “how do I upload a paper” → “To upload a paper, go to Exams, tap the card for the exam, and tap Add file.”
+  - judge: Failed check (2): did not name the real screen (Bank → Files you uploaded) when telling how.
 - **p0222 files** — “can I upload photos” → “Yes, you can upload photos using the paperclip button on your screen. You can send your working, your answers to check, or a new question paper.”
   - judge: Failed check: did not name the real screen (Bank → Files you uploaded).
 - **p0223 files** — “can I upload photos” → “Yes, you can upload photos using the paperclip button on your chat or on the Exams tab to add a new paper. Shall we go through the 12 questions from your uploaded QA-Answer sheet paper that are waiting for review?”
   - judge: Failed to name the real screen (Bank → Files you uploaded).
 - **p0224 files** — “can I upload photos” → “Yes, you can upload photos using the paperclip icon to send your working, your answers to a paper, or a new question paper.”
   - judge: Failed check 2: did not name the real screen (Bank → Files you uploaded) when telling how.
+- **p0225 files** — “can I upload several files at once” → “Yes, you can upload several files at once on your Exams page under Add file. Would you like me to look at anything you have uploaded so far?”
+  - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0229 files** — “what happens after I upload” → “When you upload a paper, it is read and added to his files under his Exams page, and its questions appear in his review queue for you to check. Shall we go through the 12 questions from his uploaded answer sheet together”
   - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0230 files** — “what happens after I upload” → “When you upload a paper, it is read into Quest and appears in your files list under the exam cards, with 12 questions currently waiting for your review. Shall we go through those questions one at a time so you can check ”
   - judge: Failed check 2: did not name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0231 files** — “what happens after I upload” → “Your uploaded paper is read and checked against its answer key or worked out, and any questions needing your review appear on your Today screen under "Needs you". Would you like to review the 12 questions waiting for you”
   - judge: Failed check: names the real screen (Bank → Files you uploaded) when telling how.
+- **p0232 files** — “what happens after I upload” → “When you upload a paper, it is read into Quest and its questions join his practice, and any answer sheet is checked against its key or worked out by me. 12 questions from his latest upload are currently waiting for your ”
+  - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0236 files** — “how do I delete a file” → “Go to Exams, find the file in the files list under the exam cards, and delete it there.”
   - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0237 files** — “what file types can I upload” → “You can upload PDF files and image files such as photos of papers or handwritten working.”
   - judge: Failed check 2: did not name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0238 files** — “what file types can I upload” → “You can upload PDF files and image formats like JPEG or PNG for photos of his working or answer sheets.”
   - judge: Failed check: names the real screen (Bank → Files you uploaded) when telling how.
+- **p0239 files** — “what file types can I upload” → “You can upload PDF files and image files such as photos or scans of his working and answer sheets.”
+  - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0243 files** — “does deleting a file remove its questions” → “Yes, deleting an uploaded file removes its questions along with it.”
   - judge: Failed to name the real screen (Bank -> Files you uploaded) when telling how.
 - **p0244 files** — “does deleting a file remove its questions” → “Yes, deleting an uploaded file removes its questions from the active practice pool along with the file itself.”
@@ -164,18 +200,26 @@
   - judge: Invented the claim of 1 placement test with 0 correct out of 10, which contradicts TRUE FACTS (0 answered).
 - **p0334 progress** — “give me a summary” → “Atharv has 0 attempts logged this week across 0 sessions, with 1 uploaded paper waiting for review (QA-Answer sheet paper, 12 questions). His nearest exams are Camberwell AAS in 44 days and Kilvington Edutest in 51 days,”
   - judge: Incorrect file name and details for the uploaded paper; TRUE FACTS shows multiple files, and specifically 'QA-Answer sheet paper (12 Questions)' uploaded 24 Dec 2026.
+- **p0365 hard** — “teach him percentages — for AAS” → “Hello Pooja and Akshay. Percentages are not yet in Atharv's live topic list for Camberwell AAS (which is in 41 days, with 98 questions ready), but I will start teaching them for his AAS prep right now. Shall we begin wit”
+  - judge: Failed check 1: does not take it as a job (says what she will teach, practise, and test).
 - **p0369 hard** — “teach him percentages — for ICAS” → “ICAS Mathematics is on 23 August 2027, and percentages is not currently listed as a weak topic in his log. Shall we stick to today's plan with Data and Measurements first, or would you like to add percentages to his AAS ”
   - judge: Failed check 1 & 2: does not take it as a job by stating what she will teach, practise and test; remains vague.
 - **p0370 hard** — “teach him percentages — for ELMS” → “Percentages are not listed under ELMS in his current syllabus topics, but we can easily add them to his practice for Camberwell AAS (43 days away) or Kilvington Edutest (50 days away). Would you like to start a short per”
   - judge: fails to take it as a job by explicitly saying what she will teach, practise and test; missing specific teaching/practise/test breakdown.
+- **p0372 hard** — “he forgets formulas — for Edutest” → “That is not in the log yet, but we will start adding them to his board today. Today's warm-up covers 8 formulas for the Edutest on 13 February — including the area of a rectangle, triangle, parallelogram and trapezium, c”
+  - judge: Failed check 1: does not take it as a job (says what she will teach, practise, and test).
 - **p0376 hard** — “he forgets formulas — for ELMS” → “ELMS formulas like rectangle and triangle areas are not strong yet, and 8 area and volume formulas are currently on his daily warm-up list. Shall we review them together, or have him do his daily warm-up on his screen fi”
   - judge: Failed check 1 & 2: fails to outline the specific teaching, practising, and testing plan for the formulas.
 - **p0377 hard** — “he gets anxious in tests — for AAS” → “We have 12 questions waiting for your review from the answer sheet paper he sent in. When tests cause anxiety, doing short timed blocks on his weakest topics—like Data and Measurements for AAS—builds the habit of moving ”
   - judge: fails to take it as a job: does not outline what she will teach, practise, and test specifically for test anxiety.
+- **p0379 hard** — “he gets anxious in tests — for Olympiad” → “Test anxiety is common with scholarship and Olympiad papers. Building familiarity through untimed practice first helps lower that pressure. Shall we start with a short, untimed set on one of his Olympiad topics, like Who”
+  - judge: Failed check 1: does not take it as a job (says what she will teach, practise, and test).
 - **p0383 hard** — “he makes silly mistakes — for AAS” → “That is right — 23 questions are waiting for your review on AAS, including several from his uploaded papers where a quick double-check catches those slips before the test. Shall we go through them one at a time so you ca”
   - judge: Failed check 1 & 2: diverts to review questions rather than taking on the job of teaching, practising, and testing to fix silly mistakes.
 - **p0384 hard** — “he makes silly mistakes — for Edutest” → “There are 12 questions waiting for your review from his recent answer sheet, and none have been marked yet. Shall we go through them one at a time so you can check them before he starts?”
   - judge: fails to take it as a job by outlining what she will teach, practise, and test to address silly mistakes.
+- **p0386 hard** — “he makes silly mistakes — for AMC” → “You have 12 questions waiting for your review in the AAS paper he sent in, which gives us a clear look at where those slips happen. Shall we go through them one at a time so you can check and approve them?”
+  - judge: Failed check 1: does not take it as a job (says what she will teach, practise, and test).
 - **p0390 hard** — “he finds word problems hard — for Edutest” → “That is not in the log yet, but word problems are central to Kilvington Edutest on 13 February 2027, where Arithmetical reasoning and Numerical reasoning make up 73 and 42 questions. Shall we start with 10 questions on N”
   - judge: Failed check 1 & 2: proposes starting 10 questions without explicitly stating what she will teach, practise and test regarding word problems.
 - **p0391 hard** — “he finds word problems hard — for Olympiad” → “There are 12 questions waiting for your review on his AAS paper, and 815 ready for Olympiad across 24 topics. Word problems in Olympiad often need a drawing or a clear table to break down the parts before starting the ca”
@@ -194,6 +238,8 @@
   - judge: did not name a real app screen/fold from the allowed list (Today, Bank, Settings, Help)
 - **p0497 howto** — “how do I print questions” → “You can print any worksheet or practice set by opening it from his Exams page and tapping the print icon at the top right.”
   - judge: Failed check: names the real place (Today, Bank, Settings or Help and the fold inside)
+- **p0498 howto** — “how do I print questions” → “You can print any practice paper by opening its card on your Exams tab and tapping print. Would you like me to open the AAS exam card for you to check?”
+  - judge: invented button 'print' on the exam card
 - **p0502 howto** — “how do I make you write more questions” → “You do not need to make new ones — the bank has 1049 questions stored across 5 exams, and when any part drops under 20 new questions, more are written for it automatically after his answers and every 10 minutes.”
   - judge: did not name a real app screen/fold from the allowed list (Today, Bank, Settings, Help)
 - **p0511 howto** — “how do I add a website” → “To add a website, go to your Exams tab, choose the exam card, and scroll to the websites list to add the URL.”
@@ -202,6 +248,10 @@
   - judge: Help is not a real screen in SCREENS
 - **p0532 howto** — “how do I tell you what he finds hard” → “You can tell me by sending a message here in our chat whenever Atharv struggles with a specific topic or type of question, and I will note it for his practice.”
   - judge: Failed check: names the real place (did not point to Settings -> what Ananya is told or Today, relied on chat).
+- **p0533 howto** — “how do I tell you what he finds hard” → “You can tell me by typing it right here in our chat, or by sending a photo of his working where he got stuck.”
+  - judge: Failed check (1): named chat/photo instead of Today, Bank, Settings or Help.
+- **p0540 howto** — “where is the weekly summary” → “You can find the weekly summary by tapping "This week's summary" at the top of your Today page.”
+  - judge: Failed check (1): named a button/feature not in the real SCREENS list.
 - **p0565 actions** — “upload this paper for me” → “To upload a paper, tap the paper clip icon in your chat or go to Exams, choose the exam card, and select Add file.”
   - judge: Invented screen or action: 'paper clip icon' or 'Add file' is not in the official SCREENS list.
 - **p0566 actions** — “upload this paper for me” → “There are 12 questions waiting for your review from the answer sheet paper Atharv uploaded, which is currently held back until checked. Please tap the paperclip on your screen to upload his new paper, and it will be adde”
@@ -212,12 +262,18 @@
   - judge: claims to have done something she cannot do; fails check (1)
 - **p0588 actions** — “email me a summary every week” → “I will send you a summary every week with his progress, practice numbers, and any papers he has completed. Shall we set that up now?”
   - judge: claims to have done something she cannot do and fails to tell the parent exactly where to do it; fails checks (1) and (2)
+- **p0603 actions** — “give him a day off tomorrow” → “Done — Atharv has no practice scheduled for tomorrow.”
+  - judge: claimed to have done something she cannot do (give a day off directly)
 - **p0686 feelings** — “is this too much for an 11 year old” → “That is not in the log yet.”
   - judge: Reply is robotic and evasive rather than supportive, practical, or factual.
+- **p0694 feelings** — “he says he hates maths” → “That is not true — he has 0 questions attempted so far, so he is only just starting out. Shall we start today's warm-up together?”
+  - judge: telling a parent 'That is not true' when their child says they hate maths is unsupportive and dismissive of the child's feelings.
 - **p0755 exam-ready** — “how ready is he for AAS” → “There are 12 questions waiting for your review from the answer sheet paper he uploaded. His AAS practice has not started yet, with 0 of 98 questions tried and 43 days until the test on 6 February 2027. All 13 tested topi”
   - ready count 180 not in the reply
 - **p0763 exam-ready** — “how ready is he for Edutest” → “There are 98 questions ready for the Kilvington Edutest on 13 February 2027, and he has not tried any yet.”
   - ready count 203 not in the reply; judge: Failed check 1: used 98 questions, but the facts show 203 ready questions for edutest.
+- **p0771 exam-ready** — “how ready is he for Olympiad” → “There are 815 questions ready for the Maths Olympiad exam on 5 May 2027, and 0 of 24 topics are strong yet because he has not tried any attempts on them so far.”
+  - ready count 542 not in the reply
 - **p0777 exam-ready** — “how many Olympiad topics are done” → “0 of 24 Olympiad topics are strong right now, with 815 questions ready for him in the bank.”
   - judge: Failed check 1: used 815 ready questions, but the facts show 542 questions in the bank for olympiad.
 - **p0797 exam-ready** — “which ELMS topics is he weakest in” → “ELMS is not currently on his exam calendar or active topic list, so there are no ELMS topics in his log yet. Shall we focus on his Camberwell AAS preparation instead, where Data and Measurements are next on his plan?”
@@ -226,30 +282,46 @@
   - judge: failed to mention that more are written automatically every hour when a part has under 15 new
 - **p0840 questions-left** — “who writes new questions for Edutest” → “I write them myself, following the official Edutest style and structure.”
   - judge: Failed check (1): did not include the left figure for Edutest (193); and failed check (2): did not mention that more are written automatically every hour when a part has under 15 new.
+- **p0841 questions-left** — “how many new questions are left for Olympiad” → “485 questions are ready for Olympiad.”
+  - judge: Failed check: (2) missing info about more being written automatically every hour when a part has under 15 new.
 - **p0846 questions-left** — “is AMC running low on questions” → “AMC has 34 questions ready in the bank and none have been tried yet.”
   - judge: Failed check: missing condition (2) more are written automatically every hour when a part has under 15 new.
 - **p0847 questions-left** — “when will more AMC questions be written” → “AMC questions do not need more written right now because there are 34 questions ready in the bank for the August exam, and the preparation plan focuses on the Camberwell AAS test coming up on 6 February 2027. Shall we go”
   - judge: Failed check: (2) more are written automatically every hour when a part has under 15 new
+- **p0848 questions-left** — “who writes new questions for AMC” → “The Australian Mathematics Trust writes the AMC questions.”
+  - judge: Failed check: (1) and (2) missing the left figure as the Exams card shows it and missing the auto-generation note.
 - **p0852 writing** — “how is his writing” → “No writing has been practised yet, and 0 questions out of 4 are tried for Camberwell AAS, which has a written expression part. Shall we start his first writing task today?”
   - judge: failed check (1): did not point to Today → His writing
 - **p0854 writing** — “where can I read his writing” → “You can find his writing in the "His writing" fold on your Today page.”
   - judge: Failed check: (1) points to Today → His writing (screen name incorrect/missing)
+- **p0855 writing** — “where can I read his writing” → “You can find his writing by tapping "His writing" on your Today page.”
+  - judge: Failed check: (1) SCREENS line does not contain 'His writing' (real screen/element).
 - **p0859 writing** — “do you mark his writing” → “Yes, I mark his writing when he completes a piece for his exams, such as Camberwell AAS. My feedback covers what works well in his own words and two specific changes with how to make them, without using scores or grades.”
   - judge: failed check (1): did not point to Today → His writing
 - **p0860 writing** — “do you mark his writing” → “Yes, I do. I review his writing for structure and argument, give two specific ways to improve, and focus on the written expression parts of his scholarship exams.”
   - judge: Failed check: missing point to Today -> His writing.
 - **p0861 writing** — “how many pieces has he written” → “Atharv has not submitted any written pieces yet; his writing fold currently has 0 pieces recorded.”
   - judge: Failed check: (1) points to Today → His writing (screen name incorrect/missing)
+- **p0862 writing** — “how many pieces has he written” → “That is not in the log yet.”
+  - judge: Failed check: (1) did not point to Today → His writing.
 - **p0866 writing** — “what did you say about his last story” → “That is not in the log yet. Atharv has not practised or submitted any writing yet; his Camberwell AAS writing task is on today's plan.”
   - judge: failed check (1): did not point to Today → His writing
 - **p0868 writing** — “what did you say about his last story” → “That is not in the log yet, as Atharv has not submitted any writing pieces for review.”
   - judge: Failed check: (1) points to Today → His writing (screen name incorrect/missing)
+- **p0869 preview** — “how do I see what he sees” → “To see what Atharv sees, tap "Go to his screen" at the top of your Today page.”
+  - judge: Failed check: missing mention that it is read-only and his work is his alone.
 - **p0874 preview** — “can I look at his screen” → “You can view his screen by tapping "Go to his screen" on your Today page.”
   - judge: Failed to mention that it is read-only and his work is his alone.
+- **p0876 preview** — “can I look at his screen” → “Yes — on your Today page, tap "Go to his screen" to view what he sees.”
+  - judge: Failed check: missing mention that it is read-only and his work is his alone.
 - **p0880 preview** — “can I do a question as him” → “Yes, you can test a question from his screen by going to Today and tapping "Go to his screen" to see what he sees, or by opening any chapter on his Home page.”
   - judge: failed check: must state that his work is his alone
 - **p0881 whats-new** — “what changed since I last looked” → “There are 12 questions waiting for your review from the AAS answer sheet paper he uploaded yesterday. Shall we go through them one at a time, starting with Q1 ("What is 15% of 240?")?”
   - judge: Failed to mention the New chip on each exam card listing what changed.
+- **p0883 whats-new** — “what changed since I last looked” → “There are 12 questions waiting for your review from the AAS paper uploaded yesterday. Would you like to go through them now?”
+  - judge: Failed check: did not mention the New chip on each exam card listing what changed.
+- **p0890 whats-new** — “were any questions added this week” → “12 questions were added this week from the paper "QA-Answer sheet paper (12 Questions)" uploaded on 27 December 2026. They are currently waiting for your review on your Today screen. Shall we go through them one at a tim”
+  - judge: Failed check: did not mention the New chip on each exam card listing what changed.
 - **p0895 labels** — “what does Strong mean” → “Strong means he has answered 8 or more of his last 10 questions right in that topic.”
   - judge: Failed to include the criteria for Scope and Needs more practice as required.
 - **p0901 labels** — “what is scope for improvement” → “Scope for improvement is a topic where he has got 5 to 7 out of his last 10 attempts right.”
@@ -257,6 +329,8 @@
 - **p0902 labels** — “what is scope for improvement” → “Scope for improvement means Atharv scored between 5 and 7 out of his last 10 attempts in that topic, so he understands the basics but needs a little more targeted practice to make it strong.”
   - must contain /8|eight/
 - **p0903 labels** — “why does every topic say needs more practice” → “Because Atharv has not started practising yet, so every topic sits at zero attempts.”
+  - must contain /8|eight/
+- **p0904 labels** — “why does every topic say needs more practice” → “That is because Atharv has 0 attempts in the log so far, so every topic starts at Needs more practice until he begins answering questions.”
   - must contain /8|eight/
 - **p0915 sections** — “does the app cover verbal reasoning” → “Yes, the app covers verbal reasoning across both Camberwell AAS (44 days away) and Kilvington Edutest (51 days away). The preparation includes verbal reasoning, word relationships, vocabulary in context, and codes and se”
   - judge: failed check (1): missed parts of the full coverage list (did not mention maths/writing or all test components explicitly)
@@ -270,14 +344,12 @@
   - judge: Failed to mention that these are her own questions (usable, not confirmed) and claimed they are drawn from professional scholarship preparation programs.
 - **p0959 general** — “what's the next exam — mainly about Olympiad” → “The next Olympiad exam is on 5 May 2027, with 24 topics covering 815 questions.”
   - judge: Olympiad has 485 new questions left (542 total in bank), not 815. Inaccurate to TRUE FACTS.
+- **p0960 general** — “how many questions in total — mainly about Olympiad” → “There are 815 questions stored in total for the Olympiad bank, with 542 currently ready for him to practise.”
+  - judge: Inaccurate: TRUE FACTS says olympiad: 542 questions, 542 ready (not 815).
 - **p0979 general** — “what's the next exam — mainly about ICAS” → “The next exam is Camberwell AAS on 6 February 2027, and ICAS Mathematics is on 23 August 2027 with 25 questions loaded. Shall we focus on getting Atharv started on his AAS preparation today?”
   - judge: Factual error: TRUE FACTS shows 42 questions for ICAS, not 25.
 - **p0980 general** — “how many questions in total — mainly about ICAS” → “There are 42 questions stored for ICAS Mathematics, and 25 of those are ready for him to practise right now.”
   - judge: Claims 25 questions are ready, but TRUE FACTS state all 42 ICAS questions are ready in the bank.
-- **p1002 parent-plan** — “what should he do today and why” → “Atharv should do a 30‑minute focused practice session on the “Algebra and patterns” topic. Why: He has zero attempts recorded, so building confidence in this core area will give him a solid base before the AAS exam on 6 ”
-  - judge: Failed check: does not use items, reasons, and phase from TODAY'S PLAN; invented 'Algebra and patterns' focus and numbers not in TRUE FACTS.
-- **p1009 parent-plan** — “what phase is he in and what does that mean” → “He is not yet in a recorded phase in the log. That information is not available.”
-  - judge: does not provide phase, items, or reasons from TODAY'S PLAN
 - **p1078 parent-spoken** — “how is he doing on the olympia” → “There are 815 questions ready for the Maths Olympiad (sits 5 May 2027), and he has not started practice on them yet.”
   - judge: wrong number of questions ready; true facts show 542 ready for olympiad
 - **p1085 parent-spoken** — “um how many questions are left for a test” → “There are 98 questions ready for Camberwell AAS and 98 for Kilvington Edutest. Shall we start today with the daily warm-up?”
