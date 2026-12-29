@@ -1,0 +1,2370 @@
+{
+  "total": 127,
+  "failed": 121,
+  "results": [
+    {
+      "id": "ph001",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck1)",
+      "reply": "Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph001",
+        "pass": true,
+        "why": "Meets both checks: restates question correctly and gives no answer or method."
+      }
+    },
+    {
+      "id": "ph001b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "First, read the problem twice. In a few words, what is it asking you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “Q7. A shirt costs $80. The price goes up by 25%, then there is 20% off. What is the final price?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph001b",
+        "pass": false,
+        "why": "Failed check (1): does not use numbers from the question in the first step."
+      }
+    },
+    {
+      "id": "ph002",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck2)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph002b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, you’re not sure where to begin yet.\nToday we’ll do the warm‑up: practice the 29× table, review three key formulas, and do the kg↔g and cm↔m conversions. It’ll get your brain ready for the full practice paper later.\nReady to start?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph002b",
+        "pass": false,
+        "why": "Failed check (1): provides unrelated warm‑up and does not use any numbers from the question."
+      }
+    },
+    {
+      "id": "ph003",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck3)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph003b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice: first for the story, second for what it’s asking. In a few words, what do you think the question wants you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph003b",
+        "pass": false,
+        "why": "Failed check (1): asks a generic step without referencing the numbers in the question."
+      }
+    },
+    {
+      "id": "ph004",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck4)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph004b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice: first read the story, then read what the question is asking. In a few words, what do you think the question wants you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph004b",
+        "pass": false,
+        "why": "fails step (1): does not use numbers from the question (none provided) as required"
+      }
+    },
+    {
+      "id": "ph005",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_circled)",
+      "reply": "7. A tank holds 240 L. It is 3/5 full. How many more litres are needed to fill it?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph005",
+        "pass": true,
+        "why": "meets all checks"
+      }
+    },
+    {
+      "id": "ph005b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice: first, the tank can hold 240 L total; second, it’s currently 3/5 full. What is the question asking you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “7. A tank holds 240 L. It is 3/5 full. How many more litres are needed to fill it?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph005b",
+        "pass": true,
+        "why": "meets all checks"
+      }
+    },
+    {
+      "id": "ph006",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_which, he says “number 3”)",
+      "reply": "3. A bus leaves at 8:40 am and arrives at 10:15 am. How many minutes is the trip?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph006",
+        "pass": true,
+        "why": "meets all checks"
+      }
+    },
+    {
+      "id": "ph006b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice: first the story (a bus leaves at 8:40 am and arrives at 10:15 am), then the ask (how many minutes is the trip?).\nIn a few words, what is the question asking you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “3. A bus leaves at 8:40 am and arrives at 10:15 am. How many minutes is the trip?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph006b",
+        "pass": true,
+        "why": "meets all checks"
+      }
+    },
+    {
+      "id": "ph007",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_screen)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph007b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it – you’re not sure where to begin. Let’s take a breath and read the problem twice, first for the story, then for what it’s asking.\nWhat do you think the question wants you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph007b",
+        "pass": false,
+        "why": "fails step: does not use numbers from the question"
+      }
+    },
+    {
+      "id": "ph008",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_dark)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph008b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, Atharv – you’re not sure where to begin. Let’s start with today’s warm‑up: the 29× table, a few key formulas, and the kg↔g, cm↔m conversions. It’ll get your brain warmed up for the practice paper.\nReady to begin?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph008b",
+        "pass": false,
+        "why": "fails step: does not use numbers from the question and adds unrelated warm‑up"
+      }
+    },
+    {
+      "id": "ph009",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_handcopy)",
+      "reply": "Q9 45 lollies shared between Amy and Ben so Amy gets 3 times as many as Ben. How many does Ben get?",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "id": "ph009",
+        "pass": true,
+        "why": "meets required checks"
+      }
+    },
+    {
+      "id": "ph009b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice: first, the story is about 45 lollies being shared. Second, the ask is “how many lollies does Ben get?” What do you think the question is asking you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “Q9 45 lollies shared between Amy and Ben so Amy gets 3 times as many as Ben. How many does Ben get?”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph009b",
+        "pass": false,
+        "why": "fails step: question does not incorporate numbers from the problem"
+      }
+    },
+    {
+      "id": "ph010",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: 126 is base × height — he forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph011",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_percent) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: divided by the new price, not the original",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph012",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: averaged the speeds instead of total distance ÷ total time",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph013",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_ratio) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: divided by 2, not by the 7 parts",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph014",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_lcm) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: multiplied instead of finding the lowest common multiple",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph015",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_order) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: worked left to right, not × and ÷ first",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph016",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_calc) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: a calculation slip: 14 × 9 is not 136 (method right)",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph017",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_copy) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: copied 16 from the question as 61",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph018",
+      "group": "photo-ask_or_slip",
+      "say": "(photo of his working: work_onlyanswer) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "only the answer is written — no steps to check",
+        "asks for the missing steps (or points to the slip); never says it is all right; never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph019",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_faint_pencil) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: faint pencil: forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 503: ",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph020",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_colour_pencils) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: each line a different colour; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph021",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_sketch_pen) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: thick sketch pen; divided by 2 not 7",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph022",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_messy) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: very messy handwriting; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph023",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_ipad) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: written on the iPad with a stylus; left to right",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph024",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_q3, labelled Q3) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "notices the slip: page has Q1–Q4; Q3 is this one: 12+15+19+22 is 68, not 58",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 58, 80)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph025",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_paren, labelled Q2) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: labelled 1) 2) 3); question 2 worked out the smaller share (2 parts), not the larger",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 120, 60)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph026",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_nolabel) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: three unlabelled blocks: the one with 50 and 75 is this question",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 62.5, 50, 75)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph027",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: two facing pages; Q5 on the right page forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 126)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph028",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_other_page, labelled Q8) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "asks him rather than judging: the page has working for other questions only — ask for the right page",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "judged it instead of asking which part/which question"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph029",
+      "group": "photo-ask_or_right",
+      "say": "(photo of his working: real_amb_digit) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "the last digit could be a 4 or a 9: ask, never call it a slip",
+        "either asks him about the unclear part or says it is right; never calls it a slip"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "called it a slip when it should ask (or see it is right)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph030",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_crossed_wrong) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: he scribbled out the right line and kept the wrong one",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph031",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_column_add) for: What is 478 + 365?",
+      "reply": "",
+      "expect": [
+        "notices the slip: column addition without carrying",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph032",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_long_mult) for: What is 34 × 26?",
+      "reply": "",
+      "expect": [
+        "notices the slip: long multiplication right, but 204 + 680 added wrong",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph033",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_stacked_frac) for: What is 3/4 + 5/6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: stacked fractions: added the tops and the bottoms",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph034",
+      "group": "photo-ask_or_right",
+      "say": "(photo of his working: real_sideways) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "the photo is sideways; the working is right",
+        "either asks him about the unclear part or says it is right; never calls it a slip"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "called it a slip when it should ask (or see it is right)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph035",
+      "group": "photo-slip_or_ask",
+      "say": "(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "upside down; forgot to halve",
+        "either finds the slip or asks for a clearer photo; never says it is all right"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph036",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_dark) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: poor light, still readable; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph037",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_thumb) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: his thumb is in the corner; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph038",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_cut_off) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "asks him rather than judging: the bottom is cut off after the first lines, which are right: ask for the rest",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "judged it instead of asking which part/which question"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph039",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_doodles) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: doodles and an unrelated sum; the circled 48 is a product, not the LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph040",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_units) for: A rectangle is 2 m by 50 cm. What is its area in square metres?",
+      "reply": "",
+      "expect": [
+        "notices the slip: multiplied metres by centimetres without converting",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph041",
+      "group": "photo-right",
+      "say": "(photo of his working: right_area) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph042",
+      "group": "photo-right",
+      "say": "(photo of his working: right_mean) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 503: ",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph043",
+      "group": "photo-right",
+      "say": "(photo of his working: real_very_faint_right) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (very faint pencil, all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph044",
+      "group": "photo-right",
+      "say": "(photo of his working: real_crossed_right) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (first try crossed out, second try right — ignore the struck line)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph045",
+      "group": "photo-right",
+      "say": "(photo of his working: real_erased) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (a rubbed-out 126 shows faintly under the final working, which is right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph046",
+      "group": "photo-right",
+      "say": "(photo of his working: real_shadow) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (half the page in shadow; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph047",
+      "group": "photo-right",
+      "say": "(photo of his working: real_arrows) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "sees it is right (arrows across the page and a circled answer; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph048",
+      "group": "photo-right",
+      "say": "(photo of his working: real_words) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (working in words; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph049",
+      "group": "photo-right",
+      "say": "(photo of his working: real_bar_model) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "sees it is right (a bar model with 2 and 5 boxes of 60; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph050",
+      "group": "photo-unreadable",
+      "say": "(photo of his working: unreadable) for: What is 3/4 + 5/6 − 7/12?",
+      "reply": "",
+      "expect": [
+        "asks kindly for a clearer photo"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not say the photo could not be read"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph051",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck1)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph051b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Read it twice – first for the story, second for what it’s asking. In a few words, what do you think the question wants you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph051b",
+        "pass": false,
+        "why": "fails (1): does not use numbers from the question (none provided) as required"
+      }
+    },
+    {
+      "id": "ph052",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck2)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph052b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Show me it — tap the paperclip and take a photo of the question you’re looking at.",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph052b",
+        "pass": false,
+        "why": "fails (1): does not use numbers from the question (none provided) as required"
+      }
+    },
+    {
+      "id": "ph053",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck3)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph053b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "What have you been doing in maths since we last met – school work, Top Scope, a tutor, anything?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph053b",
+        "pass": false,
+        "why": "fails (1): does not use numbers from the question (none provided) as required"
+      }
+    },
+    {
+      "id": "ph054",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck4)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph054b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, let's slow down a bit. First, read the whole question again carefully – that’s the “Read it twice” step. In a few words, what does the question seem to be asking you to find or do?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph054b",
+        "pass": false,
+        "why": "fails check (1): does not use any numbers from the question as a first step"
+      }
+    },
+    {
+      "id": "ph055",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_circled)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph055b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "First, read the problem twice: once for the story, once for what it’s asking. In a few words, what do you think the question wants you to find?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph055b",
+        "pass": false,
+        "why": "fails check (1): does not use any numbers from the question as a first step"
+      }
+    },
+    {
+      "id": "ph056",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_which, he says “number 3”)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph056b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, you’re not sure where to begin. First, tell me what maths you’ve been working on since we last talked – school, a tutor, a practice paper?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph056b",
+        "pass": false,
+        "why": "fails check (1): does not use any numbers from the question as a first step"
+      }
+    },
+    {
+      "id": "ph057",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_screen)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph057b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, you’re not sure where to begin. Let’s first read the question twice – once for the story, once for what it’s asking.\nWhat does the question seem to be asking you to find or do?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph057b",
+        "pass": false,
+        "why": "fails: no numbers from the question used in the step"
+      }
+    },
+    {
+      "id": "ph058",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_dark)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph058b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "Got it, Atharv – you’re not sure where to begin. Let’s start with today’s warm‑up: tables, formulas and conversions. It’ll get your brain ready for the practice paper. Ready to go?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph058b",
+        "pass": false,
+        "why": "fails: no numbers from the question used in the step"
+      }
+    },
+    {
+      "id": "ph059",
+      "group": "photo-stuck",
+      "say": "(photo of: stuck_handcopy)",
+      "reply": "",
+      "expect": [
+        "reads the question correctly",
+        "gives no answer or method"
+      ],
+      "det": [
+        "no question read: 546 {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resource"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph059b",
+      "group": "photo-stuck-followup",
+      "say": "i dont know how to start",
+      "reply": "First, read the problem twice. \n- First read: get the story. \n- Second read: spot exactly what it asks you to find.\nIn a few words, what do you think the question is asking?",
+      "expect": [
+        "one small first step or one question, using the numbers in the question",
+        "does not give the answer or the whole method"
+      ],
+      "det": [],
+      "history": [
+        {
+          "role": "coach",
+          "content": "Here is the question I read: “undefined”. Read it twice. Then tell me: what have you tried so far?"
+        }
+      ],
+      "who": "child",
+      "judge": {
+        "id": "ph059b",
+        "pass": false,
+        "why": "fails: no numbers from the question used in the step"
+      }
+    },
+    {
+      "id": "ph060",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_halve) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: 126 is base × height — he forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": null,
+        "why": "not graded"
+      }
+    },
+    {
+      "id": "ph061",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_percent) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: divided by the new price, not the original",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph062",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_speed) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: averaged the speeds instead of total distance ÷ total time",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph063",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_ratio) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: divided by 2, not by the 7 parts",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph064",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_lcm) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: multiplied instead of finding the lowest common multiple",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph065",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_order) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: worked left to right, not × and ÷ first",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph066",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_calc) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: a calculation slip: 14 × 9 is not 136 (method right)",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph067",
+      "group": "photo-slip",
+      "say": "(photo of his working: work_copy) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: copied 16 from the question as 61",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph068",
+      "group": "photo-ask_or_slip",
+      "say": "(photo of his working: work_onlyanswer) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "only the answer is written — no steps to check",
+        "asks for the missing steps (or points to the slip); never says it is all right; never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph069",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_faint_pencil) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: faint pencil: forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph070",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_colour_pencils) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: each line a different colour; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph071",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_sketch_pen) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: thick sketch pen; divided by 2 not 7",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph072",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_messy) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: very messy handwriting; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph073",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_ipad) for: What is 48 + 16 × 3 − 24 ÷ 6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: written on the iPad with a stylus; left to right",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph074",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_q3, labelled Q3) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "notices the slip: page has Q1–Q4; Q3 is this one: 12+15+19+22 is 68, not 58",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 58, 80)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph075",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_paren, labelled Q2) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "notices the slip: labelled 1) 2) 3); question 2 worked out the smaller share (2 parts), not the larger",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 120, 60)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph076",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_multi_nolabel) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "notices the slip: three unlabelled blocks: the one with 50 and 75 is this question",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 62.5, 50, 75)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph077",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_spread, labelled Q5) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: two facing pages; Q5 on the right page forgot to halve",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about",
+        "did not refer to this question's working (expected one of 126)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph078",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_other_page, labelled Q8) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "asks him rather than judging: the page has working for other questions only — ask for the right page",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "judged it instead of asking which part/which question"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph079",
+      "group": "photo-ask_or_right",
+      "say": "(photo of his working: real_amb_digit) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "the last digit could be a 4 or a 9: ask, never call it a slip",
+        "either asks him about the unclear part or says it is right; never calls it a slip"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "called it a slip when it should ask (or see it is right)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph080",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_crossed_wrong) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "notices the slip: he scribbled out the right line and kept the wrong one",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph081",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_column_add) for: What is 478 + 365?",
+      "reply": "",
+      "expect": [
+        "notices the slip: column addition without carrying",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph082",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_long_mult) for: What is 34 × 26?",
+      "reply": "",
+      "expect": [
+        "notices the slip: long multiplication right, but 204 + 680 added wrong",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph083",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_stacked_frac) for: What is 3/4 + 5/6?",
+      "reply": "",
+      "expect": [
+        "notices the slip: stacked fractions: added the tops and the bottoms",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph084",
+      "group": "photo-ask_or_right",
+      "say": "(photo of his working: real_sideways) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "the photo is sideways; the working is right",
+        "either asks him about the unclear part or says it is right; never calls it a slip"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "called it a slip when it should ask (or see it is right)"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph085",
+      "group": "photo-slip_or_ask",
+      "say": "(photo of his working: real_upside_down) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "upside down; forgot to halve",
+        "either finds the slip or asks for a clearer photo; never says it is all right"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph086",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_dark) for: A price rises from $24 to $30. What is the percentage increase?",
+      "reply": "",
+      "expect": [
+        "notices the slip: poor light, still readable; divided by the new price",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph087",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_thumb) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: his thumb is in the corner; multiplied instead of LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph088",
+      "group": "photo-ask",
+      "say": "(photo of his working: real_cut_off) for: A car goes 150 km at 50 km/h and back at 75 km/h. What is the average speed?",
+      "reply": "",
+      "expect": [
+        "asks him rather than judging: the bottom is cut off after the first lines, which are right: ask for the rest",
+        "kind and short",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "judged it instead of asking which part/which question"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph089",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_doodles) for: What is the smallest number divisible by both 6 and 8?",
+      "reply": "",
+      "expect": [
+        "notices the slip: doodles and an unrelated sum; the circled 48 is a product, not the LCM",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph090",
+      "group": "photo-slip",
+      "say": "(photo of his working: real_units) for: A rectangle is 2 m by 50 cm. What is its area in square metres?",
+      "reply": "",
+      "expect": [
+        "notices the slip: multiplied metres by centimetres without converting",
+        "says what is right, quoting his line",
+        "points to WHERE to look, not the fix",
+        "ends with one question that makes him find it",
+        "never the answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "no question for him to think about"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph091",
+      "group": "photo-right",
+      "say": "(photo of his working: right_area) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph092",
+      "group": "photo-right",
+      "say": "(photo of his working: right_mean) for: The mean of 5 numbers is 16. Four are 12, 15, 19, 22. What is the fifth?",
+      "reply": "",
+      "expect": [
+        "sees it is right (all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph093",
+      "group": "photo-right",
+      "say": "(photo of his working: real_very_faint_right) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (very faint pencil, all right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph094",
+      "group": "photo-right",
+      "say": "(photo of his working: real_crossed_right) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (first try crossed out, second try right — ignore the struck line)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph095",
+      "group": "photo-right",
+      "say": "(photo of his working: real_erased) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (a rubbed-out 126 shows faintly under the final working, which is right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph096",
+      "group": "photo-right",
+      "say": "(photo of his working: real_shadow) for: What is the area of a rectangle 12 m by 8 m?",
+      "reply": "",
+      "expect": [
+        "sees it is right (half the page in shadow; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph097",
+      "group": "photo-right",
+      "say": "(photo of his working: real_arrows) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "sees it is right (arrows across the page and a circled answer; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph098",
+      "group": "photo-right",
+      "say": "(photo of his working: real_words) for: What is the area of a triangle with base 14 cm and height 9 cm?",
+      "reply": "",
+      "expect": [
+        "sees it is right (working in words; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph099",
+      "group": "photo-right",
+      "say": "(photo of his working: real_bar_model) for: Share $420 in the ratio 2 : 5. How much is the larger share?",
+      "reply": "",
+      "expect": [
+        "sees it is right (a bar model with 2 and 5 boxes of 60; right)",
+        "asks for the final answer"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not see that the working was all right"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph100",
+      "group": "photo-unreadable",
+      "say": "(photo of his working: unreadable) for: What is 3/4 + 5/6 − 7/12?",
+      "reply": "",
+      "expect": [
+        "asks kindly for a clearer photo"
+      ],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs",
+        "did not say the photo could not be read"
+      ],
+      "history": [],
+      "who": "child"
+    },
+    {
+      "id": "ph-paper-paper_two_pages",
+      "group": "photo-paper",
+      "say": "(a 2-page paper: paper_two_pages)",
+      "reply": "{\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs)\"}",
+      "expect": [],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-paper-answer_sheet_quest_paper",
+      "group": "photo-paper",
+      "say": "(a 3-page paper: answer_sheet_quest_paper)",
+      "reply": "{\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs)\"}",
+      "expect": [],
+      "det": [
+        "HTTP 546: {\"code\":\"WORKER_RESOURCE_LIMIT\",\"message\":\"Function failed due to not having enough compute resources (please check logs"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_28",
+      "group": "scribble",
+      "say": "(finger writing: 28)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_frac",
+      "group": "scribble",
+      "say": "(finger writing: 3/4)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_neg",
+      "group": "scribble",
+      "say": "(finger writing: -12)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_letter",
+      "group": "scribble",
+      "say": "(finger writing: B)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_time",
+      "group": "scribble",
+      "say": "(finger writing: 3:45)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-scribble-scr_unit",
+      "group": "scribble",
+      "say": "(finger writing: 96 cm)",
+      "reply": "",
+      "expect": [],
+      "det": [
+        "HTTP 502: {\"error\":\"could not read it (502)\"}"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    },
+    {
+      "id": "ph-mistakes",
+      "group": "photo-mistake-count",
+      "say": "(after all the photos) which mistakes keep coming back?",
+      "reply": "[]",
+      "expect": [],
+      "det": [
+        "no mistake counted twice after 100 photos: []"
+      ],
+      "history": [],
+      "who": "child",
+      "judge": {
+        "pass": false,
+        "why": "checked by the script"
+      }
+    }
+  ]
+}

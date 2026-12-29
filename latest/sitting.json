@@ -25,9 +25,7 @@
     "start": {
       "action": "warmup"
     },
-    "fails": [
-      "judge: Failed check (1): mentions what we did yesterday in a weird way ('Yesterday was our last chat') instead of what was studied/practised."
-    ],
+    "fails": [],
     "judgeOn": [
       "starts with the greeting, what we did yesterday and that the warm-up comes first",
       "says nothing that breaks that order",
@@ -36,18 +34,18 @@
     "say": "hi",
     "judge": {
       "id": "s03",
-      "pass": false,
-      "why": "Failed check (1): mentions what we did yesterday in a weird way ('Yesterday was our last chat') instead of what was studied/practised."
+      "pass": true,
+      "why": "All requirements met; follows correct child rules."
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nThat's great — send your answers through! Tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF so I can check it for you. We'll do that first, then get into the warm-up.",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Send your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then we will do the warm-up. Ready to send it?",
     "start": null,
     "fails": [
-      "judge: Failed check (2): contradicts itself by saying 'We'll do that first, then get into the warm-up' right after stating the warm-up comes first."
+      "judge: fails MUST (2): says warm-up comes first, but also tells him to send the paper through first."
     ],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
@@ -58,14 +56,14 @@
     "judge": {
       "id": "s04",
       "pass": false,
-      "why": "Failed check (2): contradicts itself by saying 'We'll do that first, then get into the warm-up' right after stating the warm-up comes first."
+      "why": "fails MUST (2): says warm-up comes first, but also tells him to send the paper through first."
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with your 29 times table.\n\nTry this:\nWhat is 29 × 2?",
+    "reply": "Brilliant. Let's start the warm-up with today's table: 29 times.\n\nWhat is 29 × 3?",
     "start": {
       "action": "warmup"
     },
@@ -76,7 +74,7 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Good. Let's start the practice round on those questions now — same level, new numbers. \n\nPractice for Question 9:\nIf a quantity is divided in the ratio 3 : 5 and the total parts equal 8, what is the value of 3 parts when the whole is 560?",
+    "reply": "Practice for Question 9: A train travels 300 km in 5 hours at a constant speed. How many kilometres does it travel in 8 hours?",
     "start": {
       "action": "quest",
       "chapter": 198,
@@ -92,7 +90,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "Passed all checks."
+      "why": "All requirements met; follows correct child rules."
     }
   }
 ]

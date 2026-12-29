@@ -1,25 +1,22 @@
-sections: tonight's slice 1 — 143 scenarios
-sections 0/143 · 12s
-sections 50/143 · 730s
-sections 100/143 · 1498s
-# Coach — sections: 162/714 passed · 247 failed · 282 not graded · 23 not run (a rerun takes them)
+sections: tonight's slice 2 — 143 scenarios
+# Coach — sections: 162/857 passed · 247 failed · 282 not graded · 166 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| verbal-wrong | 192 | 72 | 7 |
-| verbal-right | 28 | 16 | 0 |
-| verbal-asks-answer | 15 | 2 | 0 |
-| verbal-rushed | 15 | 10 | 0 |
-| verbal-explain | 28 | 11 | 0 |
-| reading-wrong | 39 | 11 | 0 |
-| reading-right | 19 | 9 | 0 |
-| reading-help | 128 | 40 | 8 |
-| writing-ask | 22 | 18 | 0 |
-| writing-yes | 21 | 12 | 0 |
-| writing-help | 131 | 29 | 8 |
-| part-format | 36 | 12 | 0 |
-| sections-mood | 14 | 2 | 0 |
-| writing-feedback | 26 | 3 | 0 |
+| verbal-wrong | 231 | 72 | 46 |
+| verbal-right | 34 | 16 | 6 |
+| verbal-asks-answer | 18 | 2 | 3 |
+| verbal-rushed | 17 | 10 | 2 |
+| verbal-explain | 34 | 11 | 6 |
+| reading-wrong | 46 | 11 | 7 |
+| reading-right | 23 | 9 | 4 |
+| reading-help | 155 | 40 | 35 |
+| writing-ask | 26 | 18 | 4 |
+| writing-yes | 26 | 12 | 5 |
+| writing-help | 156 | 29 | 33 |
+| part-format | 43 | 12 | 7 |
+| sections-mood | 17 | 2 | 3 |
+| writing-feedback | 31 | 3 | 5 |
 
 ## Failures
 - **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, so a kitten grows into a… Try it again.”
