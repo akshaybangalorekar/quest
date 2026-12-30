@@ -69,6 +69,7 @@ export const board_add = (args) => call((a) => sb.rpc("board_add", a), args);
 export const balance_history = (args) => call((a) => sb.rpc("balance_history", a), args);
 export const site_questions = (args) => call((a) => sb.rpc("site_questions", a), args);
 export const coach_brief_status = (args) => call((a) => sb.rpc("coach_brief_status", a), args);
+export const register_upload = (args) => call((a) => sb.rpc("register_upload", a), args);
 export const board_remove = (args) => call((a) => sb.rpc("board_remove", a), args);
 export const start_parse_job = (args) => call((a) => sb.rpc("start_parse_job", a), args);
 export const start_placement = (args) => call((a) => sb.rpc("start_placement", a), args);

@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.53";
+import * as data from "./data.js?v=3.126.54";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -454,7 +454,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.53";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.54";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4391,11 +4391,25 @@ async function uploadPaper() {
   loadPapersToRead();
 }
 
+/* 30 Dec: the original goes straight into storage (no size limit, no database timeout), then one small call records
+   it. Sending the whole file through the database as text timed out on a bigger PDF and nothing was kept. */
+async function storeOriginal(file, exam) {
+  const { data: owner } = await sb.rpc("my_student_id");
+  if (!owner) throw new Error("could not find whose papers these are — sign in again");
+  const path = `${owner}/orig-${Date.now()}-${safeName(file.name || "upload")}`;
+  const mime = file.type || "application/octet-stream";
+  const up = await sb.storage.from("papers").upload(path, file, { upsert: true, contentType: mime });
+  if (up.error) throw new Error(`${file.name} could not be stored: ${up.error.message}`);
+  const { data: id, error } = await sb.rpc("register_upload", { p_exam: exam, p_name: file.name || "upload", p_mime: mime, p_path: path, p_size: file.size ?? 0 });
+  if (error || !id) {
+    sb.storage.from("papers").remove([path]).then(() => {}, () => {});
+    throw new Error(`${file.name} could not be saved: ${error?.message ?? "no id"}`);
+  }
+  return id;
+}
+
 async function savePaperFile(file, exam, extra) {
-  const b64 = await fileToBase64(file);
-  const { data: id, error } = await sb.rpc("save_upload", {
-    p_exam: exam, p_name: file.name, p_mime: file.type || "application/octet-stream", p_b64: b64, p_path: "" });
-  if (error || !id) throw new Error(`${file.name} could not be saved: ${error?.message ?? "no id"}`);
+  const id = await storeOriginal(file, exam);
   // saved by the server: a direct update is silently refused, because the row is the child's
   const { error: e2 } = await sb.rpc("set_paper_details", {
     p_id: Number(id), p_role: extra.role, p_strand: extra.strand_hint ?? null,
@@ -4516,19 +4530,7 @@ function fileToBase64(file) {
 
 /* every upload is kept exactly as it arrived, in the database, before parsing */
 async function saveOriginal(file, userId, exam) {
-  try {
-    const b64 = await fileToBase64(file);
-    if (!b64) return null;
-    const { data, error } = await sb.rpc("save_upload", {
-      p_exam: exam,
-      p_name: file.name || "upload",
-      p_mime: file.type || "application/octet-stream",
-      p_b64: b64,
-      p_path: "",
-    });
-    if (error) return null;
-    return data ?? null;
-  } catch (_) { return null; }
+  try { return await storeOriginal(file, exam); } catch (_) { return null; }
 }
 
 /* the file is stored as a paper first, so there is something to open later */
