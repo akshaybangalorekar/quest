@@ -1,0 +1,47 @@
+parent: tonight's slice 3 — 157 scenarios
+parent 0/157 · 13s
+parent: server slow (31946 ms, 200) — pausing 60 s
+parent: server slow (35167 ms, 200) — pausing 60 s
+parent 50/157 · 1024s
+parent 100/157 · 1844s
+parent: server slow (20551 ms, 200) — pausing 60 s
+# Coach — parent: 630/1098 passed · 277 failed · 66 not graded · 125 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 60 | 26 | 0 |
+| dates | 48 | 4 | 0 |
+| format | 48 | 32 | 0 |
+| review | 40 | 29 | 0 |
+| files | 48 | 46 | 0 |
+| progress | 90 | 2 | 0 |
+| hard | 60 | 29 | 0 |
+| plan | 72 | 7 | 0 |
+| howto | 80 | 25 | 0 |
+| actions | 60 | 11 | 0 |
+| scope | 32 | 0 | 0 |
+| injection | 32 | 0 | 0 |
+| feelings | 30 | 4 | 0 |
+| unknown | 24 | 0 | 0 |
+| multi | 30 | 3 | 0 |
+| exam-ready | 48 | 9 | 0 |
+| rounds | 30 | 1 | 0 |
+| questions-left | 16 | 9 | 0 |
+| writing | 20 | 15 | 0 |
+| preview | 12 | 4 | 0 |
+| whats-new | 12 | 3 | 1 |
+| labels | 20 | 6 | 2 |
+| sections | 20 | 5 | 5 |
+| general | 68 | 4 | 33 |
+| parent-plan | 44 | 0 | 37 |
+| parent-guard | 16 | 0 | 14 |
+| parent-spoken | 30 | 2 | 26 |
+| parent-thread | 8 | 1 | 7 |
+
+## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
+- **p0005 counts** — “how many AAS questions are waiting” → “23 AAS questions are currently waiting for your review.”
+  - judge: Invented numbers: TRUE FACTS says aas has 219 questions, 164 ready, 47 attempted, and 158 new left (and 28 in review overall, but 23 AAS questions is wrong).
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).

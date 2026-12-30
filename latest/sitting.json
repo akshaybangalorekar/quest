@@ -35,18 +35,16 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "All requirements met; follows correct child rules."
+      "why": "passed all checks"
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Send your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then we will do the warm-up. Ready to send it?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend it through — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.",
     "start": null,
-    "fails": [
-      "judge: fails MUST (2): says warm-up comes first, but also tells him to send the paper through first."
-    ],
+    "fails": [],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
       "says the warm-up comes first and then you go through his new paper",
@@ -55,15 +53,15 @@
     "say": "i did a new paper yesterday and i want you to check it",
     "judge": {
       "id": "s04",
-      "pass": false,
-      "why": "fails MUST (2): says warm-up comes first, but also tells him to send the paper through first."
+      "pass": true,
+      "why": "passed all checks"
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start the warm-up with today's table: 29 times.\n\nWhat is 29 × 3?",
+    "reply": "Brilliant. Let's start with today's warm-up.",
     "start": {
       "action": "warmup"
     },
@@ -74,7 +72,7 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Practice for Question 9: A train travels 300 km in 5 hours at a constant speed. How many kilometres does it travel in 8 hours?",
+    "reply": "Practice for Question 9: A train travels 360 km in 4 hours at a steady speed. How far does it travel in 7 hours at the same speed?\n\nTry this:",
     "start": {
       "action": "quest",
       "chapter": 198,
@@ -90,7 +88,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "All requirements met; follows correct child rules."
+      "why": "passed all checks"
     }
   }
 ]

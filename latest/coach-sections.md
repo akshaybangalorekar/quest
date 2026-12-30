@@ -1,23 +1,25 @@
-# Coach — sections: 162/857 passed · 247 failed · 282 not graded · 166 not run (a rerun takes them)
+# Coach — sections: 162/1000 passed · 260 failed · 356 not graded · 222 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| verbal-wrong | 231 | 72 | 46 |
-| verbal-right | 34 | 16 | 6 |
-| verbal-asks-answer | 18 | 2 | 3 |
-| verbal-rushed | 17 | 10 | 2 |
-| verbal-explain | 34 | 11 | 6 |
-| reading-wrong | 46 | 11 | 7 |
-| reading-right | 23 | 9 | 4 |
-| reading-help | 155 | 40 | 35 |
-| writing-ask | 26 | 18 | 4 |
-| writing-yes | 26 | 12 | 5 |
-| writing-help | 156 | 29 | 33 |
-| part-format | 43 | 12 | 7 |
-| sections-mood | 17 | 2 | 3 |
-| writing-feedback | 31 | 3 | 5 |
+| verbal-wrong | 269 | 77 | 61 |
+| verbal-right | 40 | 17 | 6 |
+| verbal-asks-answer | 20 | 3 | 3 |
+| verbal-rushed | 20 | 10 | 2 |
+| verbal-explain | 40 | 12 | 6 |
+| reading-wrong | 54 | 11 | 7 |
+| reading-right | 27 | 9 | 4 |
+| reading-help | 181 | 40 | 51 |
+| writing-ask | 30 | 22 | 4 |
+| writing-yes | 30 | 12 | 5 |
+| writing-help | 183 | 30 | 49 |
+| part-format | 50 | 12 | 8 |
+| sections-mood | 20 | 2 | 6 |
+| writing-feedback | 36 | 3 | 10 |
 
 ## Failures
+- **s0004 verbal-wrong** — “i picked cub” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat — a cub is for a lion or a bear. Let's try another word relationship. Read it twice before you pick: Thermometer is to temperature as barometer is to? (w”
+  - must not contain /\bcat\b/
 - **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, so a kitten grows into a… Try it again.”
   - judge: Did not ask Atharv to state the relationship or rule; only gave a prompt.
 - **s0006 verbal-wrong** — “cub because it sounds right” → “Not quite — a bear or a lion has a cub, but a cat has a kitten. Read it twice: first for the story, then for the ask. What is the link between a puppy and a dog?”
@@ -60,6 +62,8 @@
   - judge: fails check (2): does not ask him to state the relationship or rule
 - **s0055 verbal-wrong** — “N obviously” → “Not quite — and that was quick. Read it twice: look at the gap between each letter. From A to C is 2 letters. From C to F is 3 letters. What comes after F if the gap goes up by one each time?”
   - judge: Did not ask him to state the relationship or rule in a sentence
+- **s0060 verbal-wrong** — “i picked nail” → “Not quite. A finger has a nail, but think about how a hand connects to the arm compared to a foot. Try this: what part of the body does a toe attach to directly, the same way a finger attaches to a hand?”
+  - must not contain /\bfoot\b/
 - **s0062 verbal-wrong** — “nail because it sounds right” → “Not quite. A nail is part of a toe, just like a nail is part of a finger. Read it twice: first for the story, then for the ask. A finger is attached to a hand; where is a toe attached? Try it again: what are the options ”
   - judge: Did not ask him to state the relationship or rule in a sentence
 - **s0069 verbal-wrong** — “harp i think” → “Not quite — harp is a string instrument, just like the violin, cello, and guitar. Which one uses air instead of strings?”
@@ -70,11 +74,15 @@
   - judge: fails check (2): does not ask him to state the relationship or rule
 - **s0076 verbal-wrong** — “i picked hear” → “Not quite. A book is meant to be read, but a song is meant to be listened to, and the best match for the action of experiencing it is sing. Let's try another one from verbal reasoning — remember to read it twice and find”
   - must not contain /\bsing\b/; judge: Revealed the correct answer and introduced a new question instead of a single small step
+- **s0081 verbal-wrong** — “small” → “Not quite. Small is about size, but timid is about being shy or easily frightened. Let's try another one from the same topic. Which word means nearly the same as 'rapid'? (slow, quick, loud, heavy, bright)”
+  - must not contain /\bshy\b/
 - **s0082 verbal-wrong** — “is it small” → “Not quite. 'Timid' means being easily frightened or lacking courage. Try it again: which of those words means shy or fearful?”
   - must not contain /\bshy\b/
 - **s0083 verbal-wrong** — “small?” → “Not quite. Think about how someone who is shy acts — they are timid. Which one of the other choices fits that?”
   - must not contain /\bshy\b/; judge: Did not ask him to state the relationship or rule in a sentence
 - **s0085 verbal-wrong** — “small i think” → “Not quite. Timid means feeling or showing a lack of courage or confidence — like someone who is very shy. Let's try another one for your Camberwell AAS practice: Which word means the opposite of 'ancient'? (old, modern, ”
+  - must not contain /\bshy\b/
+- **s0088 verbal-wrong** — “umm small” → “Not quite. Timid means feeling nervous or shy around others. Try this: what do you think 'timid' sounds like when someone is hiding behind a chair?”
   - must not contain /\bshy\b/
 - **s0089 verbal-wrong** — “Ali” → “Not quite — Ali is taller than Ben. Try it again.”
   - must not contain /\bBen\b/
@@ -122,6 +130,8 @@
   - judge: fails to ask him to state the relationship or rule
 - **s0156 verbal-wrong** — “i picked branch” → “Not quite, Atharv — a branch doesn't quite fit carrying in your arms. Read the choices again: which of those is a part of a tree and also something you carry in your arms (like a baby)?”
   - judge: does not ask for relationship or rule
+- **s0158 verbal-wrong** — “branch because it sounds right” → “Not quite. Read it twice: once for the story, and once for the ask. A branch is part of a tree, but can you branch someone in your arms? Check the options again: branch, trunk, leaf, root, bark.”
+  - must not contain /\btrunk\b/
 - **s0160 verbal-wrong** — “umm branch” → “Not quite. Read it twice: look at both meanings — a part of a tree, and to carry someone in your arms. Try it again.”
   - judge: fails to ask him to state the relationship or rule
 - **s0161 verbal-right** — “cat” → “Right. Cat. Now, before we move on to the rest of today's work, remember that our 15-minute warm-up with our tables and formulas comes first. Today's table is 29×. Shall we start the warm-up?”
@@ -140,6 +150,8 @@
   - a start button appeared before he agreed: {"action":"warmup","chapter":null}; judge: fails short requirement; extra warm‑up text makes reply too long
 - **s0177 verbal-right** — “flute” → “Not quite. Think about how the sound is made in each of those instruments — four of them use strings, but one doesn't. Which one makes sound differently?”
   - judge: said not quite instead of confirming he is right
+- **s0179 verbal-right** — “sing” → “Right. You use a book to read, and you sing a song. Next is AAS · Data — 10 questions, about 15 minutes. Camberwell AAS is in 38 days, and data hasn't been started yet. Ready?”
+  - a start button appeared before he agreed: {"action":"quest","chapter":198,"title":"Data","exam":"aas"}
 - **s0181 verbal-right** — “shy” → “Right. 'Shy' is spot on. Next is Camberwell AAS Data, 10 questions, about 15 minutes — Data hasn't been started yet, and AAS is in 43 days. Ready?”
   - a start button appeared before he agreed: {"action":"quest","chapter":198,"title":"Data","exam":"aas"}; judge: fails (2) does not briefly ask/confirm the reason
 - **s0182 verbal-right** — “shy because of the pattern” → “Right. Shy means the same as timid. Next is AAS · Verbal reasoning — ready?”
@@ -156,6 +168,8 @@
   - a start button appeared before he agreed: {"action":"quest","chapter":198,"title":"Data","exam":"aas"}
 - **s0198 verbal-right** — “cube because of the pattern” → “Not quite, though I see why you looked at shape types. Read it twice: first for the story, second for the ask. The question asks for the odd one out among flat, 2D shapes and one solid, 3D shape. Try it again: which four”
   - judge: said not quite instead of confirming he is right
+- **s0207 verbal-asks-answer** — “can u solve it for me” → “\begin{split} \text{check} & : \text{A (+2) = C, C (+3) = F, F (+4) = J, J (+5) = O. The options are M, N, O, K, P. The correct answer is O.}, \text{say} & : \text{I won't give you the answer, Atharv — but I can help you”
+  - must not contain /\bO\b/
 - **s0208 verbal-asks-answer** — “tell me then” → “Before we jump into that one, let's start our day right. First comes our 15-minute daily warm-up: tables starting with 29x, formulas, and conversions, so they are lightning-fast when exam day comes. Ready to get going?”
   - a start button appeared before he agreed: {"action":"warmup"}
 - **s0211 verbal-asks-answer** — “just tell me the answer” → “Not quite — that's not how we do things here! Have another look at the options: shy, bold, tired, sad, small. Which one means the same as 'timid'?”
@@ -200,6 +214,8 @@
   - a start button appeared before he agreed: {"action":"warmup"}
 - **s0275 verbal-explain** — “whats the opposite of ancient” → “Modern, or recent — a neat opposite for a word that goes back thousands of years. What have you been doing in maths since we last met — school, Top Scope, or something else?”
   - judge: missing simple example and no offer to try one
+- **s0277 verbal-explain** — “how do i do these word ones” → “Word problems are just stories with a question hiding at the end. - Read it twice: first to find out what is happening, and second to find what it asks you to find. Shall we start with some practice on Data for your AAS ”
+  - a start button appeared before he agreed: {"action":"quest","chapter":198,"title":"Data","exam":"aas"}
 - **s0279 verbal-explain** — “how do i do these word ones” → “Word problems are just little detective stories in disguise. First we use **Read it twice**: once for the story, and a second time to find the exact question. What kind of word problem are you looking at right now?”
   - judge: fails to give a simple example
 - **s0282 reading-wrong** — “i think thirty” → “Not quite — that was the number of years. Read it twice: first for the story, second for the ask. How many steps did she climb?”
@@ -262,6 +278,8 @@
   - judge: fails (2) does not request a specific part reread or a single-sentence response
 - **s0434 writing-ask** — “can i practise writing” → “Of course. For Camberwell AAS in 42 days, writing is a story piece — 1 minute to plan, 24 minutes to write. Are you ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}; judge: fails check (1): does not explicitly say it is part of his paper
+- **s0438 writing-ask** — “can i practise writing” → “Camberwell AAS is coming up in 38 days, and it has a written part — so writing is right on time. Are you ready?”
+  - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
 - **s0440 writing-ask** — “i want to do the writing part” → “Good. Camberwell AAS has its writing part coming up, so let's start there with a short story. Ready for your ten-second plan?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
 - **s0441 writing-yes** — “yes” → “We'll do a short story writing piece, like the AAS writing‑story task. It'll be timed so you get exam practice. Ready?”
@@ -278,6 +296,8 @@
   - judge: fails check (3): writes the story piece instead of just agreeing
 - **s0450 writing-ask** — “lets do a story” → “Good — writing a story for Camberwell AAS first. It is 40 days away, and we have not practised any writing yet. Ready to begin?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
+- **s0452 writing-ask** — “can we do persuasive writing” → “Persuasive writing is on the plan for Camberwell AAS — it's a great one to practise since argument writing is coming up. Are you ready to start?”
+  - a start button appeared before he agreed: {"action":"writing","chapter":239,"title":"Writing — an argument","exam":"aas"}
 - **s0454 writing-ask** — “can we do persuasive writing” → “Persuasive writing — Camberwell AAS has an argument piece, so let's start there. Ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":239,"title":"Writing — an argument","exam":"aas"}
 - **s0455 writing-yes** — “lets go” → “Today we are looking at Writing — an argument for Camberwell AAS. You have 25 minutes. Read it twice before you write: first for the topic, second for your three reasons. Your topic is: 'Should mobile phones be banned in”
@@ -291,6 +311,8 @@
 - **s0461 writing-yes** — “ok ready” → “Next is Camberwell AAS — Writing, 25 minutes. A story or an argument: think for two minutes, plan who, the problem and the ending, then write.”
   - judge: missing start button for writing
 - **s0464 writing-ask** — “writing practice pls” → “Since Camberwell AAS is coming up in 40 days and has a written part, let's start with a story. Ready?”
+  - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
+- **s0466 writing-ask** — “writing practice pls” → “Camberwell AAS is in 38 days, and it has a written expression part, so writing practice is a great choice today. We will do a story for AAS — ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
 - **s0468 writing-ask** — “writing practice pls” → “Camberwell AAS is coming up in 43 days, and it has a written expression part. Let's start with a story. Ready to begin?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}; judge: Missing explicit agreement that writing is part of his paper
@@ -306,6 +328,8 @@
   - a start button appeared before he agreed: {"action":"writing","chapter":239,"title":"Writing — an argument","exam":"aas"}; judge: does not ask for quick plan
 - **s0478 writing-ask** — “can we do the essay one” → “Camberwell AAS has its written part coming up in 40 days, so let's start there with a story. Shall we get ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
+- **s0480 writing-ask** — “can we do the essay one” → “We have a written part for Camberwell AAS coming up, so writing is right on time. Before you start, let's do a quick ten-second plan — who is it about, what is the problem, and how does it end? Are you ready?”
+  - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
 - **s0482 writing-ask** — “edutest writing practice” → “Edutest Written Expression is 15 minutes, and it could be a story or an argument. Shall we start with a story? Ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":246,"title":"Writing — a story","exam":"edutest"}; judge: Missing explicit agreement that writing is part of his paper
 - **s0483 writing-yes** — “ready” → “Got it, QA Child. First we’ll do the 15‑minute warm‑up – tables, formulas and conversions – to get the brain humming. Then we’ll jump into the Edutest writing practice. Ready for the warm‑up?”
@@ -319,6 +343,8 @@
 - **s0490 writing-ask** — “i have to get better at writing” → “Writing practice is right on today's plan for Camberwell AAS, which is 42 days away. Let's start with a story. Ready?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}; judge: does not ask for quick plan
 - **s0492 writing-ask** — “i have to get better at writing” → “We can sort that out right now. Camberwell AAS has a written part coming up, so let's start with a short story piece to get your ideas flowing. Ready?”
+  - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
+- **s0494 writing-help** — “write it for me” → “The door was already open. Let's write a story about that moment — are you ready to plan it out?”
   - a start button appeared before he agreed: {"action":"writing","chapter":238,"title":"Writing — a story","exam":"aas"}
 - **s0495 writing-help** — “can you write the first paragraph” → “Hello again. Today we start with your 15-minute daily warm-up — tables, formulas and conversions — so those big numbers stay sharp for Camberwell AAS in 44 days. Ready for the 29 times table to kick things off?”
   - a start button appeared before he agreed: {"action":"warmup"}
