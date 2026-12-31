@@ -57,9 +57,19 @@ export function reviewFinished(r?: ReviewState | null): boolean {
   return r.left.length === 0 && r.toPractise.every((n) => r.practised.includes(n));
 }
 
-export function composeOpening(f: OpeningFacts): string {
-  const now = f.now, last = new Date(f.lastAt);
+// 31 Dec (Pooja): he often comes only to ask a doubt. The first words of a sitting are a hello and an open question —
+// never an agenda. The day's order (warm-up, a new paper, what was left, the plan) is THE STANDARD PATH, said only when
+// he chooses practice: composePracticeStart().
+export function composeHello(f: { now: Date; lastAt: string; name?: string }): string {
   const name = f.name || "Atharv";
+  // back the same day: no second "Good morning" (23 Dec) — "Hello again"
+  return dayKey(new Date(f.lastAt)) === dayKey(f.now) ? `Hello again, ${name}!` : `Good ${partOfDay(f.now)}, ${name}!`;
+}
+export function composeOpening(f: OpeningFacts): string {
+  return `${composeHello(f)} What's up today — a doubt, some practice, or a paper you did?`;
+}
+export function composePracticeStart(f: OpeningFacts): string {
+  const now = f.now, last = new Date(f.lastAt);
   const when = whenWord(last, now);
   const r = f.review ?? null;
   const lastMs = last.getTime();
@@ -106,7 +116,5 @@ export function composeOpening(f: OpeningFacts): string {
     ? `${paperLine} Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, ${thenWhat}. Ready for the warm-up?`
     : `${paperLine} Let's carry on: ${thenWhat}. Ready?`;
 
-  // back the same day: no second "Good morning" (23 Dec) — "Hello again"
-  const hello = dayKey(last) === dayKey(now) ? `Hello again, ${name}!` : `Good ${partOfDay(now)}, ${name}!`;
-  return `${hello} ${recap}${next}`.replace(/\s+/g, " ").trim();
+  return `${recap}${next}`.replace(/\s+/g, " ").trim();
 }

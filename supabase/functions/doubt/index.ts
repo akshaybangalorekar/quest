@@ -143,6 +143,12 @@ serveQuest(async (req) => {
       }
     }
 
+    // a doubt he brought is kept (31 Dec): a parent sees it in the weekly summary; practice can pick up its topic.
+    // Not for a quality run (…@quest.test).
+    if (!String(user.email ?? "").toLowerCase().endsWith("@quest.test")) {
+      const about = `${String(j.strand ?? "").trim() || "a question"} — from a photo: ${String(j.question).replace(/\s+/g, " ").slice(0, 100)}`;
+      await admin.from("chat_doubts").insert({ student_id: user.id, about: about.slice(0, 160), chapter: null }).then(() => {}, () => {});
+    }
     // he gets the question back, never the answer: Ananya takes him through it
     return json({ question: String(j.question), topic: String(j.strand ?? ""), confident: !!j.confident,
       others: Array.isArray(j.others) ? j.others.map(String).slice(0, 6) : [],

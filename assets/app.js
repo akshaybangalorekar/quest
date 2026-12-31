@@ -1,4 +1,4 @@
-import * as data from "./data.js?v=3.126.54";
+import * as data from "./data.js?v=3.126.55";
 
 const createClient = window.supabase?.createClient;
 if (!createClient) {
@@ -454,7 +454,7 @@ function paintIllos() {
 
 const TITLES = ["Apprentice", "Explorer", "Challenger", "Olympian", "Grandmaster"];
 const COACH = "Ananya";   // her name, in one place
-const APP_VERSION = "3.126.54";   // bumped on every push; shown at the foot of the page
+const APP_VERSION = "3.126.55";   // bumped on every push; shown at the foot of the page
 
 window.__sb = sb;
 
@@ -4999,9 +4999,11 @@ async function parentWeekly() {
   const ask = "Give me this week's summary.";
   pBubble("me", ask);
   keepChat("atharv", ask, "parent");
-  const [{ data: w, error }, board] = await Promise.all([sb.rpc("weekly_review"), loadBoard()]);
+  const [{ data: w, error }, board, dq, wud] = await Promise.all([sb.rpc("weekly_review"), loadBoard(),
+    Promise.resolve(sb.rpc("doubts_between", { p_days: 7 })).then((r) => r.data ?? null, () => null),
+    Promise.resolve(sb.rpc("warmup_days_between", { p_days: 7 })).then((r) => r.data ?? null, () => null)]);
   if (error || !w) { pBubble("coach", "The weekly summary could not be worked out just now: " + (error?.message ?? "no data")); return; }
-  const text = weeklyText(w, board);
+  const text = weeklyText({ ...w, doubts: dq, warmup_days: wud }, board);
   pBubble("coach", text);
   keepChat("coach", text, "parent");
   S.pHist = [...(S.pHist ?? []), { role: "atharv", content: ask }, { role: "coach", content: text }].slice(-12);
@@ -5017,6 +5019,7 @@ function weeklyText(w, board) {
   if (w.tables?.n) wu.push(`${w.tables.n} tables (${w.tables.right} right)`);
   if (w.formulas?.n) wu.push(`${w.formulas.different} formulas and conversions practised`);
   L.push(`- Practised on ${w.days} day${w.days === 1 ? "" : "s"}${wu.length ? ` · warm-up: ${wu.join(", ")}` : ""}${w.writing ? ` · ${w.writing} writing piece${w.writing === 1 ? "" : "s"}` : ""}`);
+  if (w.warmup_days != null && w.days) L.push(`- Warm-up done on ${w.warmup_days} of the ${w.days} day${w.days === 1 ? "" : "s"} he practised${w.warmup_days < w.days ? " (Ananya does not bring it up when he only comes with a doubt)" : ""}`);
   L.push("", "**Improved**");
   if ((w.improved ?? []).length) w.improved.slice(0, 5).forEach((x) => L.push(`- ${top(x)}: ${x.now} this week, was ${x.before}`));
   else L.push("- Nothing moved up clearly yet (a topic needs 4 or more answers this week and before to compare).");
@@ -5028,6 +5031,14 @@ function weeklyText(w, board) {
   if ((w.papers ?? []).length) {
     L.push("", "**Papers**");
     w.papers.forEach((p) => L.push(`- ${p.title ?? "A paper"} (${p.at}): ${p.right} right of ${p.answered} answered${p.set && p.set > p.answered ? `, ${p.set - p.answered} not done` : ""}`));
+  }
+  // 31 Dec: the doubts he brought (he often comes only to ask one) — and how often the warm-up was skipped, so a parent
+  // knows without Ananya nagging him
+  const dq = w.doubts;
+  if (dq && Number(dq.n) > 0) {
+    const linked = (dq.topics ?? []).filter((t) => t.topic !== "not linked to a topic");
+    L.push("", "**Doubts he asked**", `- ${dq.n} doubt${Number(dq.n) === 1 ? "" : "s"} this week${linked.length ? `, most on ${linked.slice(0, 2).map((t) => `${t.topic} (${t.n})`).join(" and ")}` : ""}`);
+    (dq.items ?? []).slice(0, 4).forEach((d) => L.push(`- ${d.at}: ${d.about}`));
   }
   const next = [];
   (w.to_improve ?? []).slice(0, 2).forEach((x) => next.push(`practise ${top(x)}`));
@@ -5803,7 +5814,7 @@ document.addEventListener("visibilitychange", () => {
   const think = bubble("think", "…");
   callCoach({ mode: "greet", note: openingNote() }).then((hello) => {
     think.remove();
-    if (hello) { bubble("coach", hello, replySpoken); S.chat.push({ role: "coach", text: hello }); }
+    if (hello) { bubble("coach", hello, replySpoken); S.chat.push({ role: "coach", text: hello }); offerChoices(); }
     if (S.coachStart && !S.script?.length) offerStart(S.coachStart);
     stickBottom();
   }).finally(() => { S.greetingBack = false; });
@@ -5943,12 +5954,33 @@ async function startSession(chapterOverride, forceMode, mode) {
       : openingNote(),
   });
   think.remove();
-  const hello = greet ?? `Hi Atharv, it's ${COACH}. What have you been doing in maths since we last met?`;
+  const hello = greet ?? `Hi Atharv, it's ${COACH}! What's up today — a doubt, some practice, or a paper you did?`;
   bubble("coach", hello, replySpoken);
   S.chat.push({ role: "coach", text: hello });
+  if (!S.pendingResume) offerChoices();
   $("budgetBar")?.classList.add("hidden");
   paintActions();
   $("say")?.focus();
+}
+
+/* 31 Dec (Pooja): under her hello, three ways in — tap one, or just say it. A doubt is answered with nothing else
+   added; practice follows the standard path (warm-up if not done today, then the plan); a paper gets the paperclip. */
+const CHOICES = [["I have a doubt", "I have a doubt"], ["Let's practise", "Let's practise"], ["I did a paper", "I did a paper and want to send my answers"]];
+function offerChoices() {
+  document.getElementById("choiceRow")?.remove();
+  const row = document.createElement("div");
+  row.id = "choiceRow";
+  row.className = "chipRow choiceRow";
+  row.innerHTML = CHOICES.map(([label, say]) => `<button class="chip" data-action="quickSay" data-a0="${esc(say)}">${esc(label)}</button>`).join("");
+  $("chatWrap").appendChild(row);
+  stickBottom?.();
+}
+function quickSay(el) {
+  const text = el?.dataset?.a0;
+  if (!text) return;
+  document.getElementById("choiceRow")?.remove();
+  $("say").value = text;
+  return sendMe();
 }
 
 /* what she says first, and why: a session left half-way, a break of days, or an ordinary start */
@@ -5965,16 +5997,13 @@ function openingNote() {
   // the day after a chat, because the count of sessions was old
   const byChat = S.lastChatAt ? Math.floor((Date.now() - S.lastChatAt) / 864e5) : null;
   const gap = Math.min(Number(S.ctx?.days_since_last ?? 0), byChat ?? Infinity);
-  const next = (S.todayPlan?.items ?? []).find((x) => !x.finished);
   if (st) {
     const f = pendingFacts(st);
     return `He has just opened the chat. Last time he stopped in the middle of ${f.name}: question ${f.at} of ${f.qs} (${f.left} left, about ${Math.max(5, Math.round(f.left * 1.5))} minutes). Greet him by name in a few words${gap >= 2 ? `, say welcome back — it has been ${gap} days` : ""}. Say plainly that this is pending from last time and that you will finish it first, before today's plan, and ask if he is ready. If he says he has a paper he did or a doubt, that comes first (rule 30). One question only. Do not set a question yourself.`;
   }
-  // once a day, before anything else: the 15-minute warm-up (Pooja, 21 Dec)
-  const wu = (S.todayPlan?.items ?? []).find((x) => x.kind === "warmup");
-  if (wu && !wu.finished) return `He has just opened the chat${gap >= 2 ? ` after ${gap} days away (say welcome back)` : ""}. Greet him by name in a few words. Today's warm-up is NOT done yet, and it comes first, once a day: about 15 minutes of tables (today's table is in today's plan — he works from 29× down to 12×), then formulas and conversions (kg to g, cm to m and so on). Before that, if your facts say A NEW SITTING, say in one or two lines where you stopped last time and what comes after the warm-up (rule 31). Then say the warm-up comes first and ask if he is ready. When he says yes, include "start": {"action":"warmup"}. If he wants to send a paper, let him send it first — it is read while he warms up (rule 31). One question only; do not set a question yourself.`;
-  if (gap >= 2) return `He is back after ${gap} days. Greet him by name and say welcome back and how long it has been, in one line. Then say what today starts with${next ? ` — ${next.title}, because ${next.why ?? "it is first on today's plan"}` : ""} — and ask if he is ready. One question only; do not set a question yourself.`;
-  return "He has just opened the chat. Greet him by name; if your facts say A NEW SITTING, say in one or two lines where you stopped last time and what is next (rule 31), otherwise pick up from your history in one line if there is any, then ask your one check-in question and wait for his answer. Do not set a question, do not start teaching, do not mention any button.";
+  // 31 Dec (Pooja): he often comes only to ask a doubt. The hello has no agenda — no warm-up, no plan, nothing pending.
+  // The warm-up and the plan come when he chooses practice (rule 31, THE STANDARD PATH in her facts).
+  return `He has just opened the chat${gap >= 2 ? ` after ${gap} days away (one warm word of welcome back)` : ""}. Say hello by name and ask one open question: a doubt, some practice, or a paper he did? Nothing about the warm-up, the plan, last time or anything pending. Then wait.`;
 }
 
 /* she has said what today is and he agreed: one button, under her words, that does exactly that */
@@ -6504,6 +6533,7 @@ async function sendMe() {
   const box = $("say");
   const text = box.value.trim();
   if (!text) return;
+  document.getElementById("choiceRow")?.remove();
   // "which paper is it?" is open: his words answer that card, they are not a message to Ananya
   if (S.paperPick) { box.value = ""; heard = ""; bubble("me", text); if (S.paperPick(text)) return; }
   if (S.pendingResume && !S.script?.length && /^(ok(ay)?|yes|yeah|yep|sure|ready|fine|alright|go|let'?s (go|do it|finish it)|finish it)\b[\s,.!]*\w{0,12}[.!]?$/i.test(text)) {
@@ -7304,6 +7334,7 @@ registerActions({
   openDash: (el) => openDash(el),
   openFormula: (el) => openFormula(el),
   boardAdd: () => boardAdd(),
+  quickSay: (el) => quickSay(el),
   startNow: () => startNow(),
   startNotYet: () => startNotYet(),
   writingPhoto: () => writingPhoto(),

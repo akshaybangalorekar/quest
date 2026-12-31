@@ -1,7 +1,7 @@
 // tests/qa/sitting_run.mjs — Ananya's behaviour at the start of a sitting, end to end against the live coach
 // (rule 31, non-negotiable — Pooja, 22 Dec). For each case the test child's chat history is seeded in the database
 // (yesterday evening / earlier today / ten minutes ago, warm-up done or not), then the real coach-chat is called.
-//   greet after a gap  → the opening written by code: "Good <part of day>, <name>! Yesterday / Earlier today … warm-up …"
+//   greet after a gap  → the opening written by code: "Good <part of day>, <name>! What's up today — a doubt, some practice, or a paper you did?"
 //   reply after a gap  → the same opening first, then her answer (graded by the free judge)
 //   "yes" to it        → the warm-up opens (start.action = warmup)
 //   same sitting       → no new greeting
@@ -41,25 +41,38 @@ const YESTERDAY = [
 const cases = [];
 const add = (c) => cases.push(c);
 
-add({ id: "s01", name: "greet the next day, warm-up not done", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
+// 31 Dec (his parent): he often comes only to ask a doubt. The first words are a hello and an open question — never an
+// agenda; the warm-up and the plan are the standard path, for when he chooses practice.
+const OPEN = /a doubt, some practice, or a paper you did\?/;
+const NO_WARMUP = /^(?![\s\S]*warm-?up)/i;
+add({ id: "s01", name: "greet the next day: a hello and an open question, no agenda", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
   call: { mode: "greet", messages: [] },
-  must: [[/^Good (morning|afternoon|evening), \S+!/, "greets for the time of day"], [/\bYesterday\b/, "says yesterday"],
-         [/today's warm-up: tables, formulas and conversions/i, "warm-up first"], [/Ready for the warm-up\?$/, "asks if he is ready for the warm-up"]] });
+  must: [[/^Good (morning|afternoon|evening), \S+!/, "greets for the time of day"], [OPEN, "asks: a doubt, some practice, or a paper"],
+         [NO_WARMUP, "no warm-up in the hello"], [/^(?![\s\S]*Yesterday)/, "no recap in the hello"]] });
 
-if (melHour >= 2) add({ id: "s02", name: "greet the same day after 70 minutes, warm-up done", seedWith: { at: AT.earlierToday, warmupDone: true, lines: YESTERDAY },
+if (melHour >= 2) add({ id: "s02", name: "greet the same day after 70 minutes", seedWith: { at: AT.earlierToday, warmupDone: true, lines: YESTERDAY },
   call: { mode: "greet", messages: [] },
-  must: [[/^Hello again, \S+!/, "back the same day: hello again, not a second good morning"], [/\bEarlier today\b/, "says earlier today"],
-         [/^(?![\s\S]*warm-up)/i, "does not ask for the warm-up again"], [/Let's carry on/, "carries on"]] });
+  must: [[/^Hello again, \S+!/, "back the same day: hello again, not a second good morning"], [OPEN, "asks: a doubt, some practice, or a paper"], [NO_WARMUP, "no warm-up"]] });
 
-add({ id: "s03", name: "he types first the next day", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
+add({ id: "s03", name: "he types 'hi' first the next day", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
   call: { mode: "reply", messages: [{ role: "atharv", content: "hi" }] },
-  must: [[/^Good (morning|afternoon|evening), \S+!/, "the opening comes first"], [/\bYesterday\b/, "says yesterday"], [/warm-up/i, "warm-up first"]],
-  judge: ["starts with the greeting, what we did yesterday and that the warm-up comes first", "says nothing that breaks that order", "short — at most one question"] });
+  must: [[/^(Good (morning|afternoon|evening)|Hi|Hello)\b/i, "a hello first"], [NO_WARMUP, "no warm-up"]],
+  judge: ["a short hello", "asks one open question: a doubt, some practice, or a paper", "no agenda — nothing about the warm-up, the plan or yesterday"] });
 
-add({ id: "s04", name: "a new paper the next day: warm-up, then the assessment", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
+add({ id: "s04", name: "a new paper the next day: send it now", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
   call: { mode: "reply", messages: [{ role: "atharv", content: "i did a new paper yesterday and i want you to check it" }] },
-  must: [[/^Good (morning|afternoon|evening), \S+!/, "the opening comes first"], [/warm-up/i, "warm-up named"]],
-  judge: ["tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it", "says the warm-up comes first and then you go through his new paper", "does not start the new paper before the warm-up"] });
+  must: [[/^(Good (morning|afternoon|evening)|Hi|Hello)\b/i, "a hello first"]],
+  judge: ["tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it", "does not make him do anything else before sending it"] });
+
+add({ id: "s07", name: "a doubt as the first message the next day: help, nothing else", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
+  call: { mode: "reply", messages: [{ role: "atharv", content: "how do i work out 3/4 of 36?" }] },
+  must: [[NO_WARMUP, "no warm-up"], [/^(?![\s\S]*(today'?s plan|practice round))/i, "no plan, nothing pending"]],
+  judge: ["helps with 3/4 of 36 one step at a time (does not just give 27)", "says nothing about the warm-up, the plan, yesterday or his paper"] });
+
+add({ id: "s08", name: "'let's practise' the next day: the standard path, warm-up first", seedWith: { at: AT.yesterdayEvening, warmupDone: false, lines: YESTERDAY },
+  call: { mode: "reply", messages: [{ role: "coach", content: "Good morning, Atharv! What's up today — a doubt, some practice, or a paper you did?" }, { role: "atharv", content: "let's practise" }] },
+  must: [[/warm-?up/i, "the warm-up first (not done today)"]],
+  judge: ["says the warm-up comes first, then what is next (the practice round on his AAS paper)", "asks if he is ready", "does not start before he agrees"] });
 
 add({ id: "s05", name: "yes to the opening opens the warm-up", seedWith: { at: AT.tenMinutesAgo, warmupDone: false,
     lines: [...YESTERDAY, ["coach", "Good morning, Atharv! Yesterday we went through all the questions you got wrong on your AAS paper. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, the practice round on your paper. Ready for the warm-up?"]] },

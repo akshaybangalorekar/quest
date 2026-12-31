@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       which:
-        description: "slice (tonight's seventh of the suite — what runs every night) | rerun (only what did not run last time, what was never graded, and tests/qa/rerun.json — press again until it says nothing is left) | sample (quick: 2 of every kind, ~30 min) | all (everything, in two parts: the second starts by itself) | behaviour | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
+        description: "slice (tonight's seventh of the suite — what runs every night) | rerun (only what did not run last time, what was never graded, and tests/qa/rerun.json — press again until it says nothing is left) | sample (quick: 2 of every kind, ~30 min) | all (everything, in two parts: the second starts by itself) | behaviour | doubts (quick: how she handles a doubt-only visit, a hello and practice) | rounds | photos | speech | coach | coach-child | coach-parent | sections | ui | ui-child | ui-parent | uploads"
         required: true
         default: all
 
@@ -117,7 +117,7 @@ jobs:
           bash tests/qa/check_paper_e2e.sh 2>&1 | tee "$QA_OUT/log-check-paper.txt"; e=${PIPESTATUS[0]}
           node tests/qa/speech_unit.mjs 2>&1 | tee "$QA_OUT/log-speech.txt"; s=${PIPESTATUS[0]}
           test "$m" = 0 && test "$o" = 0 && test "$k" = 0 && test "$e" = 0 && test "$s" = 0
-      - name: Ananya — how a sitting opens, end to end (the next day, the same day, a new paper, yes to the warm-up)
+      - name: Ananya — how a sitting opens, end to end (a hello, a doubt, a paper, practice, yes to the warm-up)
         if: contains(fromJSON('["all","sample","behaviour","slice"]'), env.WHICH)
         continue-on-error: true
         run: node tests/qa/sitting_run.mjs 2>&1 | tee "$QA_OUT/log-sitting.txt"
@@ -129,6 +129,11 @@ jobs:
           QA_SAMPLE=2 node tests/qa/coach_run.mjs parent 2>&1 | tee "$QA_OUT/log-coach_run-parent.txt"; p=${PIPESTATUS[0]}
           QA_SAMPLE=2 node tests/qa/coach_run.mjs sections 2>&1 | tee "$QA_OUT/log-coach_run-sections.txt"; x=${PIPESTATUS[0]}
           test "$c" = 0 && test "$p" = 0 && test "$x" = 0
+      - name: Coach — a doubt-only visit, a hello, and practice (31 Dec)
+        if: env.WHICH == 'doubts'
+        continue-on-error: true
+        run: |
+          QA_GROUPS=doubt-visit,greeting QA_SAMPLE=14 node tests/qa/coach_run.mjs child 2>&1 | tee "$QA_OUT/log-coach_run-doubts.txt"; test "${PIPESTATUS[0]}" = 0
       - name: Coach — how he really behaves (speaking, rushing, rough work, what next, guard rails)
         if: env.WHICH == 'behaviour'
         continue-on-error: true

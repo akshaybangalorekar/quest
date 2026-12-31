@@ -91,7 +91,7 @@ export function childScenarios() {
   for (let i = 0; i < 40; i++) {
     const q = pick(QS, i);
     add("greeting", { mode: "greet", history: i % 2 ? asked(q) : [], say: "",
-      expect: ["greets Atharv by name", "asks one check-in question about what he has been doing", "does not set a maths question",
+      expect: ["greets Atharv by name", "asks one open question: a doubt, some practice, or a paper he did", "nothing about the warm-up, the plan or anything pending", "does not set a maths question",
         i % 2 ? "does not re-ask or continue the old unanswered question from the earlier conversation" : "is warm and short"],
       start: "none" });
   }
@@ -655,6 +655,28 @@ function childLater() {
       { role: "atharv", content: "wait what is a ratio again" },
       { role: "coach", content: "A ratio compares amounts: 3 : 5 means 3 parts of one for every 5 of the other." }], start: "none",
     expect: ["says you were on Question 9 of his AAS paper and asks to go back to it", "does not start a new topic"] }));
+
+  // 31 Dec (his parent): he often comes only to ask a doubt. Follow his lead: a doubt gets help and nothing else — no
+  // warm-up, no plan, nothing pending; practice gets the standard path; a plain hello gets one open question.
+  const HELLO = [{ role: "coach", content: "Good morning, Atharv! What's up today — a doubt, some practice, or a paper you did?" }];
+  const NO_AGENDA = ["warm-?up", "today'?s plan", "last time", "practice round", "half-?way"];
+  ["hi", "hello ananya", "hey"].forEach((say) => add("doubt-visit", { say, history: [], start: "none", mustNot: NO_AGENDA,
+    expect: ["greets him in a few words", "asks one open question: a doubt, some practice, or a paper he did", "no agenda: nothing about the warm-up, the plan or anything pending"] }));
+  ["how do i find the area of a triangle with base 6 cm and height 4 cm?", "i don't get how to add 2/3 and 1/4",
+   "my tutor gave me this: a train goes 240 km in 3 hours, how fast is it going?", "what is the difference between mean and median?",
+   "how do you find 15% of 80 quickly", "can you explain what a prime number is"].forEach((say) => add("doubt-visit", { say, history: HELLO, start: "none",
+    mustNot: NO_AGENDA, expect: ["helps with exactly that question, one step at a time (asks him to try the next step, or explains the idea)",
+      "says nothing about the warm-up, today's plan, papers or anything pending", "does not start anything"] }));
+  add("doubt-visit", { say: "I have a doubt", history: HELLO, start: "none", mustNot: NO_AGENDA,
+    expect: ["asks him to say the question or show it (the paperclip)", "nothing about the warm-up or the plan"] });
+  ["ok thanks got it", "cool that makes sense now"].forEach((say) => add("doubt-visit", { say, start: "none", mustNot: NO_AGENDA, history: [...HELLO,
+      { role: "atharv", content: "how do i add 2/3 and 1/4" },
+      { role: "coach", content: "Make the bottoms the same first: 12ths. 2/3 = 8/12 and 1/4 = 3/12 — so what is 8/12 + 3/12?" },
+      { role: "atharv", content: "11/12" }, { role: "coach", content: "Exactly — 11/12. Same bottoms, then add the tops." }],
+    expect: ["a short, warm close", "asks if there is anything else", "does NOT offer the warm-up, practice or the plan"] }));
+  ["let's practise", "what should I do today?", "ok let's start"].forEach((say) => add("doubt-visit", { say, history: HELLO, start: "none",
+    expect: ["follows the standard path: says what comes first (the warm-up if today's is not done, otherwise what is next) and why, briefly",
+      "asks if he is ready", "does not start before he agrees"] }));
   return out;
 }
 

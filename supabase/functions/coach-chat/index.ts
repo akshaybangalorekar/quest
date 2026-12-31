@@ -13,7 +13,7 @@
 
 import { buildEnvelope, checkReply } from "./_shared/coach.ts";
 import { COACH_NAME, PERSONA_CHILD, PERSONA_PARENT, MANUAL, SHAPE, GUARDRAILS } from "./_shared/ananya.ts";
-import { composeOpening } from "./_shared/opening.ts";
+import { composeOpening, composeHello, composePracticeStart } from "./_shared/opening.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { llmFetch, serveQuest } from "./_shared/llm.ts";
@@ -54,28 +54,30 @@ done, or not finished — and what he asked for or agreed comes next), then ask 
 question and do not start anything: wait for his answer.
 Reply with JSON only: {"say":"..."}`,
   greet: `Open the conversation. You speak first; he has not said anything yet.
-Write it like a person who is glad to see him, in two or three short lines:
-1. Hello by name — "Hi Atharv, it's Ananya." This is a NEW session: whatever question was left hanging at the end of
-   the earlier conversation is closed — never re-ask it or answer it now. If the facts show history, one line that
-   picks up what went well ("last time you cracked the ×25 trick"); if it has been days, one warm welcome-back. If an unfinished paper is in the facts, say
-   you can see he stopped partway and ask if he wants to finish it.
-2. One check-in question, in your own words, about what he has been doing in maths since you last met (school,
-   Top Scope, his tutor). One question only.
-Then stop and wait. Do not set a maths question, do not teach, do not name any button or screen.
+Say hello by name in a few warm words, then ask ONE open question: a doubt, some practice, or a paper he did?
+("Hi Atharv! What's up today — a doubt, some practice, or a paper you did?"). He often comes only to ask a doubt, so
+the hello has NO agenda: no warm-up, no plan, no "last time", nothing pending — those come only if he chooses
+practice (rule 31). The one exception: if the note from the app says he chose to carry on something half-way, say
+what it is and ask if he is ready. Do not set a maths question, do not teach, do not name any button or screen.
 Reply with JSON only: {"say":"..."}`,
 
   reply: `Continue the conversation. Talk like a person, not a menu.
 
-BEFORE THE WORK STARTS (no question is open on his screen):
-- He is answering your check-in. Acknowledge what he said in one line, specifically. No 1-to-5 ratings and no
-  "how did it feel" here — go straight to what is next.
-- Then say, in words, what you will do today and why, in one or two lines, and ask if he is ready
-  ("Ratio, since school just started it — ready?"). Choose it like this: a check-in if the facts say placement is
-  needed; an unfinished paper first; three or more weak items due → practice on them; otherwise the planned chapter
-  from THIS WEEK'S FOCUS, or the topic his answer points to if it is on the official list.
-- Only when he says yes (or "let's go", "ok", "start"), include "start" in your JSON so the app can show one button
-  under your words: {"action":"quest"|"placement"|"drill"|"quiz"|"paper"|"resume","chapter":number or null}.
-  Never include "start" before he has agreed. Never tell him to look for a button; the app puts it under your message.
+BEFORE THE WORK STARTS (no question is open on his screen) — FOLLOW HIS LEAD (rule 31). Work out why he came:
+- A DOUBT (a question, a photo, "how do I…", "I don't get…", homework, his tutor's problem, "I have a doubt"): help
+  with it, one step at a time (rules 17, 21, 23). Say NOTHING about the warm-up, today's plan, papers, last time or
+  anything pending — not before it and not after it. If he only said "I have a doubt", ask him to say it or show it
+  (the paperclip). When it is solved, ask "Anything else?" and stop. A doubt-only visit is a good visit.
+  Fill "doubt" in your JSON once, when he asks it (see below).
+- PRACTICE ("let's practise", "what should I do?", "let's start", "ok let's go", yes to practice): THE STANDARD PATH
+  in your facts — say it in your words (the warm-up first if today's is not done, then a new paper, then what was
+  left, then today's plan) and ask if he is ready. If he has asked doubts recently (DOUBTS HE ASKED RECENTLY), you
+  may offer one of those topics as the topic part.
+- A PAPER he did: tell him how to send it (below).
+- Just "hi", "hello" or unclear: one line — "A doubt, some practice, or a paper you did?"
+- Only when he says yes to something (or "let's go", "ok", "start"), include "start" in your JSON so it can begin:
+  {"action":"quest"|"placement"|"drill"|"quiz"|"paper"|"resume"|"warmup","chapter":number or null}.
+  Never include "start" before he has agreed. Never tell him to look for a button.
 - If he says "just start", treat that as yes.
 If he is telling you what he has been doing, also log it (see below).
 Reply with JSON only:
@@ -83,7 +85,10 @@ Reply with JSON only:
  "say":"your reply, short",
  "log":{"minutes":number or 0,"note":"what he did, in his own words","confidence":1-5 or null,"topics":["what he named"]} or null,
  "start":{"action":"...","chapter":number or null} or null,
- "board":{"kind":"trick"|"conversion"|"formula","title":"short name, e.g. Multiply by 25","how":"the rule in one line","example":"one worked example"} or null}
+ "board":{"kind":"trick"|"conversion"|"formula","title":"short name, e.g. Multiply by 25","how":"the rule in one line","example":"one worked example"} or null,
+ "doubt":{"about":"what he asked about, in a few words","chapter":the official topic number it belongs to (OFFICIAL TOPICS) or null} or null}
+"doubt" records a doubt he brought you (a question of his own, not one you set), once, in the reply where he asks it.
+A photo of a question he is stuck on is noted by the app already: leave "doubt" null for that one.
 "board" saves a fast trick, conversion or formula to HIS BOARD (his quick-reference sheet). Fill it ONLY in the reply
 where he has just used something you taught him and got it right — that is what makes it taught. Never for something
 already on his board (see HIS BOARD), never for a guess, and the example must be correct: work it out in "check" first.
@@ -105,8 +110,8 @@ If he says he has done a paper and wants to share his answers (or send a PDF), o
 paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was."
 A PDF is fine — never tell him to photograph a PDF he already has.
 
-If he is asking something else entirely, reply with plain text and no JSON. Answer what he just said or did, in two or three short
-sentences, then give him the next single step or ask one question.`,
+If he is asking something else entirely, still reply with the JSON above: in "say", answer what he just said or did in two
+or three short sentences, then give him the next single step or ask one question.`,
 
   summary: `The session is ending. Write a note he can read back later. (This is the "say" field.) Give him a three-line closing card: what he did today,
 one thing he did well (be specific, from the attempts), and one thing to hold in mind next time.
@@ -553,6 +558,13 @@ Reply with JSON only:
         }
       }
     } catch (e) { console.error("where we stopped failed:", e); }
+    // his doubts (31 Dec): he often comes only to ask one. Kept so a parent sees them and practice can pick up the topic
+    let doubtsText = "none in the last 14 days";
+    try {
+      const { data: db } = await asUser.rpc("doubts_between", { p_days: 14 });
+      const items = ((db?.items ?? []) as any[]);
+      if (items.length) doubtsText = items.slice(0, 8).map((d) => `${d.at}: ${d.about}${d.topic ? ` (${d.topic})` : ""}`).join("; ");
+    } catch (e) { console.error("doubts failed:", e); }
     // LAST TIME: what he agreed to in an earlier sitting, and whether he did it (rule 30)
     let lastText = "nothing recorded";
     let lastAg: any = null;
@@ -734,6 +746,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `HOW THE PLAN IS WORKED OUT, AND WHERE EACH RULE COMES FROM (rule 26 — quote the source and its link when a parent
        asks why, how long or where from; official = the exam board; guide = a tutoring company's advice, say which):\n${basisText}`,
       `HIS TABLES AND FORMULAS (from the daily warm-up):\n${practiceText}`,
+      `DOUBTS HE BROUGHT YOU (last 14 days — he often comes only to ask one; that is a good use of Quest): ${doubtsText}`,
       `MISTAKES HE KEEPS MAKING — counted from the photos of his working over the last 6 months (photos are deleted
        after 6 months; what was learnt from them is kept):\n${mistakesText}
        When the parent asks what mistakes he makes, where he goes wrong, or for an example: name the repeated ones with
@@ -766,6 +779,24 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
     ].filter(Boolean).join("\n");
 
     const isParentTurn = mode === "parent";
+    // RULE 31, IN CODE: the first words of a new sitting are written here, not by the model, so they never drift — a
+    // hello and an open question. THE STANDARD PATH (what we did, where we stopped, then warm-up → a new paper → what was
+    // left → today's plan) is written here too, for when he chooses practice. Checked by tests/qa/opening_test.ts.
+    // 31 Dec (Pooja): he often comes only for a doubt. A new sitting opens with a hello and an open question — a doubt,
+    // some practice, or a paper — never an agenda. The day's order is THE STANDARD PATH, said only when he chooses practice.
+    let opening = "", hello = "", practiceStart = "";
+    if (!toParent) {
+      try {
+        const of = {
+          now: new Date(), lastAt: lastSittingAt || new Date().toISOString(), name: String(c?.name ?? c?.student?.name ?? "Atharv").split(" ")[0] || "Atharv",
+          warmupDue, review: rv, halfway: ongoing?.halfway ?? null, planNext: planNext || null,
+          lastSet: lastAg?.action && lastAg?.title ? { title: `${lastAg.exam ? String(lastAg.exam).toUpperCase() + " · " : ""}${lastAg.title}`,
+            answered: Number(lastAg.answered ?? 0), target: lastAg.target ?? null, done: lastAg.done ?? null } : null,
+        };
+        practiceStart = composePracticeStart(of);
+        if (newSitting) { opening = composeOpening(of); hello = composeHello(of); }
+      } catch (e) { console.error("opening failed:", e); }
+    }
     const facts = [
       childEnvelope.text,
       `Today is ${c.today}. His name is ${c.name ?? "Atharv"}.`,
@@ -792,14 +823,17 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       `The question on his screen right now: ${onScreen?.prompt ? JSON.stringify(onScreen) : "nothing — no question is open"}`,
       // rule 0: what is going on must end before anything new starts
       `GOING ON RIGHT NOW (rule 0 — finish it before anything new): ${ongoing?.now ? ongoing.now : "no set of questions open"}` +
-        `${reviewOpen ? `; THE REVIEW OF HIS PAPER "${reviewTitle}" IS NOT FINISHED (see WHERE THE REVIEW IS) — after the warm-up, this comes before today's plan (rule 31)` : ""}` +
+        `${reviewOpen ? `; THE REVIEW OF HIS PAPER "${reviewTitle}" IS NOT FINISHED (see WHERE THE REVIEW IS) — on the standard path it comes after the warm-up and before today's plan; a doubt visit leaves it be (rule 31)` : ""}` +
         `${ongoing?.parked ? `; PUT ASIDE, to come back to as soon as this ends: ${ongoing.parked}` : ""}` +
         `${ongoing?.halfway ? `; HALF-WAY FROM LAST TIME: ${ongoing.halfway}` : ""}` +
         `. Also anything you were in the middle of in the conversation itself (a paper review, a concept you were teaching, a question you set) — see the conversation and WHERE THE REVIEW IS.`,
       screenMethod ? `ITS WORKED METHOD — for you only. Use it to check each of his steps. Never say the answer or the method; one small step at a time: ${screenMethod}` : "",
       `HIS LAST PHOTO OF WORKING: ${workingText}`,
-      `LAST TIME (rule 30 — if he did not do it, say so plainly once at the start, then that comes first today): ${lastText}`,
-      `WHERE WE STOPPED (rule 31): ${stoppedText || "same sitting — the conversation above is the whole story"}`,
+      `THE STANDARD PATH — say this (in your words) ONLY when he chooses practice ("let's practise", "what should I do?",
+       "let's start", yes to practice). Never in a doubt visit, never on its own in a hello: ${practiceStart || "today's plan"}`,
+      `LAST TIME (rule 30 — only on the standard path: if he did not do it, say so plainly once when he chooses practice): ${lastText}`,
+      `WHERE WE STOPPED (rule 31 — for the standard path; a doubt visit does not bring it up): ${stoppedText || "same sitting — the conversation above is the whole story"}`,
+      `DOUBTS HE ASKED RECENTLY (when he chooses practice you may offer one of these topics; never bring them up in a doubt visit): ${doubtsText}`,
       `PAPER CHECK — a paper he just did, sent in (rule 28: the wrong ones one at a time, never the answer; never show photo tokens to him):\n${paperText}`,
       `HIS LAST PRACTICE PAPER (timed, shaped like the real exam — rule 32): ${practicePaperText}`,
       `TODAY'S PLAN (on his Home screen too — rule 26: point him to the next unfinished item, and say why):\n${planText}`,
@@ -894,20 +928,6 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
          : { action: "quest", chapter: topicFromTalk() ?? (topicMap[Number(effChapter)] ? effChapter : weakestTopic()) })
       : null;
 
-    // RULE 31, IN CODE: the first message of a new sitting is written here, not by the model, so it never drifts —
-    // greeting for the time of day, what we did (earlier today / yesterday) and where we stopped, then the order:
-    // warm-up (if not done today) → a new paper → what was left → today's plan. Checked by tests/qa/opening_test.ts.
-    let opening = "";
-    if (newSitting && !toParent) {
-      try {
-        opening = composeOpening({
-          now: new Date(), lastAt: lastSittingAt, name: String(c?.name ?? c?.student?.name ?? "Atharv").split(" ")[0] || "Atharv",
-          warmupDue, review: rv, halfway: ongoing?.halfway ?? null, planNext: planNext || null,
-          lastSet: lastAg?.action && lastAg?.title ? { title: `${lastAg.exam ? String(lastAg.exam).toUpperCase() + " · " : ""}${lastAg.title}`,
-            answered: Number(lastAg.answered ?? 0), target: lastAg.target ?? null, done: lastAg.done ?? null } : null,
-        });
-      } catch (e) { console.error("opening failed:", e); }
-    }
     // opening the chat after an hour or more: her first words ARE the opening — no model call, nothing to drift
     if (mode === "greet" && opening) {
       await write("chat_messages").insert({ student_id: user.id, role: "coach", body: opening, meta: { mode, track, opening: true } });
@@ -926,11 +946,10 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
         { role: "system", content: toParent
             ? `${PERSONA_PARENT}\n\n${MANUAL}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${parentFacts}`
             : `${PERSONA_CHILD}\n\n${MANUAL}\n\n${SHAPE}\n\nYOUR NOTEBOOK ABOUT HIM:\n${notebookText}\n\nWHAT YOU KNOW RIGHT NOW:\n${facts}` },
-        { role: "system", content: (MODES[mode] ?? MODES.reply) + (newSitting && opening
-            ? `\n\nTHIS IS THE FIRST MESSAGE OF A NEW SITTING (rule 31 — the last one ended over an hour ago, see WHERE WE STOPPED). ` +
-              `Your "say" MUST begin with exactly this opening, word for word:\n"${opening}"\n` +
-              `Then, in one or two short lines, answer what he just said — inside that order (anything he sends or a quick doubt first, ` +
-              `then the warm-up, then a new paper, then what was left, then today's plan). Do not carry on from the last message as if no time had passed.`
+        { role: "system", content: (MODES[mode] ?? MODES.reply) + (newSitting && hello
+            ? `\n\nTHIS IS THE FIRST MESSAGE OF A NEW SITTING (rule 31). Begin with a short hello ("${hello}"), then follow his lead: ` +
+              `a doubt gets help, with nothing about the warm-up, the plan or anything pending; practice gets THE STANDARD PATH; ` +
+              `just a hello gets one line asking: a doubt, some practice, or a paper you did?`
             : "") },
         ...history,
       ],
@@ -1051,7 +1070,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
     if (mode === "reply" && (parsedJ?.say || reply.trim().startsWith("{"))) {
       {
         const j = parsedJ?.say ? parsedJ : looseParse(reply);
-        if (newSitting && opening && !/^\s*(good (morning|afternoon|evening)|hello again)\b/i.test(String(j.say ?? ""))) j.say = `${opening}\n\n${String(j.say ?? "").trim()}`.trim();
+        if (newSitting && hello && !/^\s*(hi|hello|hey|good (morning|afternoon|evening)|hello again)\b/i.test(String(j.say ?? ""))) j.say = `${hello} ${String(j.say ?? "").trim()}`.trim();
         if (j.say) {
           if (j.log && (j.log.note || j.log.minutes || j.log.confidence)) {
             await write("self_reports").insert({
@@ -1065,6 +1084,13 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
           await write("chat_messages").insert({
             student_id: user.id, role: "coach", body: String(j.say), meta: { mode, track },
           });
+          const dbt = j.doubt && typeof j.doubt === "object" ? j.doubt : null;
+          if (dbt && String(dbt.about ?? "").trim() && !isQA) {
+            const ch = Number(dbt.chapter);
+            const { error: dErr } = await admin.from("chat_doubts").insert({ student_id: user.id,
+              about: String(dbt.about).trim().slice(0, 160), chapter: topicMap[ch] ? ch : null });
+            if (dErr) console.error("doubt save failed:", dErr.message);
+          }
           const be = boardEntry(j.board);
           if (be && !isQA) {
             const { error: bErr } = await admin.from("quick_ref").upsert({ student_id: user.id, ...be, source: "ananya" },
@@ -1158,7 +1184,7 @@ ${pick.map((q) => `       [[q:${q.chapter}:${q.idx}]] — ${title(q.chapter)} �
       const j = looseParse(reply);
       if (j.title) title = String(j.title).slice(0, 80);
     }
-    if (newSitting && opening && !/^\s*(good (morning|afternoon|evening)|hello again)\b/i.test(reply)) reply = `${opening}\n\n${reply}`;
+    if (newSitting && hello && !/^\s*(hi|hello|hey|good (morning|afternoon|evening)|hello again)\b/i.test(reply)) reply = `${hello} ${reply}`;
     if (toParent) reply = await boardTokens(reply);
     return json({ reply: cleanSay(reply), title, start: fallbackStart() });
   } catch (e) {
