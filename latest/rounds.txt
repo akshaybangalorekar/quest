@@ -1,7 +1,7 @@
 BEGIN
               set_config              |              set_config              
 --------------------------------------+--------------------------------------
- 09c7feb2-f196-4f12-8c1b-743ffb58810d | c02c7eef-2655-41d8-af6d-6ef4c64ce122
+ acdb464d-09bd-45ce-8b79-2da5e7ded2f3 | 73c05b76-89f3-4442-b3ab-4672922bb7c6
 (1 row)
 
 DELETE 1
@@ -12,8 +12,8 @@ CREATE FUNCTION
 DO
 DO
 DO
- result |                                          name                                           |                                                                                                                                                                                                                                                                             detail                                                                                                                                                                                                                                                                             
---------+-----------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ result |                                          name                                           |                                                                                                                                                                                                                                                                             detail                                                                                                                                                                                                                                                                              
+--------+-----------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  PASS   | AAS has official topics                                                                 | 198, 199
  PASS   | child: the AAS card is there                                                            | 
  PASS   | child: 9 of 10 right is Strong                                                          | 
@@ -108,8 +108,8 @@ DO
  PASS   | rough-work habits are counted for the parent                                            | 
  PASS   | a paper check lists the blank ones and the paper's size                                 | 
  PASS   | a paper check lists the wrong ones in question order, and the right ones                | 
- PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Tue 29 Dec, 08:53 am", "answered" : 0, "done" : false}
- PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-29T21:53:41.557984+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 11.3277, "calls" : 100, "tokens_in" : 770868, "tokens_out" : 20466}, "month" : {"inr" : 3575.9114, "calls" : 17463, "tokens_in" : 243561070, "tokens_out" : 6396376}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
+ PASS   | last time: an agreement he walked away from is not done                                 | {"action" : "quest", "title" : "QA Ratio", "exam" : "aas", "chapter" : null, "target" : 10, "when" : "Wed 30 Dec, 08:30 am", "answered" : 0, "done" : false}
+ PASS   | a balance just entered shows exactly what was typed                                     | {"balance_inr" : 999, "balance_set_at" : "2026-12-30T21:30:57.189566+00:00", "spent_since_inr" : 0.00, "estimated_left_inr" : 999.00, "alert_below_inr" : 10, "low" : false, "out_of_credit" : false, "month_cap_inr" : 100000, "today" : {"inr" : 0.0000, "calls" : 0, "tokens_in" : 0, "tokens_out" : 0}, "week" : {"inr" : 16.2812, "calls" : 130, "tokens_in" : 1021992, "tokens_out" : 55207}, "month" : {"inr" : 3586.4194, "calls" : 17576, "tokens_in" : 244175933, "tokens_out" : 6445428}, "calls_by_function" : {}, "model" : "Sarvam glm5.3-flash"}
 (96 rows)
 
        summary       

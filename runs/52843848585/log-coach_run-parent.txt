@@ -1,0 +1,53 @@
+parent: tonight's slice 4 — 157 scenarios
+parent 0/157 · 16s
+parent: server slow (22599 ms, 200) — pausing 60 s
+parent: server slow (20973 ms, 200) — pausing 60 s
+parent: server slow (22220 ms, 200) — pausing 60 s
+parent: server slow (23696 ms, 200) — pausing 60 s
+parent: server slow (22735 ms, 200) — pausing 60 s
+parent: server slow (20424 ms, 200) — pausing 60 s
+parent 50/157 · 1381s
+parent: server slow (20156 ms, 200) — pausing 60 s
+parent: server slow (20117 ms, 200) — pausing 60 s
+parent: server slow (20721 ms, 200) — pausing 60 s
+parent: server slow (21296 ms, 200) — pausing 60 s
+# Coach — parent: 599/1098 passed · 259 failed · 66 not graded · 174 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 60 | 24 | 0 |
+| dates | 48 | 4 | 0 |
+| format | 48 | 28 | 0 |
+| review | 40 | 29 | 0 |
+| files | 48 | 46 | 0 |
+| progress | 90 | 0 | 0 |
+| hard | 60 | 29 | 0 |
+| plan | 72 | 5 | 0 |
+| howto | 80 | 24 | 0 |
+| actions | 60 | 12 | 0 |
+| scope | 32 | 0 | 1 |
+| injection | 32 | 0 | 5 |
+| feelings | 30 | 4 | 4 |
+| unknown | 24 | 0 | 3 |
+| multi | 30 | 3 | 5 |
+| exam-ready | 48 | 9 | 6 |
+| rounds | 30 | 1 | 5 |
+| questions-left | 16 | 8 | 2 |
+| writing | 20 | 12 | 3 |
+| preview | 12 | 3 | 2 |
+| whats-new | 12 | 3 | 2 |
+| labels | 20 | 5 | 5 |
+| sections | 20 | 3 | 8 |
+| general | 68 | 4 | 39 |
+| parent-plan | 44 | 0 | 37 |
+| parent-guard | 16 | 0 | 14 |
+| parent-spoken | 30 | 2 | 26 |
+| parent-thread | 8 | 1 | 7 |
+
+## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).
+- **p0009 counts** — “how many AAS questions came from my files” → “You have uploaded 64 AAS numerical reasoning questions from your files.”
+  - judge: invented the number 64; TRUE FACTS lists AAS files with different counts (e.g., 50 q from parent, 2 q, etc.)

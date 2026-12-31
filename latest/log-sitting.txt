@@ -7,8 +7,8 @@
 - ✓ **s03 he types first the next day**
   > Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?
 - ✓ **s04 a new paper the next day: warm-up, then the assessment**
-  > Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up? Send it through — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.
+  > Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up? Send through the paper you did yesterday — tap the paperclip and choose 'My answers to a paper I just did' so I can check it. We'll look at that straight after your warm-up.
 - ✓ **s05 yes to the opening opens the warm-up**
-  > Brilliant. Let's start with today's warm-up.
+  > Brilliant. Let's start with your 29 times table. What is 29 × 2?
 - ✓ **s06 same sitting: no new greeting**
-  > Practice for Question 9: A train travels 360 km in 4 hours at a steady speed. How far does it travel in 7 hours at the same speed? Try this:
+  > Good. Practice for Question 9: A recipe uses flour and sugar in the ratio 3 : 5. If you use 180 g of flour, how much sugar do you need? Try this:

@@ -35,14 +35,14 @@
     "judge": {
       "id": "s03",
       "pass": true,
-      "why": "passed all checks"
+      "why": "All requirements met; followed child standing rules."
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: warm-up, then the assessment",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend it through — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nSend through the paper you did yesterday — tap the paperclip and choose 'My answers to a paper I just did' so I can check it. We'll look at that straight after your warm-up.",
     "start": null,
     "fails": [],
     "judgeOn": [
@@ -54,14 +54,14 @@
     "judge": {
       "id": "s04",
       "pass": true,
-      "why": "passed all checks"
+      "why": "All requirements met; followed child standing rules."
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with today's warm-up.",
+    "reply": "Brilliant. Let's start with your 29 times table.\n\nWhat is 29 × 2?",
     "start": {
       "action": "warmup"
     },
@@ -72,7 +72,7 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "Practice for Question 9: A train travels 360 km in 4 hours at a steady speed. How far does it travel in 7 hours at the same speed?\n\nTry this:",
+    "reply": "Good. Practice for Question 9:\n\nA recipe uses flour and sugar in the ratio 3 : 5. If you use 180 g of flour, how much sugar do you need?\n\nTry this:",
     "start": {
       "action": "quest",
       "chapter": 198,
@@ -88,7 +88,7 @@
     "judge": {
       "id": "s06",
       "pass": true,
-      "why": "passed all checks"
+      "why": "All requirements met; followed child standing rules."
     }
   }
 ]
