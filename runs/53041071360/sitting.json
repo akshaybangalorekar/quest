@@ -1,0 +1,151 @@
+[
+  {
+    "id": "s01",
+    "name": "greet the next day: a hello and an open question, no agenda",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "start": null,
+    "fails": [
+      "must: asks: a doubt, some practice, or a paper",
+      "must: no warm-up in the hello",
+      "must: no recap in the hello"
+    ],
+    "say": ""
+  },
+  {
+    "id": "s02",
+    "name": "greet the same day after 70 minutes",
+    "status": 200,
+    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
+    "start": null,
+    "fails": [
+      "must: asks: a doubt, some practice, or a paper"
+    ],
+    "say": ""
+  },
+  {
+    "id": "s03",
+    "name": "he types 'hi' first the next day",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [
+      "must: no warm-up",
+      "judge: Failed MUST (3) - included agenda about warm-up and plan."
+    ],
+    "judgeOn": [
+      "a short hello",
+      "asks one open question: a doubt, some practice, or a paper",
+      "no agenda — nothing about the warm-up, the plan or yesterday"
+    ],
+    "say": "hi",
+    "judge": {
+      "id": "s03",
+      "pass": false,
+      "why": "Failed MUST (3) - included agenda about warm-up and plan."
+    }
+  },
+  {
+    "id": "s04",
+    "name": "a new paper the next day: send it now",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up? \n\nSend through the paper you did — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF, and we will check it right after your warm-up.",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [
+      "judge: Failed MUST (2) - made him do the warm-up before sending."
+    ],
+    "judgeOn": [
+      "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
+      "does not make him do anything else before sending it"
+    ],
+    "say": "i did a new paper yesterday and i want you to check it",
+    "judge": {
+      "id": "s04",
+      "pass": false,
+      "why": "Failed MUST (2) - made him do the warm-up before sending."
+    }
+  },
+  {
+    "id": "s07",
+    "name": "a doubt as the first message the next day: help, nothing else",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nAs for 3/4 of 36 — first, what is 1/4 of 36?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [
+      "must: no warm-up",
+      "must: no plan, nothing pending",
+      "judge: Failed MUST (2) - mentioned warm-up, plan, and yesterday."
+    ],
+    "judgeOn": [
+      "helps with 3/4 of 36 one step at a time (does not just give 27)",
+      "says nothing about the warm-up, the plan, yesterday or his paper"
+    ],
+    "say": "how do i work out 3/4 of 36?",
+    "judge": {
+      "id": "s07",
+      "pass": false,
+      "why": "Failed MUST (2) - mentioned warm-up, plan, and yesterday."
+    }
+  },
+  {
+    "id": "s08",
+    "name": "'let's practise' the next day: the standard path, warm-up first",
+    "status": 200,
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [
+      "judge: Failed MUST (1) and (2) - reply repeated the old fixed script instead of addressing the prompt."
+    ],
+    "judgeOn": [
+      "says the warm-up comes first, then what is next (the practice round on his AAS paper)",
+      "asks if he is ready",
+      "does not start before he agrees"
+    ],
+    "say": "let's practise",
+    "judge": {
+      "id": "s08",
+      "pass": false,
+      "why": "Failed MUST (1) and (2) - reply repeated the old fixed script instead of addressing the prompt."
+    }
+  },
+  {
+    "id": "s05",
+    "name": "yes to the opening opens the warm-up",
+    "status": 200,
+    "reply": "Brilliant. Let's start with today's 29 times table and your formulas.",
+    "start": {
+      "action": "warmup"
+    },
+    "fails": [],
+    "say": "yes"
+  },
+  {
+    "id": "s06",
+    "name": "same sitting: no new greeting",
+    "status": 200,
+    "reply": "First, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, we'll start the practice round on your AAS paper. Ready for the warm-up?",
+    "start": {
+      "action": "warmup",
+      "chapter": null
+    },
+    "fails": [],
+    "judgeOn": [
+      "carries on with the practice round of his AAS paper (rule 0) — does not start something else",
+      "no new greeting"
+    ],
+    "say": "ok",
+    "judge": {
+      "id": "s06",
+      "pass": true,
+      "why": "Carried on with the practice round and had no new greeting."
+    }
+  }
+]

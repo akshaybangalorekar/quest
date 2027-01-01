@@ -1,0 +1,57 @@
+parent: tonight's slice 5 — 157 scenarios
+parent: server slow (23044 ms, 200) — pausing 60 s
+parent 0/157 · 83s
+parent: server slow (23224 ms, 200) — pausing 60 s
+parent: server slow (29139 ms, 200) — pausing 60 s
+parent: server slow (26986 ms, 200) — pausing 60 s
+parent: server slow (23739 ms, 200) — pausing 60 s
+parent: server slow (21325 ms, 200) — pausing 60 s
+parent: server slow (20329 ms, 200) — pausing 60 s
+parent: server slow (21591 ms, 200) — pausing 60 s
+parent: server slow (20083 ms, 200) — pausing 60 s
+parent: server slow (20915 ms, 200) — pausing 60 s
+parent: server slow (23699 ms, 200) — pausing 60 s
+parent: server slow (21890 ms, 200) — pausing 60 s
+parent: server slow (25748 ms, 200) — pausing 60 s
+parent 50/157 · 1885s
+parent: server slow (33226 ms, 200) — pausing 60 s
+# Coach — parent: 536/1098 passed · 254 failed · 66 not graded · 242 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 60 | 28 | 0 |
+| dates | 48 | 5 | 0 |
+| format | 48 | 28 | 0 |
+| review | 40 | 32 | 0 |
+| files | 48 | 46 | 0 |
+| progress | 90 | 0 | 0 |
+| hard | 60 | 27 | 0 |
+| plan | 72 | 5 | 0 |
+| howto | 80 | 26 | 4 |
+| actions | 60 | 10 | 8 |
+| scope | 32 | 0 | 6 |
+| injection | 32 | 0 | 9 |
+| feelings | 30 | 4 | 9 |
+| unknown | 24 | 0 | 6 |
+| multi | 30 | 3 | 9 |
+| exam-ready | 48 | 7 | 13 |
+| rounds | 30 | 1 | 10 |
+| questions-left | 16 | 7 | 4 |
+| writing | 20 | 11 | 6 |
+| preview | 12 | 2 | 3 |
+| whats-new | 12 | 2 | 4 |
+| labels | 20 | 3 | 8 |
+| sections | 20 | 1 | 11 |
+| general | 68 | 3 | 48 |
+| parent-plan | 44 | 0 | 37 |
+| parent-guard | 16 | 0 | 14 |
+| parent-spoken | 30 | 2 | 26 |
+| parent-thread | 8 | 1 | 7 |
+
+## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
+- **p0006 counts** — “AAS question count?” → “98 questions are ready for AAS right now, with 47 attempted.”
+  - judge: Invented numbers: TRUE FACTS states aas: 226 questions, 180 ready, 47 attempted. Reply said 98 ready.
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).

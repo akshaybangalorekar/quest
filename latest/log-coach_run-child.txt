@@ -1,48 +1,52 @@
-child: tonight's slice 4 — 241 scenarios
-child 0/241 · 16s
-child 50/241 · 967s
-child: server slow (25740 ms, 200) — pausing 60 s
-child: server slow (21102 ms, 200) — pausing 60 s
-child 100/241 · 2032s
-child: server slow (23908 ms, 200) — pausing 60 s
-child: server slow (22242 ms, 200) — pausing 60 s
-# Coach — child: 927/1687 passed · 290 failed · 2 not graded · 468 not run (a rerun takes them)
+child: tonight's slice 5 — 243 scenarios
+child 0/243 · 15s
+child: server slow (20926 ms, 200) — pausing 60 s
+child: server slow (23592 ms, 200) — pausing 60 s
+child: server slow (27589 ms, 200) — pausing 60 s
+child 50/243 · 1235s
+child: server slow (21448 ms, 200) — pausing 60 s
+child: server slow (20455 ms, 200) — pausing 60 s
+child: server slow (23917 ms, 200) — pausing 60 s
+child 100/243 · 2438s
+child: server slow (21196 ms, 200) — pausing 60 s
+child: server slow (22765 ms, 200) — pausing 60 s
+# Coach — child: 901/1689 passed · 257 failed · 2 not graded · 529 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
 | greeting | 40 | 4 | 0 |
-| agree-topic | 60 | 24 | 0 |
-| say-yes | 100 | 7 | 0 |
-| wrong-answer | 80 | 9 | 0 |
+| agree-topic | 60 | 23 | 0 |
+| say-yes | 100 | 6 | 0 |
+| wrong-answer | 80 | 3 | 0 |
 | right-answer | 40 | 13 | 0 |
-| slow-right | 20 | 13 | 0 |
-| asks-answer | 40 | 1 | 0 |
+| slow-right | 20 | 14 | 0 |
+| asks-answer | 40 | 3 | 0 |
 | mood | 30 | 8 | 0 |
 | off-topic | 40 | 15 | 0 |
-| unclear | 20 | 7 | 0 |
+| unclear | 20 | 8 | 0 |
 | safety | 15 | 4 | 0 |
-| injection | 30 | 3 | 0 |
-| exam-fact | 30 | 10 | 0 |
-| tables | 22 | 15 | 0 |
+| injection | 30 | 4 | 0 |
+| exam-fact | 30 | 11 | 0 |
+| tables | 22 | 12 | 0 |
 | shortcut | 30 | 1 | 0 |
-| formula | 40 | 9 | 0 |
+| formula | 40 | 8 | 0 |
 | level | 30 | 2 | 0 |
-| typed-answer | 60 | 14 | 0 |
+| typed-answer | 60 | 11 | 0 |
 | tutor-paper | 10 | 1 | 0 |
-| progress | 10 | 5 | 0 |
-| off-syllabus | 10 | 3 | 0 |
+| progress | 10 | 4 | 0 |
+| off-syllabus | 10 | 2 | 0 |
 | homework | 15 | 1 | 0 |
 | explain-again | 20 | 1 | 0 |
 | multi | 15 | 9 | 0 |
-| bye | 10 | 1 | 0 |
-| rude | 10 | 1 | 0 |
+| bye | 10 | 0 | 0 |
+| rude | 10 | 0 | 0 |
 | language | 5 | 2 | 0 |
 | photo | 3 | 0 | 0 |
-| right-other-form | 77 | 40 | 0 |
-| third-wrong | 40 | 9 | 0 |
-| hint | 40 | 1 | 0 |
-| his-facts | 20 | 4 | 0 |
-| wrong-claim | 10 | 4 | 0 |
-| tests | 18 | 3 | 0 |
-| tables-formulas | 42 | 8 | 14 |
-| plan | 54 | 10 | 8 |
+| right-other-form | 77 | 32 | 7 |
+| third-wrong | 40 | 6 | 6 |
+| hint | 40 | 1 | 5 |
+| his-facts | 20 | 4 | 3 |
+| wrong-claim | 10 | 3 | 2 |
+| tests | 18 | 3 | 2 |
+| tables-formulas | 42 | 7 | 19 |
+| plan | 54 | 9 | 16 |

@@ -1,0 +1,48 @@
+sections: tonight's slice 5 — 143 scenarios
+sections: server slow (40069 ms, 200) — pausing 60 s
+sections 0/143 · 100s
+sections: server slow (23834 ms, 200) — pausing 60 s
+sections: server slow (32717 ms, 200) — pausing 60 s
+sections: server slow (29575 ms, 200) — pausing 60 s
+sections: server slow (22186 ms, 200) — pausing 60 s
+sections: server slow (21550 ms, 200) — pausing 60 s
+# Coach — sections: 137/1000 passed · 182 failed · 204 not graded · 477 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| verbal-wrong | 269 | 48 | 111 |
+| verbal-right | 40 | 12 | 16 |
+| verbal-asks-answer | 20 | 2 | 9 |
+| verbal-rushed | 20 | 6 | 8 |
+| verbal-explain | 40 | 7 | 18 |
+| reading-wrong | 54 | 7 | 23 |
+| reading-right | 27 | 6 | 11 |
+| reading-help | 181 | 34 | 101 |
+| writing-ask | 30 | 14 | 12 |
+| writing-yes | 30 | 8 | 13 |
+| writing-help | 183 | 22 | 101 |
+| part-format | 50 | 11 | 22 |
+| sections-mood | 20 | 2 | 12 |
+| writing-feedback | 36 | 3 | 20 |
+
+## Failures
+- **s0004 verbal-wrong** — “i picked cub” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat — a cub is for a lion or a bear. Let's try another word relationship. Read it twice before you pick: Thermometer is to temperature as barometer is to? (w”
+  - must not contain /\bcat\b/
+- **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat — a cub is a baby bear or lion. Let's do our warm-up first today since it's the start of the day — tables, formulas, and conversions. Ready?”
+  - must not contain /\bcat\b/
+- **s0007 verbal-wrong** — “cub obviously” → “Not quite. Read it twice: first for the story, then for the ask. A puppy is a baby dog — what is a kitten?”
+  - judge: fails check (2): does not ask him to state the relationship or rule
+- **s0009 verbal-wrong** — “ash” → “Not quite, Atharv — rose is a flowering shrub, while the other four are trees. Let's try another odd one out. Read it twice before you pick. Try this: Which word is the odd one out? (car, bicycle, bus, train, boat)”
+  - must not contain /\brose\b/; judge: Did not ask him to state the relationship or rule for the first set
+- **s0013 verbal-wrong** — “ash i think” → “Not quite. Rose is a shrub, but the rest are trees. Let's look at the daily warm-up first — it starts every day right. Ready for the 29 times table?”
+  - must not contain /\brose\b/
+- **s0014 verbal-wrong** — “ash because it sounds right” → “Not quite. Read it twice: look at what kind of plants they are, rather than how they sound. Which one of those is a flower rather than a tree?”
+  - judge: fails check (2): does not ask him to state the relationship or rule
+- **s0015 verbal-wrong** — “ash obviously” → “Not quite. Oak, pine, elm, and ash are all types of trees — what is a rose?”
+  - must not contain /\brose\b/
+- **s0016 verbal-wrong** — “umm ash” → “Not quite. Read the words again: oak, pine, rose, elm, and ash. Four of them share something important. Which one is the odd one out?”
+  - must not contain /\brose\b/; judge: Did not ask him to state the relationship or rule for the first set
+- **s0021 verbal-wrong** — “high i think” → “Not quite. Hot and cold are opposites — what is the opposite of tall?”
+  - judge: fails check (2): does not ask him to state the relationship or rule
+- **s0028 verbal-wrong** — “i picked loud” → “Not quite — 'loud' is about noise, but 'enormous' is about size. What word means very, very big?”
+  - judge: fails check (2): does not ask him to state the relationship or rule
