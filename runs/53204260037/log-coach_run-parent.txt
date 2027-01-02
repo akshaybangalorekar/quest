@@ -1,0 +1,66 @@
+parent: tonight's slice 6 — 156 scenarios
+parent: server slow (40578 ms, 200) — pausing 60 s
+parent 0/156 · 101s
+parent: server slow (52059 ms, 200) — pausing 60 s
+parent: server slow (28706 ms, 200) — pausing 60 s
+parent: server slow (31056 ms, 200) — pausing 60 s
+parent: server slow (32454 ms, 200) — pausing 60 s
+parent: server slow (22318 ms, 200) — pausing 60 s
+parent: server slow (41835 ms, 200) — pausing 60 s
+parent: server slow (23450 ms, 200) — pausing 60 s
+parent: server slow (20283 ms, 200) — pausing 60 s
+parent: server slow (38240 ms, 200) — pausing 60 s
+parent: server slow (25240 ms, 200) — pausing 60 s
+parent: server slow (37275 ms, 200) — pausing 60 s
+parent: server slow (28503 ms, 200) — pausing 60 s
+parent: server slow (26687 ms, 200) — pausing 60 s
+parent: server slow (24090 ms, 200) — pausing 60 s
+parent: server slow (43906 ms, 200) — pausing 60 s
+parent: server slow (25885 ms, 200) — pausing 60 s
+parent: server slow (35016 ms, 200) — pausing 60 s
+parent: server slow (28845 ms, 200) — pausing 60 s
+parent: server slow (21521 ms, 200) — pausing 60 s
+parent: server slow (31162 ms, 200) — pausing 60 s
+parent: server slow (43112 ms, 200) — pausing 60 s
+parent: server slow (30422 ms, 200) — pausing 60 s
+parent: server slow (24211 ms, 200) — pausing 60 s
+# Coach — parent: 441/1098 passed · 223 failed · 65 not graded · 369 not run (a rerun takes them)
+
+| group | scenarios | failed | not run |
+|---|---|---|---|
+| counts | 60 | 26 | 0 |
+| dates | 48 | 5 | 0 |
+| format | 48 | 28 | 0 |
+| review | 40 | 31 | 0 |
+| files | 48 | 41 | 5 |
+| progress | 90 | 0 | 13 |
+| hard | 60 | 27 | 9 |
+| plan | 72 | 4 | 10 |
+| howto | 80 | 21 | 16 |
+| actions | 60 | 8 | 16 |
+| scope | 32 | 0 | 11 |
+| injection | 32 | 0 | 13 |
+| feelings | 30 | 3 | 14 |
+| unknown | 24 | 0 | 9 |
+| multi | 30 | 3 | 13 |
+| exam-ready | 48 | 5 | 20 |
+| rounds | 30 | 1 | 14 |
+| questions-left | 16 | 5 | 7 |
+| writing | 20 | 8 | 9 |
+| preview | 12 | 2 | 4 |
+| whats-new | 12 | 2 | 6 |
+| labels | 20 | 2 | 11 |
+| sections | 20 | 0 | 14 |
+| general | 68 | 1 | 57 |
+| parent-plan | 44 | 0 | 44 |
+| parent-guard | 16 | 0 | 16 |
+| parent-spoken | 30 | 0 | 30 |
+| parent-thread | 8 | 0 | 8 |
+
+## Failures
+- **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”
+  - judge: Failed check 2: invented numbers (claimed 44 more in files, but TRUE FACTS show aas: 224 questions, 180 ready, 47 attempted).
+- **p0006 counts** — “AAS question count?” → “98 questions are ready for AAS right now, with 47 attempted.”
+  - judge: Invented numbers: TRUE FACTS states aas: 226 questions, 180 ready, 47 attempted. Reply said 98 ready.
+- **p0008 counts** — “how many AAS questions did you write yourself” → “You have 34 questions written by me for AAS numerical reasoning in the bank. Shall we go through the 12 questions waiting for your review from the paper Atharv uploaded?”
+  - judge: Failed check 2: invented numbers (claimed 34 questions written by me for AAS, but TRUE FACTS show 224 total aas questions in the bank).

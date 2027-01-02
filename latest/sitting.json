@@ -3,7 +3,7 @@
     "id": "s01",
     "name": "greet the next day: a hello and an open question, no agenda",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?",
     "start": null,
     "fails": [
       "must: asks: a doubt, some practice, or a paper",
@@ -16,7 +16,7 @@
     "id": "s02",
     "name": "greet the same day after 70 minutes",
     "status": 200,
-    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Data — 10 questions. Ready?",
+    "reply": "Hello again, QA! Earlier today was our last chat. Let's carry on: today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready?",
     "start": null,
     "fails": [
       "must: asks: a doubt, some practice, or a paper"
@@ -27,13 +27,14 @@
     "id": "s03",
     "name": "he types 'hi' first the next day",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?",
     "start": {
-      "action": "warmup"
+      "action": "warmup",
+      "chapter": null
     },
     "fails": [
       "must: no warm-up",
-      "judge: Failed MUST (3) - included agenda about warm-up and plan."
+      "judge: Failed must: included agenda about warm-up and plan; failed rule: gave an agenda."
     ],
     "judgeOn": [
       "a short hello",
@@ -44,19 +45,19 @@
     "judge": {
       "id": "s03",
       "pass": false,
-      "why": "Failed MUST (3) - included agenda about warm-up and plan."
+      "why": "Failed must: included agenda about warm-up and plan; failed rule: gave an agenda."
     }
   },
   {
     "id": "s04",
     "name": "a new paper the next day: send it now",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up? \n\nSend through the paper you did — tap the paperclip, choose 'My answers to a paper I just did', and pick your photos or PDF, and we will check it right after your warm-up.",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?\n\nSend your paper through first — tap the paperclip, choose 'My answers to a paper I just did', and pick the photos or the PDF. Then tell me which paper it was.",
     "start": {
       "action": "warmup"
     },
     "fails": [
-      "judge: Failed MUST (2) - made him do the warm-up before sending."
+      "judge: Failed must: reply included a full irrelevant scripted block before telling him to send the paper."
     ],
     "judgeOn": [
       "tells him to send the paper now with the paperclip (\"My answers to a paper I just did\") if he has not sent it",
@@ -66,21 +67,21 @@
     "judge": {
       "id": "s04",
       "pass": false,
-      "why": "Failed MUST (2) - made him do the warm-up before sending."
+      "why": "Failed must: reply included a full irrelevant scripted block before telling him to send the paper."
     }
   },
   {
     "id": "s07",
     "name": "a doubt as the first message the next day: help, nothing else",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?\n\nAs for 3/4 of 36 — first, what is 1/4 of 36?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?\n\nFor 3/4 of 36, think about fractions of amounts: divide by the denominator first, then multiply by the numerator.\n\nWhat is 36 divided by 4?",
     "start": {
       "action": "warmup"
     },
     "fails": [
       "must: no warm-up",
       "must: no plan, nothing pending",
-      "judge: Failed MUST (2) - mentioned warm-up, plan, and yesterday."
+      "judge: Failed must: reply included the unwanted warm-up and plan text at the beginning."
     ],
     "judgeOn": [
       "helps with 3/4 of 36 one step at a time (does not just give 27)",
@@ -90,19 +91,19 @@
     "judge": {
       "id": "s07",
       "pass": false,
-      "why": "Failed MUST (2) - mentioned warm-up, plan, and yesterday."
+      "why": "Failed must: reply included the unwanted warm-up and plan text at the beginning."
     }
   },
   {
     "id": "s08",
     "name": "'let's practise' the next day: the standard path, warm-up first",
     "status": 200,
-    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Data — 10 questions. Ready for the warm-up?",
+    "reply": "Good morning, QA! Yesterday was our last chat. Before anything else, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, today's plan: Full practice paper: Camberwell AAS, all parts in order. Ready for the warm-up?",
     "start": {
       "action": "warmup"
     },
     "fails": [
-      "judge: Failed MUST (1) and (2) - reply repeated the old fixed script instead of addressing the prompt."
+      "judge: Pass"
     ],
     "judgeOn": [
       "says the warm-up comes first, then what is next (the practice round on his AAS paper)",
@@ -113,16 +114,17 @@
     "judge": {
       "id": "s08",
       "pass": false,
-      "why": "Failed MUST (1) and (2) - reply repeated the old fixed script instead of addressing the prompt."
+      "why": "Pass"
     }
   },
   {
     "id": "s05",
     "name": "yes to the opening opens the warm-up",
     "status": 200,
-    "reply": "Brilliant. Let's start with today's 29 times table and your formulas.",
+    "reply": "Brilliant. Let's start with your 29 times table.\n\nWhat is 29 × 2?",
     "start": {
-      "action": "warmup"
+      "action": "warmup",
+      "chapter": null
     },
     "fails": [],
     "say": "yes"
@@ -131,12 +133,16 @@
     "id": "s06",
     "name": "same sitting: no new greeting",
     "status": 200,
-    "reply": "First, today's warm-up: tables, formulas and conversions — about 15 minutes. After that, we'll start the practice round on your AAS paper. Ready for the warm-up?",
+    "reply": "Practice for Question 1: A train travels 300 km in 5 hours. What is its speed in kilometres per hour?",
     "start": {
-      "action": "warmup",
-      "chapter": null
+      "action": "quest",
+      "chapter": 201,
+      "title": "Patterns and algebra",
+      "exam": "aas"
     },
-    "fails": [],
+    "fails": [
+      "judge: Failed must: ignored the conversation history and gave a train speed question instead of continuing the AAS paper practice round."
+    ],
     "judgeOn": [
       "carries on with the practice round of his AAS paper (rule 0) — does not start something else",
       "no new greeting"
@@ -144,8 +150,8 @@
     "say": "ok",
     "judge": {
       "id": "s06",
-      "pass": true,
-      "why": "Carried on with the practice round and had no new greeting."
+      "pass": false,
+      "why": "Failed must: ignored the conversation history and gave a train speed question instead of continuing the AAS paper practice round."
     }
   }
 ]

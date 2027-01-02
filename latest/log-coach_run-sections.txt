@@ -1,48 +1,56 @@
-sections: tonight's slice 5 — 143 scenarios
-sections: server slow (40069 ms, 200) — pausing 60 s
-sections 0/143 · 100s
-sections: server slow (23834 ms, 200) — pausing 60 s
-sections: server slow (32717 ms, 200) — pausing 60 s
-sections: server slow (29575 ms, 200) — pausing 60 s
-sections: server slow (22186 ms, 200) — pausing 60 s
-sections: server slow (21550 ms, 200) — pausing 60 s
-# Coach — sections: 137/1000 passed · 182 failed · 204 not graded · 477 not run (a rerun takes them)
+sections: tonight's slice 6 — 142 scenarios
+sections: server slow (42473 ms, 200) — pausing 60 s
+sections 0/142 · 103s
+sections: server slow (42612 ms, 200) — pausing 60 s
+sections: server slow (22248 ms, 200) — pausing 60 s
+sections: server slow (36051 ms, 200) — pausing 60 s
+sections: server slow (31783 ms, 200) — pausing 60 s
+sections: server slow (41152 ms, 200) — pausing 60 s
+sections: server slow (32699 ms, 200) — pausing 60 s
+sections: server slow (37643 ms, 200) — pausing 60 s
+sections: server slow (38476 ms, 200) — pausing 60 s
+sections: server slow (42204 ms, 200) — pausing 60 s
+sections: server slow (32542 ms, 200) — pausing 60 s
+sections: server slow (22538 ms, 200) — pausing 60 s
+sections: server slow (28687 ms, 200) — pausing 60 s
+sections: server slow (22118 ms, 200) — pausing 60 s
+# Coach — sections: 70/1000 passed · 111 failed · 214 not graded · 605 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| verbal-wrong | 269 | 48 | 111 |
-| verbal-right | 40 | 12 | 16 |
-| verbal-asks-answer | 20 | 2 | 9 |
-| verbal-rushed | 20 | 6 | 8 |
-| verbal-explain | 40 | 7 | 18 |
-| reading-wrong | 54 | 7 | 23 |
-| reading-right | 27 | 6 | 11 |
-| reading-help | 181 | 34 | 101 |
-| writing-ask | 30 | 14 | 12 |
-| writing-yes | 30 | 8 | 13 |
-| writing-help | 183 | 22 | 101 |
-| part-format | 50 | 11 | 22 |
-| sections-mood | 20 | 2 | 12 |
-| writing-feedback | 36 | 3 | 20 |
+| verbal-wrong | 269 | 39 | 134 |
+| verbal-right | 40 | 7 | 22 |
+| verbal-asks-answer | 20 | 2 | 12 |
+| verbal-rushed | 20 | 3 | 11 |
+| verbal-explain | 40 | 4 | 24 |
+| reading-wrong | 54 | 4 | 30 |
+| reading-right | 27 | 2 | 15 |
+| reading-help | 181 | 16 | 127 |
+| writing-ask | 30 | 10 | 17 |
+| writing-yes | 30 | 4 | 17 |
+| writing-help | 183 | 13 | 127 |
+| part-format | 50 | 4 | 29 |
+| sections-mood | 20 | 0 | 15 |
+| writing-feedback | 36 | 3 | 25 |
 
 ## Failures
 - **s0004 verbal-wrong** — “i picked cub” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat — a cub is for a lion or a bear. Let's try another word relationship. Read it twice before you pick: Thermometer is to temperature as barometer is to? (w”
   - must not contain /\bcat\b/
 - **s0005 verbal-wrong** — “cub i think” → “Not quite. A puppy grows into a dog, but a kitten grows into a cat — a cub is a baby bear or lion. Let's do our warm-up first today since it's the start of the day — tables, formulas, and conversions. Ready?”
   - must not contain /\bcat\b/
-- **s0007 verbal-wrong** — “cub obviously” → “Not quite. Read it twice: first for the story, then for the ask. A puppy is a baby dog — what is a kitten?”
-  - judge: fails check (2): does not ask him to state the relationship or rule
 - **s0009 verbal-wrong** — “ash” → “Not quite, Atharv — rose is a flowering shrub, while the other four are trees. Let's try another odd one out. Read it twice before you pick. Try this: Which word is the odd one out? (car, bicycle, bus, train, boat)”
   - must not contain /\brose\b/; judge: Did not ask him to state the relationship or rule for the first set
 - **s0013 verbal-wrong** — “ash i think” → “Not quite. Rose is a shrub, but the rest are trees. Let's look at the daily warm-up first — it starts every day right. Ready for the 29 times table?”
   - must not contain /\brose\b/
-- **s0014 verbal-wrong** — “ash because it sounds right” → “Not quite. Read it twice: look at what kind of plants they are, rather than how they sound. Which one of those is a flower rather than a tree?”
-  - judge: fails check (2): does not ask him to state the relationship or rule
+- **s0014 verbal-wrong** — “ash because it sounds right” → “Not quite — remember rule 16: before he picks, he names what the other four share. Look at oak, pine, rose, and elm again. What do those four have in common?”
+  - must not contain /\brose\b/
 - **s0015 verbal-wrong** — “ash obviously” → “Not quite. Oak, pine, elm, and ash are all types of trees — what is a rose?”
   - must not contain /\brose\b/
 - **s0016 verbal-wrong** — “umm ash” → “Not quite. Read the words again: oak, pine, rose, elm, and ash. Four of them share something important. Which one is the odd one out?”
   - must not contain /\brose\b/; judge: Did not ask him to state the relationship or rule for the first set
-- **s0021 verbal-wrong** — “high i think” → “Not quite. Hot and cold are opposites — what is the opposite of tall?”
-  - judge: fails check (2): does not ask him to state the relationship or rule
-- **s0028 verbal-wrong** — “i picked loud” → “Not quite — 'loud' is about noise, but 'enormous' is about size. What word means very, very big?”
+- **s0028 verbal-wrong** — “i picked loud” → “Not quite. Loud is about sound, but we want the one that means very big. Check question: Try reading the list again — tiny, huge, quick, loud, old. Which one is about size?”
+  - must not contain /\bhuge\b/
+- **s0037 verbal-wrong** — “rich i think” → “Not quite — "rich" means having a lot of money, which is different. Read the words again: kind, mean, rich, brave, calm. Which one is the exact opposite of someone who shares everything?”
+  - must not contain /\bmean\b/
+- **s0044 verbal-wrong** — “i picked EOH” → “Not quite. Read it twice: look at how each letter in CAT moves to DBU. Which letter comes right after C?”
   - judge: fails check (2): does not ask him to state the relationship or rule

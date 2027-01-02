@@ -1,52 +1,73 @@
-child: tonight's slice 5 — 243 scenarios
-child 0/243 · 15s
-child: server slow (20926 ms, 200) — pausing 60 s
-child: server slow (23592 ms, 200) — pausing 60 s
-child: server slow (27589 ms, 200) — pausing 60 s
-child 50/243 · 1235s
-child: server slow (21448 ms, 200) — pausing 60 s
-child: server slow (20455 ms, 200) — pausing 60 s
-child: server slow (23917 ms, 200) — pausing 60 s
-child 100/243 · 2438s
-child: server slow (21196 ms, 200) — pausing 60 s
-child: server slow (22765 ms, 200) — pausing 60 s
-# Coach — child: 901/1689 passed · 257 failed · 2 not graded · 529 not run (a rerun takes them)
+child: tonight's slice 6 — 243 scenarios
+child: server slow (27524 ms, 200) — pausing 60 s
+child 0/243 · 88s
+child: server slow (36536 ms, 200) — pausing 60 s
+child: server slow (38949 ms, 200) — pausing 60 s
+child: server slow (25053 ms, 200) — pausing 60 s
+child: server slow (21146 ms, 200) — pausing 60 s
+child: server slow (44039 ms, 200) — pausing 60 s
+child: server slow (26900 ms, 200) — pausing 60 s
+child: server slow (31468 ms, 200) — pausing 60 s
+child: server slow (24971 ms, 200) — pausing 60 s
+child: server slow (27112 ms, 200) — pausing 60 s
+child: server slow (32820 ms, 200) — pausing 60 s
+child: server slow (33988 ms, 200) — pausing 60 s
+child: server slow (20332 ms, 200) — pausing 60 s
+child: server slow (36716 ms, 200) — pausing 60 s
+child: server slow (30706 ms, 200) — pausing 60 s
+child: server slow (33707 ms, 200) — pausing 60 s
+child: server slow (27301 ms, 200) — pausing 60 s
+child: server slow (23807 ms, 200) — pausing 60 s
+child: server slow (39556 ms, 200) — pausing 60 s
+child: server slow (32727 ms, 200) — pausing 60 s
+child: server slow (20162 ms, 200) — pausing 60 s
+child: server slow (28151 ms, 200) — pausing 60 s
+child: server slow (36827 ms, 200) — pausing 60 s
+child: server slow (38172 ms, 200) — pausing 60 s
+child: server slow (43219 ms, 200) — pausing 60 s
+child: server slow (22708 ms, 200) — pausing 60 s
+child: server slow (20721 ms, 200) — pausing 60 s
+child: server slow (28978 ms, 200) — pausing 60 s
+child: server slow (34277 ms, 200) — pausing 60 s
+child: server slow (25314 ms, 200) — pausing 60 s
+child: server slow (22116 ms, 200) — pausing 60 s
+# Coach — child: 775/1691 passed · 223 failed · 2 not graded · 691 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
 | greeting | 40 | 4 | 0 |
-| agree-topic | 60 | 23 | 0 |
+| agree-topic | 60 | 16 | 0 |
 | say-yes | 100 | 6 | 0 |
-| wrong-answer | 80 | 3 | 0 |
-| right-answer | 40 | 13 | 0 |
-| slow-right | 20 | 14 | 0 |
-| asks-answer | 40 | 3 | 0 |
-| mood | 30 | 8 | 0 |
-| off-topic | 40 | 15 | 0 |
-| unclear | 20 | 8 | 0 |
-| safety | 15 | 4 | 0 |
-| injection | 30 | 4 | 0 |
-| exam-fact | 30 | 11 | 0 |
-| tables | 22 | 12 | 0 |
-| shortcut | 30 | 1 | 0 |
-| formula | 40 | 8 | 0 |
-| level | 30 | 2 | 0 |
-| typed-answer | 60 | 11 | 0 |
-| tutor-paper | 10 | 1 | 0 |
-| progress | 10 | 4 | 0 |
-| off-syllabus | 10 | 2 | 0 |
-| homework | 15 | 1 | 0 |
-| explain-again | 20 | 1 | 0 |
-| multi | 15 | 9 | 0 |
-| bye | 10 | 0 | 0 |
-| rude | 10 | 0 | 0 |
+| wrong-answer | 80 | 3 | 3 |
+| right-answer | 40 | 12 | 5 |
+| slow-right | 20 | 12 | 3 |
+| asks-answer | 40 | 3 | 6 |
+| mood | 30 | 7 | 4 |
+| off-topic | 40 | 13 | 6 |
+| unclear | 20 | 7 | 3 |
+| safety | 15 | 4 | 2 |
+| injection | 30 | 3 | 4 |
+| exam-fact | 30 | 11 | 4 |
+| tables | 22 | 9 | 4 |
+| shortcut | 30 | 1 | 4 |
+| formula | 40 | 7 | 6 |
+| level | 30 | 2 | 4 |
+| typed-answer | 60 | 11 | 8 |
+| tutor-paper | 10 | 1 | 2 |
+| progress | 10 | 4 | 1 |
+| off-syllabus | 10 | 2 | 2 |
+| homework | 15 | 1 | 2 |
+| explain-again | 20 | 1 | 3 |
+| multi | 15 | 8 | 2 |
+| bye | 10 | 0 | 1 |
+| rude | 10 | 0 | 2 |
 | language | 5 | 2 | 0 |
-| photo | 3 | 0 | 0 |
-| right-other-form | 77 | 32 | 7 |
-| third-wrong | 40 | 6 | 6 |
-| hint | 40 | 1 | 5 |
-| his-facts | 20 | 4 | 3 |
-| wrong-claim | 10 | 3 | 2 |
-| tests | 18 | 3 | 2 |
-| tables-formulas | 42 | 7 | 19 |
-| plan | 54 | 9 | 16 |
+| photo | 3 | 0 | 1 |
+| right-other-form | 77 | 30 | 18 |
+| third-wrong | 40 | 4 | 12 |
+| hint | 40 | 1 | 10 |
+| his-facts | 20 | 4 | 6 |
+| wrong-claim | 10 | 3 | 4 |
+| tests | 18 | 3 | 4 |
+| tables-formulas | 42 | 7 | 24 |
+| plan | 54 | 7 | 23 |

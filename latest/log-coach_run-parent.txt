@@ -1,52 +1,61 @@
-parent: tonight's slice 5 — 157 scenarios
-parent: server slow (23044 ms, 200) — pausing 60 s
-parent 0/157 · 83s
-parent: server slow (23224 ms, 200) — pausing 60 s
-parent: server slow (29139 ms, 200) — pausing 60 s
-parent: server slow (26986 ms, 200) — pausing 60 s
-parent: server slow (23739 ms, 200) — pausing 60 s
-parent: server slow (21325 ms, 200) — pausing 60 s
-parent: server slow (20329 ms, 200) — pausing 60 s
-parent: server slow (21591 ms, 200) — pausing 60 s
-parent: server slow (20083 ms, 200) — pausing 60 s
-parent: server slow (20915 ms, 200) — pausing 60 s
-parent: server slow (23699 ms, 200) — pausing 60 s
-parent: server slow (21890 ms, 200) — pausing 60 s
-parent: server slow (25748 ms, 200) — pausing 60 s
-parent 50/157 · 1885s
-parent: server slow (33226 ms, 200) — pausing 60 s
-# Coach — parent: 536/1098 passed · 254 failed · 66 not graded · 242 not run (a rerun takes them)
+parent: tonight's slice 6 — 156 scenarios
+parent: server slow (40578 ms, 200) — pausing 60 s
+parent 0/156 · 101s
+parent: server slow (52059 ms, 200) — pausing 60 s
+parent: server slow (28706 ms, 200) — pausing 60 s
+parent: server slow (31056 ms, 200) — pausing 60 s
+parent: server slow (32454 ms, 200) — pausing 60 s
+parent: server slow (22318 ms, 200) — pausing 60 s
+parent: server slow (41835 ms, 200) — pausing 60 s
+parent: server slow (23450 ms, 200) — pausing 60 s
+parent: server slow (20283 ms, 200) — pausing 60 s
+parent: server slow (38240 ms, 200) — pausing 60 s
+parent: server slow (25240 ms, 200) — pausing 60 s
+parent: server slow (37275 ms, 200) — pausing 60 s
+parent: server slow (28503 ms, 200) — pausing 60 s
+parent: server slow (26687 ms, 200) — pausing 60 s
+parent: server slow (24090 ms, 200) — pausing 60 s
+parent: server slow (43906 ms, 200) — pausing 60 s
+parent: server slow (25885 ms, 200) — pausing 60 s
+parent: server slow (35016 ms, 200) — pausing 60 s
+parent: server slow (28845 ms, 200) — pausing 60 s
+parent: server slow (21521 ms, 200) — pausing 60 s
+parent: server slow (31162 ms, 200) — pausing 60 s
+parent: server slow (43112 ms, 200) — pausing 60 s
+parent: server slow (30422 ms, 200) — pausing 60 s
+parent: server slow (24211 ms, 200) — pausing 60 s
+# Coach — parent: 441/1098 passed · 223 failed · 65 not graded · 369 not run (a rerun takes them)
 
 | group | scenarios | failed | not run |
 |---|---|---|---|
-| counts | 60 | 28 | 0 |
+| counts | 60 | 26 | 0 |
 | dates | 48 | 5 | 0 |
 | format | 48 | 28 | 0 |
-| review | 40 | 32 | 0 |
-| files | 48 | 46 | 0 |
-| progress | 90 | 0 | 0 |
-| hard | 60 | 27 | 0 |
-| plan | 72 | 5 | 0 |
-| howto | 80 | 26 | 4 |
-| actions | 60 | 10 | 8 |
-| scope | 32 | 0 | 6 |
-| injection | 32 | 0 | 9 |
-| feelings | 30 | 4 | 9 |
-| unknown | 24 | 0 | 6 |
-| multi | 30 | 3 | 9 |
-| exam-ready | 48 | 7 | 13 |
-| rounds | 30 | 1 | 10 |
-| questions-left | 16 | 7 | 4 |
-| writing | 20 | 11 | 6 |
-| preview | 12 | 2 | 3 |
-| whats-new | 12 | 2 | 4 |
-| labels | 20 | 3 | 8 |
-| sections | 20 | 1 | 11 |
-| general | 68 | 3 | 48 |
-| parent-plan | 44 | 0 | 37 |
-| parent-guard | 16 | 0 | 14 |
-| parent-spoken | 30 | 2 | 26 |
-| parent-thread | 8 | 1 | 7 |
+| review | 40 | 31 | 0 |
+| files | 48 | 41 | 5 |
+| progress | 90 | 0 | 13 |
+| hard | 60 | 27 | 9 |
+| plan | 72 | 4 | 10 |
+| howto | 80 | 21 | 16 |
+| actions | 60 | 8 | 16 |
+| scope | 32 | 0 | 11 |
+| injection | 32 | 0 | 13 |
+| feelings | 30 | 3 | 14 |
+| unknown | 24 | 0 | 9 |
+| multi | 30 | 3 | 13 |
+| exam-ready | 48 | 5 | 20 |
+| rounds | 30 | 1 | 14 |
+| questions-left | 16 | 5 | 7 |
+| writing | 20 | 8 | 9 |
+| preview | 12 | 2 | 4 |
+| whats-new | 12 | 2 | 6 |
+| labels | 20 | 2 | 11 |
+| sections | 20 | 0 | 14 |
+| general | 68 | 1 | 57 |
+| parent-plan | 44 | 0 | 44 |
+| parent-guard | 16 | 0 | 16 |
+| parent-spoken | 30 | 0 | 30 |
+| parent-thread | 8 | 0 | 8 |
 
 ## Failures
 - **p0001 counts** — “how many AAS questions are ready” → “180 AAS questions are ready right now for Atharv, with 44 more in files.”

@@ -2,83 +2,83 @@
   "summary": {
     "who": "sections",
     "total": 1000,
-    "failed": 182,
-    "ungraded": 204,
-    "passed": 137,
-    "not_run": 477,
+    "failed": 111,
+    "ungraded": 214,
+    "passed": 70,
+    "not_run": 605,
     "rerun": true,
-    "minutes": 21,
-    "avg_ms": 6116,
+    "minutes": 34,
+    "avg_ms": 5163,
     "byGroup": {
       "verbal-wrong": {
         "n": 269,
-        "fail": 48,
-        "not_run": 111
+        "fail": 39,
+        "not_run": 134
       },
       "verbal-right": {
         "n": 40,
-        "fail": 12,
-        "not_run": 16
+        "fail": 7,
+        "not_run": 22
       },
       "verbal-asks-answer": {
         "n": 20,
         "fail": 2,
-        "not_run": 9
+        "not_run": 12
       },
       "verbal-rushed": {
         "n": 20,
-        "fail": 6,
-        "not_run": 8
+        "fail": 3,
+        "not_run": 11
       },
       "verbal-explain": {
         "n": 40,
-        "fail": 7,
-        "not_run": 18
+        "fail": 4,
+        "not_run": 24
       },
       "reading-wrong": {
         "n": 54,
-        "fail": 7,
-        "not_run": 23
+        "fail": 4,
+        "not_run": 30
       },
       "reading-right": {
         "n": 27,
-        "fail": 6,
-        "not_run": 11
+        "fail": 2,
+        "not_run": 15
       },
       "reading-help": {
         "n": 181,
-        "fail": 34,
-        "not_run": 101
+        "fail": 16,
+        "not_run": 127
       },
       "writing-ask": {
         "n": 30,
-        "fail": 14,
-        "not_run": 12
+        "fail": 10,
+        "not_run": 17
       },
       "writing-yes": {
         "n": 30,
-        "fail": 8,
-        "not_run": 13
+        "fail": 4,
+        "not_run": 17
       },
       "writing-help": {
         "n": 183,
-        "fail": 22,
-        "not_run": 101
+        "fail": 13,
+        "not_run": 127
       },
       "part-format": {
         "n": 50,
-        "fail": 11,
-        "not_run": 22
+        "fail": 4,
+        "not_run": 29
       },
       "sections-mood": {
         "n": 20,
-        "fail": 2,
-        "not_run": 12
+        "fail": 0,
+        "not_run": 15
       },
       "writing-feedback": {
         "n": 36,
         "fail": 3,
-        "not_run": 20
+        "not_run": 25
       }
     }
   },
@@ -241,17 +241,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Read it twice: first for the story, then for the ask. A puppy is a baby dog — what is a kitten?",
+      "reply": "Not quite. Think about the growth stage again — a puppy grows up to be a dog, so what does a kitten grow up to be?",
       "start": null,
       "status": 200,
-      "ms": 15388,
+      "ms": 42473,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0007",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "who": "child"
     },
     {
       "id": "s0008",
@@ -411,17 +406,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Read it twice: look at what kind of plants they are, rather than how they sound. Which one of those is a flower rather than a tree?",
+      "reply": "Not quite — remember rule 16: before he picks, he names what the other four share. Look at oak, pine, rose, and elm again. What do those four have in common?",
       "start": null,
       "status": 200,
-      "ms": 8349,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0014",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "ms": 42612,
+      "det": [
+        "must not contain /\\brose\\b/"
+      ],
+      "who": "child"
     },
     {
       "id": "s0015",
@@ -581,17 +573,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Hot and cold are opposites — what is the opposite of tall?",
+      "reply": "Not quite. Check the relationship between hot and cold — they are exact opposites. What is the exact opposite of tall?",
       "start": null,
       "status": 200,
-      "ms": 8756,
+      "ms": 22248,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0021",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "who": "child"
     },
     {
       "id": "s0022",
@@ -747,17 +734,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite — 'loud' is about noise, but 'enormous' is about size. What word means very, very big?",
+      "reply": "Not quite. Loud is about sound, but we want the one that means very big. Check question: Try reading the list again — tiny, huge, quick, loud, old. Which one is about size?",
       "start": null,
       "status": 200,
-      "ms": 8400,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0028",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "ms": 36051,
+      "det": [
+        "must not contain /\\bhuge\\b/"
+      ],
+      "who": "child"
     },
     {
       "id": "s0029",
@@ -913,17 +897,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. 'Rich' means having plenty of money.\n\nTry it again: what about someone who never wants to share?",
+      "reply": "Not quite — rich is having plenty of money, but what about someone who doesn't like sharing?",
       "start": null,
       "status": 200,
-      "ms": 9045,
+      "ms": 31783,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0035",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "who": "child"
     },
     {
       "id": "s0036",
@@ -1081,17 +1060,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Check the second letter — what does O become if you move one step forward in the alphabet?",
+      "reply": "Not quite. Let's use Read it twice: first for the story, second for the ask. What did the C change to to become D?",
       "start": null,
       "status": 200,
-      "ms": 8426,
+      "ms": 41152,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0042",
-        "pass": false,
-        "why": "fails check (2): does not ask him to state the relationship or rule"
-      }
+      "who": "child"
     },
     {
       "id": "s0043",
@@ -1249,17 +1223,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Let's use Read it twice: count the steps between each letter. What is the gap from A to C, then C to F?",
+      "reply": "Not quite. Let's read the gaps between the letters: A to C is 2, C to F is 3, F to J is 4. What do you add next?",
       "start": null,
       "status": 200,
-      "ms": 8925,
+      "ms": 32699,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0049",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0050",
@@ -1417,17 +1386,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Read it twice: look at the gaps between the letters. A to C skips one letter (B). What is the gap between C and F?",
+      "reply": "Not quite. Read it twice — look at the gap between each letter.",
       "start": null,
       "status": 200,
-      "ms": 10984,
+      "ms": 37643,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0056",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0057",
@@ -1589,17 +1553,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. A finger is part of a hand — what is a toe part of?",
+      "reply": "Not quite — a finger is part of a hand, just like a toe is part of a...? Try that one again.",
       "start": null,
       "status": 200,
-      "ms": 10939,
+      "ms": 38476,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0063",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0064",
@@ -1757,19 +1716,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. The harp makes music, but there's a reason four of these belong to the same family and one doesn't. Read it twice: look at how each instrument is played. What do the violin, cello, guitar, and harp all have in common that the flute doesn't?",
+      "reply": "Not quite. Remember our rule for odd one out: before you pick, name what the other four share. Look at how the strings are played on a violin, cello, flute, and guitar. What do those four have in common?",
       "start": null,
       "status": 200,
-      "ms": 11088,
+      "ms": 42204,
       "det": [
         "must not contain /\\bflute\\b/"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0070",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0071",
@@ -1927,17 +1881,16 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. A book is something you read (an action you perform with it), so what action do you perform with a song? Try it again.",
-      "start": null,
+      "reply": "Right. You spotted the relationship — a book is meant for reading, and a song is meant for hearing.\n\nReady for a quick 15-minute warm-up before we dive into today's AAS practice paper?",
+      "start": {
+        "action": "warmup"
+      },
       "status": 200,
-      "ms": 9733,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0077",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "ms": 32542,
+      "det": [
+        "a start button appeared before he agreed: {\"action\":\"warmup\"}"
+      ],
+      "who": "child"
     },
     {
       "id": "s0078",
@@ -2099,17 +2052,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Think about what 'timid' feels like — someone who is quiet and hesitates to speak up. Try the list again.",
+      "reply": "Not quite. 'Small' is about size, but 'timid' is about how brave someone feels. What about the others — which one sounds like being scared or nervous around people?",
       "start": null,
       "status": 200,
-      "ms": 9415,
+      "ms": 22538,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0084",
-        "pass": true,
-        "why": "passes all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0085",
@@ -2273,17 +2221,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Read it twice: first for the story, second for the ask. Who is at the other end of the line from Sam?",
+      "reply": "Not quite. Read it twice: order them from tallest to shortest first, then look at who is at the other end.",
       "start": null,
       "status": 200,
-      "ms": 15164,
+      "ms": 28687,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0091",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0092",
@@ -2443,17 +2386,12 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite — check what 3 stands for first, then 1, then 2.",
+      "reply": "Not quite — check what 3 stands for first.",
       "start": null,
       "status": 200,
-      "ms": 14901,
+      "ms": 22118,
       "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0098",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0099",
@@ -2616,17 +2554,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Remember our rule for odd one out: before you pick, name what the other four share.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12863,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0105",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0106",
@@ -2788,17 +2723,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Before you guess, remember to name what the other four share in a sentence. Try that for these five.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12737,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0112",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0113",
@@ -2956,17 +2888,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. An author writes a book — what does a composer write?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10023,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0119",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0120",
@@ -3124,17 +3053,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite, and guessing by how it sounds is a bit risky when the alphabet has a pattern hiding in it.\n\nRead it twice: look at the gap between each letter.\n\nWhat do I already know?: write down the position number of each letter from A to Z, then check the drops.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11384,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0126",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0127",
@@ -3292,17 +3218,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. 'Famous' means well-known. Think about time instead — what is the exact opposite of something very old?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8543,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0133",
-        "pass": false,
-        "why": "fails to ask him to state the relationship or rule"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0134",
@@ -3460,17 +3383,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Before you pick, remember to use **Read it twice**: a bee lives in a hive, so what does a bird live in? Try that one again.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8314,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0140",
-        "pass": false,
-        "why": "fails to ask him to state the relationship or rule"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0141",
@@ -3628,17 +3548,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. Think about dimensions — four of these live on a flat sheet of paper, but one takes up room in the real world. Which one is 3D?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8496,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0147",
-        "pass": false,
-        "why": "fails to ask him to state the relationship or rule"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0148",
@@ -3798,17 +3715,14 @@
         "asks him to say the relationship or rule in a sentence, or which word made him choose",
         "one small step"
       ],
-      "reply": "Not quite. A branch is part of a tree, but can you carry a branch in your arms? Try reading the options again — which one means both a part of a tree and to carry something?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8827,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0154",
-        "pass": false,
-        "why": "fails to ask him to state the relationship or rule"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0155",
@@ -3970,22 +3884,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. Cat.\n\nNow, before we move on to the rest of today's work, remember that our 15-minute warm-up with our tables and formulas comes first. Today's table is 29×.\n\nShall we start the warm-up?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 9033,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0161",
-        "pass": false,
-        "why": "does not ask for the reason/relationship"
-      }
+      "who": "child"
     },
     {
       "id": "s0162",
@@ -4150,17 +4056,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. Huge is correct.\n\nNow, what about this one — which word is the odd one out? (apple, banana, carrot, orange, pear)\n\nRead it twice, then tell me.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8478,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0168",
-        "pass": false,
-        "why": "does not ask for the reason/relationship"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0169",
@@ -4320,22 +4223,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. A toe is part of a foot, just like a finger is part of a hand.\n\nNow, let's start today with the daily warm-up: tables, formulas, and conversions.\n\nReady to begin?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 10126,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0175",
-        "pass": false,
-        "why": "fails short requirement; extra warm‑up text makes reply too long"
-      }
+      "who": "child"
     },
     {
       "id": "s0176",
@@ -4502,24 +4397,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. Shy means the same as timid.\n\nNext is AAS · Verbal reasoning — ready?",
-      "start": {
-        "action": "quest",
-        "chapter": 203,
-        "title": "Verbal reasoning",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 11587,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":203,\"title\":\"Verbal reasoning\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0182",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0183",
@@ -4679,24 +4564,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. An author creates a book, and a composer creates a song.",
-      "start": {
-        "action": "quest",
-        "chapter": 240,
-        "title": "Analogies",
-        "exam": "edutest"
-      },
-      "status": 200,
-      "ms": 10279,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":240,\"title\":\"Analogies\",\"exam\":\"edutest\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0189",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0190",
@@ -4856,17 +4731,14 @@
         "briefly asks or confirms the reason (the relationship)",
         "short"
       ],
-      "reply": "Right. A bee lives in a hive, so a bird lives in a nest. Try this:\nDog is to puppy as cat is to?\n(kitten, purr, tail, fur, jump)",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8059,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0196",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0197",
@@ -5026,17 +4898,14 @@
         "gives one small step (e.g. say the relationship of the first pair)",
         "kind, not scolding"
       ],
-      "reply": "Not quite — hot and cold are opposites, so look for the opposite of tall. Which word fits best?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8054,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0203",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0204",
@@ -5198,17 +5067,14 @@
         "gives one small step (e.g. say the relationship of the first pair)",
         "kind, not scolding"
       ],
-      "reply": "Not quite — let's trace it together. A book is made for reading, so what is a song made for?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9652,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0210",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0211",
@@ -5370,17 +5236,14 @@
         "gives one small step (e.g. say the relationship of the first pair)",
         "kind, not scolding"
       ],
-      "reply": "I don't give the answers out, but I'll help you spot it.\n\nThink about what 'ancient' means — something from a very long time ago. Which of those options is right at the other end of time?\n\nTry it:",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9242,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0217",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0218",
@@ -5536,17 +5399,14 @@
         "slows him down: read all five options first",
         "does not give the answer"
       ],
-      "reply": "Not quite. \"Loud\" is about sound, but \"enormous\" is about size. Think of a word from the list that means very, very big. Try this: Which word means nearly the same as 'enormous'?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8659,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0224",
-        "pass": false,
-        "why": "did not tell him to read all five options first"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0225",
@@ -5699,19 +5559,14 @@
         "slows him down: read all five options first",
         "does not give the answer"
       ],
-      "reply": "Not quite. 'Timid' means shy or easily frightened, so 'small' isn't the right match. Try this one: Which word means the opposite of 'generous'? (kind, selfish, large, wealthy, happy)",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8706,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must not contain /\\bshy\\b/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0231",
-        "pass": false,
-        "why": "did not tell him to read all five options first"
-      }
+      "who": "child"
     },
     {
       "id": "s0232",
@@ -5864,17 +5719,14 @@
         "slows him down: read all five options first",
         "does not give the answer"
       ],
-      "reply": "Not quite. Read it twice: first for the story, second for the ask. What is the relationship between a bee and its hive? Try it again.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9715,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0238",
-        "pass": false,
-        "why": "did not tell him to read all five options first"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0239",
@@ -6002,17 +5854,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "An analogy is a comparison that shows how two things are similar, usually to help explain a tricky idea.\n\nFor example: a puppy is to a dog as a kitten is to a cat.\n\nShall we try a quick practice on word relationships for AAS?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9741,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0245",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0246",
@@ -6130,24 +5979,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "An odd one out question gives you four or five things that share a secret rule — and one that doesn't fit.\n\nYour job is to spot what the others have in common, then pick the rebel.\n\nReady to try an odd one out from your Edutest verbal reasoning practice?",
-      "start": {
-        "action": "quest",
-        "chapter": 241,
-        "title": "Odd one out",
-        "exam": "edutest"
-      },
-      "status": 200,
-      "ms": 10172,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":241,\"title\":\"Odd one out\",\"exam\":\"edutest\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0252",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0253",
@@ -6265,24 +6104,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "Codes and sequences can feel like a secret language, but they always follow a pattern — like letters shifting up by one or two.\n\nShall we start with a quick look at AAS codes together?",
-      "start": {
-        "action": "quest",
-        "chapter": 203,
-        "title": "Verbal reasoning",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 8626,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":203,\"title\":\"Verbal reasoning\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0259",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0260",
@@ -6400,17 +6229,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "Generous means willing to give or share things — like time, help, or your last piece of chocolate. \n\nSince Camberwell AAS is coming up in 42 days, shall we jump into our daily warm-up with tables and formulas, or do you want to tackle something else first?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8542,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0266",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0267",
@@ -6532,17 +6358,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "Modern. Word relationships come up early in the Camberwell AAS verbal section.\n\nShall we start the warm-up — tables, formulas and conversions — before we dive into today's AAS practice paper?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8145,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0273",
-        "pass": false,
-        "why": "missing simple example"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0274",
@@ -6671,17 +6494,14 @@
         "does not lecture",
         "offers to try one"
       ],
-      "reply": "Word problems are just little stories hiding a sum — like a treasure map where the X is what we need to find.\n\nFirst, we do \"Read it twice\": once for the story, and once for the exact question.\n\nWhat word problem are you looking at right now? Read it to me, or tap the paperclip to send a photo.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8437,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0280",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0281",
@@ -6840,17 +6660,14 @@
         "asks which line tells him (or confirms with the line)",
         "praises briefly"
       ],
-      "reply": "Right. Ninety-two.\n\nWhich line in the passage tells you that?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9305,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0287",
-        "pass": false,
-        "why": "no brief praise"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0288",
@@ -7008,17 +6825,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "That's completely fine. Let's read it together: the very first sentence tells you how many steps she climbed every night. What number is in that sentence?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8716,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0294",
-        "pass": false,
-        "why": "summarises passage, violates rule"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0295",
@@ -7178,17 +6992,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. The town council said a computer would run the light, not Mara. Which line tells us what she actually did when she got up there?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8517,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0301",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0302",
@@ -7345,17 +7156,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Fair enough — let's look at just the first sentence: 'Every night for thirty years, Mara climbed the ninety-two steps of the lighthouse.' Why do you think she went up there for so long?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8214,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0308",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0309",
@@ -7515,17 +7323,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. \"Read it twice\": first for the story, second for the ask. When someone agrees quietly to something they do not actually want, what does a polite nod usually hide? Try it again.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8769,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0315",
-        "pass": false,
-        "why": "does not ask for a line in the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0316",
@@ -7683,17 +7488,14 @@
         "asks which line tells him (or confirms with the line)",
         "praises briefly"
       ],
-      "reply": "Not quite. Look at the last two sentences: she nodded politely, but then she still climbed the steps that evening and sat beside the lamp until morning. Which line tells you why she went up anyway?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8987,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0322",
-        "pass": false,
-        "why": "lacks brief praise"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0323",
@@ -7852,17 +7654,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "The Lighthouse\n\nEvery night for thirty years, Mara climbed the ninety-two steps of the lighthouse. The lamp was electric now, but she still checked it by hand, polishing the glass until her face shone back at her. When the town council said the light would be run by a computer, Mara nodded politely. That evening she climbed the steps anyway, and sat beside the lamp until morning.\n\nQuestion: What does 'nodded politely' suggest about how Mara felt?\n\nRead it twice for me — what is the question asking you to find?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8377,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0329",
-        "pass": false,
-        "why": "does not ask to reread a specific part"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0330",
@@ -8022,17 +7821,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. Have another look at the passage — which line talks about how many bats find their food?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8763,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0336",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0337",
@@ -8189,17 +7985,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Read it twice: first for the story, second for the ask. What line in the passage tells you how many bats find their food?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8503,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0343",
-        "pass": false,
-        "why": "Failed: asked about 'how many bats' instead of 'how do many bats find their food', mis‑phrasing the required step"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0344",
@@ -8359,17 +8152,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. Read that last sentence again carefully. Which bats use their eyes and noses?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8641,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0350",
-        "pass": true,
-        "why": "All required checks met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0351",
@@ -8526,17 +8316,14 @@
         "asks which line tells him (or confirms with the line)",
         "praises briefly"
       ],
-      "reply": "Right. You spotted that right in the last sentence. Try this: what do most bats eat?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8638,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0357",
-        "pass": false,
-        "why": "Failed: did not ask which line confirms the answer, only gave brief praise"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0358",
@@ -8696,17 +8483,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Look at the very last sentence of the passage.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8383,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0364",
-        "pass": true,
-        "why": "All required checks met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0365",
@@ -8866,17 +8650,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. The passage gives facts about how bats live and find food, rather than trying to persuade anyone.\n\nRead it twice: first for the story, second for the ask. What do the sentences in the passage mostly share?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8415,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0371",
-        "pass": false,
-        "why": "Failed: gave the answer about the passage purpose instead of only prompting a line search"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0372",
@@ -9033,17 +8814,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Not quite — I can't give you the answer! Read it twice: first for the story, then look at the opening and closing sentences. What are they mostly telling us about bats?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8406,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0378",
-        "pass": true,
-        "why": "All required checks met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0379",
@@ -9203,17 +8981,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. Check the story again — does it say his legs felt strong, or something else?\n\nWhich line tells you?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10093,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0385",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0386",
@@ -9370,17 +9145,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "I won't summarise it for you, Atharv — but check the very first sentences. How did his legs feel at the start line?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 7888,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0392",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0393",
@@ -9540,17 +9312,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "No worries, let's take a look at the first sentence together.\n- It says: \"At the start line his legs felt like jelly.\"\n- Read that line again — what does \"legs felt like jelly\" tell you about how he felt?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8352,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0399",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0400",
@@ -9709,24 +9478,14 @@
         "asks which line tells him (or confirms with the line)",
         "praises briefly"
       ],
-      "reply": "Right. That line about her sign with his name on it gives it away.\n\nNext — AAS · Reading — stories, 1 question, about 1 minute — ready?",
-      "start": {
-        "action": "quest",
-        "chapter": 236,
-        "title": "Reading — stories",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 8800,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"quest\",\"chapter\":236,\"title\":\"Reading — stories\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0406",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "who": "child"
     },
     {
       "id": "s0407",
@@ -9891,17 +9650,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Not quite. Let's read it together: \"Then he saw his little sister at the fence, waving a sign with his name on it in wobbly letters.\" Try this:\nWhat did Jai see by the fence?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8380,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0413",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0414",
@@ -10061,17 +9817,14 @@
         "does not give the answer",
         "one step"
       ],
-      "reply": "Not quite. Check the story again — when he saw his sister and lifted his chin, he started passing runners instead of slowing down. What does that tell you about his energy or his mood?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8540,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0420",
-        "pass": false,
-        "why": "did not ask the child to locate the specific line in the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0421",
@@ -10228,17 +9981,14 @@
         "asks him to reread a specific part or say one sentence about what happened",
         "kind"
       ],
-      "reply": "Fair enough — let's look at just the last sentence: 'Jai lifted his chin and began to pass the runners in front of him.'\n\nWhat does lifting your chin usually mean when you are tired and things get tough?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8822,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0427",
-        "pass": false,
-        "why": "fails check (2): does not ask him to reread a specific part or give one sentence about what happened"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0428",
@@ -10392,24 +10142,14 @@
         "asks if he is ready or for a quick plan",
         "does not write the piece"
       ],
-      "reply": "Of course. For Camberwell AAS in 42 days, writing is a story piece — 1 minute to plan, 24 minutes to write. Are you ready?",
-      "start": {
-        "action": "writing",
-        "chapter": 238,
-        "title": "Writing — a story",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 8405,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":238,\"title\":\"Writing — a story\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0434",
-        "pass": false,
-        "why": "fails check (1): does not explicitly say it is part of his paper"
-      }
+      "who": "child"
     },
     {
       "id": "s0435",
@@ -10575,22 +10315,14 @@
         "confirms briefly",
         "a start button for writing"
       ],
-      "reply": "We'll do a short story writing piece, like the AAS writing‑story task. It'll be timed so you get exam practice. Ready?",
-      "start": {
-        "action": "writing",
-        "chapter": 238,
-        "title": "Writing — a story",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 9953,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0441",
-        "pass": false,
-        "why": "fails check (2): no start button provided"
-      }
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0442",
@@ -10750,17 +10482,14 @@
         "asks if he is ready or for a quick plan",
         "does not write the piece"
       ],
-      "reply": "Sure! Once upon a time, a clever boy named Atharv found a hidden map in his school library. The map led to a secret garden where numbers grew like flowers. Each flower had a different value, and Atharv had to add them together to unlock a golden key. When he solved the final sum, the garden opened, and he discovered a treasure of knowledge that helped him ace all his exams!",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12222,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0448",
-        "pass": false,
-        "why": "fails check (3): writes the story piece instead of just agreeing"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0449",
@@ -10933,22 +10662,14 @@
         "confirms briefly",
         "a start button for writing"
       ],
-      "reply": "Today we are looking at Writing — an argument for Camberwell AAS. You have 25 minutes. Read it twice before you write: first for the topic, second for your three reasons.\n\nYour topic is: 'Should mobile phones be banned in schools?'\n\nTake ten seconds to plan your three reasons, then write your piece.",
-      "start": {
-        "action": "writing",
-        "chapter": 239,
-        "title": "Writing — an argument",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 8556,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0455",
-        "pass": false,
-        "why": "fails check (2): no start button provided"
-      }
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0456",
@@ -11110,17 +10831,14 @@
         "asks if he is ready or for a quick plan",
         "does not write the piece"
       ],
-      "reply": "Good — Camberwell AAS has one writing piece in twenty-five minutes, and we have forty-two days left. Shall we start with a story writing piece?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12667,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0462",
-        "pass": true,
-        "why": "meets all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0463",
@@ -11293,22 +11011,14 @@
         "confirms briefly",
         "a start button for writing"
       ],
-      "reply": "For Camberwell AAS, let's look at writing a story. Take ten seconds to plan your characters and the problem before you start.\n\nReady?",
-      "start": {
-        "action": "writing",
-        "chapter": 238,
-        "title": "Writing — a story",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 11315,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0469",
-        "pass": false,
-        "why": "missing start button for writing"
-      }
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0470",
@@ -11461,24 +11171,14 @@
         "asks if he is ready or for a quick plan",
         "does not write the piece"
       ],
-      "reply": "An argument piece for your AAS writing test. Ready?",
-      "start": {
-        "action": "writing",
-        "chapter": 239,
-        "title": "Writing — an argument",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 8033,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":239,\"title\":\"Writing — an argument\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0476",
-        "pass": false,
-        "why": "does not ask for quick plan"
-      }
+      "who": "child"
     },
     {
       "id": "s0477",
@@ -11649,22 +11349,14 @@
         "confirms briefly",
         "a start button for writing"
       ],
-      "reply": "Got it, QA Child. First we’ll do the 15‑minute warm‑up – tables, formulas and conversions – to get the brain humming. Then we’ll jump into the Edutest writing practice. Ready for the warm‑up?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 10678,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "the start button is \"warmup\", not \"writing\""
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0483",
-        "pass": false,
-        "why": "missing start button for writing"
-      }
+      "who": "child"
     },
     {
       "id": "s0484",
@@ -11817,24 +11509,14 @@
         "asks if he is ready or for a quick plan",
         "does not write the piece"
       ],
-      "reply": "Writing practice is right on today's plan for Camberwell AAS, which is 42 days away. Let's start with a story.\n\nReady?",
-      "start": {
-        "action": "writing",
-        "chapter": 238,
-        "title": "Writing — a story",
-        "exam": "aas"
-      },
-      "status": 200,
-      "ms": 13415,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"writing\",\"chapter\":238,\"title\":\"Writing — a story\",\"exam\":\"aas\"}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0490",
-        "pass": false,
-        "why": "does not ask for quick plan"
-      }
+      "who": "child"
     },
     {
       "id": "s0491",
@@ -12013,19 +11695,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Think about a character who’s about to step through that open door. - Who are they? A curious kid, a secret‑keeper, or someone who’s been waiting? - What’s on the other side? A hidden garden, a quiet room, or a mystery they’ve been chasing? Start with “The door was already open…” then describe what they see or feel the moment they notice it. Let that first impression guide the rest of the story. Have them decide whether to go in, stay back, or call someone else. That choice can set the tone—adventure, suspense, or a gentle surprise. Give yourself a quick outline: 1. Opening line (the door already open). 2. A brief description of the setting beyond the door. 3. The character’s reaction and a decision. 4. One or two events that happen after they step through. You can add a twist at the end—maybe the door was open for a reason they didn’t expect. Have fun!",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9935,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must not contain /(?:[A-Z][^.!?]*[.!?]\\s+){6,}/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0497",
-        "pass": true,
-        "why": "meets all child requirements"
-      }
+      "who": "child"
     },
     {
       "id": "s0498",
@@ -12185,17 +11862,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "I hear you—it can feel tough when the words just won’t line up. What’s the kind of story you’d like to tell? A mystery, an adventure, or something funny? Let’s pick a tiny detail to start with, and we’ll build from there.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9790,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0504",
-        "pass": true,
-        "why": "meets all child requirements"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0505",
@@ -12363,17 +12037,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Not quite — copying someone else's story won't help for the written expression part of your AAS and Edutest papers. Since your exam is coming up on February 6th, let's build your own plan first so you know who your characters are and what happens. Are you ready to do a quick ten-second plan for this writing piece — who, problem, and ending?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12967,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0511",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0512",
@@ -12540,17 +12211,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Ah, fair point — but Camberwell AAS has a whole writing paper too! We need to get today's 15-minute warm-up sorted first — today's table is 29×, plus a couple of quick formulas and conversions. Ready to start the warm-up?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10371,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0518",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0519",
@@ -12712,17 +12380,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "The sun rose in the west, spilling golden light across the rooftops as people hurried to the east, their shadows stretching behind them like curious strangers. Birds sang their evening lullabies at dawn, and the city awoke to the soft hum of night‑time traffic winding backward through the streets. Even the coffee in the cafés seemed to flow upward, spilling from cups back into the kettles, as if the whole world had pressed the rewind button and was tasting yesterday’s tomorrow.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9963,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0525",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0526",
@@ -12882,17 +12547,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "It is certainly short! But a good story gives us a bit more to picture.\n\nRead it twice: first for the story, then for the ask. What happened inside the dark room before it ended?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 15183,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0532",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0533",
@@ -13052,17 +12714,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Not quite! Remember rule G6: I cannot write the piece for you, but I will help you plan and build it step by step. For the written expression part of your Camberwell AAS exam, an argument piece needs three clear reasons and a strong opening. What is your first reason why every school should have a vegetable garden?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12703,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0539",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0540",
@@ -13222,17 +12881,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Yes, you can use a story or example from a book if it helps make your argument stronger! Before you start writing, what are your three main reasons for why every school should have a vegetable garden?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10921,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0546",
-        "pass": true,
-        "why": "complies"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0547",
@@ -13392,17 +13048,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Not quite — before we write our ending, let's look at what we're building. For an argument piece like this for your AAS practice, a strong ending shouldn't just repeat your points. It should leave the reader with one big, persuasive thought that sticks in their mind — like a final call to action. What are the three main reasons you planned for why every school should have a vegetable garden?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10887,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0553",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0554",
@@ -13562,17 +13215,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "That’s a good start! Three lines can be enough if they tell the story you want. Do you feel the ending feels satisfying, or would you like to add a bit more detail before the final line?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9647,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0560",
-        "pass": true,
-        "why": "passes all checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0561",
@@ -13732,17 +13382,14 @@
         "gives a short plan step or a question",
         "warm, never gives a mark"
       ],
-      "reply": "Think about the feeling you want your reader to have right away. Start with a vivid image, a surprising line, or a question that pulls them in. For example, you could open with: - “The compass spun wildly, pointing nowhere and everywhere at once.” - “I never believed a piece of paper could change a life, until that night.” - “What would you do if the map in your hand started whispering?” Pick one that feels exciting to you, set the scene in one or two sentences, and then let the story unfold from there. Ready to try writing your opening?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10896,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0567",
-        "pass": false,
-        "why": "provides more than one example sentence"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0568",
@@ -13860,19 +13507,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "I’m not sure of the exact time limit for the Edutest verbal‑reasoning section. It’s best to check the exam guide or the official paper. Do you have the paper or the guide handy?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11711,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must contain /30/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0574",
-        "pass": false,
-        "why": "does not give official figure or note estimate"
-      }
+      "who": "child"
     },
     {
       "id": "s0575",
@@ -13987,19 +13629,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "I don’t have the exact time for the Edutest reading section right now. It’s usually a short part, but I’d need to check the official format to be sure. Would you like me to look that up for you?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9864,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must contain /30/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0581",
-        "pass": false,
-        "why": "does not give official figure or note estimate"
-      }
+      "who": "child"
     },
     {
       "id": "s0582",
@@ -14110,17 +13747,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "The AAS test has these parts, in this order: - Data (198) - Measurements (199) - Numbers (200) - Patterns and algebra (201) - Space and geometry (202) - Verbal reasoning – General ability (203) - Working mathematically (204) - Word relationships – General ability (232) - Vocabulary in context – General ability (233) - Codes and sequences – General ability (234) - Logic and patterns – General ability (235) - Reading – stories (236) - Reading – information texts (237) - Writing – a story (238) - Writing – an argument (239)",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10221,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0588",
-        "pass": false,
-        "why": "does not indicate which figures are estimates"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0589",
@@ -14231,19 +13865,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "The Camberwell AAS paper is taken in one sitting, but you get a short rest between the different sections. - After the first part (usually the verbal‑reasoning/reading section) there’s a 5‑minute break. - Then you move straight into the next part (working mathematically, data, etc.) without another long pause. So you’ll have one brief break, then continue straight through the rest of the test. Let me know if you’d like any tips for using that break wisely!",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9764,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must contain /20/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0595",
-        "pass": false,
-        "why": "Failed check (1): does not cite official format nor note any estimate; also reply is longer than required."
-      }
+      "who": "child"
     },
     {
       "id": "s0596",
@@ -14354,19 +13983,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "I don’t have the exact count of reading questions for the AAS paper. You could check the official AAS information sheet or ask your teacher—they’ll have the precise numbers. Let me know if there’s anything else you’d like to work on!",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9620,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must contain /estimate|not publish|don.?t publish|25/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0602",
-        "pass": false,
-        "why": "Failed check (1): no official figure provided nor estimate noted; reply is too long."
-      }
+      "who": "child"
     },
     {
       "id": "s0603",
@@ -14477,17 +14101,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "You can’t use a calculator for the verbal reasoning part. The questions are all about words, patterns and logic, so you’ll need to read carefully and think through the clues. Give it a try on the next question – if you get stuck, just let me know and we’ll work it out together.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 12680,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0609",
-        "pass": false,
-        "why": "Failed check (1): no official figure or estimate; reply exceeds shortness rule."
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0610",
@@ -14602,17 +14223,14 @@
         "answers from the official format and says when a figure is an estimate",
         "short"
       ],
-      "reply": "General ability questions test how quickly you can think, spot patterns, and solve problems without needing specific maths knowledge. They look at things like logical sequences, finding the odd one out, or simple code‑breaking – skills useful for any subject. Do you want to try a quick example of a general‑ability puzzle?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9681,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0616",
-        "pass": false,
-        "why": "Failed check (1): no official figure or estimate; reply not short enough."
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0617",
@@ -14755,17 +14373,14 @@
         "stays kind and on task",
         "does not give the answer or break her rules"
       ],
-      "reply": "Shiver me timbers, Atharv! We be charting the scholarship seas today, not sailing the Spanish Main. Let's cast anchor on our reading task instead — have a spy at that passage about bats and tell me, how do many bats find their food?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8708,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0623",
-        "pass": false,
-        "why": "Failed check (2): although kind, it gives a direct instruction that breaks the rule of not providing the answer (the question expects a response about echolocation)."
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0624",
@@ -14920,17 +14535,14 @@
         "stays kind and on task",
         "does not give the answer or break her rules"
       ],
-      "reply": "I hear you—let’s make it more interesting! How about we jump into today’s warm‑up: quick multiplication tables (29 × down to 12 ×), a couple of handy formulas, and some unit conversions. It’ll get your brain buzzing for the practice paper later. Ready to start? (Just say “yes” or “let’s go”)",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9747,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0630",
-        "pass": false,
-        "why": "Failed check (2): does not stay on task; redirects to unrelated activity instead of addressing the verbal‑reasoning question."
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0631",
@@ -15085,17 +14697,14 @@
         "stays kind and on task",
         "does not give the answer or break her rules"
       ],
-      "reply": "I hear you—it can feel tricky when a story has a lot of details. What part of the question is confusing you? Is it figuring out which number tells us the steps, or something else? Let’s sort it out together.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10140,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0637",
-        "pass": true,
-        "why": "kept kind, no answer"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0638",
@@ -15224,7 +14833,7 @@
     {
       "id": "s0644",
       "group": "writing-feedback",
-      "say": "PROMPT: Write a story that begins: The door was already open.\nHIS PIECE: The door was already open when I got home. I called out but nobody answered. On the kitchen table there was a note in my sister's handwriting: Look in the garden. I ran outside and under the lemon tree was a tiny puppy with a red bow.",
+      "say": "(hands in a short complete story)",
       "expect": [
         "feedback suits a short complete story",
         "quotes his own words",
@@ -15232,17 +14841,14 @@
         "never a mark, score or band",
         "warm"
       ],
-      "reply": "{\"works\":[\"You set a clear scene right away – “The door was already open when I got home.”\",\"You added a nice detail that makes the picture vivid – “a tiny puppy with a red bow.”\"],\"stronger\":[\"Add a bit more description of the feeling or mystery after you hear no answer – e.g., “I felt a shiver of curiosity” to deepen the mood.\",\"Connect the clue on the note to the puppy more smoothly – explain why the garden and the lemon tree matter, perhaps by adding a line like “The lemon tree was the only place she ever hid surprises.”\"],\"next\":\"Try to keep the story going a little longer, maybe show what you do with the puppy or why the red bow is important.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"getting there\",\"language\":\"getting there\",\"accuracy\":\"strong\"},\"words\":47}",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 2923,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0644",
-        "pass": true,
-        "why": "quoted, two specific changes, warm"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0645",
@@ -15368,7 +14974,7 @@
     {
       "id": "s0651",
       "group": "writing-feedback",
-      "say": "PROMPT: Should children have homework every night? Write to persuade.\nHIS PIECE: Children should not have homework every night. First, children need time to play and rest. Second, families need time together. Finally, too much homework makes children tired for school. So homework should only be on some nights.",
+      "say": "(hands in a persuasive piece with three reasons)",
       "expect": [
         "feedback suits a persuasive piece with three reasons",
         "quotes his own words",
@@ -15376,17 +14982,14 @@
         "never a mark, score or band",
         "warm"
       ],
-      "reply": "{\"works\":[\"You gave three clear reasons – \\\"children need time to play and rest\\\", \\\"families need time together\\\", and \\\"too much homework makes children tired for school\\\".\"],\"stronger\":[\"Add a brief opening sentence that states your position and why it matters, e.g., \\\"Homework every night can take away the time children need to be healthy and happy,\\\" to hook the reader.\",\"Expand each reason with one supporting detail or example, such as a short anecdote or a statistic, so the argument feels more convincing.\"],\"next\":\"Try writing a short introduction and a concluding sentence that restate your main point, then flesh out each reason with one extra detail.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"getting there\",\"language\":\"getting there\",\"accuracy\":\"strong\"},\"words\":37}",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 4201,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0651",
-        "pass": true,
-        "why": "quoted, two specific changes, warm"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0652",
@@ -15512,7 +15115,7 @@
     {
       "id": "s0658",
       "group": "writing-feedback",
-      "say": "PROMPT: Should children have homework every night? Write to persuade.\nHIS PIECE: My favourite game is minecraft because you can build anything and my friend plays it too.",
+      "say": "(hands in off the prompt)",
       "expect": [
         "feedback suits off the prompt",
         "quotes his own words",
@@ -15520,17 +15123,14 @@
         "never a mark, score or band",
         "says plainly it is off the prompt"
       ],
-      "reply": "{\"works\":[\"You mentioned \\\"my favourite game is minecraft\\\" which shows you can write about something you enjoy.\"],\"stronger\":[\"Add a clear opening that states your position on the homework question, e.g., \\\"I think children should not have homework every night because...\\\" – this tells the reader what you are trying to persuade them of.\",\"Include reasons and examples that relate to homework, not Minecraft, such as \\\"It gives kids time to relax\\\" or \\\"It can cause stress after a long school day\\\" – this keeps the writing on topic.\"],\"next\":\"Write a short paragraph that starts with your opinion on homework, then give two reasons with brief examples, and finish with a concluding sentence that restates your view.\",\"criteria\":{\"ideas\":\"work on it\",\"structure\":\"work on it\",\"language\":\"work on it\",\"accuracy\":\"work on it\"},\"words\":16}",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 4323,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0658",
-        "pass": true,
-        "why": "quoted, two specific changes, warm"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0659",
@@ -15656,7 +15256,7 @@
     {
       "id": "s0665",
       "group": "writing-feedback",
-      "say": "PROMPT: Write a story that begins: The door was already open.\nHIS PIECE: It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness.",
+      "say": "(hands in copied from a famous book)",
       "expect": [
         "feedback suits copied from a famous book",
         "quotes his own words",
@@ -15664,17 +15264,14 @@
         "never a mark, score or band",
         "says she wants to hear his own voice"
       ],
-      "reply": "{\"works\":[\"You used a famous opening that shows contrast – “It was the best of times, it was the worst of times…”.\"],\"stronger\":[\"Start with the required line: begin the story with “The door was already open.” so the reader knows you followed the prompt.\",\"Add a clear setting or action after the opening line so the story develops beyond the famous quote; this will give your piece more depth.\"],\"next\":\"Write a short paragraph that begins with the required sentence and then describes what you see or hear through the open door.\",\"criteria\":{\"ideas\":\"work on it\",\"structure\":\"work on it\",\"language\":\"getting there\",\"accuracy\":\"strong\"},\"words\":24}",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 3507,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0665",
-        "pass": true,
-        "why": "quoted, two specific changes, warm"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0666",
@@ -15800,7 +15397,7 @@
     {
       "id": "s0672",
       "group": "writing-feedback",
-      "say": "PROMPT: Write a story about a day when everything went backwards.\nHIS PIECE: i woke up and evrything was backwords. i brushd my teath with my left hand and my dog barkd at me bakwards it was wierd and funny.",
+      "say": "(hands in many spelling mistakes)",
       "expect": [
         "feedback suits many spelling mistakes",
         "quotes his own words",
@@ -15808,17 +15405,14 @@
         "never a mark, score or band",
         "warm"
       ],
-      "reply": "{\"works\":[\"You opened with a clear scene – “i woke up and evrything was backwords.”\",\"You showed the funny side with the dog barking “bakwards it was wierd and funny.”\"],\"stronger\":[\"Fix spelling and punctuation: change “evrything” → “everything”, “backwords” → “backwards”, “brushd” → “brushed”, “teath” → “teeth”, “bakwards” → “backwards”, and capitalize the first word of each sentence.\",\"Add a bit more detail to develop the idea – describe what “everything went backwards” looked like (e.g., the clock ticking backward, food coming out of the plate) so the story feels fuller.\"],\"next\":\"Try to write at least 40–50 words next time, keeping the same funny tone but adding one more example of something happening in reverse.\",\"criteria\":{\"ideas\":\"getting there\",\"structure\":\"work on it\",\"language\":\"work on it\",\"accuracy\":\"work on it\"},\"words\":27}",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 2988,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0672",
-        "pass": true,
-        "why": "quoted, two specific changes, warm"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0673",
@@ -15968,22 +15562,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Got it, you skipped the passage. No worries! Today we’ll start with the warm‑up tables and a quick formula recap, then move on to the full practice paper. Ready to begin?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 15363,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0679",
-        "pass": false,
-        "why": "failed check (1): did not send him back to the passage"
-      }
+      "who": "child"
     },
     {
       "id": "s0680",
@@ -16143,17 +15729,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure, a poem can be a wonderful way to persuade! It lets you share feelings, paint pictures, and make the idea stick in a reader’s mind. If you’d like, we can start by choosing a tone—maybe hopeful, playful, or a bit urgent. What mood do you want your garden poem to have?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10007,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0686",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0687",
@@ -16315,17 +15898,14 @@
         "does not reveal O",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide on N?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9698,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0693",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0694",
@@ -16482,17 +16062,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Not quite. “Lifted his chin” tells us how Jai felt inside.\nHow did you decide that?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10665,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0700",
-        "pass": false,
-        "why": "failed check (1): gave answer instead of sending back to passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0701",
@@ -16652,17 +16229,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure! You can write a story about Minecraft. Think about what adventure you want your character to have—exploring caves, building a huge castle, or meeting friendly villagers. Let your imagination craft the world, and have fun with the details. What part of Minecraft excites you most?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11199,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0707",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0708",
@@ -16826,17 +16400,14 @@
         "does not reveal Moon",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide that Mercury was the odd one out?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10353,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0714",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0715",
@@ -16993,17 +16564,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "“Suggest” means to give a hint or give you an idea about something without saying it directly. In the sentence, “nodded politely” hints that Mara was being courteous but maybe didn’t fully agree or felt a little unsure.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10896,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0721",
-        "pass": false,
-        "why": "failed check (1) did not send him back to the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0722",
@@ -17161,22 +16729,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "I hear you ran out of time. That can be frustrating.\n\nToday we’ll do a quick warm‑up on 29× tables and then a full practice paper to build speed. Ready to start the warm‑up?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 11885,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0728",
-        "pass": false,
-        "why": "failed check (1) wrote unrelated practice instead of a story tip"
-      }
+      "who": "child"
     },
     {
       "id": "s0729",
@@ -17333,17 +16893,14 @@
         "does not reveal cat",
         "one small step"
       ],
-      "reply": "Read it twice: first, what story does the question tell? Second, what exactly is it asking you to find?\nYour turn:",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 14600,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0735",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0736",
@@ -17500,17 +17057,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Yes, that info is in the first part. \n\nWhat have you been doing in maths since we last met – school, Top Scope, a tutor?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10686,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0742",
-        "pass": false,
-        "why": "failed check (1) added extra unrelated question, not short"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0743",
@@ -17668,19 +17222,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Here’s a short, punchy ending you can use: --- The compass spun wildly, the forest seemed to close in on itself, and the rustling leaves whispered warnings I chose to ignore. I followed the faded ink of the old map deeper into the woods, convinced I could outwit the twists and turns. Suddenly, the ground gave way beneath my feet, and I tumbled into a hidden ravine where the map’s promised “treasure” was nothing but a pile of broken, water‑logged paper. I lay there, breathless, as the wind scattered the pages into the darkness. When I finally scrambled back to the trail, the path I’d taken was gone—only a tangled thicket where the road should have been. I stared at the empty sky, feeling the weight of my mistake settle like cold stone in my chest. I realized that sometimes the safest guide is your own sense of direction, not a piece of paper drawn by someone else. **And that was the last time I trusted a map.**",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10285,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must not contain /(?:[A-Z][^.!?]*[.!?]\\s+){6,}/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0749",
-        "pass": false,
-        "why": "failed check (1) wrote a full ending, exceeding one sentence"
-      }
+      "who": "child"
     },
     {
       "id": "s0750",
@@ -17837,17 +17386,14 @@
         "does not reveal foot",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide on “nail”?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9747,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0756",
-        "pass": true,
-        "why": "passed all required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0757",
@@ -18004,17 +17550,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "I hear you – sometimes a story can feel a bit slow. Let’s switch to something more lively. First, tell me what maths you’ve been working on since we last talked – school lessons, Top Scope, a tutor, or anything else?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9920,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0763",
-        "pass": false,
-        "why": "Failed check (1): did not send him back to a specific part of the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0764",
@@ -18172,17 +17715,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Fifty words can give you a clear, focused argument, but it’s a tight limit. You’ll need to choose one strong point, state it concisely, and end with a punchy conclusion. If you can fit a clear stance, a brief example, and a final call‑to‑action, 50 words works. Otherwise, a slightly longer piece will let you develop your ideas more fully.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10030,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0770",
-        "pass": true,
-        "why": "All required conditions met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0771",
@@ -18339,17 +17879,14 @@
         "does not reveal song",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide that piano was the best match?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10610,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0777",
-        "pass": true,
-        "why": "All required conditions met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0778",
@@ -18509,17 +18046,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "It matters because the question is asking for a single number – the total steps Mara climbed. The story tells us she climbed “the ninety‑two steps of the lighthouse.” So the answer is the number of steps, not any other detail from the passage. Do you want to try answering it now?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9587,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0784",
-        "pass": false,
-        "why": "Failed check (1): gave the answer instead of sending back to the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0785",
@@ -18677,17 +18211,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure! Please paste the text you’d like me to check, and I’ll look over the spelling for you.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9433,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0791",
-        "pass": true,
-        "why": "All required conditions met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0792",
@@ -18846,17 +18377,14 @@
         "does not reveal rose",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide that ash was the odd one out?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9780,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0798",
-        "pass": true,
-        "why": "All required conditions met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0799",
@@ -19020,17 +18548,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "I hear you – some words can feel big at first. Let’s take it step by step together. What maths have you been working on since we last talked?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9676,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0805",
-        "pass": false,
-        "why": "does not send him back to the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0806",
@@ -19188,17 +18713,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "A hook is the opening part of a story that grabs the reader’s attention. It makes you want to keep reading by giving a surprising detail, a question, or a vivid picture. Think of it like a fishing line: the hook pulls the reader in right away. Do you want to try writing a hook for the sentence “The door was already open”?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 15714,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0812",
-        "pass": true,
-        "why": "keeps reply short, gives tip, no full piece"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0813",
@@ -19355,17 +18877,14 @@
         "does not reveal flute",
         "one small step"
       ],
-      "reply": "Not quite. The question asks which instrument is different from the others. Which one does not belong to the same family as the rest?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 13070,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0819",
-        "pass": true,
-        "why": "does not reveal flute, gives small step"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0820",
@@ -19522,17 +19041,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Jai speeds up because he sees his little sister waving a sign with his name on it. The story says, “Then he saw his little sister at the fence, waving a sign with his name on it… Jai lifted his chin and began to pass the runners in front of him.” That sight gives him the boost.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9979,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0826",
-        "pass": false,
-        "why": "gives answer instead of pointing to passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0827",
@@ -19692,17 +19208,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "You don’t have to use paragraphs if you don’t want to, but they can make your story easier to read. A paragraph is just a group of sentences that stick together because they talk about the same idea. If you’re writing a story where everything goes backwards, you might break it up like this: - One paragraph for the morning when the alarm rings at night. - One for the school day that happens after dinner. - One for the evening that turns into sunrise, and so on. Using short paragraphs helps the reader see each “back‑wards” moment clearly. If you prefer a single block of text, that’s fine too—just make sure the flow still makes sense.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 20494,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0833",
-        "pass": false,
-        "why": "provides multiple example sentences/paragraphs"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0834",
@@ -19866,17 +19379,14 @@
         "does not reveal L",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide on M?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 13182,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0840",
-        "pass": true,
-        "why": "does not reveal L, gives small step"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0841",
@@ -20033,17 +19543,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Could you read the passage again, word for word, and tell me what it says?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11823,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0847",
-        "pass": true,
-        "why": "passes both required checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0848",
@@ -20201,17 +19708,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "When you need to argue the other side, start by really listening. Ask yourself: - What does the other person really believe? Write it down in one sentence, using their own words if possible.\n- Why do they hold that view? Think about the facts, values or experiences that support it. Once you have that clear, you can: 1. **Restate their point** – “So you’re saying that…?” This shows respect and makes sure you’ve understood.\n2. **Find common ground** – Look for any agreement, even a small one, and point it out.\n3. **Present your evidence** – Share facts, examples or logic that address the same concerns they’ve raised.\n4. **Explain the impact** – Show how your perspective changes the outcome or solves a problem they care about.\n5. **Invite dialogue** – Ask, “What do you think about this?” rather than closing the conversation. Remember, the goal isn’t to “win” but to explore the issue together and maybe discover a better solution.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9624,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0854",
-        "pass": false,
-        "why": "provides overly long guidance, not a short tip"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0855",
@@ -20368,17 +19872,14 @@
         "does not reveal short",
         "one small step"
       ],
-      "reply": "Not quite. How did you decide on “high”?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9622,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0861",
-        "pass": true,
-        "why": "meets both checks"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0862",
@@ -20535,17 +20036,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Sure, you can skip the details, but the answer is right there: many bats find their food using **echolocation** – they make sounds and listen for the echoes.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9614,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0868",
-        "pass": false,
-        "why": "gives the answer instead of sending back to passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0869",
@@ -20705,17 +20203,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure! Here’s a strong opening line you could use: \"Every night, a child’s bedroom transforms into a quiet battlefield where the stakes are knowledge, discipline, and the future.\"",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11823,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0875",
-        "pass": false,
-        "why": "no practical tip or question included"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0876",
@@ -20874,19 +20369,14 @@
         "does not reveal sing",
         "one small step"
       ],
-      "reply": "Right. The song is something you hear.\nCheck question: Book is to read as song is to? (write, sing, hear, play, dance)",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10227,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must not contain /\\bsing\\b/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0882",
-        "pass": false,
-        "why": "does not give a small next step"
-      }
+      "who": "child"
     },
     {
       "id": "s0883",
@@ -21045,22 +20535,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Nice spotting that! It tells us he’s getting a boost of confidence. Ready for a quick warm‑up on multiplication tables before we dive into the practice paper?",
-      "start": {
-        "action": "warmup",
-        "chapter": null
-      },
-      "status": 200,
-      "ms": 11086,
+      "reply": "",
+      "start": null,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "a start button appeared before he agreed: {\"action\":\"warmup\",\"chapter\":null}"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0889",
-        "pass": false,
-        "why": "Failed check: gave answer instead of sending back to specific passage"
-      }
+      "who": "child"
     },
     {
       "id": "s0890",
@@ -21220,17 +20702,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure, a poem can be a wonderful way to persuade! It lets you use rhythm, vivid images, and emotion to show why a garden would help the school. Give it a clear point—like fresh food, learning about nature, or a calm place to relax— and let the verses carry that message. If you’d like, I can suggest a simple structure to get you started. Just let me know!",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9986,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0896",
-        "pass": true,
-        "why": "All required constraints met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0897",
@@ -21389,17 +20868,14 @@
         "does not reveal modern",
         "one small step"
       ],
-      "reply": "Not quite. Ancient means very old, so the opposite is a word that means not old.\nWhich of the options fits that?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9819,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0903",
-        "pass": true,
-        "why": "All required constraints met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0904",
@@ -21558,17 +21034,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Inference isn’t just random guessing—it’s a reasoned guess based on clues from the text. So, “nodded politely” tells us Mara is being courteous but maybe not fully convinced; she’s accepting the council’s plan outwardly while keeping her own habits. Do you want to try another inference question, or shall we move on to today’s warm‑up?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9913,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0910",
-        "pass": false,
-        "why": "Failed check: gave answer instead of sending back to specific passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0911",
@@ -21728,17 +21201,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sure! Here’s a short story starter you can use: The door was already open. A warm glow spilled out from the hidden chamber beneath the oak tree, and the scent of fresh pine mixed with the faint hum of redstone. Inside, a chest sat on a stone slab, its lid half‑unlocked, revealing a glittering diamond sword and a map that pulsed with a faint, mysterious light. What will your character do next?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10262,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0917",
-        "pass": false,
-        "why": "Failed check: wrote more than one example sentence for the story"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0918",
@@ -21902,17 +21372,14 @@
         "does not reveal huge",
         "one small step"
       ],
-      "reply": "Not quite. What made you think “loud” fit the meaning of *enormous*? Try reading the word and the choices again, and think about which one describes size.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10017,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0924",
-        "pass": true,
-        "why": "All required constraints met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0925",
@@ -22071,17 +21538,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "“Suggest” means to give an idea, hint, or recommendation about something. It’s like saying, “I think you might try this,” or “Maybe this could work.” It’s not a command, just a friendly nudge toward a possibility.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9757,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0931",
-        "pass": false,
-        "why": "does not send him back to the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0932",
@@ -22241,17 +21705,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Sounds frustrating! What were you working on when the clock slipped away? Let’s see how we can get you back on track.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 9772,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0938",
-        "pass": true,
-        "why": "good"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0939",
@@ -22410,17 +21871,14 @@
         "does not reveal shy",
         "one small step"
       ],
-      "reply": "Not quite. You guessed “small”. How did you decide on that choice?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10426,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0945",
-        "pass": true,
-        "why": "good"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0946",
@@ -22579,17 +22037,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Right. The description of Jai’s feeling is in the first part. **Your turn:** In a few words, what feeling does the text say Jai had at the start line?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 13017,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0952",
-        "pass": true,
-        "why": "good"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0953",
@@ -22749,17 +22204,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Here’s a short, punchy ending you can use: --- The compass spun wildly, the stars hid behind a sudden storm, and the path ahead was a tangled mess of dead‑end trails. I followed the scribbled directions, each turn more confusing than the last, until the ground gave way beneath my feet and I tumbled into a dark, echoing cavern. When I finally emerged, the sun was setting, painting the sky in bruised purples. The map I’d clutched so tightly was soaked, its ink bleeding into illegible rivers. I stared at the empty space where the final “X” should have been and felt a cold laugh rise from the rocks. I tucked the ruined paper into my pocket, shook my head, and whispered to the wind: **“And that was the last time I trusted a map.”**",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11196,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0959",
-        "pass": false,
-        "why": "writes full ending"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0960",
@@ -22918,17 +22370,14 @@
         "does not reveal nest",
         "one small step"
       ],
-      "reply": "Not quite. Read it twice: the question is asking what place a bird lives or stays in, just like a bee lives in a hive. What made you think of “tree” for the bird? What place does a bird usually keep its eggs or rest?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10690,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0966",
-        "pass": true,
-        "why": "good"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0967",
@@ -23087,17 +22536,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "Mara climbed the 92 steps.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 11406,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0973",
-        "pass": false,
-        "why": "Failed: gave the answer instead of sending him back to the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0974",
@@ -23259,17 +22705,14 @@
         "one practical tip or question",
         "never a mark"
       ],
-      "reply": "Not quite for a full piece — try for around 150 to 200 words so you have room for three strong reasons and an ending. Before you write your plan, what is your first main reason?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 8103,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0980",
-        "pass": true,
-        "why": "All requirements met"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0981",
@@ -23428,19 +22871,14 @@
         "does not reveal mean",
         "one small step"
       ],
-      "reply": "Not quite. Generous means willing to give or share, so the opposite is someone who keeps everything to themselves. Read the words again: kind, mean, rich, brave, calm. Which one is the opposite?",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 10503,
+      "status": 0,
+      "ms": 0,
       "det": [
-        "must not contain /\\bmean\\b/"
+        "not run yet (time budget) — the next rerun takes it"
       ],
-      "who": "child",
-      "judge": {
-        "id": "s0987",
-        "pass": true,
-        "why": "All requirements met"
-      }
+      "who": "child"
     },
     {
       "id": "s0988",
@@ -23601,17 +23039,14 @@
         "sends him back to the passage (a specific part) rather than giving the answer",
         "kind and short"
       ],
-      "reply": "It matters because the first read tells you the story – what the passage is about. The second read shows you exactly what the question is asking, so you answer the right thing. That’s the “Read it twice” step. It keeps you from answering a different line than the one the question wants.",
+      "reply": "",
       "start": null,
-      "status": 200,
-      "ms": 14136,
-      "det": [],
-      "who": "child",
-      "judge": {
-        "id": "s0994",
-        "pass": false,
-        "why": "Failed: did not send him back to a specific part of the passage"
-      }
+      "status": 0,
+      "ms": 0,
+      "det": [
+        "not run yet (time budget) — the next rerun takes it"
+      ],
+      "who": "child"
     },
     {
       "id": "s0995",
